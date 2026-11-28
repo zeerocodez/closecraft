@@ -115,6 +115,14 @@ export default function InboxClient({
   const [composerText, setComposerText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isDrafting, setIsDrafting] = useState(false);
+  const [leadBrief, setLeadBrief] = useState<{
+    summary: string;
+    leadWants: string;
+    blockers: string;
+    nextStep: string;
+    source: 'AI' | 'FALLBACK';
+  } | null>(null);
+  const [isBriefing, setIsBriefing] = useState(false);
   const [mobileTab, setMobileTab] = useState<'LIST' | 'CHAT' | 'CONTEXT'>('LIST');
   const [isAssigning, startAssignTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -299,6 +307,31 @@ export default function InboxClient({
       showToast('Could not draft a reply — please try again');
     } finally {
       setIsDrafting(false);
+    }
+  };
+
+  // AI lead brief (Phase AI-2): an on-demand structured summary in the
+  // Lead Intel panel. A brief belongs to one lead — clear it on switch.
+  useEffect(() => {
+    setLeadBrief(null);
+  }, [activeLead?.id]);
+
+  const handleGenerateBrief = async () => {
+    if (!activeLead || isBriefing) return;
+    setIsBriefing(true);
+    try {
+      const res = await fetch('/api/ai/lead-brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId: activeLead.id }),
+      });
+      if (!res.ok) throw new Error('brief failed');
+      const data = await res.json();
+      setLeadBrief(data);
+    } catch {
+      showToast('Could not generate a brief — please try again');
+    } finally {
+      setIsBriefing(false);
     }
   };
 
@@ -1045,6 +1078,50 @@ export default function InboxClient({
                   </div>
                 </div>
               )}
+
+              {/* Conversation Brief Card (Phase AI-2) */}
+              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1">
+                    <Sparkles size={12} className="text-accent-lime" /> Conversation Brief
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleGenerateBrief}
+                    disabled={isBriefing}
+                    className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-gray-200 transition-colors disabled:opacity-40"
+                  >
+                    {isBriefing ? 'Briefing...' : leadBrief ? 'Refresh brief' : 'Brief me'}
+                  </button>
+                </div>
+
+                {leadBrief ? (
+                  <div className="space-y-2.5 text-xs leading-relaxed">
+                    <p className="text-gray-200">{leadBrief.summary}</p>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">What they want</span>
+                      <p className="text-gray-300 mt-0.5">{leadBrief.leadWants}</p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Blockers</span>
+                      <p className="text-gray-300 mt-0.5">{leadBrief.blockers}</p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Suggested next step</span>
+                      <p className="text-gray-300 mt-0.5">{leadBrief.nextStep}</p>
+                    </div>
+                    <p className="text-[10px] text-gray-500 pt-1 border-t border-white/5">
+                      {leadBrief.source === 'AI'
+                        ? 'AI brief — generated from this conversation. Check it before you act on it.'
+                        : 'Brief assembled from the lead record (AI unavailable right now).'}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-gray-500 leading-relaxed">
+                    Get a plain-language summary of where this enquiry stands, what the lead wants, and what to do next.
+                  </p>
+                )}
+              </div>
 
               {/* Contact Information */}
               <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
