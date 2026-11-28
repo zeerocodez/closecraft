@@ -56,7 +56,7 @@ function parseAmount(text: string): number | null {
  * Intelligent deterministic qualification analyzer
  * Strictly evaluates incoming leads against tenant-specific ICP and qualification policy.
  */
-function deterministicAnalyze(
+export function deterministicAnalyze(
   message: string, 
   customData?: string | null, 
   explicitIntent?: number,

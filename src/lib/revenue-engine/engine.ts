@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
-import { extractLeadQualificationData } from '../ai/extractor';
+import { extractLeadQualificationData, deterministicAnalyze } from '../ai/extractor';
+import { shouldRunAiQualification } from '../ai/qualificationGate';
 
 export const RevenueEngine = {
   
@@ -26,13 +27,54 @@ export const RevenueEngine = {
       return;
     }
 
-    // 1. Generate Signals using AI Extractor (enforcing tenant qualificationPolicy)
-    const aiData = await extractLeadQualificationData(
-      lead.message || '', 
-      lead.qualificationData?.customData,
-      lead.buyingIntent ?? undefined,
-      lead.organization?.qualificationPolicy
+    // 1. Generate Signals using AI Extractor (enforcing tenant qualificationPolicy).
+    // AI-3b gate: the workspace's qualification toggle and the plan's
+    // AI_QUALIFICATIONS entitlement decide whether the AI model runs.
+    // On a "no" the lead is still fully processed with the extractor's
+    // deterministic analysis — ingestion never breaks over a toggle, a
+    // limit, or a lapsed trial, and the skip is logged and audited.
+    const gate = await shouldRunAiQualification(
+      lead.organizationId,
+      (lead.organization as { aiSettings?: unknown } | null)?.aiSettings
     );
+    const aiData = gate.run
+      ? await extractLeadQualificationData(
+          lead.message || '',
+          lead.qualificationData?.customData,
+          lead.buyingIntent ?? undefined,
+          lead.organization?.qualificationPolicy
+        )
+      : deterministicAnalyze(
+          lead.message || '',
+          lead.qualificationData?.customData,
+          lead.buyingIntent ?? undefined,
+          lead.organization?.qualificationPolicy
+        );
+
+    if (gate.run) {
+      // Meter the AI qualification on the engine path (previously only
+      // the uncalled adapter metered it). Best-effort, like the adapter.
+      const { recordMeteredUsage } = await import('@/lib/billing/entitlements');
+      await recordMeteredUsage({
+        organizationId: lead.organizationId,
+        type: 'AI_QUALIFICATION',
+        units: 1,
+        estimatedProviderCostUsd: 0.002,
+      }).catch(() => {});
+    } else {
+      console.log(`[RevenueEngine] AI qualification skipped for lead ${leadId}: ${gate.reason}`);
+      await db.auditLog.create({
+        data: {
+          organizationId: lead.organizationId,
+          leadId: lead.id,
+          actorType: 'SYSTEM',
+          action: 'AI_QUALIFICATION_SKIPPED',
+          resourceType: 'LEAD',
+          resourceId: lead.id,
+          newState: JSON.stringify({ reason: gate.reason }),
+        },
+      }).catch(() => {});
+    }
 
     // 2. Persist Standardized Signals in DB
     await db.$transaction([
