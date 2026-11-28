@@ -100,6 +100,23 @@ export async function notifyStaffTaskAssigned(params: {
   await sendQuietly(staff?.user?.email, `New task assigned: ${params.taskTitle}`, text, 'staff-task-assigned');
 }
 
+export async function notifyOperatorJobClaimed(params: {
+  organizationId: string;
+  claimerName: string;
+  jobKind: 'DELIVERY_TASK' | 'PROJECT_REQUEST';
+  jobTitle: string;
+}): Promise<void> {
+  // W-3: a worker self-claiming a job is news the operator/org owner
+  // should hear without watching the board — the assignment is no
+  // longer operator-initiated, so the system speaks instead.
+  const owner = await orgOwnerContact(params.organizationId).catch(() => ({ email: null, name: null }));
+  const text =
+    `Hello ${owner.name || 'there'},\n\n` +
+    `${params.claimerName} has claimed ${params.jobKind === 'DELIVERY_TASK' ? 'a delivery task' : 'a concierge project'} from the CloseCraft claim board: "${params.jobTitle}".\n\n` +
+    `The work is now assigned to them and flows through the usual submit → review → pay lifecycle. You can reassign it from the Operator Console if needed: ${APP_URL}/operator`;
+  await sendQuietly(owner.email, `Job claimed: ${params.jobTitle}`, text, 'operator-job-claimed');
+}
+
 export async function notifyClientTaskSubmitted(params: {
   organizationId: string;
   taskTitle: string;
