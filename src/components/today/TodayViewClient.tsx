@@ -113,6 +113,8 @@ export default function TodayViewClient({
   const [quickSendLead, setQuickSendLead] = useState<TodayLeadItem | null>(null);
   const [quickSendText, setQuickSendText] = useState('');
   const [isQuickSending, setIsQuickSending] = useState(false);
+  const [isAiDrafting, setIsAiDrafting] = useState(false);
+  const [quickSendNote, setQuickSendNote] = useState<string | null>(null);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [isBlockerModalOpen, setIsBlockerModalOpen] = useState(false);
   const [blockerTargetLead, setBlockerTargetLead] = useState<TodayLeadItem | null>(null);
@@ -155,6 +157,37 @@ export default function TodayViewClient({
   const openQuickSend = (lead: TodayLeadItem) => {
     setQuickSendLead(lead);
     setQuickSendText(buildFollowUpDraft(lead.name));
+    setQuickSendNote(null);
+  };
+
+  // AI Copilot (Phase AI-1): replace the standard draft with a
+  // personalised one built from the lead's intel and conversation.
+  // The human still edits and sends — nothing is sent automatically.
+  const handlePersonaliseWithAi = async () => {
+    if (!quickSendLead || isAiDrafting) return;
+    setIsAiDrafting(true);
+    setQuickSendNote(null);
+    try {
+      const res = await fetch('/api/ai/draft-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId: quickSendLead.id, purpose: 'FOLLOW_UP' }),
+      });
+      if (!res.ok) throw new Error('draft failed');
+      const data = await res.json();
+      if (data.draft) {
+        setQuickSendText(data.draft);
+        setQuickSendNote(
+          data.source === 'AI'
+            ? 'AI-personalised draft — edit freely before sending.'
+            : 'Template draft (AI unavailable right now) — edit freely before sending.'
+        );
+      }
+    } catch {
+      setQuickSendNote('Could not personalise — the standard draft above still works.');
+    } finally {
+      setIsAiDrafting(false);
+    }
   };
 
   // One-tap WhatsApp follow-up, sent from inside CloseCraft via
@@ -817,6 +850,17 @@ export default function TodayViewClient({
                 <p className="text-[11px] text-on-surface-variant mt-1">
                   Sending a message does not complete the scheduled follow-up — record the outcome under Action when it happens.
                 </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <button
+                    type="button"
+                    onClick={handlePersonaliseWithAi}
+                    disabled={isAiDrafting}
+                    className="px-3 py-1.5 rounded-lg border border-outline-variant/30 text-[11px] font-semibold text-on-surface hover:border-accent-lime/50 transition-colors disabled:opacity-50"
+                  >
+                    {isAiDrafting ? 'Personalising...' : 'Personalise with AI'}
+                  </button>
+                  {quickSendNote && <span className="text-[11px] text-on-surface-variant">{quickSendNote}</span>}
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2">

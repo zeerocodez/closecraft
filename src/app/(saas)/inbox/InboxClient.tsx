@@ -114,6 +114,7 @@ export default function InboxClient({
   const [activeLeadId, setActiveLeadId] = useState<string | null>(initialLeads[0]?.id || null);
   const [composerText, setComposerText] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [isDrafting, setIsDrafting] = useState(false);
   const [mobileTab, setMobileTab] = useState<'LIST' | 'CHAT' | 'CONTEXT'>('LIST');
   const [isAssigning, startAssignTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -270,6 +271,35 @@ export default function InboxClient({
         router.refresh();
       }
     });
+  };
+
+  // AI Copilot (Phase AI-1): draft a reply from the conversation and the
+  // lead's intel, and drop it into the composer. The human still edits
+  // and sends — the draft is never sent automatically.
+  const handleDraftWithAi = async () => {
+    if (!activeLead || isDrafting) return;
+    setIsDrafting(true);
+    try {
+      const res = await fetch('/api/ai/draft-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId: activeLead.id, purpose: 'REPLY' }),
+      });
+      if (!res.ok) throw new Error('draft failed');
+      const data = await res.json();
+      if (data.draft) {
+        setComposerText(data.draft);
+        showToast(
+          data.source === 'AI'
+            ? 'AI draft ready — edit it, then Log & Send'
+            : 'Template draft inserted (AI unavailable) — edit it, then Log & Send'
+        );
+      }
+    } catch {
+      showToast('Could not draft a reply — please try again');
+    } finally {
+      setIsDrafting(false);
+    }
   };
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -845,6 +875,16 @@ export default function InboxClient({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleDraftWithAi}
+                        disabled={isDrafting}
+                        className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap disabled:opacity-40"
+                      >
+                        <Sparkles size={13} className="text-accent-lime" />
+                        <span>{isDrafting ? 'Drafting...' : 'Draft with AI'}</span>
+                      </button>
+
                       {activeLead.phone && (
                         <button
                           type="button"
