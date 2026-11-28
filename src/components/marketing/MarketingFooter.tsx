@@ -1,0 +1,116 @@
+import Link from 'next/link';
+import { Download } from 'lucide-react';
+import Logo from '@/components/ui/Logo';
+
+/**
+ * Shared marketing footer (Phase M-1) — extracted from the homepage so
+ * every marketing page carries the same footer. The Services columns
+ * list the real catalogue with correct labels: Ads Management links to
+ * /services/ads-management (it previously pointed the "Meta Ads
+ * Management" label at /services/lead-generation), Lead Generation is
+ * labelled as itself, and the introductory services (AI flyers, AI UGC
+ * video, landing pages, VSLs) are linked for the first time.
+ */
+export default function MarketingFooter() {
+  const linkClass = 'hover:text-white transition-colors';
+
+  return (
+    <footer className="bg-[#000000] border-t border-[#1f1f1f] py-16 text-xs text-zinc-500">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
+          {/* Brand Col */}
+          <div className="col-span-2 space-y-4">
+            <Link href="/" className="inline-block" aria-label="CloseCraft HQ">
+              <Logo variant="full" size="md" alt="CloseCraft HQ" />
+            </Link>
+            <p className="text-xs text-zinc-400 max-w-sm leading-relaxed">
+              CloseCraft HQ is the AI revenue operations, lead recovery, and fulfilment platform connecting customer acquisition with accountable sales conversion.
+            </p>
+            <p className="text-[11px] text-zinc-500">
+              CloseCraft HQ is a revenue operations platform for businesses. It is not affiliated with CloseCraft App.
+            </p>
+            <p className="text-[11px] text-zinc-500">
+              Zeerocodes Automation Limited. RC 8181339.
+            </p>
+            <div className="pt-1">
+              <a
+                href="https://wa.me/2349026365853"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-brand-teal hover:underline"
+              >
+                <span>Official WhatsApp Support: +234 902 636 5853</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Col 1: Platform & Products */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Products</h4>
+            <ul className="space-y-2">
+              <li><Link href="/demo" className="text-emerald-400 font-bold hover:underline flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />Live Demonstration</Link></li>
+              <li><Link href="/platform" className={linkClass}>CloseCraft Workspace</Link></li>
+              <li><Link href="/revenue-engine" className={linkClass}>Revenue Engine</Link></li>
+              <li><Link href="/dss" className="text-brand-teal font-semibold hover:underline">Digital Sales School</Link></li>
+              <li><Link href="/pricing" className={linkClass}>Software Pricing</Link></li>
+              <li><a href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf" download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf" className="text-brand-teal font-semibold hover:underline flex items-center gap-1.5"><Download size={13} />Free User Guide (22p PDF)</a></li>
+              <li><a href="/#how-it-works" className={linkClass}>How It Works</a></li>
+            </ul>
+          </div>
+
+          {/* Col 2: Growth Services */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Growth Services</h4>
+            <ul className="space-y-2">
+              <li><a href="/#services-catalogue" className={linkClass}>Services Catalogue</a></li>
+              <li><Link href="/services/ads-management" className={linkClass}>Ads Management</Link></li>
+              <li><Link href="/services/lead-generation" className={linkClass}>Lead Generation</Link></li>
+              <li><Link href="/services/ai-flyers" className={linkClass}>AI Flyers</Link></li>
+              <li><Link href="/services/ai-video" className={linkClass}>AI UGC Video</Link></li>
+              <li><Link href="/services/landing-pages" className={linkClass}>Landing Pages</Link></li>
+              <li><Link href="/services/vsl-design" className={linkClass}>VSL Design</Link></li>
+            </ul>
+          </div>
+
+          {/* Col 3: Sales Services */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Sales Services</h4>
+            <ul className="space-y-2">
+              <li><Link href="/services/appointment-setting" className={linkClass}>Appointment Setting</Link></li>
+              <li><Link href="/services/sales-closing" className={linkClass}>Sales Closing</Link></li>
+              <li><Link href="/services/sales-training" className={linkClass}>Team Training</Link></li>
+              <li><Link href="/services/sales-outsourcing" className={linkClass}>Sales Outsourcing</Link></li>
+              <li><Link href="/services/lead-management" className={linkClass}>Lead Management</Link></li>
+            </ul>
+          </div>
+
+          {/* Col 4: Company & Legal */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Company &amp; Legal</h4>
+            <ul className="space-y-2">
+              <li><Link href="/about" className={linkClass}>About Us</Link></li>
+              <li><Link href="/contact" className={linkClass}>Contact</Link></li>
+              <li><Link href="/blog" className={linkClass}>Blog &amp; Insights</Link></li>
+              <li><Link href="/terms" className={linkClass}>Terms of Service</Link></li>
+              <li><Link href="/privacy" className={linkClass}>Privacy Policy</Link></li>
+              <li><Link href="/refund-policy" className={linkClass}>Refund Policy</Link></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="pt-8 border-t border-[#1f1f1f] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-500">
+          <p>&copy; {new Date().getFullYear()} CloseCraft HQ (Zeerocodes Automation Limited). All rights reserved.</p>
+          <div className="flex items-center gap-4">
+            <Link href="/cookies" className={linkClass}>Cookie Settings</Link>
+            <span>&bull;</span>
+            <Link href="/terms" className={linkClass}>Terms</Link>
+            <span>&bull;</span>
+            <Link href="/privacy" className={linkClass}>Privacy</Link>
+            <span>&bull;</span>
+            <Link href="/login" className={linkClass}>Sign In</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
