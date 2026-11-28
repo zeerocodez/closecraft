@@ -19,7 +19,7 @@ const today = read('src/components/today/TodayViewClient.tsx');
 test('drafting service uses the house AI stack with an honest fallback', () => {
   assert.ok(service.includes("from 'ai'"), 'uses the Vercel AI SDK');
   assert.ok(service.includes('generateText'));
-  assert.ok(service.includes("openai('gpt-4o-mini')"));
+  assert.ok(service.includes("openai(AI_MODELS.fast)"));
   assert.ok(service.includes('OPENAI_API_KEY'), 'key-gated like the extractor');
   assert.ok(service.includes('deterministicDraft'), 'has a deterministic fallback');
   assert.ok(service.includes("source: 'FALLBACK'"), 'fallback drafts are labelled, never passed off as AI');

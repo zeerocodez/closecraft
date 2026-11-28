@@ -3,6 +3,7 @@ import { inngest } from './client';
 import { db } from '@/lib/db';
 import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
+import { AI_MODELS } from '@/lib/ai/config';
 import { z } from 'zod';
 
 // Background Job: AI Assessor for DSS Submissions
@@ -24,7 +25,7 @@ export const gradeSubmission = inngest.createFunction(
     // 2. Grade using AI
     const assessment = await step.run('ai-grading', async () => {
       const result = await generateObject({
-        model: openai('gpt-4o'),
+        model: openai(AI_MODELS.quality),
         schema: z.object({
           score: z.number().min(0).max(100),
           feedback: z.string(),

@@ -1,5 +1,6 @@
 import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
+import { AI_MODELS, hasOpenAiKey } from '@/lib/ai/config';
 import { z } from 'zod';
 
 export interface LeadQualificationResult {
@@ -269,7 +270,7 @@ export async function extractLeadQualificationData(
   explicitIntent?: number,
   qualificationPolicy?: string | null
 ): Promise<LeadQualificationResult> {
-  const hasKey = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 5);
+  const hasKey = hasOpenAiKey();
 
   if (!hasKey) {
     return deterministicAnalyze(message, customData, explicitIntent, qualificationPolicy);
@@ -277,7 +278,7 @@ export async function extractLeadQualificationData(
 
   try {
     const result = await generateObject({
-      model: openai('gpt-4o-mini'),
+      model: openai(AI_MODELS.fast),
       schema: z.object({
         intentScore: z.number().min(1).max(100).describe('Estimated buying intent from 1 to 100 based on the message urgency and specifics.'),
         fitScore: z.number().min(1).max(100).describe('ICP Fit score 1-100 based on tenant policy and company profile.'),

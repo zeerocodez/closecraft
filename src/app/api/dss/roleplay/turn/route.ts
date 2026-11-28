@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
+import { AI_MODELS } from '@/lib/ai/config';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { z } from 'zod';
 
@@ -72,7 +73,7 @@ If they fail to address your core concerns, remain skeptical.`
 
  // Get AI Persona Response
  const response = await generateText({
- model: openai('gpt-4o'),
+ model: openai(AI_MODELS.quality),
  messages: messages as any,
  });
 
@@ -97,7 +98,7 @@ If they fail to address your core concerns, remain skeptical.`
  `;
 
  const assessmentResponse = await generateText({
- model: openai('gpt-4o'),
+ model: openai(AI_MODELS.quality),
  prompt: assessorPrompt,
  });
 

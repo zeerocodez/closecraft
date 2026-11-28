@@ -1,4 +1,5 @@
 import { ServerBuyerFacts, BuyerPersona, ApprovedOfferFacts } from './types';
+import { AI_MODELS } from '@/lib/ai/config';
 
 export interface BuyerTurnRequest {
   scenarioTitle: string;
@@ -78,7 +79,7 @@ Current turn: ${turnNumber} of ${maxTurns}.`;
       }));
 
       const result = await generateObject({
-        model: openai('gpt-4o-mini'),
+        model: openai(AI_MODELS.fast),
         schema: z.object({
           reply: z.string().describe("Your natural, concise dialogue response in character as the buyer."),
           revealedFacts: z.array(z.string()).describe("Any facts from your private list revealed due to relevant questions."),

@@ -16,7 +16,7 @@ const inbox = read('src/app/(saas)/inbox/InboxClient.tsx');
 
 test('brief service uses structured output with an honest fallback', () => {
   assert.ok(service.includes('generateObject'), 'structured outputs, per the repo AI rules');
-  assert.ok(service.includes("openai('gpt-4o-mini')"));
+  assert.ok(service.includes("openai(AI_MODELS.fast)"));
   assert.ok(service.includes('OPENAI_API_KEY'), 'key-gated like the other AI services');
   assert.ok(service.includes('deterministicBrief'));
   assert.ok(service.includes("source: 'FALLBACK'"), 'fallback briefs are labelled, never passed off as AI');
