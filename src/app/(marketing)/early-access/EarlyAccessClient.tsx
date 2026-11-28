@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Logo from '@/components/ui/Logo';
 import {
   CheckCircle2,
   ArrowRight,
@@ -22,6 +21,8 @@ import {
   Clock,
   Layers,
 } from 'lucide-react';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 interface AssessmentForm {
   contactName: string;
@@ -176,7 +177,7 @@ export default function EarlyAccessClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans selection:bg-emerald-500/20 selection:text-emerald-300">
+    <div className="min-h-screen pt-20 bg-[#070b12] text-slate-100 flex flex-col font-sans selection:bg-emerald-500/20 selection:text-emerald-300">
       {/* Top Notification Banner */}
       <div className="bg-emerald-950/60 border-b border-emerald-800/40 px-4 py-2 text-center text-xs text-emerald-300 font-medium">
         <span className="inline-flex items-center gap-2">
@@ -186,33 +187,7 @@ export default function EarlyAccessClient() {
       </div>
 
       {/* Navigation */}
-      <header className="border-b border-slate-800/80 bg-[#0a0f1d]/90 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <Logo variant="full" size="md" alt="Closecraft" />
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/pricing"
-              className="text-xs font-semibold text-slate-300 hover:text-white transition-colors hidden sm:inline"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/login"
-              className="text-xs font-semibold text-slate-300 hover:text-white transition-colors"
-            >
-              Sign In
-            </Link>
-            <a
-              href="#assessment-section"
-              className="text-xs font-bold px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm"
-            >
-              Apply for Early Access
-            </a>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader />
 
       {/* Hero Section */}
       <section className="relative pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
@@ -776,27 +751,7 @@ export default function EarlyAccessClient() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            &copy; {new Date().getFullYear()} CloseCraft Technologies Limited. All rights reserved.
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/terms" className="hover:text-slate-300 transition-colors">
-              Terms of Service
-            </Link>
-            <Link href="/privacy" className="hover:text-slate-300 transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/pricing" className="hover:text-slate-300 transition-colors">
-              Pricing
-            </Link>
-            <Link href="/dss" className="hover:text-slate-300 transition-colors">
-              Digital Sales School
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }
