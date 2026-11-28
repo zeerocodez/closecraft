@@ -139,7 +139,11 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     const page = readRel('src/app/(marketing)/page.tsx');
     assert.match(page, /CloseCraft HQ \| AI Revenue Operations, Lead Recovery and Fulfilment Platform/);
 
-    const wrapper = readRel('src/app/(marketing)/LandingClientWrapper.tsx');
+    // Phase M-1: the header/footer were extracted into shared components,
+    // so the homepage's content now spans the wrapper + both components.
+    const wrapper = readRel('src/app/(marketing)/LandingClientWrapper.tsx')
+      + readRel('src/components/marketing/MarketingHeader.tsx')
+      + readRel('src/components/marketing/MarketingFooter.tsx');
     assert.match(wrapper, /Stop Losing Revenue to Unfollowed Leads\./);
     assert.match(wrapper, /RECOVER: Old Enquiries/);
     assert.match(wrapper, /CONVERT: Sales Momentum/);

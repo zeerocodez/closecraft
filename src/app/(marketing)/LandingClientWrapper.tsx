@@ -2,23 +2,19 @@
 
 import React, { useState, FormEvent } from 'react';
 import Link from 'next/link';
-import { 
-  ArrowRight, 
-  Menu, 
-  X, 
-  ShieldCheck, 
-  CheckCircle2, 
-  Zap, 
-  Play, 
-  HelpCircle, 
-  ChevronRight, 
-  ChevronDown,
-  Download,
+import {
+  ArrowRight,
+  X,
+  ShieldCheck,
+  CheckCircle2,
+  Zap,
+  Play,
+  HelpCircle,
+  ChevronRight,
   FileText,
   BookOpen
 } from 'lucide-react';
 
-import Logo from '@/components/ui/Logo';
 import HeroContrastVisual from '@/components/landing/HeroContrastVisual';
 import HowItWorksProcess from '@/components/landing/HowItWorksProcess';
 import RevenueLeakSection from '@/components/landing/RevenueLeakSection';
@@ -32,6 +28,8 @@ import ProofAndTrustSection from '@/components/landing/ProofAndTrustSection';
 import UserGuideDownloadSection from '@/components/landing/UserGuideDownloadSection';
 import HomepageFaqSection from '@/components/landing/HomepageFaqSection';
 import BrevoNewsletterSection from '@/components/marketing/BrevoNewsletterSection';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import ExplainerVideoSection from '@/components/marketing/ExplainerVideoSection';
 
 interface LandingClientWrapperProps {
@@ -40,7 +38,6 @@ interface LandingClientWrapperProps {
 }
 
 export default function LandingClientWrapper({ eco, flags }: LandingClientWrapperProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [modalFormType, setModalFormType] = useState<'AUDIT' | 'MANAGED_SALES' | 'SERVICE_ENQUIRY'>('AUDIT');
   const [calculatorData, setCalculatorData] = useState<{ leadVolume: string; monthlyLeak: string; responseTime: string } | null>(null);
@@ -70,7 +67,6 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
     if (calcData) {
       setCalculatorData(calcData);
     }
-    setMobileMenuOpen(false);
     setAuditSuccess(null);
     setAuditError(null);
     setShowAuditModal(true);
@@ -82,7 +78,6 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
       ...prev,
       serviceInterest: interest,
     }));
-    setMobileMenuOpen(false);
     setAuditSuccess(null);
     setAuditError(null);
     setShowAuditModal(true);
@@ -172,183 +167,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
 
   return (
     <div className="bg-[#000000] text-white min-h-screen selection:bg-[#248277] selection:text-white font-sans antialiased">
-      {/* SECTION 1: NAVIGATION */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1f1f1f]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="inline-flex items-center group transition-opacity hover:opacity-90" aria-label="CloseCraft HQ Home">
-              <Logo variant="full" size="md" priority alt="CloseCraft HQ" />
-            </Link>
-
-            <nav className="hidden lg:flex items-center gap-1">
-              <Link href="/" className="px-3 py-1.5 text-sm font-medium text-white hover:text-[#45bfae] transition-colors">
-                Home
-              </Link>
-              <Link href="/demo" className="px-3 py-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Live Demo</span>
-              </Link>
-              <a href="#how-it-works" className="px-3 py-1.5 text-sm font-medium text-[#a1a1aa] hover:text-white transition-colors">
-                How It Works
-              </a>
-              <a href="#solutions" className="px-3 py-1.5 text-sm font-medium text-[#a1a1aa] hover:text-white transition-colors">
-                Solutions
-              </a>
-
-              {/* Services Dropdown */}
-              <div className="relative group">
-                <a
-                  href="#services"
-                  className="px-3 py-1.5 text-sm font-medium text-[#a1a1aa] hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Services</span>
-                  <ChevronDown size={14} className="group-hover:rotate-180 transition-transform text-[#71717a]" />
-                </a>
-                <div className="absolute top-full left-0 mt-2 w-64 p-2 rounded-2xl bg-[#101010] border border-[#1f1f1f] shadow-2xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-150 z-50">
-                  <a
-                    href="#services-catalogue"
-                    className="block p-2.5 rounded-xl hover:bg-[#1a1a1a] transition-colors group/item"
-                  >
-                    <p className="text-xs font-bold text-white group-hover/item:text-[#45bfae]">Growth Services</p>
-                    <p className="text-[11px] text-[#a1a1aa]">Ads, AI Video, Flyers, Landing Pages & VSLs</p>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => openServiceEnquiry('Team training')}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-[#1a1a1a] transition-colors group/item cursor-pointer"
-                  >
-                    <p className="text-xs font-bold text-white group-hover/item:text-[#45bfae]">Team Training</p>
-                    <p className="text-[11px] text-[#a1a1aa]">Train your team to follow up consistently</p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openServiceEnquiry('Managed sales')}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-[#1a1a1a] transition-colors group/item cursor-pointer"
-                  >
-                    <p className="text-xs font-bold text-white group-hover/item:text-[#45bfae]">Managed Sales</p>
-                    <p className="text-[11px] text-[#a1a1aa]">Dedicated closing and follow-up support</p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openServiceEnquiry('External closer')}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-[#1a1a1a] transition-colors group/item cursor-pointer"
-                  >
-                    <p className="text-xs font-bold text-white group-hover/item:text-[#45bfae]">External Sales Professionals</p>
-                    <p className="text-[11px] text-[#a1a1aa]">External setters and closers for your leads</p>
-                  </button>
-                </div>
-              </div>
-
-              <Link href="/dss" className="px-3 py-1.5 text-sm font-semibold text-[#45bfae] hover:underline transition-colors flex items-center gap-1">
-                <span>DSS Academy</span>
-              </Link>
-              <a
-                href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-                download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-                className="px-3 py-1.5 text-sm font-medium text-[#a1a1aa] hover:text-[#45bfae] transition-colors flex items-center gap-1.5"
-                title="Download Free 22-Page User Guide (PDF)"
-              >
-                <Download size={14} className="text-[#45bfae]" />
-                <span>User Guide</span>
-              </a>
-              <Link href="/about" className="px-3 py-1.5 text-sm font-medium text-[#a1a1aa] hover:text-white transition-colors">
-                About
-              </Link>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <Link 
-              href="/demo" 
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-lime/15 hover:bg-accent-lime/25 text-accent-lime border border-accent-lime/30 text-xs sm:text-sm font-bold transition-all shadow-sm hover:border-accent-lime"
-              title="Interactive AI Startup Challenge Demonstration Workspace"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-lime animate-pulse" />
-              <span>Live Demo</span>
-            </Link>
-
-            <Link 
-              href="/login" 
-              className="hidden sm:inline-flex items-center px-3.5 py-2 text-sm font-medium text-[#a1a1aa] hover:text-white transition-colors"
-            >
-              Sign In
-            </Link>
-
-            <Link
-              href="/signup"
-              className="hidden sm:inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs sm:text-sm font-extrabold shadow-lg shadow-accent-lime/20 transition-all active:scale-95"
-            >
-              START FREE TRIAL
-            </Link>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-white hover:bg-white/10 rounded-lg transition-colors ml-1 cursor-pointer"
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#080808] border-b border-[#1f1f1f] px-6 py-5 flex flex-col gap-3 shadow-2xl animate-in slide-in-from-top-2 duration-150">
-            <Link onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="/">
-              Home
-            </Link>
-            <Link onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-sm flex items-center justify-between border border-emerald-500/30" href="/demo">
-              <span className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Live Demo & Evaluation</span>
-              </span>
-              <ChevronRight size={14} />
-            </Link>
-            <a onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="#how-it-works">
-              How It Works
-            </a>
-            <a onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="#solutions">
-              Solutions
-            </a>
-            <a onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="#services-catalogue">
-              Professional Services
-            </a>
-            <Link onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg bg-[#248277]/15 text-[#45bfae] font-bold text-sm flex items-center justify-between border border-[#248277]/30" href="/dss">
-              <span>Digital Sales School</span>
-              <ChevronRight size={14} />
-            </Link>
-            <a 
-              onClick={() => setMobileMenuOpen(false)} 
-              className="px-3 py-2 text-[#45bfae] hover:bg-[#101010] rounded-lg text-sm font-medium flex items-center gap-2" 
-              href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-              download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-            >
-              <Download size={14} />
-              <span>Download User Guide (PDF)</span>
-            </a>
-            <Link onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="/about">
-              About Us
-            </Link>
-
-            <div className="pt-3 border-t border-[#1f1f1f] flex flex-col gap-2.5">
-              <Link onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-[#a1a1aa] hover:text-white rounded-lg text-sm font-medium" href="/login">
-                Sign In
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  openAudit('AUDIT');
-                }}
-                className="w-full py-3 px-4 bg-[#248277] text-white text-center rounded-xl font-bold text-xs uppercase tracking-wider"
-              >
-                LET'S FIX YOUR FOLLOW-UP
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
+      {/* SECTION 1: NAVIGATION (shared) */}
+      <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('AUDIT')} />
 
       <main className="pt-20">
         {/* SECTION 2: HERO */}
@@ -522,90 +342,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           description="Get a practical sales lesson each week, with follow-up examples you can use in your business."
         />
 
-        {/* SECTION 14: FOOTER */}
-        <footer className="bg-[#000000] border-t border-[#1f1f1f] py-16 text-xs text-[#71717a]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
-              {/* Brand Col */}
-              <div className="col-span-2 space-y-4">
-                <Link href="/" className="inline-block" aria-label="CloseCraft HQ">
-                  <Logo variant="full" size="md" alt="CloseCraft HQ" />
-                </Link>
-                <p className="text-xs text-[#a1a1aa] max-w-sm leading-relaxed">
-                  CloseCraft HQ is the AI revenue operations, lead recovery, and fulfilment platform connecting customer acquisition with accountable sales conversion.
-                </p>
-                <p className="text-[11px] text-[#71717a]">
-                  CloseCraft HQ is a revenue operations platform for businesses. It is not affiliated with CloseCraft App.
-                </p>
-                <p className="text-[11px] text-[#71717a]">
-                  Zeerocodes Automation Limited. RC 8181339.
-                </p>
-                <div className="pt-1">
-                  <a 
-                    href="https://wa.me/2349026365853" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#45bfae] hover:underline"
-                  >
-                    <span>Official WhatsApp Support: +234 902 636 5853</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Col 1: Platform & Products */}
-              <div className="space-y-3">
-                <h4 className="font-bold text-white text-xs uppercase tracking-wider">Products</h4>
-                <ul className="space-y-2">
-                  <li><Link href="/demo" className="text-emerald-400 font-bold hover:underline flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />Live Demonstration</Link></li>
-                  <li><Link href="/platform" className="hover:text-white transition-colors">CloseCraft Workspace</Link></li>
-                  <li><Link href="/revenue-engine" className="hover:text-white transition-colors">Revenue Engine</Link></li>
-                  <li><Link href="/dss" className="text-[#45bfae] font-semibold hover:underline">Digital Sales School</Link></li>
-                  <li><Link href="/pricing" className="hover:text-white transition-colors">Software Pricing</Link></li>
-                  <li><a href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf" download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf" className="text-[#45bfae] font-semibold hover:underline flex items-center gap-1.5"><Download size={13} />Free User Guide (22p PDF)</a></li>
-                  <li><a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a></li>
-                </ul>
-              </div>
-
-              {/* Col 2: Professional Services */}
-              <div className="space-y-3">
-                <h4 className="font-bold text-white text-xs uppercase tracking-wider">Services</h4>
-                <ul className="space-y-2">
-                  <li><a href="#services-catalogue" className="hover:text-white transition-colors">Growth Services Catalogue</a></li>
-                  <li><Link href="/services/lead-generation" className="hover:text-white transition-colors">Meta Ads Management</Link></li>
-                  <li><Link href="/services/appointment-setting" className="hover:text-white transition-colors">Appointment Setting</Link></li>
-                  <li><Link href="/services/sales-closing" className="hover:text-white transition-colors">Sales Closing</Link></li>
-                  <li><Link href="/services/sales-training" className="hover:text-white transition-colors">Team Training</Link></li>
-                </ul>
-              </div>
-
-              {/* Col 3: Company & Legal */}
-              <div className="space-y-3">
-                <h4 className="font-bold text-white text-xs uppercase tracking-wider">Company &amp; Legal</h4>
-                <ul className="space-y-2">
-                  <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
-                  <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
-                  <li><Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Insights</Link></li>
-                  <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
-                  <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                  <li><Link href="/refund-policy" className="hover:text-white transition-colors">Refund Policy</Link></li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="pt-8 border-t border-[#1f1f1f] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#71717a]">
-              <p>&copy; {new Date().getFullYear()} CloseCraft HQ (Zeerocodes Automation Limited). All rights reserved.</p>
-              <div className="flex items-center gap-4">
-                <Link href="/cookies" className="hover:text-white transition-colors">Cookie Settings</Link>
-                <span>&bull;</span>
-                <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
-                <span>&bull;</span>
-                <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
-                <span>&bull;</span>
-                <Link href="/login" className="hover:text-white transition-colors">Sign In</Link>
-              </div>
-            </div>
-          </div>
-        </footer>
+        {/* SECTION 14: FOOTER (shared) */}
+        <MarketingFooter />
       </main>
 
       {/* INTERACTIVE MODAL: Revenue Audit & Service Assessment */}
@@ -666,7 +404,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                       leak: calculatorData?.monthlyLeak || '2500000',
                       speed: calculatorData?.responseTime || '2-4 hours',
                     }).toString()}`}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5"
                     onClick={() => setShowAuditModal(false)}
                   >
                     <span>View Instant Scorecard</span>
@@ -831,7 +569,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="submit"
                     disabled={auditBusy}
-                    className="px-6 py-2.5 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {auditBusy ? 'Submitting...' : 'Submit Service Enquiry'}
                   </button>
@@ -935,7 +673,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="submit"
                     disabled={auditBusy}
-                    className="px-6 py-2.5 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-[#248277]/25"
+                    className="px-6 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-accent-lime/25"
                   >
                     {auditBusy ? 'Submitting...' : 'Request My Revenue Audit'}
                   </button>

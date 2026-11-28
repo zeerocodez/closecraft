@@ -15,7 +15,11 @@ test('CloseCraft HQ Phase 9: Cross-Device & Mobile Responsiveness Acceptance Tes
   const briefModalPath = path.join(__dirname, '../src/components/growth/ProjectBriefModal.tsx');
   const rootLayoutPath = path.join(__dirname, '../src/app/layout.tsx');
 
-  const landingContent = fs.readFileSync(landingWrapperPath, 'utf8');
+  // Phase M-1: the header/footer were extracted into shared components,
+  // so the landing page's content now spans the wrapper + both components.
+  const landingContent = fs.readFileSync(landingWrapperPath, 'utf8')
+    + fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingHeader.tsx'), 'utf8')
+    + fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingFooter.tsx'), 'utf8');
   const howItWorksContent = fs.readFileSync(howItWorksPath, 'utf8');
   const heroVisualContent = fs.readFileSync(heroVisualPath, 'utf8');
   const revenueLeakContent = fs.readFileSync(revenueLeakPath, 'utf8');

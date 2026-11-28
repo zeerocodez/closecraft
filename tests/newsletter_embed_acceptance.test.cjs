@@ -10,7 +10,11 @@ test('Closecraft & DSS Newsletter Embed Acceptance Tests', async (t) => {
   const emailLibPath = path.join(__dirname, '../src/lib/email.ts');
   const emailServicePath = path.join(__dirname, '../src/lib/email/service.ts');
 
-  const landingContent = fs.readFileSync(landingWrapperPath, 'utf8');
+  // Phase M-1: the header/footer were extracted into shared components,
+  // so the landing page's content now spans the wrapper + both components.
+  const landingContent = fs.readFileSync(landingWrapperPath, 'utf8')
+    + fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingHeader.tsx'), 'utf8')
+    + fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingFooter.tsx'), 'utf8');
   const dssContent = fs.readFileSync(dssLandingPath, 'utf8');
   const newsletterComponentContent = fs.readFileSync(newsletterComponentPath, 'utf8');
   const emailLibContent = fs.readFileSync(emailLibPath, 'utf8');
