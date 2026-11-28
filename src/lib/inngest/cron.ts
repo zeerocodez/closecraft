@@ -73,3 +73,17 @@ export const metaTokenLifecycle = inngest.createFunction(
     return { success: true, ...summary };
   }
 );
+
+// Cron Job: Fulfilment SLA monitor (W-1) — flags concierge project
+// requests that have sat unassigned past the 30-minute assignment SLA.
+// The monitor itself already existed in growth/matching; until now its
+// only caller was a manual operator route, so breaches were found by
+// luck. Runs every 15 minutes so a breach is marked within one cycle.
+export const fulfilmentSlaMonitor = inngest.createFunction(
+  { id: 'fulfilment-sla-monitor', triggers: [{ cron: '*/15 * * * *' }] },
+  async ({ step }) => {
+    const { monitorProjectRequestSlas } = await import('@/lib/growth/matching');
+    const report = await step.run('monitor-project-request-slas', async () => monitorProjectRequestSlas());
+    return { success: true, ...report };
+  }
+);
