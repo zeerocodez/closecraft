@@ -19,6 +19,8 @@ import {
   Phone
 } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import FindRightSupportModal from '@/components/marketing/FindRightSupportModal';
 
 export default function LeadGenClient() {
@@ -94,42 +96,9 @@ export default function LeadGenClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B1117] text-white">
+    <div className="min-h-screen bg-[#0B1117] text-white pt-20">
       {/* 1. Header Navigation */}
-      <header className="sticky top-0 z-40 bg-[#0B1117]/90 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center group py-1" aria-label="Closecraft Home">
-            <Logo variant="full" size="md" alt="Closecraft" />
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-6 text-sm text-[#A7B7C7]">
-            <Link href="/" className="hover:text-white transition-colors">
-              Home
-            </Link>
-            <Link href="/platform" className="hover:text-white transition-colors">
-              Platform
-            </Link>
-            <Link href="/dss" className="hover:text-white transition-colors">
-              Sales School
-            </Link>
-            <a href="#process" className="hover:text-white transition-colors">
-              Process
-            </a>
-            <a href="#faq" className="hover:text-white transition-colors">
-              FAQ
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowAssessment(true)}
-              className="px-4 py-2 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95"
-            >
-              Discuss my campaign
-            </button>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader onServiceEnquiry={() => setShowAssessment(true)} onOpenAudit={() => setShowAssessment(true)} />
 
       <main className="max-w-6xl mx-auto px-4 py-12 md:py-20 space-y-20">
         {/* 2. Hero Section */}
@@ -733,6 +702,8 @@ export default function LeadGenClient() {
           </div>
         </section>
       </main>
+
+      <MarketingFooter />
 
       {/* Interactive Assessment Modal */}
       <FindRightSupportModal
