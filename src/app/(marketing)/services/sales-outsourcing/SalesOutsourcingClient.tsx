@@ -21,6 +21,8 @@ import {
   Building2
 } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import FindRightSupportModal from '@/components/marketing/FindRightSupportModal';
 
 export default function SalesOutsourcingClient() {
@@ -97,42 +99,9 @@ export default function SalesOutsourcingClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070A0E] text-white selection:bg-[#248277] selection:text-white">
+    <div className="min-h-screen bg-[#070A0E] text-white selection:bg-[#248277] selection:text-white pt-20">
       {/* Navigation Header */}
-      <header className="border-b border-white/10 bg-[#070A0E]/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center" aria-label="Closecraft Home">
-            <Logo variant="full" size="md" alt="Closecraft" />
-          </Link>
-          <div className="flex items-center gap-3 sm:gap-4">
-            <Link 
-              href="/pricing"
-              className="text-xs sm:text-sm text-[#A7B7C7] hover:text-white transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link 
-              href="/services/lead-generation"
-              className="hidden sm:inline-block text-xs sm:text-sm text-[#A7B7C7] hover:text-white transition-colors"
-            >
-              Lead Gen
-            </Link>
-            <Link 
-              href="/services/sales-closing"
-              className="hidden sm:inline-block text-xs sm:text-sm text-[#A7B7C7] hover:text-white transition-colors"
-            >
-              Sales Closing
-            </Link>
-            <Link
-              href="/early-access"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#248277] hover:bg-[#1f6f65] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
-            >
-              <span>Get Started</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader onServiceEnquiry={() => setShowAssessment(true)} onOpenAudit={() => setShowAssessment(true)} />
 
       {/* Hero Section */}
       <section className="relative pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
@@ -371,6 +340,8 @@ export default function SalesOutsourcingClient() {
           </div>
         </div>
       </section>
+
+      <MarketingFooter />
 
       {/* Diagnostic Modal */}
       <FindRightSupportModal
