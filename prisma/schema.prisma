@@ -1320,6 +1320,8 @@ model ProfessionalProfile {
   payables                 ProfessionalPayable[]
   qualityReviews           CallQualityReview[]
   assignedProjects         ProjectRequest[]       @relation("PartnerProjectRequests")
+  assignedMilestones       ProjectMilestone[]     @relation("MilestoneAssignee")
+  workerPayables           WorkerPayable[]
 }
 
 model ClientOfferReadiness {
@@ -1655,6 +1657,56 @@ model ProfessionalPayable {
   @@index([engagementId])
   @@index([professionalId])
   @@index([status])
+}
+
+// -----------------------------------------------------------------------------
+// FULFILMENT WORKER PAY (W-2) — rate card per service + payable ledger for
+// delivery tasks and concierge milestones. Pilot professionals keep the
+// ProfessionalPayable ledger above; this one covers the two tracks that
+// had no worker pay at all. Rates are set by the operator — never in code.
+// -----------------------------------------------------------------------------
+model WorkerRateCard {
+  id        String   @id @default(cuid())
+  scope     String   // TASK_CATEGORY, GROWTH_SERVICE
+  key       String   // task category (LEAD_GENERATION, ...) or GrowthServiceType (AI_FLYER_DESIGN, ...)
+  rate      Float    // NGN paid to the worker per approved unit of work
+  currency  String   @default("NGN")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([scope, key])
+}
+
+model WorkerPayable {
+  id                    String              @id @default(cuid())
+  workerType            String              // STAFF, PROFESSIONAL
+  staffProfileId        String?
+  professionalProfileId String?
+  sourceType            String              // DELIVERY_TASK, PROJECT_MILESTONE
+  sourceId              String
+  sourceTitle           String
+  organizationId        String              // the client organisation the work was delivered for
+  amount                Float
+  currency              String              @default("NGN")
+  status                String              @default("EARNED") // EARNED, OPERATOR_APPROVED, PAID_OUT, DISPUTED
+  approvedByUserId      String?
+  approvedAt            DateTime?
+  payoutReference       String?
+  payoutDate            DateTime?
+  calculationBasis      String?             // JSON: rate source + snapshot
+  notes                 String?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  staffProfile          StaffProfile?       @relation(fields: [staffProfileId], references: [id], onDelete: SetNull)
+  professional          ProfessionalProfile? @relation(fields: [professionalProfileId], references: [id], onDelete: SetNull)
+
+  // One payable per deliverable, ever — approval retries can never double-pay.
+  @@unique([sourceType, sourceId])
+  @@index([status])
+  @@index([staffProfileId])
+  @@index([professionalProfileId])
 }
 
 // -----------------------------------------------------------------------------
@@ -2617,6 +2669,7 @@ model StaffProfile {
 
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   assignedTasks   ServiceDeliveryTask[]
+  workerPayables  WorkerPayable[]
 
   @@index([role])
   @@index([status])
@@ -2636,6 +2689,7 @@ model ServiceDeliveryTask {
   dueDate             DateTime?
   deliverableUrl      String?
   completionNotes     String?
+  workerRate          Float?          // W-2: NGN the assigned staff member earns on approval (snapshotted from WorkerRateCard at creation)
   submittedAt         DateTime?
   completedAt         DateTime?
   reviewedByUserId    String?
@@ -2945,6 +2999,13 @@ model ProjectMilestone {
 
   status           MilestoneStatus @default(PENDING)
 
+  // W-2: the partner delivering THIS milestone (defaults to the project's
+  // assigned partner at creation; an operator can split a bundle by
+  // assigning individual milestones to different partners)
+  assignedPartnerId String?
+  assignedPartner   ProfessionalProfile? @relation("MilestoneAssignee", fields: [assignedPartnerId], references: [id], onDelete: SetNull)
+  workerRate        Float?         // NGN the assignee earns on approval (snapshotted from WorkerRateCard at creation)
+
   // Partner deliverable submission
   proofUrl         String?         // Link to asset, shared folder, or Loom review
   submittedAt      DateTime?
@@ -2962,6 +3023,7 @@ model ProjectMilestone {
   @@index([projectRequestId, status])
   @@index([serviceType])
   @@index([sequenceOrder])
+  @@index([assignedPartnerId])
 }
 
 // -----------------------------------------------------------------------------

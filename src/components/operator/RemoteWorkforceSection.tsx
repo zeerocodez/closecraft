@@ -12,6 +12,7 @@ import {
   deleteDeliveryTaskAction,
 } from '@/app/(saas)/operator/workforceActions';
 import { getStaffRoleLabel, StaffRole } from '@/lib/permissions/matrix';
+import WorkerPaySection from '@/components/operator/WorkerPaySection';
 
 interface StaffItem {
   id: string;
@@ -91,6 +92,8 @@ interface RemoteWorkforceSectionProps {
   deliveryTasks: DeliveryTaskItem[];
   clientServices: ClientServiceSummary[];
   organizations: Array<{ id: string; name: string }>;
+  workerRateCards?: any[];
+  workerPayables?: any[];
   performanceMetrics?: {
     totalWonDeals: number;
     totalClosedRevenue: number;
@@ -105,6 +108,8 @@ export default function RemoteWorkforceSection({
   deliveryTasks = [],
   clientServices = [],
   organizations = [],
+  workerRateCards = [],
+  workerPayables = [],
   performanceMetrics = {
     totalWonDeals: 0,
     totalClosedRevenue: 0,
@@ -113,7 +118,7 @@ export default function RemoteWorkforceSection({
     qualifiedLeads: 0,
   },
 }: RemoteWorkforceSectionProps) {
-  const [subTab, setSubTab] = useState<'tasks' | 'staff' | 'clients' | 'performance'>('tasks');
+  const [subTab, setSubTab] = useState<'tasks' | 'staff' | 'clients' | 'performance' | 'pay'>('tasks');
   const [isPending, startTransition] = useTransition();
 
   // Task Filter State
@@ -403,6 +408,19 @@ export default function RemoteWorkforceSection({
             <Icon name="TrendingUp" size={14} />
             <span>Workforce Performance</span>
           </button>
+
+          <button
+            onClick={() => setSubTab('pay')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+              subTab === 'pay' ? 'bg-[#248277] text-white shadow-sm' : 'text-slate-400 hover:bg-[#13171a]'
+            }`}
+          >
+            <Icon name="Wallet" size={14} />
+            <span>Worker Pay</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/10">
+              {workerPayables.filter((p: any) => p.status === 'EARNED').length}
+            </span>
+          </button>
         </div>
 
         {/* Action Buttons */}
@@ -428,6 +446,13 @@ export default function RemoteWorkforceSection({
           )}
         </div>
       </div>
+
+      {/* ========================================================================= */}
+      {/* SUBTAB: WORKER PAY (W-2 rate card + payables) */}
+      {/* ========================================================================= */}
+      {subTab === 'pay' && (
+        <WorkerPaySection rateCards={workerRateCards} payables={workerPayables} />
+      )}
 
       {/* ========================================================================= */}
       {/* SUBTAB 1: TASK ALLOCATION & DELIVERY QUEUE */}

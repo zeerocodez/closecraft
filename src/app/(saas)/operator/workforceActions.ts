@@ -4,7 +4,8 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { assertStaffPermission, StaffRole } from '@/lib/permissions/matrix';
-import { notifyStaffTaskAssigned, notifyClientTaskSubmitted } from '@/lib/notifications/jobEvents';
+import { notifyStaffTaskAssigned, notifyClientTaskSubmitted, notifyPartnerMilestoneAssigned } from '@/lib/notifications/jobEvents';
+import { getWorkerRate, generateWorkerPayableForTask } from '@/lib/services/workerPay';
 
 /**
  * Creates or updates an internal remote staff account with assigned role, department, capacity, and skills.
@@ -203,6 +204,9 @@ export async function createServiceDeliveryTaskAction(data: {
   if (!data.title || data.title.trim().length === 0) throw new Error('Task title is required.');
   if (!data.category) throw new Error('Task category is required.');
 
+  // W-2: snapshot the worker rate from the rate card at creation.
+  const workerRate = await getWorkerRate('TASK_CATEGORY', data.category);
+
   const task = await db.serviceDeliveryTask.create({
     data: {
       organizationId: data.organizationId,
@@ -214,7 +218,8 @@ export async function createServiceDeliveryTaskAction(data: {
       priority: data.priority || 'MEDIUM',
       status: 'TODO',
       dueDate: data.dueDate ? new Date(data.dueDate) : null,
-    }
+      workerRate,
+    } as any
   });
 
   // Touch the client service's last activity
@@ -409,6 +414,12 @@ export async function reviewDeliveryTaskAction(data: {
     }
   });
 
+  // W-2: approval earns the assignee their pay — generate the payable
+  // from the task's snapshotted rate. Never fails the review.
+  if (isApproval) {
+    await generateWorkerPayableForTask(task.id);
+  }
+
   revalidatePath('/operator');
   revalidatePath('/services');
   revalidatePath('/rep');
@@ -484,4 +495,130 @@ export async function deleteDeliveryTaskAction(taskId: string) {
   revalidatePath('/rep');
 
   return { success: true };
+}
+
+// ---------------------------------------------------------------------------
+// W-2: worker pay — rate card, milestone assignment, payable lifecycle
+// ---------------------------------------------------------------------------
+
+/**
+ * Creates or updates the worker rate for one service (rate card).
+ * Rates snapshot onto tasks/milestones at creation; editing the card
+ * never changes pay for work already created.
+ */
+export async function upsertWorkerRateCardAction(data: {
+  scope: 'TASK_CATEGORY' | 'GROWTH_SERVICE';
+  key: string;
+  rate: number;
+}) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error('Unauthorized');
+
+  await assertStaffPermission(session.user.id, 'workforce:manage_staff');
+
+  if (!data.key || !(data.rate >= 0)) throw new Error('A service key and a non-negative rate are required.');
+
+  const card = await (db as any).workerRateCard.upsert({
+    where: { scope_key: { scope: data.scope, key: data.key } },
+    create: { scope: data.scope, key: data.key, rate: data.rate },
+    update: { rate: data.rate, isActive: true },
+  });
+
+  revalidatePath('/operator');
+  return { success: true, card };
+}
+
+/**
+ * Assigns (or clears) the partner delivering one milestone, so a
+ * multi-service project can be split across specialists. Clearing
+ * falls back to the project's assigned partner at payable time.
+ */
+export async function assignMilestonePartnerAction(data: {
+  milestoneId: string;
+  partnerId: string | null;
+}) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error('Unauthorized');
+
+  await assertStaffPermission(session.user.id, 'tasks:assign');
+
+  const milestone = await db.projectMilestone.update({
+    where: { id: data.milestoneId },
+    data: { assignedPartnerId: data.partnerId } as any,
+    include: {
+      projectRequest: { select: { reference: true, organizationId: true } },
+      assignedPartner: { select: { fullName: true, email: true } },
+    },
+  });
+
+  await db.auditLog.create({
+    data: {
+      organizationId: milestone.projectRequest.organizationId,
+      actorId: session.user.id,
+      actorType: 'USER',
+      actorRole: 'OPERATOR',
+      action: 'MILESTONE_PARTNER_ASSIGNED',
+      resourceType: 'PROJECT_MILESTONE',
+      resourceId: milestone.id,
+      reason: data.partnerId
+        ? `Milestone '${milestone.title}' assigned to partner ${data.partnerId}`
+        : `Milestone '${milestone.title}' assignee cleared (project partner default)`,
+    },
+  });
+
+  if (data.partnerId && milestone.assignedPartner) {
+    await notifyPartnerMilestoneAssigned({
+      partnerEmail: milestone.assignedPartner.email,
+      partnerName: milestone.assignedPartner.fullName,
+      projectReference: milestone.projectRequest.reference,
+      milestoneTitle: milestone.title,
+    });
+  }
+
+  revalidatePath('/operator');
+  return { success: true, milestone };
+}
+
+/** Approves an earned worker payable for payout (checker step). */
+export async function approveWorkerPayableAction(payableId: string) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error('Unauthorized');
+
+  await assertStaffPermission(session.user.id, 'workforce:manage_staff');
+
+  const payable = await (db as any).workerPayable.findUnique({ where: { id: payableId } });
+  if (!payable) throw new Error('Payable not found.');
+  if (payable.status !== 'EARNED') throw new Error(`Payable is ${payable.status}, not EARNED.`);
+
+  const updated = await (db as any).workerPayable.update({
+    where: { id: payableId },
+    data: { status: 'OPERATOR_APPROVED', approvedByUserId: session.user.id, approvedAt: new Date() },
+  });
+
+  revalidatePath('/operator');
+  return { success: true, payable: updated };
+}
+
+/** Records that an approved payable was actually paid out. */
+export async function recordWorkerPayoutAction(data: { payableId: string; payoutReference: string }) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error('Unauthorized');
+
+  await assertStaffPermission(session.user.id, 'workforce:manage_staff');
+
+  if (!data.payoutReference || data.payoutReference.trim().length === 0) {
+    throw new Error('A payout reference is required.');
+  }
+
+  const payable = await (db as any).workerPayable.findUnique({ where: { id: data.payableId } });
+  if (!payable) throw new Error('Payable not found.');
+  if (payable.status !== 'OPERATOR_APPROVED') throw new Error(`Payable is ${payable.status}, not OPERATOR_APPROVED.`);
+
+  const updated = await (db as any).workerPayable.update({
+    where: { id: data.payableId },
+    data: { status: 'PAID_OUT', payoutReference: data.payoutReference.trim(), payoutDate: new Date() },
+  });
+
+  revalidatePath('/operator');
+  return { success: true, payable: updated };
 }

@@ -67,6 +67,19 @@ export async function notifyPartnerAssigned(params: {
   await sendQuietly(params.partnerEmail, `New project assigned: ${params.projectReference}`, text, 'partner-assigned');
 }
 
+export async function notifyPartnerMilestoneAssigned(params: {
+  partnerEmail: string | null | undefined;
+  partnerName: string;
+  projectReference: string;
+  milestoneTitle: string;
+}): Promise<void> {
+  const text =
+    `Hello ${params.partnerName},\n\n` +
+    `A milestone on project ${params.projectReference} has been assigned to you: "${params.milestoneTitle}".\n\n` +
+    `Open your partner hub to view it: ${APP_URL}/rep/growth`;
+  await sendQuietly(params.partnerEmail, `Milestone assigned: ${params.milestoneTitle}`, text, 'partner-milestone-assigned');
+}
+
 export async function notifyStaffTaskAssigned(params: {
   assignedStaffId: string;
   taskTitle: string;

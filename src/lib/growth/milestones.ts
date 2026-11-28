@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { MilestoneStatus, GrowthServiceType } from '@prisma/client';
 import { notifyClientMilestoneSubmitted } from '@/lib/notifications/jobEvents';
+import { generateWorkerPayableForMilestone } from '@/lib/services/workerPay';
 
 export interface SubmitDeliverableInput {
   milestoneId: string;
@@ -173,6 +174,12 @@ export async function reviewMilestoneDeliverable(input: ReviewMilestoneInput) {
 
       return ms;
     });
+
+    // W-2: approval is the moment the work is earned — generate the
+    // assignee's payable from the milestone's snapshotted rate.
+    // Defensive by design: no rate or no assignee simply means no
+    // payable, and a failure here never undoes the approval.
+    await generateWorkerPayableForMilestone(milestoneId);
 
     return {
       success: true,

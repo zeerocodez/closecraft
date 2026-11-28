@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { hasStaffPermission, assertStaffPermission } from '@/lib/permissions/matrix';
 import { notifyStaffTaskAssigned } from '@/lib/notifications/jobEvents';
+import { getWorkerRate } from '@/lib/services/workerPay';
 
 export async function GET(req: NextRequest) {
   try {
@@ -80,6 +81,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing required task fields (organizationId, title, category)' }, { status: 400 });
     }
 
+    // W-2: snapshot the worker rate from the rate card at creation.
+    const workerRate = await getWorkerRate('TASK_CATEGORY', category);
+
     const task = await db.serviceDeliveryTask.create({
       data: {
         organizationId,
@@ -91,7 +95,8 @@ export async function POST(req: NextRequest) {
         priority: priority || 'MEDIUM',
         status: 'TODO',
         dueDate: dueDate ? new Date(dueDate) : null,
-      }
+        workerRate,
+      } as any
     });
 
     // W-1: an assignee hears about their task from the system.

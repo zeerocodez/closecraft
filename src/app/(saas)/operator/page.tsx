@@ -92,6 +92,22 @@ export default async function OperatorPage() {
     }
   });
 
+  // W-2: worker rate card + task/milestone payables. Defensive: before
+  // the W-2 migration is applied these tables do not exist, and the
+  // console must still load — an empty pay tab beats a broken page.
+  const workerRateCards = await (db as any).workerRateCard
+    .findMany({ orderBy: [{ scope: 'asc' }, { key: 'asc' }] })
+    .catch(() => []);
+  const workerPayables = await (db as any).workerPayable
+    .findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        staffProfile: { include: { user: { select: { name: true, email: true } } } },
+        professional: { select: { fullName: true, email: true } },
+      },
+    })
+    .catch(() => []);
+
   // Fetch organizations for proposal drafting
   const organizations = await db.organization.findMany({
     select: { id: true, name: true },
@@ -184,6 +200,8 @@ export default async function OperatorPage() {
         deliveryTasks={deliveryTasks as any}
         clientServices={clientServices as any}
         growthProjects={growthProjects as any}
+        workerRateCards={workerRateCards as any}
+        workerPayables={workerPayables as any}
         certifiedGraduates={certifiedGraduates as any}
         performanceMetrics={{
           totalWonDeals,
