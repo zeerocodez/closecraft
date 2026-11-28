@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { assertStaffPermission, StaffRole } from '@/lib/permissions/matrix';
+import { notifyStaffTaskAssigned, notifyClientTaskSubmitted } from '@/lib/notifications/jobEvents';
 
 /**
  * Creates or updates an internal remote staff account with assigned role, department, capacity, and skills.
@@ -239,6 +240,17 @@ export async function createServiceDeliveryTaskAction(data: {
     }
   });
 
+  // W-1: an assignee hears about their task from the system.
+  // Best-effort — never fails the allocation.
+  if (data.assignedStaffId) {
+    await notifyStaffTaskAssigned({
+      assignedStaffId: data.assignedStaffId,
+      taskTitle: task.title,
+      category: task.category,
+      dueDate: task.dueDate,
+    });
+  }
+
   revalidatePath('/operator');
   revalidatePath('/services');
   revalidatePath('/rep');
@@ -312,6 +324,16 @@ export async function updateDeliveryTaskStatusAction(data: {
       metadata: JSON.stringify(data),
     }
   });
+
+  // W-1: a submission tells the client there is a deliverable to
+  // review. Best-effort — never fails the status update.
+  if (isInReview) {
+    await notifyClientTaskSubmitted({
+      organizationId: task.organizationId,
+      taskTitle: task.title,
+      serviceName: task.clientService?.name,
+    });
+  }
 
   revalidatePath('/operator');
   revalidatePath('/services');

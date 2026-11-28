@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { hasStaffPermission, assertStaffPermission } from '@/lib/permissions/matrix';
+import { notifyStaffTaskAssigned } from '@/lib/notifications/jobEvents';
 
 export async function GET(req: NextRequest) {
   try {
@@ -92,6 +93,17 @@ export async function POST(req: NextRequest) {
         dueDate: dueDate ? new Date(dueDate) : null,
       }
     });
+
+    // W-1: an assignee hears about their task from the system.
+    // Best-effort — never fails the creation.
+    if (assignedStaffId) {
+      await notifyStaffTaskAssigned({
+        assignedStaffId,
+        taskTitle: task.title,
+        category: task.category,
+        dueDate: task.dueDate,
+      });
+    }
 
     return NextResponse.json({ success: true, task }, { status: 201 });
   } catch (error: any) {

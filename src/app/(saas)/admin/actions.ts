@@ -269,6 +269,13 @@ export async function updateClientServiceStatusAction(serviceId: string, status:
     }
   });
 
+  // W-1: manual activation gets the same auto-created delivery tasks
+  // as a payment-webhook activation (idempotent).
+  if (status === 'ACTIVE') {
+    const { ensureDeliveryTasksForClientService } = await import('@/lib/services/deliveryTasks');
+    await ensureDeliveryTasksForClientService(serviceId).catch(() => {});
+  }
+
   revalidatePath('/admin');
   revalidatePath('/services');
   return { success: true, service: updated };

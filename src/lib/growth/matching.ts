@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { GrowthServiceKey, buildWhatsAppConsultationLink } from '@/lib/growth/services';
+import { notifyPartnerAssigned } from '@/lib/notifications/jobEvents';
 
 export interface PartnerMatchResult {
   partnerId: string;
@@ -332,6 +333,16 @@ export async function assignPartnerToProjectRequest(params: {
     });
 
     return pr;
+  });
+
+  // W-1: the partner hears about the assignment from the system, not
+  // by checking the hub. Best-effort — never fails the assignment.
+  await notifyPartnerAssigned({
+    partnerEmail: partner.email,
+    partnerName: partner.fullName,
+    projectReference: projectRequest.reference,
+    services: projectRequest.services as string[],
+    businessName: projectRequest.brief?.businessName,
   });
 
   return {
