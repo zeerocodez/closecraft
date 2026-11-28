@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { draftReply, type DraftPurpose } from '@/lib/ai/draftReply';
+import { getAiSettings } from '@/lib/ai/settings';
 
 /**
  * AI Copilot drafting (Phase AI-1).
@@ -19,6 +20,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const organizationId = session.organizationId;
+
+    // AI-3b: honour the workspace's drafting toggle.
+    const aiSettings = await getAiSettings(organizationId);
+    if (!aiSettings.draftReplies) {
+      return NextResponse.json(
+        { error: 'AI drafting is turned off for this workspace. An owner or admin can turn it back on in Settings → AI Qualification & Intent Rules.' },
+        { status: 403 }
+      );
+    }
 
     const body = await request.json().catch(() => null);
     const leadId = body?.leadId;

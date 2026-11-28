@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { generateLeadBrief } from '@/lib/ai/leadBrief';
+import { getAiSettings } from '@/lib/ai/settings';
 
 /**
  * AI lead briefs (Phase AI-2).
@@ -19,6 +20,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const organizationId = session.organizationId;
+
+    // AI-3b: honour the workspace's lead-briefs toggle.
+    const aiSettings = await getAiSettings(organizationId);
+    if (!aiSettings.leadBriefs) {
+      return NextResponse.json(
+        { error: 'AI conversation briefs are turned off for this workspace. An owner or admin can turn them back on in Settings → AI Qualification & Intent Rules.' },
+        { status: 403 }
+      );
+    }
 
     const body = await request.json().catch(() => null);
     const leadId = body?.leadId;

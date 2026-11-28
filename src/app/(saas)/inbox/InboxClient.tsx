@@ -293,8 +293,8 @@ export default function InboxClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ leadId: activeLead.id, purpose: 'REPLY' }),
       });
-      if (!res.ok) throw new Error('draft failed');
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'draft failed');
       if (data.draft) {
         setComposerText(data.draft);
         showToast(
@@ -303,8 +303,8 @@ export default function InboxClient({
             : 'Template draft inserted (AI unavailable) — edit it, then Log & Send'
         );
       }
-    } catch {
-      showToast('Could not draft a reply — please try again');
+    } catch (err) {
+      showToast(err instanceof Error && err.message !== 'draft failed' ? err.message : 'Could not draft a reply — please try again');
     } finally {
       setIsDrafting(false);
     }
@@ -325,11 +325,11 @@ export default function InboxClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ leadId: activeLead.id }),
       });
-      if (!res.ok) throw new Error('brief failed');
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'brief failed');
       setLeadBrief(data);
-    } catch {
-      showToast('Could not generate a brief — please try again');
+    } catch (err) {
+      showToast(err instanceof Error && err.message !== 'brief failed' ? err.message : 'Could not generate a brief — please try again');
     } finally {
       setIsBriefing(false);
     }

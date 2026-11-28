@@ -173,8 +173,8 @@ export default function TodayViewClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ leadId: quickSendLead.id, purpose: 'FOLLOW_UP' }),
       });
-      if (!res.ok) throw new Error('draft failed');
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'draft failed');
       if (data.draft) {
         setQuickSendText(data.draft);
         setQuickSendNote(
@@ -183,8 +183,8 @@ export default function TodayViewClient({
             : 'Template draft (AI unavailable right now) — edit freely before sending.'
         );
       }
-    } catch {
-      setQuickSendNote('Could not personalise — the standard draft above still works.');
+    } catch (err) {
+      setQuickSendNote(err instanceof Error && err.message !== 'draft failed' ? err.message : 'Could not personalise — the standard draft above still works.');
     } finally {
       setIsAiDrafting(false);
     }
