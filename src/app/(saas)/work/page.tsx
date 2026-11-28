@@ -2,6 +2,7 @@ import React from 'react';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { getWorkerHomeData } from '@/lib/services/workerHome';
+import { summarizeWorkerReviews } from '@/lib/services/deliverableReviews';
 import WorkerHomeClient from '@/components/worker/WorkerHomeClient';
 
 export const metadata = {
@@ -75,6 +76,15 @@ export default async function WorkerHomePage() {
         payoutReference: p.payoutReference ?? null,
         createdAt: new Date(p.createdAt).toISOString(),
       }))}
+      reviewSummary={summarizeWorkerReviews(
+        data.myReviews.map((r: any) => ({
+          rating: r.rating,
+          sourceTitle: r.sourceTitle,
+          sourceType: r.sourceType,
+          comment: r.comment ?? null,
+          createdAt: new Date(r.createdAt).toISOString(),
+        }))
+      )}
     />
   );
 }

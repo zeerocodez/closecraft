@@ -20,6 +20,8 @@ import GrowthMilestonesTracker, { MilestoneItem } from './GrowthMilestonesTracke
 import GrowthReceiptModal from './GrowthReceiptModal';
 
 interface ProjectDetailProps {
+  // W-4: reviews the client gave on this project's milestones.
+  reviewsByMilestoneId?: Record<string, { rating: number; comment: string | null }>;
   project: {
     id: string;
     reference: string;
@@ -54,7 +56,7 @@ interface ProjectDetailProps {
   };
 }
 
-export default function GrowthProjectDetailClient({ project }: ProjectDetailProps) {
+export default function GrowthProjectDetailClient({ project, reviewsByMilestoneId = {} }: ProjectDetailProps) {
   const [selectedReceipt, setSelectedReceipt] = useState<any | null>(null);
 
   // Status mapping
@@ -348,6 +350,7 @@ export default function GrowthProjectDetailClient({ project }: ProjectDetailProp
         <GrowthMilestonesTracker
           milestones={project.milestones}
           isClientView={true}
+          reviewsByMilestoneId={reviewsByMilestoneId}
         />
       </section>
 
