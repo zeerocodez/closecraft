@@ -15,6 +15,7 @@
  * assignee (see src/lib/notifications/jobEvents.ts).
  */
 import { db } from '@/lib/db';
+import { getWorkerRate } from '@/lib/services/workerPay';
 
 const TASK_CATEGORIES = new Set([
   'LEAD_GENERATION',
@@ -82,6 +83,10 @@ export async function ensureDeliveryTasksForClientService(
   const category = TASK_CATEGORIES.has(service.category) ? service.category : 'GENERAL';
   const dueDate = slaDays && slaDays > 0 ? new Date(Date.now() + slaDays * 24 * 60 * 60 * 1000) : null;
 
+  // W-2: snapshot the worker rate from the rate card so the assignee's
+  // pay is fixed at creation, whatever the card says later.
+  const workerRate = await getWorkerRate('TASK_CATEGORY', category);
+
   await db.serviceDeliveryTask.createMany({
     data: titles.map((title) => ({
       organizationId: service.organizationId,
@@ -91,7 +96,8 @@ export async function ensureDeliveryTasksForClientService(
       status: 'TODO',
       priority: 'MEDIUM',
       dueDate,
-    })),
+      workerRate,
+    })) as any,
   });
 
   return { created: titles.length };

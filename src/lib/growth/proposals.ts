@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { GrowthServiceType, ProposalStatus, ProjectRequestStatus } from '@prisma/client';
 import { createBachsCheckoutSession } from '@/lib/payments/bachs';
 import { dispatchNotificationAlert } from '@/lib/notifications/router';
+import { getWorkerRate } from '@/lib/services/workerPay';
 
 export interface CreateProposalLineItemInput {
   serviceType: GrowthServiceType;
@@ -288,8 +289,16 @@ export async function respondToProjectProposal(input: RespondToProposalInput) {
       });
 
       // 4. Initialize delivery milestones for each proposal line item
+      // W-2: each milestone starts with the project's partner as its
+      // assignee (an operator can split milestones later) and the
+      // rate-card rate for its service snapshotted as its worker pay.
+      const projectForMilestones = await tx.projectRequest.findUnique({
+        where: { id: proposal.projectRequestId },
+        select: { assignedPartnerId: true },
+      });
       let seq = 1;
       for (const item of proposal.lineItems) {
+        const milestoneRate = await getWorkerRate('GROWTH_SERVICE', item.serviceType);
         await tx.projectMilestone.create({
           data: {
             projectRequestId: proposal.projectRequestId,
@@ -298,7 +307,9 @@ export async function respondToProjectProposal(input: RespondToProposalInput) {
             description: item.description,
             sequenceOrder: seq++,
             status: 'PENDING',
-          },
+            assignedPartnerId: projectForMilestones?.assignedPartnerId ?? null,
+            workerRate: milestoneRate,
+          } as any,
         });
       }
 
