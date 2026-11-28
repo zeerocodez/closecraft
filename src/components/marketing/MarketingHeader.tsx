@@ -11,7 +11,9 @@ import Logo from '@/components/ui/Logo';
  * behaviour is injected: the Services dropdown's enquiry items and the
  * mobile drawer's diagnostic CTA open the homepage's modals when the
  * callbacks are provided, and fall back to plain links elsewhere.
- * Section anchors use /#… so they resolve from any page.
+ * Section anchors keep the homepage's original #… form in M-1 (the
+ * header's first home is the homepage); cross-page anchor handling is
+ * part of the M-2 adoption work.
  */
 interface MarketingHeaderProps {
   onServiceEnquiry?: (service: string) => void;
@@ -53,17 +55,17 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>Live Demo</span>
             </Link>
-            <a href="/#how-it-works" className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors">
+            <a href="#how-it-works" className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors">
               How It Works
             </a>
-            <a href="/#solutions" className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors">
+            <a href="#solutions" className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors">
               Solutions
             </a>
 
             {/* Services Dropdown */}
             <div className="relative group">
               <a
-                href="/#services"
+                href="#services"
                 className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>Services</span>
@@ -71,7 +73,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
               </a>
               <div className="absolute top-full left-0 mt-2 w-64 p-2 rounded-2xl bg-[#101010] border border-[#1f1f1f] shadow-2xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-150 z-50">
                 <a
-                  href="/#services-catalogue"
+                  href="#services-catalogue"
                   className="block p-2.5 rounded-xl hover:bg-[#1a1a1a] transition-colors group/item"
                 >
                   <p className="text-xs font-bold text-white group-hover/item:text-brand-teal">Growth Services</p>
@@ -128,7 +130,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden p-2 text-white hover:bg-white/10 rounded-lg transition-colors ml-1 cursor-pointer"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -149,13 +151,13 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
             </span>
             <ChevronRight size={14} />
           </Link>
-          <a onClick={closeMenu} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="/#how-it-works">
+          <a onClick={closeMenu} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="#how-it-works">
             How It Works
           </a>
-          <a onClick={closeMenu} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="/#solutions">
+          <a onClick={closeMenu} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="#solutions">
             Solutions
           </a>
-          <a onClick={closeMenu} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="/#services-catalogue">
+          <a onClick={closeMenu} className="px-3 py-2 text-white hover:bg-[#101010] rounded-lg text-sm font-medium" href="#services-catalogue">
             Professional Services
           </a>
           <Link onClick={closeMenu} className="px-3 py-2 rounded-lg bg-[#248277]/15 text-brand-teal font-bold text-sm flex items-center justify-between border border-[#248277]/30" href="/dss">
@@ -188,7 +190,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
                 }}
                 className="w-full py-3 px-4 bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
               >
-                LET&apos;S FIX YOUR FOLLOW-UP
+                LET'S FIX YOUR FOLLOW-UP
               </button>
             ) : (
               <Link

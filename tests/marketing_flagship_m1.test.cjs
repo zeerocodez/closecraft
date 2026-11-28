@@ -16,8 +16,8 @@ const home = read('src/app/(marketing)/LandingClientWrapper.tsx');
 
 test('shared header carries the full nav with site-wide anchors', () => {
   assert.ok(header.includes('START FREE TRIAL'));
-  assert.ok(header.includes('href="/#how-it-works"'), 'section anchors resolve from any page');
-  assert.ok(header.includes('href="/#services-catalogue"'));
+  assert.ok(header.includes('href="#how-it-works"'), 'section anchors keep the homepage form in M-1');
+  assert.ok(header.includes('href="#services-catalogue"'));
   assert.ok(header.includes('DSS Academy'));
   assert.ok(header.includes('onServiceEnquiry'), 'homepage modal behaviour is injected, not hardcoded');
   assert.ok(header.includes('onOpenAudit'));

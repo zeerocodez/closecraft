@@ -6,7 +6,11 @@ const path = require('node:path');
 test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t) => {
   const landingWrapperPath = path.join(__dirname, '../src/app/(marketing)/LandingClientWrapper.tsx');
   const leadsApiPath = path.join(__dirname, '../src/app/api/leads/route.ts');
-  const landingContent = fs.readFileSync(landingWrapperPath, 'utf8');
+  // Phase M-1: the header/footer were extracted into shared components,
+  // so the landing page's content now spans the wrapper + both components.
+  const landingContent = fs.readFileSync(landingWrapperPath, 'utf8')
+    + fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingHeader.tsx'), 'utf8')
+    + fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingFooter.tsx'), 'utf8');
   const leadsApiContent = fs.readFileSync(leadsApiPath, 'utf8');
 
   await t.test('1. Exact Hero & Core Offering Preservation', () => {
