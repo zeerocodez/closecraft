@@ -1321,6 +1321,7 @@ model ProfessionalProfile {
   assignedProjects         ProjectRequest[]       @relation("PartnerProjectRequests")
   assignedMilestones       ProjectMilestone[]     @relation("MilestoneAssignee")
   workerPayables           WorkerPayable[]
+  deliverableReviews       DeliverableReview[]
 }
 
 model ClientOfferReadiness {
@@ -1704,6 +1705,39 @@ model WorkerPayable {
   // One payable per deliverable, ever — approval retries can never double-pay.
   @@unique([sourceType, sourceId])
   @@index([status])
+  @@index([staffProfileId])
+  @@index([professionalProfileId])
+}
+
+// W-4: the client's quality record for a delivered task or milestone.
+// Captured optionally at the moment the client approves/signs off —
+// approval completes identically without one. The worker fields are a
+// snapshot of who delivered the work at approval time (mirrors the
+// WorkerPayable attribution). Deliberately carries NO money fields:
+// clients never see worker rates or payables, and workers see only
+// their own ratings.
+model DeliverableReview {
+  id                    String              @id @default(cuid())
+  organizationId        String              // the client organisation that gave the review
+  sourceType            String              // DELIVERY_TASK, PROJECT_MILESTONE
+  sourceId              String
+  sourceTitle           String              // snapshot of the deliverable title for display
+  workerType            String?             // STAFF, PROFESSIONAL (null when the deliverable was unassigned)
+  staffProfileId        String?
+  professionalProfileId String?
+  rating                Int                 // 1-5, validated at the application layer
+  comment               String?
+  reviewerUserId        String              // the client user who left the review
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  staffProfile          StaffProfile?       @relation(fields: [staffProfileId], references: [id], onDelete: SetNull)
+  professional          ProfessionalProfile? @relation(fields: [professionalProfileId], references: [id], onDelete: SetNull)
+
+  // One review per deliverable — a re-approval after revision updates
+  // the existing record instead of stacking duplicates.
+  @@unique([sourceType, sourceId])
+  @@index([organizationId])
   @@index([staffProfileId])
   @@index([professionalProfileId])
 }
@@ -2669,6 +2703,7 @@ model StaffProfile {
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   assignedTasks   ServiceDeliveryTask[]
   workerPayables  WorkerPayable[]
+  deliverableReviews DeliverableReview[]
 
   @@index([role])
   @@index([status])
