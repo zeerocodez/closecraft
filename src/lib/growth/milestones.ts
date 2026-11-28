@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { MilestoneStatus, GrowthServiceType } from '@prisma/client';
 import { notifyClientMilestoneSubmitted } from '@/lib/notifications/jobEvents';
 import { generateWorkerPayableForMilestone } from '@/lib/services/workerPay';
+import { recordDeliverableReviewForMilestone } from '@/lib/services/deliverableReviews';
 
 export interface SubmitDeliverableInput {
   milestoneId: string;
@@ -16,6 +17,11 @@ export interface ReviewMilestoneInput {
   organizationId: string;
   action: 'APPROVE' | 'REQUEST_REVISION';
   feedback?: string;
+  // W-4: optional client quality rating on sign-off. Kept separate
+  // from `feedback` (which is stored on the milestone itself) so an
+  // approval rating never renders as revision feedback.
+  rating?: number;
+  reviewComment?: string;
 }
 
 /**
@@ -180,6 +186,15 @@ export async function reviewMilestoneDeliverable(input: ReviewMilestoneInput) {
     // Defensive by design: no rate or no assignee simply means no
     // payable, and a failure here never undoes the approval.
     await generateWorkerPayableForMilestone(milestoneId);
+
+    // W-4: the client's sign-off may carry an optional quality
+    // rating. Captured after the approval, fully defensive — signing
+    // off without a rating behaves exactly as before.
+    await recordDeliverableReviewForMilestone(milestoneId, {
+      rating: input.rating,
+      comment: input.reviewComment,
+      reviewerUserId,
+    });
 
     return {
       success: true,

@@ -60,6 +60,29 @@ export interface WorkerPayableRow {
   createdAt: string;
 }
 
+export interface WorkerReviewRow {
+  rating: number;
+  sourceTitle: string;
+  sourceType: string;
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface WorkerReviewSummary {
+  count: number;
+  average: number | null;
+  recent: WorkerReviewRow[];
+}
+
+function ReviewStars({ rating }: { rating: number }) {
+  return (
+    <span className="text-amber-400 tracking-tight" aria-label={`Rated ${rating} of 5`}>
+      {'★'.repeat(rating)}
+      <span className="text-on-surface-variant/40">{'★'.repeat(5 - rating)}</span>
+    </span>
+  );
+}
+
 function formatNgn(amount: number): string {
   return `₦${amount.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
 }
@@ -114,6 +137,7 @@ export default function WorkerHomeClient({
   myMilestones,
   claimableProjects,
   myPayables,
+  reviewSummary,
 }: {
   workerName: string;
   hasStaff: boolean;
@@ -126,6 +150,7 @@ export default function WorkerHomeClient({
   myMilestones: WorkerMilestoneRow[];
   claimableProjects: WorkerProjectRow[];
   myPayables: WorkerPayableRow[];
+  reviewSummary: WorkerReviewSummary;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -396,6 +421,38 @@ export default function WorkerHomeClient({
               Pay is earned when your deliverable is approved, then approved for payout by an operator, then paid out
               by transfer — the reference appears here once it's recorded.
             </p>
+          </div>
+        )}
+      </Section>
+
+      <Section title="Client feedback">
+        {reviewSummary.count === 0 || reviewSummary.average === null ? (
+          <p className="text-sm text-on-surface-variant">
+            No client ratings yet. When a client approves your work, they can leave a rating — it will show here.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-sm text-on-surface-variant">
+              Average <span className="text-on-surface font-bold">{reviewSummary.average.toFixed(1)} / 5</span>{' '}
+              from {reviewSummary.count} client {reviewSummary.count === 1 ? 'rating' : 'ratings'}
+            </p>
+            <ul className="divide-y divide-outline-variant/20">
+              {reviewSummary.recent.map((review, idx) => (
+                <li key={`${review.sourceTitle}-${review.createdAt}-${idx}`} className="py-3 space-y-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-sm font-semibold text-on-surface truncate">{review.sourceTitle}</p>
+                    <ReviewStars rating={review.rating} />
+                  </div>
+                  <p className="text-xs text-on-surface-variant">
+                    {review.sourceType === 'DELIVERY_TASK' ? 'Delivery task' : 'Project milestone'} ·{' '}
+                    {formatDate(review.createdAt)}
+                  </p>
+                  {review.comment && (
+                    <p className="text-sm text-on-surface-variant italic">“{review.comment}”</p>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </Section>

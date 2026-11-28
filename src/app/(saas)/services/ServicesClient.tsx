@@ -8,6 +8,8 @@ import {
   GrowthServiceKey,
 } from '@/lib/growth/services';
 import ProjectBriefModal from '@/components/growth/ProjectBriefModal';
+import ClientJobsSection from '@/components/services/ClientJobsSection';
+import type { ClientJob } from '@/lib/services/clientJobs';
 import { reviewDeliveryTaskAction } from '@/app/(saas)/operator/workforceActions';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -34,6 +36,7 @@ import {
   ShieldCheck,
   Mail,
   Zap,
+  Star,
 } from 'lucide-react';
 
 interface ServicePackageItem {
@@ -133,6 +136,10 @@ interface ServicesClientProps {
   clientServices: ClientServiceItem[];
   projectRequests: ProjectRequestItem[];
   organizationName: string;
+  // W-4: unified jobs across all tracks + the reviews this org gave,
+  // assembled server-side by buildClientJobs / getReviewsForOrganization.
+  clientJobs: ClientJob[];
+  reviewsBySourceId: Record<string, { rating: number; comment: string | null }>;
 }
 
 const SERVICE_KEYS: GrowthServiceKey[] = [
@@ -148,6 +155,8 @@ export default function ServicesClient({
   clientServices,
   projectRequests = [],
   organizationName,
+  clientJobs = [],
+  reviewsBySourceId = {},
 }: ServicesClientProps) {
   const searchParams = useSearchParams();
   const purchased = searchParams?.get('purchased') === 'true';
@@ -155,7 +164,7 @@ export default function ServicesClient({
 
   // Tabs: 'GROWTH' (Introductory 5 Services), 'ACTIVE' (My Projects & Services), 'SUBSCRIPTIONS' (Self-Service Packages)
   const defaultTab =
-    purchased || projectRequests.length > 0 || clientServices.length > 0
+    purchased || clientJobs.length > 0 || projectRequests.length > 0 || clientServices.length > 0
       ? 'ACTIVE'
       : 'GROWTH';
   const [activeTab, setActiveTab] = useState<'GROWTH' | 'ACTIVE' | 'SUBSCRIPTIONS'>(defaultTab);
@@ -172,6 +181,25 @@ export default function ServicesClient({
   const [purchasingSlug, setPurchasingSlug] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  // W-4: optional quality rating drafted alongside a client approval.
+  // Approving without a rating stays a single click — the panel only
+  // appears when the client chooses to open it, and "Approve without
+  // rating" inside it approves exactly as before.
+  const [taskReviewDrafts, setTaskReviewDrafts] = useState<
+    Record<string, { open: boolean; rating: number; comment: string }>
+  >({});
+
+  const approveTask = async (taskId: string, rating?: number, comment?: string) => {
+    await reviewDeliveryTaskAction({
+      taskId,
+      decision: 'APPROVE',
+      isClientApproval: true,
+      rating,
+      feedback: comment?.trim() ? comment.trim() : undefined,
+    });
+    window.location.reload();
+  };
 
   useEffect(() => {
     if (purchased) {
@@ -607,6 +635,9 @@ export default function ServicesClient({
       {/* ============================================================= */}
       {activeTab === 'ACTIVE' && (
         <div className="space-y-8">
+          {/* W-4: unified jobs across package, concierge and pilot tracks */}
+          <ClientJobsSection jobs={clientJobs} />
+
           {/* Active Growth Project Requests */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -774,7 +805,8 @@ export default function ServicesClient({
                 {clientServices.map((service) => (
                   <div
                     key={service.id}
-                    className="rounded-3xl bg-surface-container-low border border-outline-variant/40 p-6 flex flex-col justify-between shadow-sm"
+                    id={`service-${service.id}`}
+                    className="rounded-3xl bg-surface-container-low border border-outline-variant/40 p-6 flex flex-col justify-between shadow-sm scroll-mt-24"
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
@@ -812,48 +844,157 @@ export default function ServicesClient({
                             Deliverables &amp; Proofs:
                           </span>
                           <div className="space-y-2">
-                            {service.deliveryTasks.map((t) => (
+                            {service.deliveryTasks.map((t) => {
+                              const draft = taskReviewDrafts[t.id];
+                              const givenReview = reviewsBySourceId[t.id];
+                              return (
                               <div
                                 key={t.id}
-                                className="p-2.5 rounded-xl bg-surface-container/60 border border-outline-variant/30 flex items-start justify-between gap-2 text-xs"
+                                className="p-2.5 rounded-xl bg-surface-container/60 border border-outline-variant/30 space-y-2 text-xs"
                               >
-                                <div className="space-y-0.5 flex-1 min-w-0">
-                                  <p className="font-bold text-on-surface">{t.title}</p>
-                                  {t.deliverableUrl && (
-                                    <a
-                                      href={t.deliverableUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-primary font-bold hover:underline inline-flex items-center gap-1 text-[11px]"
-                                    >
-                                      Proof: {t.deliverableUrl}
-                                    </a>
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="space-y-0.5 flex-1 min-w-0">
+                                    <p className="font-bold text-on-surface">{t.title}</p>
+                                    {t.deliverableUrl && (
+                                      <a
+                                        href={t.deliverableUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-primary font-bold hover:underline inline-flex items-center gap-1 text-[11px]"
+                                      >
+                                        Proof: {t.deliverableUrl}
+                                      </a>
+                                    )}
+                                    {t.clientApproved && givenReview && (
+                                      <p className="flex items-center gap-1.5 text-[11px] text-on-surface-variant pt-0.5">
+                                        <span>Your rating:</span>
+                                        <span className="inline-flex items-center gap-0.5">
+                                          {[1, 2, 3, 4, 5].map((value) => (
+                                            <Star
+                                              key={value}
+                                              size={11}
+                                              className={
+                                                value <= givenReview.rating
+                                                  ? 'fill-amber-400 text-amber-400'
+                                                  : 'text-on-surface-variant/50'
+                                              }
+                                            />
+                                          ))}
+                                        </span>
+                                        {givenReview.comment && (
+                                          <span className="italic">“{givenReview.comment}”</span>
+                                        )}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  {t.status === 'COMPLETED' && !t.clientApproved && !draft?.open && (
+                                    <span className="flex items-center gap-1.5 shrink-0">
+                                      <button
+                                        onClick={() =>
+                                          setTaskReviewDrafts((prev) => ({
+                                            ...prev,
+                                            [t.id]: { open: true, rating: 0, comment: '' },
+                                          }))
+                                        }
+                                        className="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface text-[11px] font-bold hover:bg-surface-container border border-outline-variant/40"
+                                      >
+                                        Rate
+                                      </button>
+                                      <button
+                                        onClick={() => approveTask(t.id)}
+                                        className="px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-bold hover:bg-emerald-600 shadow-xs"
+                                      >
+                                        Approve
+                                      </button>
+                                    </span>
+                                  )}
+
+                                  {t.clientApproved && (
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
+                                      Approved ✓
+                                    </span>
                                   )}
                                 </div>
 
-                                {t.status === 'COMPLETED' && !t.clientApproved && (
-                                  <button
-                                    onClick={async () => {
-                                      await reviewDeliveryTaskAction({
-                                        taskId: t.id,
-                                        decision: 'APPROVE',
-                                        isClientApproval: true,
-                                      });
-                                      window.location.reload();
-                                    }}
-                                    className="px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-bold hover:bg-emerald-600 shadow-xs shrink-0"
-                                  >
-                                    Approve
-                                  </button>
-                                )}
-
-                                {t.clientApproved && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
-                                    Approved ✓
-                                  </span>
+                                {t.status === 'COMPLETED' && !t.clientApproved && draft?.open && (
+                                  <div className="p-2.5 rounded-lg bg-surface-container border border-outline-variant/30 space-y-2">
+                                    <p className="font-semibold text-on-surface">
+                                      Rate this delivery{' '}
+                                      <span className="font-normal text-on-surface-variant">(optional)</span>
+                                    </p>
+                                    <div className="flex items-center gap-1">
+                                      {[1, 2, 3, 4, 5].map((value) => (
+                                        <button
+                                          key={value}
+                                          type="button"
+                                          aria-label={`Rate ${value} of 5`}
+                                          onClick={() =>
+                                            setTaskReviewDrafts((prev) => ({
+                                              ...prev,
+                                              [t.id]: { open: true, rating: value, comment: prev[t.id]?.comment || '' },
+                                            }))
+                                          }
+                                          className="p-0.5"
+                                        >
+                                          <Star
+                                            size={16}
+                                            className={
+                                              value <= draft.rating
+                                                ? 'fill-amber-400 text-amber-400'
+                                                : 'text-on-surface-variant'
+                                            }
+                                          />
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <input
+                                      type="text"
+                                      value={draft.comment}
+                                      onChange={(e) =>
+                                        setTaskReviewDrafts((prev) => ({
+                                          ...prev,
+                                          [t.id]: {
+                                            open: true,
+                                            rating: prev[t.id]?.rating || 0,
+                                            comment: e.target.value,
+                                          },
+                                        }))
+                                      }
+                                      placeholder="Add a comment (optional)"
+                                      className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary"
+                                    />
+                                    <div className="flex items-center justify-end gap-2">
+                                      <button
+                                        onClick={() =>
+                                          setTaskReviewDrafts((prev) => ({
+                                            ...prev,
+                                            [t.id]: { open: false, rating: 0, comment: '' },
+                                          }))
+                                        }
+                                        className="px-2.5 py-1 text-[11px] font-semibold text-on-surface-variant hover:text-on-surface"
+                                      >
+                                        Cancel
+                                      </button>
+                                      <button
+                                        onClick={() => approveTask(t.id)}
+                                        className="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface text-[11px] font-bold hover:bg-surface-container border border-outline-variant/40"
+                                      >
+                                        Approve without rating
+                                      </button>
+                                      <button
+                                        onClick={() => approveTask(t.id, draft.rating, draft.comment)}
+                                        disabled={draft.rating === 0}
+                                        className="px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-bold hover:bg-emerald-600 disabled:opacity-50"
+                                      >
+                                        Confirm approval
+                                      </button>
+                                    </div>
+                                  </div>
                                 )}
                               </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         </div>
                       )}

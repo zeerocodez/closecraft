@@ -45,6 +45,9 @@ import { notifyOperatorJobClaimed } from '@/lib/notifications/jobEvents';
 // type-checks even where a local generated client lags the schema.
 const payables = () => (db as any).workerPayable;
 
+// DeliverableReview is a W-4 model; same defensive access pattern.
+const deliverableReviews = () => (db as any).deliverableReview;
+
 export type ClaimResult =
   | { claimed: true }
   | { claimed: false; reason: 'not-a-worker' | 'not-eligible' | 'not-found' | 'already-claimed' };
@@ -89,6 +92,7 @@ export async function getWorkerHomeData(userId: string) {
     myMilestones,
     claimableProjects,
     myPayables,
+    myReviews,
   ] = await Promise.all([
     staff
       ? db.serviceDeliveryTask.findMany({
@@ -152,6 +156,22 @@ export async function getWorkerHomeData(userId: string) {
           })
           .catch(() => [])
       : Promise.resolve([]),
+    // W-4: my client quality record — reviews attributed to MY
+    // profiles only, same scoping discipline as my payables.
+    staff || professional
+      ? deliverableReviews()
+          .findMany({
+            where: {
+              OR: [
+                ...(staff ? [{ staffProfileId: staff.id }] : []),
+                ...(professional ? [{ professionalProfileId: professional.id }] : []),
+              ],
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 100,
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
   ]);
 
   return {
@@ -165,6 +185,7 @@ export async function getWorkerHomeData(userId: string) {
     myMilestones,
     claimableProjects,
     myPayables,
+    myReviews,
   };
 }
 

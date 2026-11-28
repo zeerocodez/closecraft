@@ -4,6 +4,7 @@ import { redirect, notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import GrowthProjectDetailClient from '@/components/growth/GrowthProjectDetailClient';
 import { MilestoneItem } from '@/components/growth/GrowthMilestonesTracker';
+import { getReviewsForOrganization } from '@/lib/services/deliverableReviews';
 
 export const metadata = {
   title: 'Project Growth Hub | Closecraft',
@@ -65,6 +66,23 @@ export default async function ProjectDetailPage({
 
   if (!isPlatformStaff && !isOwnerOrg && !isAssignedPartner) {
     redirect('/dashboard');
+  }
+
+  // W-4: the reviews this client organisation gave on this project's
+  // milestones (only the client who gave them sees "your rating").
+  // Degrades to empty before the W-4 migration — the page always loads.
+  const reviewsByMilestoneId: Record<string, { rating: number; comment: string | null }> = {};
+  if (isOwnerOrg) {
+    const milestoneIds = new Set(project.milestones.map((ms: any) => ms.id));
+    const orgReviews = await getReviewsForOrganization(project.organizationId);
+    for (const review of orgReviews as any[]) {
+      if (review.sourceType === 'PROJECT_MILESTONE' && milestoneIds.has(review.sourceId)) {
+        reviewsByMilestoneId[review.sourceId] = {
+          rating: review.rating,
+          comment: review.comment ?? null,
+        };
+      }
+    }
   }
 
   // Map to client-safe props
@@ -157,5 +175,7 @@ export default async function ProjectDetailPage({
     })),
   };
 
-  return <GrowthProjectDetailClient project={serializedProject} />;
+  return (
+    <GrowthProjectDetailClient project={serializedProject} reviewsByMilestoneId={reviewsByMilestoneId} />
+  );
 }

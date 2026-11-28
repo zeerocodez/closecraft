@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, Clock, ExternalLink, AlertCircle, RefreshCw, MessageSquare, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, AlertCircle, RefreshCw, MessageSquare, ShieldCheck, Star } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export interface MilestoneItem {
@@ -22,18 +22,26 @@ interface GrowthMilestonesTrackerProps {
   milestones: MilestoneItem[];
   isClientView?: boolean;
   onRefresh?: () => void;
+  // W-4: reviews this client has already given, keyed by milestone id.
+  reviewsByMilestoneId?: Record<string, { rating: number; comment: string | null }>;
 }
 
 export default function GrowthMilestonesTracker({
   milestones,
   isClientView = true,
   onRefresh,
+  reviewsByMilestoneId = {},
 }: GrowthMilestonesTrackerProps) {
   const router = useRouter();
   const [activeMilestoneId, setActiveMilestoneId] = useState<string | null>(null);
   const [feedbackNotes, setFeedbackNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // W-4: optional quality rating drafted per milestone. Sign-off
+  // without touching the stars sends no rating and behaves exactly
+  // as before — the rating rides along only when the client picks one.
+  const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [reviewComments, setReviewComments] = useState<Record<string, string>>({});
 
   const handleReview = async (milestoneId: string, action: 'APPROVE' | 'REQUEST_REVISION') => {
     setIsSubmitting(true);
@@ -46,6 +54,9 @@ export default function GrowthMilestonesTracker({
         body: JSON.stringify({
           action,
           feedback: action === 'REQUEST_REVISION' ? feedbackNotes : undefined,
+          rating: action === 'APPROVE' ? ratings[milestoneId] : undefined,
+          reviewComment:
+            action === 'APPROVE' ? reviewComments[milestoneId]?.trim() || undefined : undefined,
         }),
       });
 
@@ -56,6 +67,8 @@ export default function GrowthMilestonesTracker({
 
       setActiveMilestoneId(null);
       setFeedbackNotes('');
+      setRatings((prev) => ({ ...prev, [milestoneId]: 0 }));
+      setReviewComments((prev) => ({ ...prev, [milestoneId]: '' }));
       if (onRefresh) onRefresh();
       router.refresh();
     } catch (err: any) {
@@ -188,7 +201,8 @@ export default function GrowthMilestonesTracker({
 
               {/* Deliverable Proof Link & Notes */}
               {ms.proofUrl && (
-                <div className="p-3 rounded-xl bg-[#141414] border border-[#242424] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-[#141414] border border-[#242424] space-y-3 text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <span className="text-[#71717a] block text-[11px]">DELIVERABLE PROOF</span>
                     <a
@@ -227,6 +241,69 @@ export default function GrowthMilestonesTracker({
                         <span>Sign Off &amp; Approve</span>
                       </button>
                     </div>
+                  )}
+                  </div>
+
+                  {/* W-4: optional quality rating — rides along with sign-off only when picked */}
+                  {isClientView && isSubmitted && (
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-3 border-t border-[#242424]">
+                      <span className="text-[#a1a1aa] shrink-0">Rate this delivery (optional):</span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {[1, 2, 3, 4, 5].map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-label={`Rate ${value} of 5`}
+                            disabled={isSubmitting}
+                            onClick={() => setRatings((prev) => ({ ...prev, [ms.id]: value }))}
+                            className="p-0.5 cursor-pointer"
+                          >
+                            <Star
+                              size={16}
+                              className={
+                                value <= (ratings[ms.id] || 0)
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-[#71717a]'
+                              }
+                            />
+                          </button>
+                        ))}
+                      </div>
+                      {(ratings[ms.id] || 0) > 0 && (
+                        <input
+                          type="text"
+                          value={reviewComments[ms.id] || ''}
+                          onChange={(e) =>
+                            setReviewComments((prev) => ({ ...prev, [ms.id]: e.target.value }))
+                          }
+                          placeholder="Add a comment (optional)"
+                          className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-[#0a0a0a] border border-[#2a2a2a] text-white placeholder-[#71717a] focus:outline-none focus:border-[#45bfae]"
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* W-4: the rating this client gave, shown on the signed-off milestone */}
+              {isClientView && isApproved && reviewsByMilestoneId[ms.id] && (
+                <div className="flex items-center gap-2 flex-wrap text-xs text-[#a1a1aa]">
+                  <span>Your rating:</span>
+                  <span className="inline-flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <Star
+                        key={value}
+                        size={12}
+                        className={
+                          value <= reviewsByMilestoneId[ms.id].rating
+                            ? 'fill-amber-400 text-amber-400'
+                            : 'text-[#3f3f46]'
+                        }
+                      />
+                    ))}
+                  </span>
+                  {reviewsByMilestoneId[ms.id].comment && (
+                    <span className="italic">“{reviewsByMilestoneId[ms.id].comment}”</span>
                   )}
                 </div>
               )}
