@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { MilestoneStatus, GrowthServiceType } from '@prisma/client';
+import { notifyClientMilestoneSubmitted } from '@/lib/notifications/jobEvents';
 
 export interface SubmitDeliverableInput {
   milestoneId: string;
@@ -78,6 +79,14 @@ export async function submitMilestoneDeliverable(input: SubmitDeliverableInput) 
     });
 
     return ms;
+  });
+
+  // W-1: tell the client their milestone is ready to review.
+  // Best-effort — never fails the submission.
+  await notifyClientMilestoneSubmitted({
+    projectRequestId: milestone.projectRequest.id,
+    projectReference: milestone.projectRequest.reference,
+    milestoneTitle: updated.title,
   });
 
   return updated;
