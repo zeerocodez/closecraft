@@ -180,21 +180,21 @@ export default function TodayViewClient({
       if (res.ok) {
         const data = await res.json();
         if (data.dispatch?.deliveryStatus === 'SENT') {
-          setFeedbackMsg(`Follow-up sent to ${quickSendLead.name} via WhatsApp — it is in the Inbox thread.`);
+          setFeedbackMsg({ type: 'success', text: `Follow-up sent to ${quickSendLead.name} via WhatsApp — it is in the Inbox thread.` });
         } else if (data.dispatch?.dryRun) {
-          setFeedbackMsg('Live WhatsApp dispatch is off — message logged only, not sent');
+          setFeedbackMsg({ type: 'success', text: 'Live WhatsApp dispatch is off — message logged only, not sent' });
         } else if (data.dispatch) {
-          setFeedbackMsg(data.dispatch.error || 'WhatsApp delivery failed — the message is marked failed in the thread');
+          setFeedbackMsg({ type: 'error', text: data.dispatch.error || 'WhatsApp delivery failed — the message is marked failed in the thread' });
         } else {
-          setFeedbackMsg(`Follow-up logged for ${quickSendLead.name}.`);
+          setFeedbackMsg({ type: 'success', text: `Follow-up logged for ${quickSendLead.name}.` });
         }
         setQuickSendLead(null);
       } else {
         const errData = await res.json().catch(() => ({}));
-        setFeedbackMsg(errData.error || 'Failed to send message');
+        setFeedbackMsg({ type: 'error', text: errData.error || 'Failed to send message' });
       }
     } catch {
-      setFeedbackMsg('Network error sending message');
+      setFeedbackMsg({ type: 'error', text: 'Network error sending message' });
     } finally {
       setIsQuickSending(false);
     }
