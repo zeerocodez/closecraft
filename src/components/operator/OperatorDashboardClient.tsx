@@ -35,6 +35,7 @@ import {
 } from '@/app/(saas)/operator/actions';
 import QualificationReviewQueue from '@/components/operator/QualificationReviewQueue';
 import RemoteWorkforceSection from '@/components/operator/RemoteWorkforceSection';
+import { assignMilestonePartnerAction } from '@/app/(saas)/operator/workforceActions';
 
 export default function OperatorDashboardClient({
   requests,
@@ -48,6 +49,8 @@ export default function OperatorDashboardClient({
   deliveryTasks = [],
   clientServices = [],
   growthProjects = [],
+  workerRateCards = [],
+  workerPayables = [],
   certifiedGraduates = [],
   performanceMetrics = {
     totalWonDeals: 0,
@@ -68,6 +71,8 @@ export default function OperatorDashboardClient({
   deliveryTasks?: any[];
   clientServices?: any[];
   growthProjects?: any[];
+  workerRateCards?: any[];
+  workerPayables?: any[];
   certifiedGraduates?: any[];
   performanceMetrics?: any;
 }) {
@@ -149,6 +154,17 @@ export default function OperatorDashboardClient({
       alert(err.message || 'Failed to promote graduate');
     } finally {
       setPromotingStudentId(null);
+    }
+  };
+
+  // W-2: split a project's milestones across partners (or reset one to
+  // the project partner default).
+  const handleMilestoneAssign = async (milestoneId: string, partnerId: string | null) => {
+    try {
+      await assignMilestonePartnerAction({ milestoneId, partnerId });
+      window.location.reload();
+    } catch (err: any) {
+      alert(err.message || 'Failed to assign milestone');
     }
   };
 
@@ -606,6 +622,30 @@ export default function OperatorDashboardClient({
                           <span>·</span>
                           <span>Submitted {new Date(proj.createdAt).toLocaleDateString()}</span>
                         </div>
+                        {Array.isArray(proj.milestones) && proj.milestones.length > 0 && (
+                          <div className="pt-1.5 space-y-1">
+                            {proj.milestones.map((ms: any) => (
+                              <div key={ms.id} className="flex items-center gap-2 flex-wrap">
+                                <span className="text-slate-300">{ms.title}</span>
+                                <span className="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-mono text-slate-400">{ms.status}</span>
+                                <select
+                                  aria-label={`Assignee for milestone ${ms.title}`}
+                                  defaultValue={ms.assignedPartnerId || ''}
+                                  onChange={(e) => handleMilestoneAssign(ms.id, e.target.value || null)}
+                                  className="bg-white/5 px-2 py-1 rounded-md text-[11px] border border-white/10 text-white"
+                                >
+                                  <option value="">Project partner (default)</option>
+                                  {professionals.filter((p: any) => p.isPoolApproved).map((p: any) => (
+                                    <option key={p.id} value={p.id}>{p.fullName}</option>
+                                  ))}
+                                </select>
+                                {typeof ms.workerRate === 'number' && (
+                                  <span className="text-[10px] text-slate-500">pays ₦{ms.workerRate.toLocaleString()}</span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
@@ -650,6 +690,8 @@ export default function OperatorDashboardClient({
           clientServices={clientServices}
           organizations={organizations}
           performanceMetrics={performanceMetrics}
+          workerRateCards={workerRateCards}
+          workerPayables={workerPayables}
         />
       )}
 
