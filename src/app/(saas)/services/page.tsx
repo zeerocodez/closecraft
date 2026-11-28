@@ -2,6 +2,8 @@ import React, { Suspense } from 'react';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getServiceCatalogue } from '@/lib/services/catalogue';
+import { buildClientJobs } from '@/lib/services/clientJobs';
+import { getReviewsForOrganization } from '@/lib/services/deliverableReviews';
 import ServicesClient from './ServicesClient';
 import ServicesDirectoryClient from '@/components/growth/ServicesDirectoryClient';
 
@@ -84,6 +86,82 @@ export default async function ServicesPage() {
     orderBy: { createdAt: 'desc' },
   });
 
+  // W-4: the client's sales pilots (org-scoped; the engagement detail
+  // itself lives in /sales-support) and the quality reviews this
+  // organisation has given, for the unified jobs view. Reviews degrade
+  // to empty before the W-4 migration — the page always loads.
+  const pilotEngagements = await db.pilotEngagement.findMany({
+    where: { organizationId },
+    orderBy: { createdAt: 'desc' },
+    take: 10,
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      serviceType: true,
+      usedCapacity: true,
+      agreedCapacity: true,
+      capacityUnit: true,
+      createdAt: true,
+    },
+  });
+
+  const orgReviews = await getReviewsForOrganization(organizationId);
+  const reviewsBySourceId: Record<string, { rating: number; comment: string | null }> = {};
+  for (const review of orgReviews as any[]) {
+    reviewsBySourceId[review.sourceId] = { rating: review.rating, comment: review.comment ?? null };
+  }
+
+  // W-4: one unified jobs list across all three fulfilment tracks,
+  // projected from the records fetched above (session org only).
+  const clientJobs = buildClientJobs({
+    services: clientServices.map((s: any) => ({
+      id: s.id,
+      name: s.name,
+      category: s.category,
+      status: s.status,
+      createdAt: s.createdAt.toISOString(),
+      deliveryTasks: (s.deliveryTasks || []).map((t: any) => ({
+        id: t.id,
+        title: t.title,
+        status: t.status,
+        clientApproved: t.clientApproved,
+      })),
+    })),
+    projects: projectRequests.map((p: any) => ({
+      id: p.id,
+      reference: p.reference,
+      status: p.status as string,
+      services: (p.services as string[]) || [],
+      businessName: p.brief?.businessName ?? null,
+      createdAt: p.createdAt.toISOString(),
+      latestProposalStatus: p.proposals?.[0]?.status ?? null,
+      milestones: (p.milestones || []).map((m: any) => ({
+        id: m.id,
+        title: m.title,
+        status: m.status as string,
+        clientApproved: m.clientApproved,
+      })),
+    })),
+    pilots: pilotEngagements.map((e: any) => ({
+      id: e.id,
+      title: e.title,
+      status: e.status,
+      serviceType: e.serviceType,
+      usedCapacity: e.usedCapacity,
+      agreedCapacity: e.agreedCapacity,
+      capacityUnit: e.capacityUnit,
+      createdAt: e.createdAt.toISOString(),
+    })),
+    reviews: (orgReviews as any[]).map((r: any) => ({
+      sourceType: r.sourceType,
+      sourceId: r.sourceId,
+      sourceTitle: r.sourceTitle,
+      rating: r.rating,
+      comment: r.comment ?? null,
+    })),
+  });
+
   // Fetch organization details
   const org = await db.organization.findUnique({
     where: { id: organizationId },
@@ -100,6 +178,8 @@ export default async function ServicesPage() {
         }
       >
         <ServicesClient
+          clientJobs={clientJobs}
+          reviewsBySourceId={reviewsBySourceId}
           packages={packages}
           clientServices={clientServices.map((s: any) => ({
             ...s,
