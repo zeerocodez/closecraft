@@ -67,7 +67,6 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
     if (calcData) {
       setCalculatorData(calcData);
     }
-    setMobileMenuOpen(false);
     setAuditSuccess(null);
     setAuditError(null);
     setShowAuditModal(true);
@@ -79,7 +78,6 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
       ...prev,
       serviceInterest: interest,
     }));
-    setMobileMenuOpen(false);
     setAuditSuccess(null);
     setAuditError(null);
     setShowAuditModal(true);
