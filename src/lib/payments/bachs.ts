@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { db, withTenantContext } from '@/lib/db';
+import { ensureDeliveryTasksForClientService } from '@/lib/services/deliveryTasks';
 
 export function getBachsApiBase(): string {
   if (process.env.BACHS_API_BASE) {
@@ -800,6 +801,7 @@ export async function processBachsWebhookEvent(event: any): Promise<{
       const clientServiceId = metadata.clientServiceId || parsedMetadata.clientServiceId;
       const paidThrough = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
+      let activatedServiceId: string | null = null;
       if (clientServiceId) {
         await db.clientService.update({
           where: { id: clientServiceId },
@@ -812,10 +814,11 @@ export async function processBachsWebhookEvent(event: any): Promise<{
         }).catch((err) => {
           console.warn('[Bachs Webhook] Error updating clientService:', err.message);
         });
+        activatedServiceId = clientServiceId;
       } else {
         const packageName = metadata.packageName || parsedMetadata.packageName || 'CloseCraft Modular Service';
         const category = metadata.category || parsedMetadata.category || 'LEAD_GENERATION';
-        await db.clientService.create({
+        const createdService = await db.clientService.create({
           data: {
             organizationId: targetOrgId,
             name: packageName,
@@ -829,6 +832,17 @@ export async function processBachsWebhookEvent(event: any): Promise<{
           }
         }).catch((err) => {
           console.warn('[Bachs Webhook] Error creating clientService:', err.message);
+          return null;
+        });
+        activatedServiceId = createdService?.id ?? null;
+      }
+
+      // W-1: a paid service should arrive on the workforce board as
+      // ready-to-assign tasks, not wait for an operator to create them.
+      // Idempotent — webhook retries never duplicate tasks.
+      if (activatedServiceId) {
+        await ensureDeliveryTasksForClientService(activatedServiceId).catch((err) => {
+          console.warn('[Bachs Webhook] Error creating delivery tasks:', err.message);
         });
       }
 
