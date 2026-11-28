@@ -80,3 +80,21 @@ test('quick-send shares one draft with the WhatsApp hand-off and reports outcome
     'the UI states that sending does not complete the follow-up',
   );
 });
+
+test('quick-send feedback uses the banner object shape, not the Inbox toast strings', () => {
+  // Regression: the quick-send handler was written with the Inbox composer's
+  // string toast calls (showToast('...')), but this page's banner state is
+  // { type: 'success' | 'error'; text: string } | null — passing a string
+  // fails `next build` type-checking. Every quick-send outcome must use the
+  // object shape; no bare-string setFeedbackMsg call may remain.
+  const calls = [...TODAY.matchAll(/setFeedbackMsg\(([^;]*?)\);/gs)].map((m) => m[1].trim());
+  assert.ok(calls.length >= 8, `expected the page's feedback calls, found ${calls.length}`);
+  for (const call of calls) {
+    assert.ok(
+      call === 'null' || call.startsWith('{ type:'),
+      `feedback call must be null or { type, text }, got: ${call.slice(0, 60)}`,
+    );
+  }
+  assert.ok(TODAY.includes("setFeedbackMsg({ type: 'success', text: `Follow-up sent to"), 'sent outcome is a success object');
+  assert.ok(TODAY.includes("setFeedbackMsg({ type: 'error', text: 'Network error sending message' })"), 'network failure is an error object');
+});
