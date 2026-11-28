@@ -94,6 +94,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
   // 1. External Professional Restricted Working View
   if (userRole === 'EXTERNAL_PROFESSIONAL') {
     const proNavItems = [
+      { href: '/work', icon: 'ClipboardList', label: 'My Work', exact: true },
       { href: '/rep/growth', icon: 'Briefcase', label: 'Growth Hub', exact: true },
       { href: '/growth/projects', icon: 'Layers', label: 'Assigned Projects' },
       { href: '/leads', icon: 'Users', label: 'Assigned Enquiries' },
@@ -366,6 +367,31 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
               ) : (
                 <div className="my-1 border-t border-outline-variant/20 mx-2" />
               )}
+              <Link
+                href="/work"
+                onClick={() => isMobile && setIsOpen(false)}
+                title={!isExpanded && !isMobile ? 'My Work' : undefined}
+                className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors group relative overflow-hidden ${
+                  pathname.startsWith('/work')
+                    ? 'bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30'
+                    : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+                }`}
+              >
+                <Icon
+                  name="ClipboardList"
+                  size={18}
+                  className={`shrink-0 ${
+                    pathname.startsWith('/work') ? 'text-amber-300' : 'text-on-surface-variant'
+                  }`}
+                />
+                <span
+                  className={`text-xs font-semibold whitespace-nowrap transition-opacity duration-150 ${
+                    !isExpanded && !isMobile ? 'opacity-0 w-0' : 'opacity-100'
+                  }`}
+                >
+                  My Work
+                </span>
+              </Link>
               <Link
                 href="/operator"
                 onClick={() => isMobile && setIsOpen(false)}
