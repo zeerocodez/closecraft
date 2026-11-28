@@ -10,6 +10,8 @@ import { AddLeadModal } from '@/app/(saas)/leads/AddLeadModal';
 import { QualificationPolicyModal } from '@/components/revenue-engine/QualificationPolicyModal';
 import { LiveLeadSimulatorModal } from '@/components/revenue-engine/LiveLeadSimulatorModal';
 import OnboardingChecklistCard from '@/components/dashboard/OnboardingChecklistCard';
+import { ResultsPanel } from '@/components/dashboard/ResultsPanel';
+import { getResultsSummary } from '@/lib/dal/results';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import {
@@ -210,6 +212,7 @@ export default async function CommandCentrePage({
   const metaConnected = activationMeta?.status === 'CONNECTED';
   const activationComplete = whatsappConnected && metaConnected && activationLeadCount > 0 && activationReplies > 0;
   const showActivationCard = isOwnerOrAdmin && !activationComplete;
+  const resultsSummary = await getResultsSummary(organizationId, now);
 
   const tabs = [
     { id: 'needs_attention', label: 'Needs Attention' },
@@ -382,6 +385,11 @@ export default async function CommandCentrePage({
           </div>
         </div>
       </div>
+
+      {/* ========================================================================= */}
+      {/* 2b. YOUR RESULTS (LAST 30 DAYS, FROM REAL RECORDS)                       */}
+      {/* ========================================================================= */}
+      <ResultsPanel summary={resultsSummary} />
 
       {/* ========================================================================= */}
       {/* 3. PRIORITY ACTION AREA: NEEDS YOUR ATTENTION                            */}
