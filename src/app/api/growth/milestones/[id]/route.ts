@@ -23,7 +23,7 @@ export async function PATCH(
     }
 
     const body = await req.json().catch(() => ({}));
-    const { action, feedback } = body;
+    const { action, feedback, rating, reviewComment } = body;
 
     if (!action || !['APPROVE', 'REQUEST_REVISION'].includes(action)) {
       return NextResponse.json(
@@ -38,6 +38,8 @@ export async function PATCH(
       organizationId: userOrgId,
       action,
       feedback,
+      rating,
+      reviewComment,
     });
 
     return NextResponse.json(result);

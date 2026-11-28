@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { assertStaffPermission, StaffRole } from '@/lib/permissions/matrix';
 import { notifyStaffTaskAssigned, notifyClientTaskSubmitted, notifyPartnerMilestoneAssigned } from '@/lib/notifications/jobEvents';
 import { getWorkerRate, generateWorkerPayableForTask } from '@/lib/services/workerPay';
+import { recordDeliverableReviewForTask } from '@/lib/services/deliverableReviews';
 
 /**
  * Creates or updates an internal remote staff account with assigned role, department, capacity, and skills.
@@ -355,6 +356,7 @@ export async function reviewDeliveryTaskAction(data: {
   decision: 'APPROVE' | 'REQUEST_CHANGES';
   feedback?: string;
   isClientApproval?: boolean;
+  rating?: number;
 }) {
   const session = await auth();
   if (!session?.user?.id) throw new Error('Unauthorized');
@@ -418,6 +420,18 @@ export async function reviewDeliveryTaskAction(data: {
   // from the task's snapshotted rate. Never fails the review.
   if (isApproval) {
     await generateWorkerPayableForTask(task.id);
+  }
+
+  // W-4: a CLIENT approval may carry an optional quality rating.
+  // Captured after the approval has completed and fully defensive —
+  // no rating (or a failed capture) leaves the approval exactly as
+  // it was. Operator reviews never record a client quality signal.
+  if (isApproval && data.isClientApproval) {
+    await recordDeliverableReviewForTask(task.id, {
+      rating: data.rating,
+      comment: data.feedback,
+      reviewerUserId: session.user.id,
+    });
   }
 
   revalidatePath('/operator');
