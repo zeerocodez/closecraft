@@ -8,6 +8,8 @@ import { SettingsForm } from './SettingsForm';
 import { WorkspaceIdentityForm } from './WorkspaceIdentityForm';
 import { MetaAdsConfigCard } from './MetaAdsConfigCard';
 import { WhatsAppConfigCard } from './WhatsAppConfigCard';
+import { AiSettingsCard } from './AiSettingsCard';
+import { parseAiSettings } from '@/lib/ai/settings';
 // Webhook verify token is read server-side only and passed to the settings
 // card as a prop — it must never be hardcoded in client components.
 // (MetaAdsConfigCard is available for the Meta setup section:
@@ -209,6 +211,8 @@ export default async function SettingsPage() {
         </div>
 
         <SettingsForm initialPolicy={org.qualificationPolicy || ""} />
+
+        <AiSettingsCard initialSettings={parseAiSettings((org as { aiSettings?: unknown }).aiSettings)} />
       </section>
 
       {/* Section 3.B: Embeddable Website Lead Capture Widget */}
