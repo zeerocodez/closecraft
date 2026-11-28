@@ -1,5 +1,6 @@
 import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
+import { AI_MODELS, hasOpenAiKey } from '@/lib/ai/config';
 import { z } from 'zod';
 
 /**
@@ -69,7 +70,7 @@ function deterministicBrief(input: LeadBriefInput): LeadBrief {
 }
 
 export async function generateLeadBrief(input: LeadBriefInput): Promise<LeadBrief> {
-  const hasKey = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 5);
+  const hasKey = hasOpenAiKey();
   if (!hasKey) {
     return deterministicBrief(input);
   }
@@ -81,7 +82,7 @@ export async function generateLeadBrief(input: LeadBriefInput): Promise<LeadBrie
       .join('\n');
 
     const result = await generateObject({
-      model: openai('gpt-4o-mini'),
+      model: openai(AI_MODELS.fast),
       schema: briefSchema,
       messages: [
         {

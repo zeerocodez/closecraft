@@ -1,5 +1,6 @@
 import { generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
+import { AI_MODELS, hasOpenAiKey } from '@/lib/ai/config';
 
 /**
  * AI Copilot drafting (Phase AI-1): suggested replies for the Unified
@@ -94,7 +95,7 @@ function buildPrompts(input: DraftReplyInput): { system: string; user: string } 
 }
 
 export async function draftReply(input: DraftReplyInput): Promise<DraftReplyResult> {
-  const hasKey = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 5);
+  const hasKey = hasOpenAiKey();
   if (!hasKey) {
     return { draft: deterministicDraft(input), source: 'FALLBACK' };
   }
@@ -102,7 +103,7 @@ export async function draftReply(input: DraftReplyInput): Promise<DraftReplyResu
   try {
     const { system, user } = buildPrompts(input);
     const result = await generateText({
-      model: openai('gpt-4o-mini'),
+      model: openai(AI_MODELS.fast),
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },

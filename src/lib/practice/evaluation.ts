@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { AI_MODELS } from '@/lib/ai/config';
 import {
   RubricCriterionKey,
   DSS_RUBRIC_CRITERIA,
@@ -154,7 +155,7 @@ EVALUATION RULES:
       });
 
       const response = await generateObject({
-        model: openai('gpt-4o-mini'),
+        model: openai(AI_MODELS.fast),
         schema,
         messages: [
           { role: 'system', content: systemPrompt },

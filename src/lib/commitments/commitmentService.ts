@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
+import { AI_MODELS } from '@/lib/ai/config';
 import { z } from 'zod';
 
 export const SuggestedCommitmentSchema = z.object({
@@ -115,7 +116,7 @@ Extract specific promises: delivery deadlines, proposal submissions, discounts a
 `;
 
       const result = await generateObject({
-        model: openai('gpt-4o-mini'),
+        model: openai(AI_MODELS.fast),
         schema: ExtractedCommitmentsListSchema,
         prompt,
       });
