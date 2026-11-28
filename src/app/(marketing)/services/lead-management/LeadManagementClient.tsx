@@ -19,6 +19,8 @@ import {
   Workflow
 } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import FindRightSupportModal from '@/components/marketing/FindRightSupportModal';
 
 export default function LeadManagementClient() {
@@ -68,26 +70,9 @@ export default function LeadManagementClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans pt-20">
       {/* Navigation */}
-      <header className="border-b border-slate-800 bg-[#0a0f1d] sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/">
-            <Logo variant="full" size="md" alt="Closecraft" />
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/pricing" className="text-xs font-semibold text-slate-300 hover:text-white">
-              Pricing
-            </Link>
-            <button
-              onClick={() => setShowAssessment(true)}
-              className="text-xs font-bold px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
-            >
-              Request Assessment
-            </button>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader onServiceEnquiry={() => setShowAssessment(true)} onOpenAudit={() => setShowAssessment(true)} />
 
       {/* Hero */}
       <section className="pt-16 pb-20 px-4 sm:px-6 lg:px-8 relative">
@@ -180,16 +165,7 @@ export default function LeadManagementClient() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>&copy; {new Date().getFullYear()} CloseCraft Technologies Limited. All rights reserved.</div>
-          <div className="flex items-center gap-4">
-            <Link href="/terms" className="hover:text-slate-300">Terms</Link>
-            <Link href="/privacy" className="hover:text-slate-300">Privacy</Link>
-            <Link href="/services/lead-generation" className="hover:text-slate-300">Lead Generation</Link>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
 
       {/* Modal */}
       <FindRightSupportModal
