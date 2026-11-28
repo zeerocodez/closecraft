@@ -15,8 +15,9 @@ import {
   Building2,
   Sparkles
 } from 'lucide-react';
-import Logo from '@/components/ui/Logo';
 import { trackConversionEvent } from '@/lib/analytics/events';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 export default function ContactClient() {
   const [formData, setFormData] = useState({
@@ -84,36 +85,9 @@ export default function ContactClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070A0E] text-white selection:bg-[#248277] selection:text-white">
+    <div className="min-h-screen pt-20 bg-[#070A0E] text-white selection:bg-[#248277] selection:text-white">
       {/* Header */}
-      <header className="border-b border-white/10 bg-[#070A0E]/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center" aria-label="Closecraft Home">
-            <Logo variant="full" size="md" alt="Closecraft" />
-          </Link>
-          <div className="flex items-center gap-3 sm:gap-4">
-            <Link 
-              href="/pricing"
-              className="text-xs sm:text-sm text-[#A7B7C7] hover:text-white transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link 
-              href="/about"
-              className="text-xs sm:text-sm text-[#A7B7C7] hover:text-white transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              href="/early-access"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#248277] hover:bg-[#1f6f65] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
-            >
-              <span>Get Started</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader />
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -312,6 +286,7 @@ export default function ContactClient() {
           </div>
         </div>
       </main>
+      <MarketingFooter />
     </div>
   );
 }
