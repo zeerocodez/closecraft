@@ -64,14 +64,6 @@ export async function POST(req: Request) {
       if (belongs === false) {
         return NextResponse.json({ error: 'That phone number is not listed under the WhatsApp Business Account ID provided. Check both IDs belong to the same business.' }, { status: 400 });
       }
-      // Best-effort subscribe CloseCraft Meta app to this WABA so inbound messages route cleanly
-      await fetch(
-        `https://graph.facebook.com/${process.env.META_GRAPH_API_VERSION || 'v21.0'}/${encodeURIComponent(businessAccountId)}/subscribed_apps`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
-        }
-      ).catch(() => null);
     }
 
     // Subscribe the WABA to the CloseCraft app so Meta actually delivers
@@ -79,7 +71,7 @@ export async function POST(req: Request) {
     // verify green while every real message is silently withheld — so a
     // definitive refusal from Meta blocks the connection instead of
     // storing a number that can send but never receive. An unverifiable
-    // listing (null) does not block: the POST success above is the
+    // listing (null) does not block: the subscribe POST's success is the
     // authoritative confirmation. Without a WABA ID there is nothing to
     // subscribe — the number still connects, but the tenant is warned
     // plainly that inbound will not arrive until they reconnect with it.
