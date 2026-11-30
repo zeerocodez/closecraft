@@ -4,6 +4,7 @@ import { META_GRAPH_VERSION } from '@/lib/integrations/meta/client';
 import {
   fetchWhatsAppPhoneNumberInfo,
   getStoredWhatsAppToken,
+  isWabaSubscribedToApp,
   requireIntegrationManager,
 } from '@/lib/integrations/whatsapp/config';
 import { normalizeWhatsAppNumber } from '@/lib/whatsapp';
@@ -83,28 +84,15 @@ export async function POST(req: Request) {
         credentialsMessage = `Connected cleanly as ${info.verifiedName || info.displayPhoneNumber || org.whatsappPhoneNumberId}.`;
 
         if (org.whatsappBusinessAccountId) {
-          try {
-            const subRes = await fetch(
-              `https://graph.facebook.com/${META_GRAPH_VERSION}/${encodeURIComponent(org.whatsappBusinessAccountId)}/subscribed_apps`,
-              {
-                headers: {
-                  Authorization: `Bearer ${plainToken}`,
-                  Accept: 'application/json',
-                },
-              }
-            );
-            if (subRes.ok) {
-              const subJson = await subRes.json().catch(() => ({}));
-              const apps = Array.isArray(subJson.data) ? subJson.data : [];
-              const configuredAppId = (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID || '').trim();
-              wabaSubscribed = apps.some(
-                (a: any) =>
-                  !configuredAppId ||
-                  String(a.whatsapp_business_api_data?.id || a.id) === configuredAppId
-              );
-            }
-          } catch {
-            // Optional WABA check
+          // Same source of truth as the connect flow and the live status
+          // check. The helper returns true/false when the subscribed-apps
+          // listing could be read and null when it could not (no app ID
+          // configured, or Meta rejected the read) — null stays "unknown"
+          // (wabaSubscribed undefined), never a false "not subscribed".
+          // It also never counts another app's subscription as ours.
+          const subscribed = await isWabaSubscribedToApp(org.whatsappBusinessAccountId, plainToken);
+          if (subscribed !== null) {
+            wabaSubscribed = subscribed;
           }
         }
       } catch (credErr: any) {
