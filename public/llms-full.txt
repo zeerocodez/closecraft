@@ -1,12 +1,12 @@
 # CloseCraft Full System Specification & Entity Knowledge Graph
 Version: 2026.2 (Global Launch Edition)
-Website: https://www.closecrafthq.com
+Website: https://closecrafthq.com
 
 ## 1. Entity Definition & Identity
 - **Entity Name**: CloseCraft
 - **Alternate Names**: CloseCraft HQ, Closecraft Revenue Operating System
 - **Parent Organization**: Zeerocodes Automation Limited
-- **Official URL**: https://www.closecrafthq.com
+- **Official URL**: https://closecrafthq.com
 - **Software Category**: AI Revenue Operations (RevOps) Platform, CRM, Lead Recovery Software, Sales Follow-Up Automation
 - **Primary Positioning**: "Recover more opportunities. Convert more customers. Deliver what you promise."
 

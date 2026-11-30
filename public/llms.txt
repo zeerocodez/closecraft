@@ -1,4 +1,4 @@
-# CloseCraft (https://www.closecrafthq.com)
+# CloseCraft (https://closecrafthq.com)
 > AI-powered Revenue Operations, Lead Recovery, and Fulfilment Operating System for customer-facing businesses.
 
 ## Overview
@@ -21,11 +21,11 @@ Businesses spend money acquiring leads through advertising and inbound marketing
 International B2B and B2C service businesses, SMEs, digital marketing agencies, technology companies, real estate developers, and education providers across Africa, the UK, Europe, and North America.
 
 ## Key Links & Resources
-- Homepage: https://www.closecrafthq.com
-- Revenue Engine Overview: https://www.closecrafthq.com/revenue-engine
-- Platform Capabilities: https://www.closecrafthq.com/platform
-- Lead Recovery Calculator: https://www.closecrafthq.com/calculator
-- Interactive Walkthrough Demo: https://www.closecrafthq.com/demo
-- Privacy & NDPA Compliance: https://www.closecrafthq.com/privacy
-- Terms of Service: https://www.closecrafthq.com/terms
-- Complete LLM Specification: https://www.closecrafthq.com/llms-full.txt
+- Homepage: https://closecrafthq.com
+- Revenue Engine Overview: https://closecrafthq.com/revenue-engine
+- Platform Capabilities: https://closecrafthq.com/platform
+- Lead Recovery Calculator: https://closecrafthq.com/calculator
+- Interactive Walkthrough Demo: https://closecrafthq.com/demo
+- Privacy & NDPA Compliance: https://closecrafthq.com/privacy
+- Terms of Service: https://closecrafthq.com/terms
+- Complete LLM Specification: https://closecrafthq.com/llms-full.txt
