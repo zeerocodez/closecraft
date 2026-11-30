@@ -7,7 +7,7 @@ import { HOMEPAGE_FAQS } from "@/lib/data/homepage-faqs";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "CloseCraft HQ | AI Revenue Operations, Lead Recovery and Fulfilment Platform",
+  title: { absolute: "CloseCraft HQ | AI Revenue Operations, Lead Recovery and Fulfilment Platform" },
   description: "Recover more opportunities. Convert more enquiries. Deliver what you promise. CloseCraft HQ connects inbound WhatsApp and ad enquiry triage, AI lead recovery, and customer commitment fulfilment for Real Estate, Education, and fast-growing businesses in Lagos and globally.",
   keywords: [
     "CloseCraft HQ",

@@ -4,7 +4,7 @@ import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 export const metadata = {
-  title: 'Pricing & Commercial Infrastructure | CloseCraft HQ',
+  title: 'Pricing & Commercial Infrastructure',
   description:
     'Start your 7-day free trial with no credit card required. Starter from ₦15,000 ($19), Growth Recommended at ₦35,000 ($49), Scale at ₦75,000 ($99), plus Enterprise custom plans, Lead Recovery tiers, and Introductory Growth Services.',
   openGraph: {

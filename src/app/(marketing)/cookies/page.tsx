@@ -4,7 +4,7 @@ import ManageCookiesButton from '@/components/layout/ManageCookiesButton';
 import { Logo } from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
-  title: 'Cookie Notice | Closecraft',
+  title: 'Cookie Notice',
   description: 'Inventory of cookies, browser storage, and tracking controls used by Closecraft.',
 };
 
