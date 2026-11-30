@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Building2, GraduationCap, Briefcase, ShoppingBag } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
+
+export const metadata: Metadata = {
+  title: 'Solutions by Industry',
+  description: 'CloseCraft HQ for real estate, education and training, agencies, consultants and service businesses: capture every enquiry, follow up on time, and turn enquiries into closed sales.',
+};
 
 export default function SolutionsPage() {
  return (
