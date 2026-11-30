@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Evaluator Demonstration & Walkthrough Guide | CloseCraft',
+  title: 'Evaluator Demonstration & Walkthrough Guide',
   description:
     'Dedicated evaluation walkthrough for CloseCraft: AI-Powered Revenue Recovery & Sales Execution Platform for B2B enterprises.',
 };

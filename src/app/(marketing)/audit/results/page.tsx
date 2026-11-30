@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import DiagnosticScorecardClient from '@/components/tools/DiagnosticScorecardClient';
 
 export const metadata: Metadata = {
-  title: 'Follow-Up Health Scorecard — CloseCraft HQ',
+  title: 'Follow-Up Health Scorecard',
   description: 'Your personalized follow-up diagnostic scorecard. Pinpoint revenue lost to response delay, unassigned callbacks, and sales pipeline friction.',
   openGraph: {
     title: 'Follow-Up Health Scorecard — CloseCraft HQ',

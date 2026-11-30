@@ -9,13 +9,13 @@ export function getOrganizationJsonLd() {
     '@type': 'Organization',
     '@id': `${BASE_URL}/#organization`,
     name: 'CloseCraft HQ',
-    legalName: 'CloseCraft Revenue Growth Systems',
+    legalName: 'Zeerocodes Automation Limited',
+    identifier: 'RC 8181339',
     url: BASE_URL,
     logo: `${BASE_URL}/icon.png`,
     image: `${BASE_URL}/images/closecraft-og.png`,
     description: 'AI-Powered Revenue Operating System & Managed Sales Services for high-growth businesses.',
     email: 'info@closecrafthq.com',
-    telephone: '+2348000000000',
     address: {
       '@type': 'PostalAddress',
       addressCountry: 'NG',
@@ -28,14 +28,12 @@ export function getOrganizationJsonLd() {
     contactPoint: [
       {
         '@type': 'ContactPoint',
-        telephone: '+2348000000000',
         contactType: 'sales',
         email: 'sales@closecrafthq.com',
         availableLanguage: ['English'],
       },
       {
         '@type': 'ContactPoint',
-        telephone: '+2348000000000',
         contactType: 'customer support',
         email: 'info@closecrafthq.com',
         availableLanguage: ['English'],

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Logo from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
-  title: 'Cancellation and Refund Policy | Closecraft',
+  title: 'Cancellation and Refund Policy',
   description: 'Understand subscription cancellation, manual renewal terms, and refund eligibility for Closecraft.',
 };
 

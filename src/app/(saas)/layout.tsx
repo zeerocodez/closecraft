@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from "next";
 import Link from 'next/link';
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -6,6 +7,10 @@ import { redirect } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import EvaluatorBanner from '@/components/layout/EvaluatorBanner';
 import { getOrCreateWorkspaceSubscription } from '@/lib/payments/subscription';
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function SaasLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();

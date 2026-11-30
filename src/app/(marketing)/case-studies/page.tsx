@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, TrendingUp, Clock, Users } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
+
+export const metadata: Metadata = {
+  title: 'Case Studies',
+  description: 'How CloseCraft HQ workflows apply to high-enquiry businesses: enquiry triage, follow-up accountability, lead recovery and fulfilment tracking for teams in Lagos and globally.',
+};
 
 export default function CaseStudiesPage() {
  return (
