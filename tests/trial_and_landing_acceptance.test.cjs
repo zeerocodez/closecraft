@@ -336,7 +336,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   });
 
   it('verifies CloseCraft HQ SEO title and description in Marketing page metadata', () => {
-    assert.ok(marketingPageContent.includes('CloseCraft HQ | AI Revenue Operations, Lead Recovery and Fulfilment Platform'));
-    assert.ok(marketingPageContent.includes('CloseCraft HQ connects inbound WhatsApp and ad enquiry triage'));
+    assert.ok(marketingPageContent.includes('AI Revenue Operations & Lead Recovery | CloseCraft HQ'));
+    assert.ok(marketingPageContent.includes('CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox'));
   });
 });

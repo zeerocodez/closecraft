@@ -92,8 +92,8 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
 
   await t.test('6. Dedicated Lead Generation Page Copy & Architecture', () => {
     // Route page
-    assert.ok(leadGenPageContent.includes('Managed Facebook & Instagram Lead Generation'));
-    assert.ok(leadGenPageContent.includes('Bring in enquiries your business is ready to follow up.'));
+    assert.ok(leadGenPageContent.includes('Managed Meta Lead Generation'));
+    assert.ok(leadGenPageContent.includes('Facebook and Instagram campaigns managed for you'));
 
     // Client component
     assert.ok(leadGenClientContent.includes('Bring in enquiries your business is ready to follow up.'));
