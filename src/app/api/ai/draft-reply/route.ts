@@ -12,6 +12,12 @@ import { getAiSettings } from '@/lib/ai/settings';
  * Tenant isolation: the organisation comes from the session, never the
  * request, and the lead must belong to it. The endpoint only drafts —
  * sending stays with the human through the normal messages route.
+ *
+ * AI_OPS entitlement: like the qualification engine, drafting asserts
+ * the workspace's AI allowance before any AI work happens and meters
+ * each real provider call. A workspace that is out of allowance (or
+ * whose subscription is inactive) gets a 403 with the entitlement
+ * message — no draft is produced.
  */
 export async function POST(request: Request) {
   try {
@@ -26,6 +32,20 @@ export async function POST(request: Request) {
     if (!aiSettings.draftReplies) {
       return NextResponse.json(
         { error: 'AI drafting is turned off for this workspace. An owner or admin can turn it back on in Settings → AI Qualification & Intent Rules.' },
+        { status: 403 }
+      );
+    }
+
+    // AI_OPS entitlement gate — the same assert the qualification
+    // engine runs before AI work. Denial (limit reached, or the
+    // subscription/trial is inactive) returns the entitlement message
+    // as a 403 and no draft is produced.
+    const { assertEntitlementLimit, recordMeteredUsage } = await import('@/lib/billing/entitlements');
+    try {
+      await assertEntitlementLimit(organizationId, 'AI_REQUESTS');
+    } catch (err: any) {
+      return NextResponse.json(
+        { error: err?.message || 'AI drafting is not available on your current plan.' },
         { status: 403 }
       );
     }
@@ -85,6 +105,18 @@ export async function POST(request: Request) {
       purpose,
       messages,
     });
+
+    // Meter only real provider calls — a deterministic fallback draft
+    // consumed no AI allowance. Fire-and-forget, like the qualification
+    // engine's metering: a metering failure never fails the draft.
+    if (result.source === 'AI') {
+      await recordMeteredUsage({
+        organizationId,
+        type: 'AI_REQUEST',
+        units: 1,
+        estimatedProviderCostUsd: 0.002,
+      }).catch(() => {});
+    }
 
     return NextResponse.json(result);
   } catch (error) {
