@@ -111,4 +111,54 @@ describe('SEO meta fixes: canonicals, sitemap, honest pricing meta, real phone',
       assert.ok(!content.includes('tel:+2348000000000'), `${rel} must not link the placeholder number`);
     }
   });
+
+  it('no rendered content anywhere links the placeholder number', () => {
+    // Site-wide sweep (PR #32 follow-up): the placeholder survived once in a
+    // section the file-scoped pin above did not cover, so pin every source
+    // file — no tel: link to the placeholder may exist anywhere in src/.
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      return entry.isDirectory() ? walk(full) : [full];
+    });
+    for (const full of walk(path.join(root, 'src'))) {
+      if (!/\.tsx?$/.test(full)) continue;
+      const content = fs.readFileSync(full, 'utf8');
+      const rel = path.relative(root, full);
+      assert.ok(!content.includes('tel:+2348000000000'), `${rel} must not link the placeholder number`);
+      assert.ok(!content.includes('wa.me/2348000000000'), `${rel} must not WhatsApp-link the placeholder number`);
+    }
+  });
+
+  it('the placeholder string survives only as a form-input format example', () => {
+    // '+234 800 000 0000' is allowed solely inside placeholder="..." attributes,
+    // where it shows the visitor the format of their OWN number. Any other
+    // occurrence is displayed business contact information and must use the
+    // real number instead.
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      return entry.isDirectory() ? walk(full) : [full];
+    });
+    for (const full of walk(path.join(root, 'src'))) {
+      if (!/\.tsx?$/.test(full)) continue;
+      const rel = path.relative(root, full);
+      fs.readFileSync(full, 'utf8').split('\n').forEach((line, i) => {
+        if (line.includes('+234 800 000 0000')) {
+          assert.ok(
+            line.includes('placeholder='),
+            `${rel}:${i + 1} shows the placeholder number outside a form placeholder`,
+          );
+        }
+      });
+    }
+  });
+
+  it('/dss landing declares its own self-referencing canonical', () => {
+    // /dss sits outside the (marketing) group; without its own alternates it
+    // inherits the homepage canonical from the root layout.
+    const page = read('src/app/dss/page.tsx');
+    assert.ok(
+      page.includes(`canonical: '${BASE}/dss'`) || page.includes(`canonical: "${BASE}/dss"`),
+      'src/app/dss/page.tsx must declare canonical https://www.closecrafthq.com/dss',
+    );
+  });
 });
