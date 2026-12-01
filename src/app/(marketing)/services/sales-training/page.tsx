@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import SalesTrainingClient from './SalesTrainingClient';
 
 export const metadata: Metadata = {
-  title: 'DSS Sales Team Training & Enablement Playbooks — Closecraft',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/sales-training',
+  },
+  title: 'Sales Team Training — Digital Sales School',
   description: 'Empower your internal sales representatives with battle-tested playbooks, AI roleplay simulations, objection handling drills, and DSS sales certification.',
   openGraph: {
-    title: 'DSS Sales Team Training & Enablement Playbooks — Closecraft',
+    title: 'Sales Team Training — Digital Sales School',
     description: 'Transform your internal sales team through systematic qualification frameworks, AI buyer roleplay practice, and DSS certification.',
     url: 'https://www.closecrafthq.com/services/sales-training',
     siteName: 'Closecraft',
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'DSS Sales Training & Enablement — Closecraft',
+    title: 'Sales Team Training — Digital Sales School',
     description: 'Battle-tested sales playbooks, AI drills, and team training.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

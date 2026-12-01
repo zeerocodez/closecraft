@@ -4,14 +4,14 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getServiceJsonLd, getBreadcrumbJsonLd, getFaqJsonLd } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
-  title: 'Managed Sales Outsourcing for High-Ticket Businesses — Closecraft',
-  description: 'Deploy a dedicated team of certified remote appointment setters, closers, and pipeline managers. Fast response times, enterprise playbooks, and zero hiring overhead.',
+  title: 'Managed Sales Outsourcing',
+  description: 'Deploy a dedicated team of trained remote setters, closers and pipeline managers — without hiring overhead. Managed by CloseCraft HQ.',
   alternates: {
     canonical: 'https://www.closecrafthq.com/services/sales-outsourcing',
   },
   openGraph: {
-    title: 'Managed Sales Outsourcing for High-Ticket Businesses — Closecraft',
-    description: 'Deploy a dedicated team of certified remote appointment setters, closers, and pipeline managers. Fast response times, enterprise playbooks, and zero hiring overhead.',
+    title: 'Managed Sales Outsourcing',
+    description: 'Deploy a dedicated team of trained remote setters, closers and pipeline managers — without hiring overhead. Managed by CloseCraft HQ.',
     url: 'https://www.closecrafthq.com/services/sales-outsourcing',
     siteName: 'Closecraft',
     locale: 'en_US',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Managed Sales Outsourcing for High-Ticket Businesses — Closecraft',
+    title: 'Managed Sales Outsourcing',
     description: 'Deploy a dedicated team of certified remote appointment setters, closers, and pipeline managers.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

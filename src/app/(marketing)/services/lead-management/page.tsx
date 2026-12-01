@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import LeadManagementClient from './LeadManagementClient';
 
 export const metadata: Metadata = {
-  title: 'Lead Management & Automated Follow-Up — Closecraft',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/lead-management',
+  },
+  title: 'Lead Management & Follow-Up Automation',
   description: 'Respond in under 15 minutes. Automatically capture, organize, and nurture inbound customer enquiries with unified multi-channel follow-up.',
   openGraph: {
-    title: 'Lead Management & Automated Follow-Up — Closecraft',
+    title: 'Lead Management & Follow-Up Automation',
     description: 'Transform raw enquiries into qualified pipeline. Omnichannel CRM, <15 min automated response, and human handoff.',
     url: 'https://www.closecrafthq.com/services/lead-management',
     siteName: 'Closecraft',
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lead Management & Automated Follow-Up — Closecraft',
+    title: 'Lead Management & Follow-Up Automation',
     description: 'Automated 15-minute qualification and multi-channel lead management.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

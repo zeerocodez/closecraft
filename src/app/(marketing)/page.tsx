@@ -7,8 +7,8 @@ import { HOMEPAGE_FAQS } from "@/lib/data/homepage-faqs";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: { absolute: "CloseCraft HQ | AI Revenue Operations, Lead Recovery and Fulfilment Platform" },
-  description: "Recover more opportunities. Convert more enquiries. Deliver what you promise. CloseCraft HQ connects inbound WhatsApp and ad enquiry triage, AI lead recovery, and customer commitment fulfilment for Real Estate, Education, and fast-growing businesses in Lagos and globally.",
+  title: { absolute: "AI Revenue Operations & Lead Recovery | CloseCraft HQ" },
+  description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, automates follow-up and recovers dormant leads for ad-driven businesses. 7-day free trial.",
   keywords: [
     "CloseCraft HQ",
     "AI revenue operations platform",
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     "stop losing leads"
   ],
   openGraph: {
-    title: "CloseCraft HQ | AI Revenue Operations, Lead Recovery and Fulfilment Platform",
-    description: "Recover more opportunities. Convert more enquiries. Deliver what you promise. CloseCraft HQ connects inbound triage, AI lead recovery, and commitment fulfilment.",
+    title: "AI Revenue Operations & Lead Recovery | CloseCraft HQ",
+    description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, automates follow-up and recovers dormant leads for ad-driven businesses. 7-day free trial.",
     url: "https://www.closecrafthq.com",
     siteName: "CloseCraft HQ",
     locale: "en_US",
@@ -40,8 +40,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CloseCraft HQ | AI Revenue Operations, Lead Recovery and Fulfilment Platform",
-    description: "Recover more opportunities. Convert more enquiries. Deliver what you promise with CloseCraft HQ.",
+    title: "AI Revenue Operations & Lead Recovery | CloseCraft HQ",
+    description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, automates follow-up and recovers dormant leads for ad-driven businesses. 7-day free trial.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",
   },

@@ -16,6 +16,26 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
  title: "Opportunities",
  description: "Open roles from approved employers. Look around freely; you need an account to apply.",
+ alternates: {
+   canonical: 'https://www.closecrafthq.com/jobs',
+ },
+ openGraph: {
+   title: 'Opportunities',
+   description: "Open roles from approved employers. Look around freely; you need an account to apply.",
+   url: 'https://www.closecrafthq.com/jobs',
+   siteName: 'CloseCraft HQ',
+   locale: 'en_US',
+   type: 'website',
+   images: [
+     {
+       url: '/images/closecraft-og.png',
+       width: 1200,
+       height: 630,
+       alt: 'CloseCraft HQ Opportunities',
+       type: 'image/png',
+     },
+   ],
+ },
 };
 
 const PAGE_SIZE = 12;

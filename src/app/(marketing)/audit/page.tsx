@@ -4,6 +4,9 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getSoftwareApplicationJsonLd } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/audit',
+  },
   title: 'Interactive Follow-Up Diagnostic Audit',
   description: 'Identify where your business is losing revenue to delayed inquiries and forgotten follow-ups. Get an instant diagnostic breakdown and customized action plan.',
   openGraph: {

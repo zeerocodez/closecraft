@@ -7,13 +7,13 @@ import { getBreadcrumbJsonLd } from '@/lib/seo/schema';
 export const revalidate = 60; // Refresh cache every minute
 
 export const metadata: Metadata = {
-  title: 'The Closecraft Revenue Journal — Sales, Lead Gen & Follow-Up Playbooks',
+  title: 'Revenue Journal — Sales Follow-Up Playbooks',
   description: 'Expert frameworks on customer acquisition, speed-to-lead response, high-ticket objection handling, and remote sales team management.',
   alternates: {
     canonical: 'https://www.closecrafthq.com/blog',
   },
   openGraph: {
-    title: 'The Closecraft Revenue Journal — Sales, Lead Gen & Follow-Up Playbooks',
+    title: 'Revenue Journal — Sales Follow-Up Playbooks',
     description: 'Expert frameworks on customer acquisition, speed-to-lead response, high-ticket objection handling, and remote sales team management.',
     url: 'https://www.closecrafthq.com/blog',
     siteName: 'Closecraft',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'The Closecraft Revenue Journal',
+    title: 'Revenue Journal — Sales Follow-Up Playbooks',
     description: 'Practical guides on revenue operations, lead follow-up, and high-ticket closing.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

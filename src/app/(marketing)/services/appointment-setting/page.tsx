@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import AppointmentSettingClient from './AppointmentSettingClient';
 
 export const metadata: Metadata = {
-  title: 'Dedicated Remote Appointment Setting — Closecraft',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/appointment-setting',
+  },
+  title: 'Remote Appointment Setting Service',
   description: 'Convert raw enquiries into confirmed calendar bookings. Dedicated, DSS-trained remote SDRs qualify inbound leads and schedule meetings for your closers.',
   openGraph: {
-    title: 'Dedicated Remote Appointment Setting — Closecraft',
+    title: 'Remote Appointment Setting Service',
     description: 'Trained remote appointment setters qualifying your inbound enquiries and booking confirmed meetings directly into your sales diary.',
     url: 'https://www.closecrafthq.com/services/appointment-setting',
     siteName: 'Closecraft',
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Dedicated Remote Appointment Setting — Closecraft',
+    title: 'Remote Appointment Setting Service',
     description: 'Vetted remote SDRs qualifying leads and filling your sales calendar.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

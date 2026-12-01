@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import GrowthServiceDetailClient from '@/components/growth/GrowthServiceDetailClient';
 
 export const metadata: Metadata = {
-  title: 'Video Sales Letter (VSL) Design — CloseCraft Growth Services',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/vsl-design',
+  },
+  title: 'VSL Design — Video Sales Letters',
   description: 'Strategic video sales presentations that systematically dismantle objections and sell high-value offers.',
   openGraph: {
-    title: 'Video Sales Letter (VSL) Design — CloseCraft Growth Services',
+    title: 'VSL Design — Video Sales Letters',
     description: 'Strategic video sales presentations that systematically dismantle objections and sell high-value offers.',
     url: 'https://www.closecrafthq.com/services/vsl-design',
     siteName: 'CloseCraft',
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Video Sales Letter (VSL) Design — CloseCraft Growth Services',
+    title: 'VSL Design — Video Sales Letters',
     description: 'Strategic video sales presentations that systematically dismantle objections.',
     creator: '@closecrafthq',
   },

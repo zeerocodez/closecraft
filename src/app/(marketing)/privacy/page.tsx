@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import Logo from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/privacy',
+  },
   title: 'Privacy Notice',
   description: 'Understand how Closecraft collects, uses, protects, and handles personal data and customer prospects.',
 };

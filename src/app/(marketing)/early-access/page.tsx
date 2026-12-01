@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import EarlyAccessClient from './EarlyAccessClient';
 
 export const metadata: Metadata = {
-  title: 'CloseCraft Early Access — From Lead Generation to Sales Closing',
-  description: 'One integrated growth system. Acquire potential customers, manage enquiries, follow up in under 15 minutes, book appointments, and close more sales with CloseCraft Early Access.',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/early-access',
+  },
+  title: 'CloseCraft Early Access',
+  description: 'One integrated growth system: acquire customers, manage enquiries, follow up fast, book appointments and close more sales with CloseCraft HQ.',
   openGraph: {
-    title: 'CloseCraft Early Access — From Lead Generation to Sales Closing',
+    title: 'CloseCraft Early Access',
     description: 'Transform customer acquisition and sales conversion with an integrated growth system combining managed ads, CRM follow-up, remote setters, and trained closers.',
     url: 'https://www.closecrafthq.com/early-access',
     siteName: 'Closecraft',
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CloseCraft Early Access — From Lead Generation to Sales Closing',
+    title: 'CloseCraft Early Access',
     description: 'From lead generation to sales closing. One integrated growth system for ambitious businesses.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

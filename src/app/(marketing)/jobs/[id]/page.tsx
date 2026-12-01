@@ -34,7 +34,7 @@ async function load(id: string) {
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const job = await load(params.id).catch(() => null);
-  return job ? { title: `${job.title}, ${job.employer.companyName}`, description: `Open opportunity at ${job.employer.companyName}.` } : { title: "Opportunity" };
+  return job ? { title: `${job.title}, ${job.employer.companyName}`, description: `Open opportunity at ${job.employer.companyName}.`, alternates: { canonical: `https://www.closecrafthq.com/jobs/${params.id}` } } : { title: "Opportunity", alternates: { canonical: 'https://www.closecrafthq.com/jobs' } };
 }
 
 /**
