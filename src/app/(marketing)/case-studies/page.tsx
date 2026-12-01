@@ -4,8 +4,28 @@ import { ArrowRight, TrendingUp, Clock, Users } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
-  title: 'Case Studies',
-  description: 'How CloseCraft HQ workflows apply to high-enquiry businesses: enquiry triage, follow-up accountability, lead recovery and fulfilment tracking for teams in Lagos and globally.',
+  title: 'Workflow Scenarios & Use Cases',
+  description: 'See how CloseCraft HQ workflows handle enquiry triage, follow-up accountability and lead recovery for real estate, education and service businesses.',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/case-studies',
+  },
+  openGraph: {
+    title: 'Workflow Scenarios & Use Cases',
+    description: 'See how CloseCraft HQ workflows handle enquiry triage, follow-up accountability and lead recovery for real estate, education and service businesses.',
+    url: 'https://www.closecrafthq.com/case-studies',
+    siteName: 'CloseCraft HQ',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/images/closecraft-og.png',
+        width: 1200,
+        height: 630,
+        alt: 'CloseCraft HQ Workflow Scenarios',
+        type: 'image/png',
+      },
+    ],
+  },
 };
 
 export default function CaseStudiesPage() {

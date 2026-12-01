@@ -21,13 +21,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: '/early-access', priority: 0.95, changeFrequency: 'weekly' },
     { url: '/pricing', priority: 0.9, changeFrequency: 'weekly' },
     { url: '/solutions', priority: 0.85, changeFrequency: 'monthly' },
+    { url: '/case-studies', priority: 0.8, changeFrequency: 'monthly' },
     { url: '/about', priority: 0.8, changeFrequency: 'monthly' },
     { url: '/contact', priority: 0.8, changeFrequency: 'monthly' },
     { url: '/affiliate', priority: 0.85, changeFrequency: 'weekly' },
     { url: '/blog', priority: 0.85, changeFrequency: 'daily' },
 
     // Professional Growth Services (Stage 1: Attract)
-    { url: '/services', priority: 0.9, changeFrequency: 'weekly' },
     { url: '/services/ads-management', priority: 0.9, changeFrequency: 'weekly' },
     { url: '/services/ai-flyers', priority: 0.85, changeFrequency: 'weekly' },
     { url: '/services/ai-video', priority: 0.85, changeFrequency: 'weekly' },
@@ -44,7 +44,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: '/services/dss', priority: 0.9, changeFrequency: 'weekly' },
 
     // DSS Academy
-    { url: '/dss', priority: 0.9, changeFrequency: 'weekly' },
     { url: '/dss/affiliate', priority: 0.8, changeFrequency: 'monthly' },
     { url: '/dss/clinic', priority: 0.8, changeFrequency: 'monthly' },
 

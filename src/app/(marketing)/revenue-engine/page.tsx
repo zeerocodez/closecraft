@@ -19,10 +19,13 @@ import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 export const metadata: Metadata = {
-  title: "Revenue Engine — Sales Operations & Next Best Action Allocation",
-  description: "Turn more enquiries into managed sales opportunities. Revenue Engine provides explainable priority scoring, deterministic Next Best Action allocation, and visual pipeline management.",
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/revenue-engine',
+  },
+  title: "Revenue Engine — Follow-Up & Pipeline",
+  description: "Turn enquiries into managed sales opportunities: explainable lead scoring, a clear next action for every lead, follow-up deadlines and a visual pipeline.",
   openGraph: {
-    title: "Revenue Engine — Sales Operations & Next Best Action Allocation",
+    title: "Revenue Engine — Follow-Up & Pipeline",
     description: "Turn more enquiries into managed sales opportunities with explainable Next Best Action.",
     url: "https://www.closecrafthq.com/revenue-engine",
     siteName: "CloseCraft",
@@ -40,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Revenue Engine — Sales Operations & Next Best Action Allocation",
+    title: "Revenue Engine — Follow-Up & Pipeline",
     description: "Deterministic Next Best Action and visual pipeline management.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",

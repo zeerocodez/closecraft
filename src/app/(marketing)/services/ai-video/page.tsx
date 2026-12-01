@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import GrowthServiceDetailClient from '@/components/growth/GrowthServiceDetailClient';
 
 export const metadata: Metadata = {
-  title: 'AI Video Creation — CloseCraft Growth Services',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/ai-video',
+  },
+  title: 'AI Video Creation for Ads & Social',
   description: 'Dynamic, persuasive short-form videos designed for modern attention spans to turn social viewers into qualified prospects.',
   openGraph: {
-    title: 'AI Video Creation — CloseCraft Growth Services',
+    title: 'AI Video Creation for Ads & Social',
     description: 'Dynamic, persuasive short-form videos designed for modern attention spans to turn social viewers into qualified prospects.',
     url: 'https://www.closecrafthq.com/services/ai-video',
     siteName: 'CloseCraft',
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AI Video Creation — CloseCraft Growth Services',
+    title: 'AI Video Creation for Ads & Social',
     description: 'Dynamic, persuasive short-form videos designed for modern attention spans.',
     creator: '@closecrafthq',
   },

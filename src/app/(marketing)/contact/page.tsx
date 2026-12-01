@@ -4,13 +4,13 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getOrganizationJsonLd, getBreadcrumbJsonLd } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
-  title: 'Contact Closecraft — Sales, Support & Partnerships',
+  title: 'Contact CloseCraft HQ — Sales & Support',
   description: 'Reach the Closecraft sales and solutions engineering team. Inquire about managed sales outsourcing, revenue software, or Digital Sales School partnerships.',
   alternates: {
     canonical: 'https://www.closecrafthq.com/contact',
   },
   openGraph: {
-    title: 'Contact Closecraft — Sales, Support & Partnerships',
+    title: 'Contact CloseCraft HQ — Sales & Support',
     description: 'Reach the Closecraft sales and solutions engineering team. Inquire about managed sales outsourcing, revenue software, or Digital Sales School partnerships.',
     url: 'https://www.closecrafthq.com/contact',
     siteName: 'Closecraft',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact Closecraft — Sales, Support & Partnerships',
+    title: 'Contact CloseCraft HQ — Sales & Support',
     description: 'Direct contact channels for Closecraft revenue systems.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

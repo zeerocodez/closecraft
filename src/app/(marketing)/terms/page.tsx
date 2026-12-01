@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import Logo from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/terms',
+  },
   title: 'Terms of Service',
   description: 'Terms of service governing use of the Closecraft software platform, workspace subscriptions, and sales pilot services.',
 };

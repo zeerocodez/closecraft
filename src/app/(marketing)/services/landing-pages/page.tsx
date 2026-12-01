@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import GrowthServiceDetailClient from '@/components/growth/GrowthServiceDetailClient';
 
 export const metadata: Metadata = {
-  title: 'Landing Page Design — CloseCraft Growth Services',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/landing-pages',
+  },
+  title: 'Landing Pages That Convert Ad Clicks',
   description: 'High-converting sales and lead capture pages designed to turn cold clicks into qualified buyers with direct CRM integration.',
   openGraph: {
-    title: 'Landing Page Design — CloseCraft Growth Services',
+    title: 'Landing Pages That Convert Ad Clicks',
     description: 'High-converting sales and lead capture pages designed to turn cold clicks into qualified buyers with direct CRM integration.',
     url: 'https://www.closecrafthq.com/services/landing-pages',
     siteName: 'CloseCraft',
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Landing Page Design — CloseCraft Growth Services',
+    title: 'Landing Pages That Convert Ad Clicks',
     description: 'High-converting sales and lead capture pages with direct CRM integration.',
     creator: '@closecrafthq',
   },

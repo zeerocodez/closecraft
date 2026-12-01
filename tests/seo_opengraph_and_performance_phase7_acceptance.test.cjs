@@ -66,7 +66,7 @@ test('CloseCraft HQ Phase 7: SEO, OpenGraph, Structured Data & Performance Accep
     assert.ok(sitemapContent.includes("'/platform'"));
     assert.ok(sitemapContent.includes("'/revenue-engine'"));
     assert.ok(sitemapContent.includes("'/dss'"));
-    assert.ok(sitemapContent.includes("'/services'"));
+    assert.ok(!sitemapContent.includes("url: '/services',"), 'Sitemap must not list the bare /services index (it serves the workspace sign-in screen)');
     assert.ok(sitemapContent.includes("'/services/ads-management'"));
     assert.ok(sitemapContent.includes("'/services/ai-flyers'"));
     assert.ok(sitemapContent.includes("'/services/ai-video'"));

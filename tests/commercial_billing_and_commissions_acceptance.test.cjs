@@ -137,7 +137,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
 
   test('10. CloseCraft HQ Homepage, Demo Case Studies Disclaimer, Market Focus, 14 FAQs & Meta Pixel are in place', () => {
     const page = readRel('src/app/(marketing)/page.tsx');
-    assert.match(page, /CloseCraft HQ \| AI Revenue Operations, Lead Recovery and Fulfilment Platform/);
+    assert.match(page, /AI Revenue Operations & Lead Recovery \| CloseCraft HQ/);
 
     // Phase M-1: the header/footer were extracted into shared components,
     // so the homepage's content now spans the wrapper + both components.

@@ -4,13 +4,13 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getOrganizationJsonLd, getBreadcrumbJsonLd } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
-  title: 'About Closecraft — AI Revenue Operating System & Managed Sales',
-  description: 'Learn about Closecraft by Zeerocodes Automation Limited. Our mission is to help ambitious businesses eliminate lead leakage and close more deals with technology and certified sales talent.',
+  title: 'About CloseCraft HQ, by Zeerocodes',
+  description: 'CloseCraft HQ, by Zeerocodes Automation Limited (RC 8181339), Lagos — the AI revenue operations platform helping businesses stop losing sales to slow follow-up.',
   alternates: {
     canonical: 'https://www.closecrafthq.com/about',
   },
   openGraph: {
-    title: 'About Closecraft — AI Revenue Operating System & Managed Sales',
+    title: 'About CloseCraft HQ, by Zeerocodes',
     description: 'Learn about Closecraft by Zeerocodes Automation Limited. We combine enterprise software, remote sales teams, and follow-up accountability.',
     url: 'https://www.closecrafthq.com/about',
     siteName: 'Closecraft',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Closecraft — AI Revenue Operating System',
+    title: 'About CloseCraft HQ, by Zeerocodes',
     description: 'Transforming enquiry handling into predictable revenue conversion.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',

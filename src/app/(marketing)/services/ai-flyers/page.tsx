@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import GrowthServiceDetailClient from '@/components/growth/GrowthServiceDetailClient';
 
 export const metadata: Metadata = {
-  title: 'AI Image & Flyer Creation — CloseCraft Growth Services',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/ai-flyers',
+  },
+  title: 'AI Flyer & Ad Creative Design',
   description: 'High-impact promotional graphics and social banners engineered to stop the scroll and drive qualified customer interest.',
   openGraph: {
-    title: 'AI Image & Flyer Creation — CloseCraft Growth Services',
+    title: 'AI Flyer & Ad Creative Design',
     description: 'High-impact promotional graphics and social banners engineered to stop the scroll and drive qualified customer interest.',
     url: 'https://www.closecrafthq.com/services/ai-flyers',
     siteName: 'CloseCraft',
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AI Image & Flyer Creation — CloseCraft Growth Services',
+    title: 'AI Flyer & Ad Creative Design',
     description: 'High-impact promotional graphics engineered to stop the scroll.',
     creator: '@closecrafthq',
   },

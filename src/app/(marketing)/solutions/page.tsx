@@ -5,7 +5,27 @@ import Logo from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
   title: 'Solutions by Industry',
-  description: 'CloseCraft HQ for real estate, education and training, agencies, consultants and service businesses: capture every enquiry, follow up on time, and turn enquiries into closed sales.',
+  description: 'CloseCraft HQ for real estate, education, agencies and service businesses that run ads: capture every enquiry, follow up on time, close more sales.',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/solutions',
+  },
+  openGraph: {
+    title: 'Solutions by Industry',
+    description: 'CloseCraft HQ for real estate, education, agencies and service businesses that run ads: capture every enquiry, follow up on time, close more sales.',
+    url: 'https://www.closecrafthq.com/solutions',
+    siteName: 'CloseCraft HQ',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/images/closecraft-og.png',
+        width: 1200,
+        height: 630,
+        alt: 'CloseCraft HQ Solutions by Industry',
+        type: 'image/png',
+      },
+    ],
+  },
 };
 
 export default function SolutionsPage() {

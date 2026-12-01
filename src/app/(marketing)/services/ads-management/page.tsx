@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import GrowthServiceDetailClient from '@/components/growth/GrowthServiceDetailClient';
 
 export const metadata: Metadata = {
-  title: 'Facebook & Instagram Ads Management — CloseCraft Growth Services',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/services/ads-management',
+  },
+  title: 'Meta Ads Management (Facebook & Instagram)',
   description: 'Targeted Meta advertising campaigns designed to generate qualified inbound buyer enquiries and sync directly into your CloseCraft follow-up workspace.',
   openGraph: {
-    title: 'Facebook & Instagram Ads Management — CloseCraft Growth Services',
+    title: 'Meta Ads Management (Facebook & Instagram)',
     description: 'Targeted Meta advertising campaigns designed to generate qualified inbound buyer enquiries and sync directly into your CloseCraft follow-up workspace.',
     url: 'https://www.closecrafthq.com/services/ads-management',
     siteName: 'CloseCraft',
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Facebook & Instagram Ads Management — CloseCraft Growth Services',
+    title: 'Meta Ads Management (Facebook & Instagram)',
     description: 'Targeted Meta advertising campaigns connected directly to follow-up.',
     creator: '@closecrafthq',
   },

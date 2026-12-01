@@ -4,6 +4,9 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getSoftwareApplicationJsonLd } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/calculator',
+  },
   title: 'Revenue Leakage ROI Calculator',
   description: 'Estimate how much revenue your business is losing to delayed lead responses and neglected follow-ups. Calculate your recovered sales potential with CloseCraft.',
   openGraph: {

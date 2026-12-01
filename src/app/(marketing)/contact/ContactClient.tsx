@@ -128,8 +128,8 @@ export default function ContactClient() {
                 </div>
                 <div>
                   <h3 className="text-xs font-semibold text-white">Telephone / WhatsApp</h3>
-                  <a href="tel:+2348000000000" className="text-xs text-white hover:text-[#45bfae] transition-colors">
-                    +234 800 000 0000
+                  <a href="tel:+2349026365853" className="text-xs text-white hover:text-[#45bfae] transition-colors">
+                    +234 902 636 5853
                   </a>
                   <p className="text-[11px] text-[#8A9CAE] mt-0.5">Mon–Fri: 8:00 AM – 6:00 PM (WAT)</p>
                 </div>

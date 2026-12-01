@@ -20,10 +20,13 @@ import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 export const metadata: Metadata = {
-  title: "CloseCraft Platform — Customer Engagement & Follow-Up System",
-  description: "Never lose track of an important customer conversation. CloseCraft unifies WhatsApp, Meta ads, and web enquiries with real-time response SLAs and contextual AI support.",
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/platform',
+  },
+  title: "Platform — WhatsApp & Meta Enquiry Inbox",
+  description: "Never lose track of a customer conversation. CloseCraft unifies WhatsApp, Meta Ads and web enquiries with response-time SLAs and AI-assisted follow-up.",
   openGraph: {
-    title: "CloseCraft Platform — Customer Engagement & Follow-Up System",
+    title: "Platform — WhatsApp & Meta Enquiry Inbox",
     description: "Never lose track of an important customer conversation. Real-time response SLAs, multichannel inbox, and contextual AI support.",
     url: "https://www.closecrafthq.com/platform",
     siteName: "CloseCraft",
@@ -41,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CloseCraft Platform — Customer Engagement & Follow-Up System",
+    title: "Platform — WhatsApp & Meta Enquiry Inbox",
     description: "Never lose track of an important customer conversation.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",

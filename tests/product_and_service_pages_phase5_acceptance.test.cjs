@@ -98,11 +98,11 @@ test('CloseCraft HQ Phase 5: Product & Service Page Redesign Acceptance Tests', 
   await t.test('7. Dedicated Service Pages Configure Correct Keys & Copy', () => {
     assert.ok(adsManagementContent.includes('serviceKey="ADS_MANAGEMENT"'));
     assert.ok(adsManagementContent.includes('PAID ACQUISITION'));
-    assert.ok(adsManagementContent.includes('Facebook & Instagram Ads Management'));
+    assert.ok(adsManagementContent.includes('Meta Ads Management (Facebook & Instagram)'));
 
     assert.ok(aiFlyersContent.includes('serviceKey="AI_FLYER_DESIGN"'));
     assert.ok(aiFlyersContent.includes('CREATIVE & VISUALS'));
-    assert.ok(aiFlyersContent.includes('AI Image & Flyer Creation'));
+    assert.ok(aiFlyersContent.includes('AI Flyer & Ad Creative Design'));
 
     assert.ok(aiVideoContent.includes('serviceKey="AI_VIDEO_CREATION"'));
     assert.ok(aiVideoContent.includes('VIDEO MARKETING'));
@@ -110,10 +110,10 @@ test('CloseCraft HQ Phase 5: Product & Service Page Redesign Acceptance Tests', 
 
     assert.ok(landingPagesContent.includes('serviceKey="LANDING_PAGE_DESIGN"'));
     assert.ok(landingPagesContent.includes('CONVERSION RATE'));
-    assert.ok(landingPagesContent.includes('Landing Page Design'));
+    assert.ok(landingPagesContent.includes('Landing Pages That Convert Ad Clicks'));
 
     assert.ok(vslDesignContent.includes('serviceKey="VSL_DESIGN"'));
     assert.ok(vslDesignContent.includes('CLOSING ENGINE'));
-    assert.ok(vslDesignContent.includes('Video Sales Letter (VSL) Design'));
+    assert.ok(vslDesignContent.includes('VSL Design — Video Sales Letters'));
   });
 });

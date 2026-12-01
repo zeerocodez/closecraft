@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import { Logo } from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/managed-service-terms',
+  },
   title: 'Managed Service Terms',
   description: 'Terms governing dedicated remote sales closers, appointment setters, and 30-day managed sales pilots.',
 };

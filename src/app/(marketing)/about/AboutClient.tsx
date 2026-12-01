@@ -195,7 +195,7 @@ export default function AboutClient() {
             <span>•</span>
             <a href="mailto:info@closecrafthq.com" className="text-[#45bfae] hover:underline">info@closecrafthq.com</a>
             <span>•</span>
-            <a href="tel:+2348000000000" className="hover:text-white">+234 800 000 0000</a>
+            <a href="tel:+2349026365853" className="hover:text-white">+234 902 636 5853</a>
           </div>
         </div>
       </section>

@@ -24,6 +24,27 @@ export const metadata: Metadata = {
   title: 'Evaluator Demonstration & Walkthrough Guide',
   description:
     'Dedicated evaluation walkthrough for CloseCraft: AI-Powered Revenue Recovery & Sales Execution Platform for B2B enterprises.',
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/demo',
+  },
+  openGraph: {
+    title: 'Evaluator Demonstration & Walkthrough Guide',
+    description:
+      'Dedicated evaluation walkthrough for CloseCraft: AI-Powered Revenue Recovery & Sales Execution Platform for B2B enterprises.',
+    url: 'https://www.closecrafthq.com/demo',
+    siteName: 'CloseCraft HQ',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/images/closecraft-og.png',
+        width: 1200,
+        height: 630,
+        alt: 'CloseCraft HQ Demonstration',
+        type: 'image/png',
+      },
+    ],
+  },
 };
 
 export default function DemoPage() {

@@ -4,8 +4,11 @@ import { db } from '@/lib/db';
 import AffiliateProgramClient from './AffiliateProgramClient';
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://www.closecrafthq.com/affiliate',
+  },
   title: 'Affiliate Partner Programme — Closecraft',
-  description: 'Earn up to 15% recurring commissions promoting CloseCraft to founders, B2B companies, and sales leaders. Dedicated partner dashboard, 60-day attribution, and direct bank payouts.',
+  description: 'Earn up to 15% recurring commission promoting CloseCraft HQ to founders and sales leaders. Partner dashboard, 60-day attribution, bank payouts.',
   openGraph: {
     title: 'Affiliate Partner Programme — Closecraft',
     description: 'Earn 15% recurring monthly commissions referring businesses to CloseCraft managed sales services.',

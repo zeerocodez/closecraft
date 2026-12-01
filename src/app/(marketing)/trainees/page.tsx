@@ -13,8 +13,28 @@ import type { LandingTrainee } from "@/lib/landing/types";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
- title: "Trainees",
+ title: "Trainee Profiles — Digital Sales School",
  description: "Trainees who chose a public profile: their skills, projects and certificates.",
+ alternates: {
+   canonical: 'https://www.closecrafthq.com/trainees',
+ },
+ openGraph: {
+   title: 'Trainee Profiles — Digital Sales School',
+   description: "Trainees who chose a public profile: their skills, projects and certificates.",
+   url: 'https://www.closecrafthq.com/trainees',
+   siteName: 'CloseCraft HQ',
+   locale: 'en_US',
+   type: 'website',
+   images: [
+     {
+       url: '/images/closecraft-og.png',
+       width: 1200,
+       height: 630,
+       alt: 'Digital Sales School Trainee Profiles',
+       type: 'image/png',
+     },
+   ],
+ },
 };
 
 const PAGE_SIZE = 12;
