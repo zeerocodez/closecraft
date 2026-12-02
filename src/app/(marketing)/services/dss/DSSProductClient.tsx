@@ -23,12 +23,22 @@ export default function DSSProductClient() {
   const [showAssessment, setShowAssessment] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
-  const packages = [
+  const packages: {
+    title: string;
+    badge: string;
+    price?: string;
+    frequency?: string;
+    slug: string;
+    summary: string;
+    highlights: string[];
+    ctaText: string;
+    ctaLink: string;
+  }[] = [
     {
+      // Career Sprint price intentionally unpublished (Emmanuel, 2 Dec 2026) —
+      // the card renders without a price until a rate is set deliberately.
       title: 'DSS 4-Week Career Sprint',
       badge: 'Individual Capability',
-      price: '₦100,000',
-      frequency: 'one-time',
       slug: 'dss-individual-sprint',
       summary: 'For ambitious individual reps & sales professionals',
       highlights: [
@@ -200,10 +210,12 @@ export default function DSSProductClient() {
                   </div>
                   <p className="text-xs text-slate-400 mb-4">{pkg.summary}</p>
 
-                  <div className="mb-6">
-                    <span className="text-3xl font-extrabold text-white">{pkg.price}</span>
-                    <span className="text-xs text-slate-400"> {pkg.frequency}</span>
-                  </div>
+                  {pkg.price && (
+                    <div className="mb-6">
+                      <span className="text-3xl font-extrabold text-white">{pkg.price}</span>
+                      <span className="text-xs text-slate-400"> {pkg.frequency}</span>
+                    </div>
+                  )}
 
                   <ul className="space-y-2.5 mb-6 text-xs text-slate-300">
                     {pkg.highlights.map((h, idx) => (

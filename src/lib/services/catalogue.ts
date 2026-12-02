@@ -54,7 +54,7 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
     ],
     availability: 'AVAILABLE',
     pricingMethod: 'FIXED_PER_LEARNER',
-    pricingDisplay: '₦100,000 per learner (Early-bird / Standard pricing as configured)',
+    pricingDisplay: 'No published rate — pricing confirmed on application',
     currency: 'NGN',
     enquiryRoute: '/dss',
     purchaseRoute: '/dss/apply',
