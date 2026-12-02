@@ -164,8 +164,8 @@ export default function DSSProductClient() {
               Certified, not just trained.
             </p>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              The individual flagship: the complete 8-week Digital Sales School journey &mdash; ₦100,000, payable
-              stage by stage, next cohort January 2027.
+              The individual flagship: the complete 8-week Digital Sales School journey &mdash; ₦100,000 per route,
+              or both routes together for ₦150,000. Next cohort January 2027.
             </p>
           </div>
           <Link

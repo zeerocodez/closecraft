@@ -1448,7 +1448,7 @@ export default function DSSLandingClient() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-6 border-y border-white/10 mb-6 text-center">
               <div>
                 <div className="text-lg font-bold text-white">₦100,000</div>
-                <div className="text-xs text-slate-400">Full programme</div>
+                <div className="text-xs text-slate-400">Per route</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-white">8 weeks</div>
@@ -1464,16 +1464,16 @@ export default function DSSLandingClient() {
               </div>
             </div>
 
-            {/* Stage-by-Stage Instalment Message */}
+            {/* Route-by-Route Pricing Message */}
             <div className="p-5 rounded-2xl bg-dss-navy/80 border border-white/10 mb-6 space-y-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Award className="w-4 h-4 text-dss-sky" />
-                <span>One journey &mdash; pay stage by stage.</span>
+                <span>Start with one route &mdash; or take the full journey.</span>
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                You don&apos;t have to commit to the full journey on day one. Start with the Setter stage, earn that
-                certification, and continue stage by stage when you&apos;re ready. Each stage is a complete, assessed
-                step toward the full flagship &mdash; the instalment plan is the programme itself, not a loan.
+                DSS runs in two routes: Setter (DSS-SDR) and Closer (DSS-CHTC). Each route is ₦100,000 and is a
+                complete, assessed certification on its own &mdash; start with the route that fits where you are.
+                Or take both routes together as the complete flagship for ₦150,000.
               </p>
               <p className="text-sm text-slate-300 leading-relaxed">
                 And if you don&apos;t meet the standard at a stage, you don&apos;t graduate that stage &mdash; your
