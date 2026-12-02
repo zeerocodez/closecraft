@@ -87,3 +87,18 @@ export const fulfilmentSlaMonitor = inngest.createFunction(
     return { success: true, ...report };
   }
 );
+
+// Cron Job: Trial lifecycle sweep (Funnel C1) — sends the trial
+// activation drip (CC-11/12/13) plus the trial-ending (CC-03) and
+// trial-ended (CC-04) emails that previously were never dispatched.
+// Runs daily at 08:00 UTC (09:00 WAT). Every send is once-only per
+// organization via the transactional email log, and eligibility is
+// re-checked at dispatch time so converted workspaces exit silently.
+export const trialLifecycleSweep = inngest.createFunction(
+  { id: 'trial-lifecycle-sweep', triggers: [{ cron: '0 8 * * *' }] },
+  async ({ step }) => {
+    const { runTrialLifecycleSweep } = await import('@/lib/marketing/trialLifecycle');
+    const summary = await step.run('run-trial-lifecycle-sweep', async () => runTrialLifecycleSweep());
+    return { success: true, ...summary };
+  }
+);
