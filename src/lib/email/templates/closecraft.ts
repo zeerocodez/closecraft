@@ -10,6 +10,9 @@ import {
   CC08Data,
   CC09Data,
   CC10Data,
+  CC11Data,
+  CC12Data,
+  CC13Data,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -502,6 +505,130 @@ ${EMAIL_CONFIG.closecraft.brandName} · ${EMAIL_CONFIG.closecraft.legalEntityNam
   return { templateId: 'CC-10', context: 'CLOSECRAFT', subject, preheader, html, text };
 }
 
+export function renderCC11(data: CC11Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const subject = 'Connect WhatsApp and Meta Ads to your Closecraft workspace';
+  const preheader = 'Two connections put every enquiry in one place.';
+
+  const contentHtml = `
+    <p style="margin: 0 0 16px 0;">Hi ${escapeHtml(firstName)},</p>
+    <p style="margin: 0 0 16px 0;">
+      Your trial workspace, <strong>${escapeHtml(data.workspace_name)}</strong>, is live. The setup that makes it useful takes two connections:
+    </p>
+    <p style="margin: 0 0 8px 0;"><strong>1. Connect WhatsApp Business</strong> — so customer chats land in your Closecraft inbox, not on one person's phone.</p>
+    <p style="margin: 0 0 16px 0;"><strong>2. Connect Meta Lead Ads</strong> — so every enquiry from your ads arrives in the same place, ready to follow up.</p>
+    <p style="margin: 0 0 16px 0;">
+      The setup checklist in your workspace walks you through both, step by step. Once they are connected, every new enquiry shows up in one inbox where your team can respond and follow up.
+    </p>
+  `;
+
+  const html = wrapEmailHtml({
+    context: 'CLOSECRAFT',
+    subject,
+    preheader,
+    contentHtml,
+    buttonText: 'Complete Setup',
+    buttonUrl: data.onboarding_url,
+  });
+
+  const text = `Hi ${firstName},
+
+Your trial workspace, ${data.workspace_name}, is live. The setup that makes it useful takes two connections:
+
+1. Connect WhatsApp Business — so customer chats land in your Closecraft inbox, not on one person's phone.
+2. Connect Meta Lead Ads — so every enquiry from your ads arrives in the same place, ready to follow up.
+
+The setup checklist in your workspace walks you through both, step by step. Once they are connected, every new enquiry shows up in one inbox where your team can respond and follow up.
+
+Complete Setup: ${data.onboarding_url}
+
+Closecraft
+${EMAIL_CONFIG.closecraft.brandName} · ${EMAIL_CONFIG.closecraft.legalEntityName}`;
+
+  return { templateId: 'CC-11', context: 'CLOSECRAFT', subject, preheader, html, text };
+}
+
+export function renderCC12(data: CC12Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const subject = 'Work your first follow-up in Closecraft';
+  const preheader = 'Every enquiry in one inbox — pick one and move it forward.';
+
+  const contentHtml = `
+    <p style="margin: 0 0 16px 0;">Hi ${escapeHtml(firstName)},</p>
+    <p style="margin: 0 0 16px 0;">
+      Enquiries only turn into sales when someone follows up. In <strong>${escapeHtml(data.workspace_name)}</strong>, every enquiry from WhatsApp and your ads sits in one inbox, with the conversation history attached.
+    </p>
+    <p style="margin: 0 0 16px 0;">
+      Open the inbox, pick an enquiry, and send the next message. You can draft the reply yourself or let the AI copilot draft it for you to review and send. If the lead goes quiet, your follow-up sequence keeps the conversation warm until they respond or close.
+    </p>
+    <p style="margin: 0 0 16px 0;">
+      Start with one enquiry today — that first follow-up is the habit the whole system is built around.
+    </p>
+  `;
+
+  const html = wrapEmailHtml({
+    context: 'CLOSECRAFT',
+    subject,
+    preheader,
+    contentHtml,
+    buttonText: 'Open the Inbox',
+    buttonUrl: data.inbox_url,
+  });
+
+  const text = `Hi ${firstName},
+
+Enquiries only turn into sales when someone follows up. In ${data.workspace_name}, every enquiry from WhatsApp and your ads sits in one inbox, with the conversation history attached.
+
+Open the inbox, pick an enquiry, and send the next message. You can draft the reply yourself or let the AI copilot draft it for you to review and send. If the lead goes quiet, your follow-up sequence keeps the conversation warm until they respond or close.
+
+Start with one enquiry today — that first follow-up is the habit the whole system is built around.
+
+Open the Inbox: ${data.inbox_url}
+
+Closecraft
+${EMAIL_CONFIG.closecraft.brandName} · ${EMAIL_CONFIG.closecraft.legalEntityName}`;
+
+  return { templateId: 'CC-12', context: 'CLOSECRAFT', subject, preheader, html, text };
+}
+
+export function renderCC13(data: CC13Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const subject = 'Two days left on your Closecraft trial';
+  const preheader = `Your trial ends on ${data.trial_end_datetime}.`;
+
+  const contentHtml = `
+    <p style="margin: 0 0 16px 0;">Hi ${escapeHtml(firstName)},</p>
+    <p style="margin: 0 0 16px 0;">
+      The trial for <strong>${escapeHtml(data.workspace_name)}</strong> ends on <strong>${escapeHtml(data.trial_end_datetime)}</strong> — two days from now.
+    </p>
+    <p style="margin: 0 0 16px 0;">
+      Choose a plan before then to keep your inbox, follow-ups and automations running without a break. Your leads, conversations and records stay in your workspace either way — if the trial ends first, paid features pause until you pick a plan. You won't be charged automatically.
+    </p>
+  `;
+
+  const html = wrapEmailHtml({
+    context: 'CLOSECRAFT',
+    subject,
+    preheader,
+    contentHtml,
+    buttonText: 'View Plans and Billing',
+    buttonUrl: data.billing_url,
+  });
+
+  const text = `Hi ${firstName},
+
+The trial for ${data.workspace_name} ends on ${data.trial_end_datetime} — two days from now.
+
+Choose a plan before then to keep your inbox, follow-ups and automations running without a break. Your leads, conversations and records stay in your workspace either way — if the trial ends first, paid features pause until you pick a plan. You won't be charged automatically.
+
+View Plans and Billing: ${data.billing_url}
+
+Closecraft
+${EMAIL_CONFIG.closecraft.brandName} · ${EMAIL_CONFIG.closecraft.legalEntityName}`;
+
+  return { templateId: 'CC-13', context: 'CLOSECRAFT', subject, preheader, html, text };
+}
+
 export function renderClosecraftEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'CC-01': return renderCC01(data);
@@ -514,6 +641,9 @@ export function renderClosecraftEmail(templateId: string, data: any): RenderedEm
     case 'CC-08': return renderCC08(data);
     case 'CC-09': return renderCC09(data);
     case 'CC-10': return renderCC10(data);
+    case 'CC-11': return renderCC11(data);
+    case 'CC-12': return renderCC12(data);
+    case 'CC-13': return renderCC13(data);
     default:
       throw new Error(`Unsupported Closecraft email template: ${templateId}`);
   }

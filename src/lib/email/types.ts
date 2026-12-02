@@ -10,7 +10,10 @@ export type ClosecraftTemplateId =
   | 'CC-07'
   | 'CC-08'
   | 'CC-09'
-  | 'CC-10';
+  | 'CC-10'
+  | 'CC-11'
+  | 'CC-12'
+  | 'CC-13';
 
 export type DSSTemplateId =
   | 'DSS-01'
@@ -108,6 +111,24 @@ export type CC10Data = BaseEmailData & {
   invited_role_label: string;
   invitation_url: string;
   invitation_expiry_datetime: string;
+};
+
+// Trial activation drip (Funnel C1) — sent by the trial lifecycle sweep
+// in src/lib/marketing/trialLifecycle.ts while a trial is running.
+export type CC11Data = BaseEmailData & {
+  workspace_name: string;
+  onboarding_url: string;
+};
+
+export type CC12Data = BaseEmailData & {
+  workspace_name: string;
+  inbox_url: string;
+};
+
+export type CC13Data = BaseEmailData & {
+  workspace_name: string;
+  trial_end_datetime: string;
+  billing_url: string;
 };
 
 // DSS Data Types

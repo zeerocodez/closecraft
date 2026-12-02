@@ -35,6 +35,9 @@ export const ALL_TEMPLATES: TemplateMeta[] = [
   { id: 'CC-08', name: 'Password reset requested', brand: 'Closecraft', trigger: 'Valid reset request through auth system' },
   { id: 'CC-09', name: 'Password changed', brand: 'Closecraft', trigger: 'Confirmed password update security event' },
   { id: 'CC-10', name: 'Workspace invitation', brand: 'Closecraft', trigger: 'Workspace admin issues team invitation' },
+  { id: 'CC-11', name: 'Trial day 1: connect channels', brand: 'Closecraft', trigger: 'Trial lifecycle sweep, 1 day after trial start (trial running)' },
+  { id: 'CC-12', name: 'Trial day 3: first follow-up', brand: 'Closecraft', trigger: 'Trial lifecycle sweep, 3 days after trial start (trial running)' },
+  { id: 'CC-13', name: 'Trial day 5: two days left', brand: 'Closecraft', trigger: 'Trial lifecycle sweep, 48 hours before trial expiration' },
 
   // DSS by Closecraft Templates
   { id: 'DSS-01', name: 'Application received', brand: 'DSS by Closecraft', trigger: 'Real DSS application stored' },
