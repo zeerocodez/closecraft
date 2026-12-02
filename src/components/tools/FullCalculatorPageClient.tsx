@@ -77,7 +77,7 @@ export default function FullCalculatorPageClient() {
               Why Lead Response Speed Dictates Revenue Outcomes
             </h2>
             <p className="text-xs sm:text-sm text-[#a1a1aa] leading-relaxed">
-              Extensive studies across high-value sales (including the Harvard Business Review and Lead Response Management studies) demonstrate that prospective buyers contact multiple vendors simultaneously. The first business to respond substantively wins the sale up to 78% of the time.
+              Prospective buyers contact multiple vendors simultaneously &mdash; and the Harvard Business Review and Lead Response Management studies point the same way: speed decides. In the Lead Response Management study (Oldroyd, 2007), responding within 5 minutes instead of 30 made a business about 21&times; more likely to qualify the lead. The Harvard Business Review study (2011) found that firms responding within the first hour were about 7&times; more likely to qualify than those that waited longer &mdash; while the average firm took 42 hours to respond at all.
             </p>
           </div>
 
