@@ -181,6 +181,24 @@ export async function POST(req: Request) {
       },
     });
 
+    // Dispatch CC-02 "workspace ready" now that the workspace is usable.
+    // The template existed but was never sent. Once per organization via
+    // the transactional email log's deduplication key; non-blocking —
+    // a mail failure must never fail the verification itself.
+    const primaryOrg = user.memberships[0]?.organization;
+    if (primaryOrg) {
+      try {
+        const { dispatchWorkspaceReadyEmail } = await import('@/lib/marketing/trialLifecycle');
+        await dispatchWorkspaceReadyEmail({
+          organizationId: primaryOrg.id,
+          email: user.email,
+          name: user.name,
+        });
+      } catch (emailErr) {
+        console.error('[Verify Email] Failed to dispatch CC-02 workspace-ready email:', emailErr);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Email verified successfully.',

@@ -86,6 +86,22 @@ export default async function DSSAdminEmailsPage() {
       invitationUrl: `${baseUrl}/invite/accept?token=synthetic_invite_demo`,
       invitationExpiryDatetime: '6 November 2026 at 23:59 WAT',
     },
+    'CC-11': {
+      first_name: 'Alex',
+      workspace_name: 'Acme Growth Labs',
+      onboarding_url: `${baseUrl}/onboarding`,
+    },
+    'CC-12': {
+      first_name: 'Alex',
+      workspace_name: 'Acme Growth Labs',
+      inbox_url: `${baseUrl}/inbox`,
+    },
+    'CC-13': {
+      first_name: 'Alex',
+      workspace_name: 'Acme Growth Labs',
+      trial_end_datetime: '7 November 2026 at 18:00 WAT',
+      billing_url: `${baseUrl}/billing`,
+    },
 
     // DSS by Closecraft Templates
     'DSS-01': {
