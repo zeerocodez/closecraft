@@ -183,6 +183,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 Stop Losing Revenue to Unfollowed Leads.
               </h1>
 
+              <p className="text-xl sm:text-2xl font-heading font-bold text-white leading-snug">
+                You don&apos;t have a lead problem.{' '}
+                <span className="text-accent-lime">You have a follow-up problem.</span>
+              </p>
+
               <p className="text-lg sm:text-xl text-[#a1a1aa] leading-relaxed max-w-3xl mx-auto">
                 CloseCraft helps your business recover overlooked opportunities, manage customer conversations, follow up consistently and turn more enquiries into paying customers.
               </p>
@@ -253,6 +258,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <span>WhatsApp, Meta Ads &amp; Web Capture</span>
                 </span>
               </div>
+
+              <p className="text-xs sm:text-sm text-[#a1a1aa] leading-relaxed max-w-2xl mx-auto">
+                Research on 15,000+ leads found that replying within 5 minutes instead of 30 makes you about 21&times; more
+                likely to qualify that lead (Lead Response Management study, 2007). We can&apos;t reply for your competitors
+                &mdash; but we can make sure you&apos;re never the slow one again.
+              </p>
             </div>
 
             {/* Hero Visual: Side-by-Side Contrast */}

@@ -185,6 +185,22 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           </div>
         </div>
 
+        {/* Offer B1: The 7-Day Follow-Up Fix */}
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#131e1c] to-[#0d1112] border border-accent-lime/50 text-center space-y-3 shadow-2xl shadow-accent-lime/5">
+          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-accent-lime/20 text-accent-lime font-bold uppercase tracking-wider border border-accent-lime/40">
+            The 7-Day Follow-Up Fix
+          </span>
+          <h3 className="text-2xl sm:text-3xl font-heading font-extrabold text-white tracking-tight">
+            You paid for the ads. The enquiries came. Then&hellip; silence.
+          </h3>
+          <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-3xl mx-auto">
+            That&apos;s where the sale dies &mdash; not at the advert, in the follow-up. Connect your Meta Ads and WhatsApp,
+            get every enquiry into one inbox with a follow-up deadline on each, and let AI draft your replies while you run
+            your business. Pick the plan that fits below: 7 days free, no credit card &mdash; the trial cannot silently
+            become a charge &mdash; with 5-Day Grace Protection after it ends. Cancel and owe nothing.
+          </p>
+        </div>
+
         {/* Regional Currency & Billing Interval Controls */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-[#111114] border border-[#222226]">
           <div className="flex flex-wrap items-center gap-2">
@@ -439,6 +455,17 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                   <p className="text-[11px] text-zinc-400">{tier.detail}</p>
                 </div>
               ))}
+            </div>
+
+            {/* Offer B2: Dead Leads, New Money — approved pricing model */}
+            <div className="p-4 rounded-2xl bg-[#0c1815] border border-[#248277]/40 space-y-1.5">
+              <p className="text-xs font-bold text-white">Dead Leads, New Money &mdash; how Lead Recovery is priced</p>
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                A campaign fee for the reactivation work above, plus a success fee only on{' '}
+                <strong className="text-zinc-200">verified</strong> recovered revenue. Verified means a deal tracked
+                closed inside CloseCraft &mdash; you watch every revived conversation and every verified closed deal in
+                your workspace, so a success fee is never charged on a claim you cannot see.
+              </p>
             </div>
           </div>
 
