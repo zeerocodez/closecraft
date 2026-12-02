@@ -156,6 +156,27 @@ export default function DSSProductClient() {
         </div>
       </section>
 
+      {/* Flagship pointer — the individual DSS flagship lives at /dss */}
+      <section className="py-10 px-4 sm:px-6 lg:px-8 bg-[#070b12] border-b border-slate-800">
+        <div className="max-w-6xl mx-auto p-6 rounded-3xl bg-[#0c1222] border border-teal-700/40 flex flex-col md:flex-row md:items-center gap-4 justify-between">
+          <div className="space-y-1">
+            <p className="text-base sm:text-lg font-extrabold text-white">
+              Certified, not just trained.
+            </p>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              The individual flagship: the complete 8-week Digital Sales School journey &mdash; ₦100,000, payable
+              stage by stage, next cohort January 2027.
+            </p>
+          </div>
+          <Link
+            href="/dss"
+            className="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-center text-xs font-bold transition-colors shrink-0 shadow-md"
+          >
+            Explore the Flagship &rarr;
+          </Link>
+        </div>
+      </section>
+
       {/* Product Packages Grid */}
       <section className="py-16 bg-[#090e1a] border-y border-slate-800 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
@@ -202,6 +223,63 @@ export default function DSSProductClient() {
                 </Link>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Offer B5: The Team Sprint — presented without a per-seat price */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#090e1a] border-b border-slate-800">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-xs font-bold text-teal-400 uppercase tracking-widest mb-2">For Business Teams</h2>
+            <p className="text-3xl font-extrabold text-white mb-3">The DSS Team Sprint</p>
+            <p className="text-lg text-slate-300 font-semibold">
+              Your team isn&apos;t bad at selling. Nobody ever scored them.
+            </p>
+          </div>
+
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl mx-auto text-center mb-10">
+            Send us your sales team. In a 4-week sprint &mdash; 12 live workshops, 84 hours &mdash; they train on live
+            calls, AI buyers and real pipeline work, and you get them back with a pipeline discipline installed and a
+            written assessment of every rep against the same published standard our own closers are held to: the
+            8-criterion DSS rubric, pass mark 12 out of 16. Know exactly who can sell, who can learn, and what it has
+            been costing you not to know.
+          </p>
+
+          <div className="grid sm:grid-cols-3 gap-4 mb-10">
+            <div className="p-5 rounded-2xl bg-[#0c1222] border border-slate-800 space-y-1.5">
+              <p className="text-sm font-bold text-white">Individual scorecards</p>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Every rep scored individually &mdash; discovery, objection handling, closing, records &mdash; in numbers
+                you can act on.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-[#0c1222] border border-slate-800 space-y-1.5">
+              <p className="text-sm font-bold text-white">One published standard</p>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                The same rubric, the same pass mark, for every rep &mdash; no attendance certificates, no guesswork.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-[#0c1222] border border-slate-800 space-y-1.5">
+              <p className="text-sm font-bold text-white">Pipeline discipline installed</p>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Your team returns with a follow-up rhythm and records discipline your pipeline keeps after the sprint
+                ends.
+              </p>
+            </div>
+          </div>
+
+          <div className="text-center space-y-3">
+            <button
+              onClick={() => setShowAssessment(true)}
+              className="px-6 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition-all shadow-lg"
+            >
+              Request a Team Sprint Assessment &rarr;
+            </button>
+            <p className="text-xs text-slate-500">
+              Priced per team after a short assessment of your team size, your offer and your pipeline &mdash; no
+              published per-seat rate, because no two teams start from the same place.
+            </p>
           </div>
         </div>
       </section>

@@ -1420,6 +1420,90 @@ export default function DSSLandingClient() {
         </div>
       </section>
 
+      {/* 4.M2 THE FLAGSHIP OFFER — Certified, Not Just Trained */}
+      <section className="py-20 bg-dss-deep border-b border-white/5">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-gradient-to-b from-[#0D1C3D] to-dss-navy border-2 border-dss-blue/40 rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-dss-blue text-white uppercase tracking-wider">
+                The Full Flagship &mdash; Digital Sales School
+              </span>
+              <span className="text-xs text-slate-400">Next cohort: January 2027</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4 tracking-tight">
+              Certified, not just trained.
+            </h2>
+
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
+              Anybody can watch videos about selling. Our students get scored selling. The DSS flagship is the complete
+              8-week journey &mdash; Foundations, Setter (DSS-SDR), Closer Core and Closer Professional (DSS-CHTC) &mdash;
+              with live classes, recorded lessons, 40+ scored AI roleplay sessions, a portfolio of real work artefacts,
+              and a human-reviewed capstone marked against a published 8-criterion rubric: pass is 12 out of 16, with no
+              zeros on the protected criteria. Pass, and you enter the CloseCraft talent pool, where real client work is
+              assigned.
+            </p>
+
+            {/* Flagship Facts Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-6 border-y border-white/10 mb-6 text-center">
+              <div>
+                <div className="text-lg font-bold text-white">₦100,000</div>
+                <div className="text-xs text-slate-400">Full programme</div>
+              </div>
+              <div>
+                <div className="text-lg font-bold text-white">8 weeks</div>
+                <div className="text-xs text-slate-400">Stages 1&ndash;4</div>
+              </div>
+              <div>
+                <div className="text-lg font-bold text-dss-sky">January 2027</div>
+                <div className="text-xs text-slate-400">Next cohort</div>
+              </div>
+              <div>
+                <div className="text-lg font-bold text-white">12 / 16</div>
+                <div className="text-xs text-slate-400">Published capstone pass mark</div>
+              </div>
+            </div>
+
+            {/* Stage-by-Stage Instalment Message */}
+            <div className="p-5 rounded-2xl bg-dss-navy/80 border border-white/10 mb-6 space-y-3">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Award className="w-4 h-4 text-dss-sky" />
+                <span>One journey &mdash; pay stage by stage.</span>
+              </h3>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                You don&apos;t have to commit to the full journey on day one. Start with the Setter stage, earn that
+                certification, and continue stage by stage when you&apos;re ready. Each stage is a complete, assessed
+                step toward the full flagship &mdash; the instalment plan is the programme itself, not a loan.
+              </p>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                And if you don&apos;t meet the standard at a stage, you don&apos;t graduate that stage &mdash; your
+                first retake is on us. One free retake per stage.
+              </p>
+            </div>
+
+            <p className="text-sm sm:text-base font-semibold text-white mb-3">
+              Our Mastery learners have a 90% externship job placement success rate.
+            </p>
+
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-8 flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 text-dss-sky shrink-0 mt-0.5" />
+              <span>
+                DSS does not guarantee work or income &mdash; no honest school can. What we guarantee is that you will
+                be seen selling, to a published standard.
+              </span>
+            </p>
+
+            <a
+              href="#apply"
+              className="w-full py-4 rounded-xl bg-dss-blue hover:bg-dss-royal text-white font-bold text-base transition-all shadow-lg shadow-dss-blue/30 flex items-center justify-center gap-2"
+            >
+              <span>Apply for the January 2027 Cohort</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* 4.N APPLICATION */}
       <section id="apply" className="py-20 bg-dss-deep border-b border-white/5 scroll-mt-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
