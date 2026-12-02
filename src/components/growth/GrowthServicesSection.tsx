@@ -204,6 +204,72 @@ export default function GrowthServicesSection() {
               </div>
             </div>
           </div>
+
+          {/* Offer B3: The First Campaign Kit */}
+          <div className="rounded-3xl bg-gradient-to-b from-[#141c1a] to-[#101010] border border-accent-lime/40 p-7 sm:p-10 shadow-xl">
+            <div className="grid lg:grid-cols-2 gap-8 sm:gap-10">
+              <div className="space-y-4">
+                <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-accent-lime/15 border border-accent-lime/40 text-accent-lime uppercase tracking-wider font-bold">
+                  The First Campaign Kit
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-heading font-extrabold text-white tracking-tight leading-tight">
+                  Most agencies sell you the advert. We build the advert &mdash; and the follow-up that closes it.
+                </h3>
+                <p className="text-xs sm:text-sm text-[#a1a1aa] leading-relaxed">
+                  A beautiful flyer that generates enquiries nobody answers is an expensive poster. The First Campaign Kit
+                  is one complete front door for your next campaign &mdash; the creative, the page, and the video, built to
+                  plug straight into CloseCraft follow-up, so the enquiries your campaign creates are worked, not wasted.
+                  Attract. Capture. Convert. One house.
+                </p>
+                <p className="text-xs sm:text-sm text-[#a1a1aa] leading-relaxed">
+                  Built for businesses about to run their first serious Meta campaign &mdash; and for CloseCraft clients
+                  whose ads deserve better follow-up.
+                </p>
+              </div>
+
+              <div className="space-y-5">
+                <div className="space-y-2.5">
+                  <p className="text-xs font-semibold text-white uppercase tracking-wider">What&apos;s in the Kit:</p>
+                  <ul className="space-y-2">
+                    <li className="flex items-start gap-2 text-xs sm:text-sm text-[#a1a1aa]">
+                      <CheckCircle2 size={14} className="text-[#45bfae] shrink-0 mt-0.5" />
+                      <span>AI flyer design for the campaign</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-xs sm:text-sm text-[#a1a1aa]">
+                      <CheckCircle2 size={14} className="text-[#45bfae] shrink-0 mt-0.5" />
+                      <span>AI UGC-style video creative</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-xs sm:text-sm text-[#a1a1aa]">
+                      <CheckCircle2 size={14} className="text-[#45bfae] shrink-0 mt-0.5" />
+                      <span>A landing page wired to capture enquiries straight into CloseCraft</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-xs sm:text-sm text-[#a1a1aa]">
+                      <CheckCircle2 size={14} className="text-[#45bfae] shrink-0 mt-0.5" />
+                      <span>A VSL (video sales letter) that sells before the call</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-xs sm:text-sm text-[#a1a1aa]">
+                      <CheckCircle2 size={14} className="text-[#45bfae] shrink-0 mt-0.5" />
+                      <span>Revision guarantee: we revise the creative until it meets the agreed brief</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="pt-2 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBrief()}
+                    className="w-full py-3 px-4 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-accent-lime/20 active:scale-95"
+                  >
+                    <span>START YOUR CAMPAIGN KIT BRIEF</span>
+                    <ArrowRight size={14} />
+                  </button>
+                  <p className="text-[11px] text-center text-[#71717a]">
+                    One defined-scope engagement, quoted as a single kit after a short brief
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
