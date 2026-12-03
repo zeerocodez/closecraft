@@ -78,21 +78,23 @@ test('DSS Early Bird Offer & Transactional Email System Acceptance Suite', async
   });
 
   // --- SECTION 2: LANDING PAGE COPY & UI INTEGRATION ---
-  await t.test('6. DSS Announcement Banner copy matches Section 3 exactly', () => {
-    assert.match(
-      landingClientFile,
-      /Your next step in sales starts at half the fee\./,
-      'Headline must match exactly'
+  await t.test('6. No announcement banner above the header; the offer copy lives in the Early Bird section', () => {
+    // Emmanuel, 3 Dec 2026: "The DSS header is too crowded. Make it simple
+    // just like EduVistar." The stacked announcement banner was removed;
+    // its offer facts were folded into the Early Bird section (test 7's
+    // section), which is the single home for the cohort001 offer.
+    assert.ok(
+      !landingClientFile.includes('aria-label="Announcement"'),
+      'The stacked announcement banner must stay removed'
+    );
+    assert.ok(
+      !landingClientFile.includes('Your next step in sales starts at half the fee.'),
+      'Banner-only headline must stay removed'
     );
     assert.match(
       landingClientFile,
       /Get 50% off eligible DSS enrolment fees with code[\s\S]*cohort001[\s\S]*A ₦100,000 fee becomes ₦50,000\./,
-      'Body must match exactly'
-    );
-    assert.match(
-      landingClientFile,
-      /View Eligible Programmes/,
-      'CTA text must match exactly'
+      'The banner offer sentence must be preserved in the Early Bird section'
     );
   });
 

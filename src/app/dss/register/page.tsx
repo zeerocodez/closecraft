@@ -1,18 +1,17 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Logo, DSSLogo } from '@/components/ui/Logo';
+import { DSSLogo } from '@/components/ui/Logo';
 
 export default function DSSRegisterPage() {
   return (
     <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-pop card-sheen border border-surface-container p-8">
-        <div className="flex items-center justify-between mb-6">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-on-surface">
-            <Logo variant="icon" size="xs" />
-            <span>&larr; Back to Home</span>
+        <div className="flex items-center justify-between gap-4 mb-8">
+          <Link href="/" className="inline-flex items-center min-h-[48px] text-sm font-semibold text-on-surface-variant hover:text-on-surface">
+            &larr; Back to Home
           </Link>
-          <Link href="/dss" className="text-xs font-bold text-primary hover:underline">
+          <Link href="/dss" className="inline-flex items-center min-h-[48px] text-sm font-bold text-primary hover:underline">
             DSS Academy &rarr;
           </Link>
         </div>
@@ -29,7 +28,7 @@ export default function DSSRegisterPage() {
             <input 
               required
               type="text" 
-              className="w-full px-4 py-2 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all"
               placeholder="e.g. Alex Rivera"
             />
           </div>
@@ -38,7 +37,7 @@ export default function DSSRegisterPage() {
             <input 
               required
               type="email" 
-              className="w-full px-4 py-2 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all"
               placeholder="alex@example.com"
             />
           </div>
@@ -47,7 +46,7 @@ export default function DSSRegisterPage() {
             <select 
               name="track"
               defaultValue="dss-both-routes"
-              className="w-full px-4 py-2 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all text-sm"
+              className="w-full px-4 py-3 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all text-sm"
             >
               <option value="dss-setters-route">Setters Route (₦100,000 / $100)</option>
               <option value="dss-closers-route">Closers Route (₦100,000 / $100)</option>
@@ -60,7 +59,7 @@ export default function DSSRegisterPage() {
             <input 
               required
               type="password" 
-              className="w-full px-4 py-2 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-surface-container text-on-surface border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none transition-all"
               placeholder="••••••••"
             />
           </div>

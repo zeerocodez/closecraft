@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { submitDSSApplication } from './actions';
-import { Logo, DSSLogo } from '@/components/ui/Logo';
+import { DSSLogo } from '@/components/ui/Logo';
 
 export default function DSSApplyPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -32,13 +32,12 @@ export default function DSSApplyPage() {
     <div className="min-h-screen bg-[#0d1117] text-gray-300 flex flex-col pt-12 pb-24 font-sans">
       <div className="flex-1 max-w-3xl mx-auto w-full px-6 flex flex-col items-center">
         
-        <div className="w-full flex items-center justify-between mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 transition-colors">
-              <Logo variant="icon" size="xs" />
-              <span>&larr; Back to Closecraft Home</span>
-            </Link>
-            <Link href="/dss" className="hover:opacity-90 transition-opacity">
+        <div className="w-full flex items-center justify-between gap-4 mb-10">
+            <Link href="/dss" className="hover:opacity-90 transition-opacity shrink-0" aria-label="Digital Sales School">
               <DSSLogo variant="full" size="md" alt="Digital Sales School" />
+            </Link>
+            <Link href="/" className="inline-flex items-center min-h-[48px] text-sm font-semibold text-gray-400 hover:text-white transition-colors">
+              &larr; Closecraft Home
             </Link>
           </div>
           <div className="text-center mb-12">
@@ -50,7 +49,7 @@ export default function DSSApplyPage() {
           </p>
         </div>
 
-        <div className="bg-[#161b22] p-8 rounded-2xl border border-white/5 w-full">
+        <div className="bg-[#161b22] p-6 sm:p-8 rounded-2xl border border-white/5 w-full">
           {errorMessage && (
             <div className="mb-6 p-4 rounded-lg bg-red-900/40 border border-red-500/50 text-red-200 text-sm">
               {errorMessage}
@@ -76,14 +75,14 @@ export default function DSSApplyPage() {
             {/* 1 */}
             <div>
               <label className="block text-sm font-bold text-white mb-2">1. Full Name <span className="text-red-500">*</span></label>
-              <input type="text" name="name" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none" />
+              <input type="text" name="name" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none" />
             </div>
 
             {/* 2 */}
             <div>
               <label className="block text-sm font-bold text-white mb-2">2. Email Address <span className="text-red-500">*</span></label>
               <p className="text-xs text-gray-500 mb-2">Use this for admission messages.</p>
-              <input type="email" name="email" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none" />
+              <input type="email" name="email" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none" />
             </div>
 
             {/* 3 */}
@@ -91,8 +90,8 @@ export default function DSSApplyPage() {
               <label className="block text-sm font-bold text-white mb-2">3. Phone number and preferred contact route <span className="text-red-500">*</span></label>
               <p className="text-xs text-gray-500 mb-2">Choosing a route does not authorize unrelated marketing.</p>
               <div className="flex gap-4 mb-3">
-                <input type="tel" name="phone" required placeholder="Phone number" className="flex-1 h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none" />
-                <select name="contactRoute" required className="h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
+                <input type="tel" name="phone" required placeholder="Phone number" className="flex-1 h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none" />
+                <select name="contactRoute" required className="h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
                   <option value="">Contact via...</option>
                   <option value="email">Email</option>
                   <option value="phone">Phone Call</option>
@@ -105,7 +104,7 @@ export default function DSSApplyPage() {
             <div>
               <label className="block text-sm font-bold text-white mb-2">4. Which DSS Route are you applying for? <span className="text-red-500">*</span></label>
               <p className="text-xs text-gray-500 mb-2">Select the track that matches your immediate revenue goal.</p>
-              <select name="preferredRoute" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#38BDF8] focus:outline-none">
+              <select name="preferredRoute" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#38BDF8] focus:outline-none">
                 <option value="">Select your preferred route...</option>
                 <option value="DSS Four-Week Remote Sales Sprint (Remote Sales Starter)">
                   DSS Four-Week Remote Sales Sprint — Remote Sales Starter
@@ -123,7 +122,7 @@ export default function DSSApplyPage() {
             {/* 5 */}
             <div>
               <label className="block text-sm font-bold text-white mb-2">5. Which best describes your current work? <span className="text-red-500">*</span></label>
-              <select name="role" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
+              <select name="role" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
                 <option value="">Select role...</option>
                 <option>Business Owner</option>
                 <option>Tech Founder</option>
@@ -158,7 +157,7 @@ export default function DSSApplyPage() {
             {/* 9 */}
             <div>
               <label className="block text-sm font-bold text-white mb-2">9. Can you attend Monday and Wednesday classes from 7 pm to 8.30 pm WAT, from 9 November to 30 December? <span className="text-red-500">*</span></label>
-              <select name="schedule" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
+              <select name="schedule" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
                 <option value="">Select answer...</option>
                 <option>Yes</option>
                 <option>I need to discuss a conflict</option>
@@ -169,7 +168,7 @@ export default function DSSApplyPage() {
             {/* 10 */}
             <div>
               <label className="block text-sm font-bold text-white mb-2">10. Can you allow about two additional hours weekly for exercises, with adequate data and laptop access? <span className="text-red-500">*</span></label>
-              <select name="access" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
+              <select name="access" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
                 <option value="">Select answer...</option>
                 <option>Yes</option>
                 <option>I need to discuss access or time</option>
@@ -179,7 +178,7 @@ export default function DSSApplyPage() {
             {/* 11 */}
             <div>
               <label className="block text-sm font-bold text-white mb-2">11. Who will approve and pay for your place? <span className="text-red-500">*</span></label>
-              <select name="approver" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
+              <select name="approver" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
                 <option value="">Select answer...</option>
                 <option>I will</option>
                 <option>My business will</option>
@@ -192,7 +191,7 @@ export default function DSSApplyPage() {
             <div>
               <label className="block text-sm font-bold text-white mb-2">12. Which payment arrangement would you like us to review? <span className="text-red-500">*</span></label>
               <p className="text-xs text-gray-500 mb-2">This is not a credit application or an immediate commitment to pay.</p>
-              <select name="payment" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
+              <select name="payment" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
                 <option value="">Select answer...</option>
                 <option>Setters Route (₦100,000 / $100 Full Payment)</option>
                 <option>Closers Route (₦100,000 / $100 Full Payment)</option>
@@ -207,7 +206,7 @@ export default function DSSApplyPage() {
             {/* 12 */}
             <div>
               <label className="block text-sm font-bold text-white mb-2">12. Would you like a short fit call? <span className="text-red-500">*</span></label>
-              <select name="fitCall" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
+              <select name="fitCall" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-[#2ea043] focus:outline-none">
                 <option value="">Select answer...</option>
                 <option>Yes, through booking link</option>
                 <option>Please review by my selected contact route first</option>

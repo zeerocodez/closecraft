@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, ArrowLeft, ShieldCheck } from 'lucide-react';
-import { DSSLogo, Logo } from '@/components/ui/Logo';
+import { DSSLogo } from '@/components/ui/Logo';
 
 export default function CertificateVerificationPage() {
  const [code, setCode] = useState('');
@@ -19,17 +19,16 @@ export default function CertificateVerificationPage() {
  return (
  <div className="min-h-screen bg-[#0d1117] text-gray-300 relative font-sans flex flex-col">
  {/* Top Nav */}
- <header className="sticky top-0 z-50 bg-[#0d1117]/90 backdrop-blur-md border-b border-white/5 h-20 flex items-center px-6 md:px-12">
- <div className="w-full max-w-7xl mx-auto flex items-center justify-between">
- <Link href="/dss" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
+ <header className="sticky top-0 z-50 bg-[#0d1117]/90 backdrop-blur-md border-b border-white/5 h-16 flex items-center px-4 sm:px-6 md:px-12">
+ <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
+ <Link href="/dss" className="flex items-center gap-3 hover:opacity-90 transition-opacity shrink-0">
    <DSSLogo variant="full" size="md" alt="Digital Sales School" />
  </Link>
- <div className="flex items-center gap-3">
-            <Link href="/" className="text-xs font-semibold text-gray-400 hover:text-white transition-colors flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
-              <Logo variant="icon" size="xs" />
-              <span>&larr; Back to Home</span>
+ <div className="flex items-center gap-4">
+            <Link href="/" className="hidden sm:inline-flex items-center min-h-[48px] text-sm font-semibold text-gray-400 hover:text-white transition-colors">
+              &larr; Back to Home
             </Link>
-            <Link href="/dss" className="text-xs font-semibold text-[#2ea043] hover:underline flex items-center gap-1">
+            <Link href="/dss" className="inline-flex items-center min-h-[48px] text-sm font-semibold text-[#2ea043] hover:underline">
               DSS Academy
             </Link>
           </div>

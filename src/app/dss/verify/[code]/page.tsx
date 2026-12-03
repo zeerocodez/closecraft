@@ -32,14 +32,14 @@ export default async function CertificateResultPage({
       />
 
       {/* Top Nav */}
-      <header className="sticky top-0 z-50 bg-[#0d1117]/90 backdrop-blur-md border-b border-white/5 h-20 flex items-center px-6 md:px-12">
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/dss" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
+      <header className="sticky top-0 z-50 bg-[#0d1117]/90 backdrop-blur-md border-b border-white/5 h-16 flex items-center px-4 sm:px-6 md:px-12">
+        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <Link href="/dss" className="flex items-center gap-3 hover:opacity-90 transition-opacity shrink-0">
             <DSSLogo variant="full" size="md" alt="Digital Sales School" />
           </Link>
           <Link
             href="/dss/verify"
-            className="text-sm font-semibold text-gray-400 hover:text-white transition-colors flex items-center gap-2"
+            className="text-sm font-semibold text-gray-400 hover:text-white transition-colors flex items-center min-h-[48px] gap-2"
           >
             <ArrowLeft size={16} /> Search Another Record
           </Link>

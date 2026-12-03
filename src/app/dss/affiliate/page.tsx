@@ -16,7 +16,7 @@ import {
   Flame,
 } from 'lucide-react';
 import { formatNaira } from '@/lib/dss/rules';
-import { Logo, DSSLogo } from '@/components/ui/Logo';
+import { DSSLogo } from '@/components/ui/Logo';
 
 export default function DSSAffiliateProgramPage() {
   const [referralCount, setReferralCount] = useState(10);
@@ -76,39 +76,27 @@ export default function DSSAffiliateProgramPage() {
 
   return (
     <div className="min-h-screen bg-[#0B1117] text-[#F3F7FA] font-sans selection:bg-[#45BFAE]/30 selection:text-[#45BFAE]">
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-[#15352F] via-[#111C26] to-[#15352F] border-b border-[#45BFAE]/20 px-4 py-2.5 text-center text-xs text-[#A7B7C7] flex items-center justify-center gap-2">
-        <span className="flex h-2 w-2 rounded-full bg-[#45BFAE] animate-ping" />
-        <span className="font-semibold text-white">DSS PARTNER & AFFILIATE PROGRAM:</span> Earn 35% (₦28,000) per enrolled student. 14-day clearance.
-        <Link href="/dss/affiliate/dashboard" className="text-[#45BFAE] font-bold hover:underline ml-2">
-          Open Partner Dashboard &rarr;
-        </Link>
-      </div>
+      {/* Navigation Header — one slim bar: DSS logo only, one primary CTA.
+          The programme facts from the old top strip (35% commission,
+          14-day payout clearance, dashboard link) all live in the hero
+          and highlights below; the Closecraft parent link is in the footer. */}
+      <header className="sticky top-0 z-50 bg-[#0B1117]/90 backdrop-blur-md border-b border-white/5 h-16 flex items-center px-4 sm:px-6 md:px-12">
+        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <Link href="/dss" className="hover:opacity-90 transition-opacity shrink-0" aria-label="Digital Sales School">
+            <DSSLogo variant="full" size="md" alt="Digital Sales School" />
+          </Link>
 
-      {/* Navigation Header */}
-      <header className="sticky top-0 z-50 bg-[#0B1117]/90 backdrop-blur-md border-b border-white/5 h-20 flex items-center px-6 md:px-12">
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-[#A7B7C7] hover:text-white transition-colors border border-white/10 flex items-center gap-2">
-              <Logo variant="icon" size="xs" />
-              <span>&larr; Back to Closecraft</span>
-            </Link>
-            <Link href="/dss" className="hover:opacity-90 transition-opacity">
-              <DSSLogo variant="full" size="md" alt="Digital Sales School" />
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/dss/affiliate/dashboard"
-              className="px-4 py-2 rounded-lg bg-[#111C26] hover:bg-[#172431] text-white text-xs font-bold border border-white/10 transition-colors flex items-center gap-1.5"
+              className="hidden md:inline-flex items-center min-h-[48px] px-3 text-sm font-semibold text-[#A7B7C7] hover:text-white transition-colors gap-1.5"
             >
-              <Wallet size={14} className="text-[#45BFAE]" />
+              <Wallet size={16} className="text-[#45BFAE]" />
               Partner Dashboard
             </Link>
             <a
               href="#join-now"
-              className="px-4 py-2 rounded-lg bg-[#45BFAE] hover:bg-[#5CD4C3] text-[#08231F] text-xs font-bold transition-all shadow-md shadow-[#45BFAE]/20"
+              className="inline-flex items-center min-h-[48px] px-4 rounded-lg bg-[#45BFAE] hover:bg-[#5CD4C3] text-[#08231F] text-sm font-bold transition-all shadow-md shadow-[#45BFAE]/20"
             >
               Become an Affiliate &rarr;
             </a>
@@ -117,7 +105,7 @@ export default function DSSAffiliateProgramPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-20 px-6 max-w-5xl mx-auto text-center">
+      <section className="relative pt-16 pb-20 px-4 sm:px-6 max-w-5xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#15352F] border border-[#45BFAE]/30 text-[#45BFAE] text-xs font-bold uppercase tracking-wider mb-6">
           <Sparkles size={14} /> High-Ticket Sales Commission Engine
         </div>

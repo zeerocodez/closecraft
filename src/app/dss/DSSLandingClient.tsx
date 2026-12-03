@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, FormEvent, useId } from 'react';
+import React, { useState, useEffect, FormEvent, useId } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -27,8 +27,9 @@ import {
   CheckCheck,
   CreditCard,
   Lock,
+  Menu,
 } from 'lucide-react';
-import { Logo, DSSLogo } from '@/components/ui/Logo';
+import { DSSLogo } from '@/components/ui/Logo';
 import BrevoNewsletterSection from '@/components/marketing/BrevoNewsletterSection';
 import {
   DSS_SPRINT_FACTS,
@@ -41,6 +42,19 @@ import {
 import { DSS_PRODUCTS, DSSProduct } from '@/lib/dss/products';
 
 export default function DSSLandingClient() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  // The hamburger menu closes on Escape, like the shared marketing header pattern.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   const [activeTab, setActiveTab] = useState<'curriculum' | 'rubric'>('curriculum');
   const [openWeek, setOpenWeek] = useState<number>(1);
   const [openWorkshop, setOpenWorkshop] = useState<number | null>(1);
@@ -243,54 +257,20 @@ export default function DSSLandingClient() {
   };
 
   return (
-    <div className="min-h-screen bg-dss-navy text-brand-ink font-sans selection:bg-dss-blue/30 selection:text-white">
-      {/* DSS ANNOUNCEMENT BANNER */}
-      <aside
-        aria-label="Announcement"
-        className="bg-gradient-to-r from-[#0C1A38] via-dss-blue/25 to-[#0C1A38] border-b border-dss-blue/30 py-2.5 px-4 text-center sticky top-0 z-50 shadow-md"
-      >
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs">
-          <span className="font-bold text-white tracking-wide">
-            Your next step in sales starts at half the fee.
-          </span>
-          <span className="text-slate-300">
-            Get 50% off eligible DSS enrolment fees with code{' '}
-            <span className="font-mono font-bold text-dss-sky bg-black/40 px-1.5 py-0.5 rounded border border-white/10">
-              cohort001
-            </span>
-            . A ₦100,000 fee becomes ₦50,000.
-          </span>
-          <a
-            href="#early-bird-offer"
-            className="font-bold text-dss-sky hover:text-white underline underline-offset-4 transition-colors flex items-center gap-1 shrink-0"
-          >
-            <span>View Eligible Programmes</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+    <div id="top" className="min-h-screen bg-dss-navy text-brand-ink font-sans selection:bg-dss-blue/30 selection:text-white">
+      {/* 4.A NAVIGATION — one slim bar (EduVistar pattern): DSS logo only,
+          Student Login + one primary CTA visible, everything else in the menu.
+          The cohort001 offer lives in its own Early Bird section below;
+          the Closecraft parent link lives in the menu and the footer. */}
+      <header className="sticky top-0 z-50 bg-dss-navy/95 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          {/* Logo — DSS only */}
+          <a href="#top" className="flex items-center shrink-0" aria-label="Digital Sales School — back to top">
+            <DSSLogo variant="full" size="md" alt="Digital Sales School" />
           </a>
-        </div>
-      </aside>
-
-      {/* 4.A NAVIGATION */}
-      <header className="sticky top-[41px] z-40 bg-dss-navy/95 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-          {/* Logo & Brand Identity */}
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10"
-              title="Return to Closecraft Platform"
-            >
-              <Logo variant="icon" size="xs" />
-              <span className="hidden sm:inline">Closecraft</span>
-            </Link>
-
-            <div className="flex items-center gap-2 pl-3 border-l border-white/10">
-              <DSSLogo variant="full" size="md" alt="Digital Sales School" />
-            </div>
-          </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold text-slate-400">
+          <nav aria-label="DSS sections" className="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-400">
             <a href="#curriculum" className="hover:text-white transition-colors">
               Curriculum
             </a>
@@ -308,32 +288,67 @@ export default function DSSLandingClient() {
             </a>
           </nav>
 
-          {/* Right Action Area */}
-          <div className="flex items-center gap-3">
+          {/* Right Action Area — login + one primary CTA + menu */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/login"
-              className="px-3.5 py-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+              className="hidden sm:inline-flex items-center min-h-[48px] px-3 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
             >
               Student Login
             </Link>
 
             <a
               href="#apply"
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-dss-blue hover:bg-dss-royal text-white transition-colors shadow-sm shadow-dss-blue/20 flex items-center gap-1.5"
+              className="inline-flex items-center min-h-[48px] px-4 text-sm font-bold rounded-lg bg-dss-blue hover:bg-dss-royal text-white transition-colors shadow-sm shadow-dss-blue/20 gap-1.5"
             >
               <span>Apply for the Sprint</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden inline-flex items-center justify-center w-12 h-12 rounded-lg text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-dss-sky"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="dss-mobile-menu"
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
           </div>
         </div>
 
-        {/* Small ecosystem link */}
-        <div className="bg-dss-deep border-t border-white/5 py-1.5 px-4 text-center text-[11px] text-slate-400">
-          Looking for sales software for your business?{' '}
-          <Link href="/" className="text-dss-sky font-medium hover:underline inline-flex items-center gap-1">
-            Explore Closecraft →
-          </Link>
-        </div>
+        {/* Mobile / tablet menu — plain text links, generous tap targets */}
+        {mobileMenuOpen && (
+          <nav id="dss-mobile-menu" aria-label="DSS sections" className="lg:hidden border-t border-white/10 bg-dss-navy px-4 sm:px-6 py-3">
+            <a href="#curriculum" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+              Curriculum
+            </a>
+            <a href="#how-you-learn" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+              How You Learn
+            </a>
+            <a href="#ai-practice" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+              AI Practice
+            </a>
+            <a href="#fees-and-dates" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+              Fees & Dates
+            </a>
+            <a href="#early-bird-offer" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+              Early Bird Offer
+            </a>
+            <a href="#faqs" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+              FAQs
+            </a>
+            <div className="mt-2 pt-2 border-t border-white/10">
+              <Link href="/login" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+                Student Login
+              </Link>
+              <Link href="/" onClick={closeMobileMenu} className="flex items-center min-h-[48px] px-3 rounded-lg text-base font-semibold text-slate-200 hover:bg-white/5 hover:text-white transition-colors">
+                Closecraft Home
+              </Link>
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* 4.B HERO */}
@@ -375,7 +390,7 @@ export default function DSSLandingClient() {
           </div>
 
           {/* Four Key Programme Facts */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto mb-6">
             <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
               <div className="text-2xl sm:text-3xl font-extrabold text-white mb-1">4 weeks</div>
               <div className="text-xs text-slate-400">Structured teaching</div>
@@ -599,11 +614,11 @@ export default function DSSLandingClient() {
 
           {/* Tab Selector: Weeks Overview vs 8-Criterion Rubric */}
           <div className="flex justify-center mb-10">
-            <div className="inline-flex p-1 rounded-xl bg-dss-navy border border-white/10">
+            <div className="flex w-full sm:w-auto flex-col sm:flex-row gap-1 p-1 rounded-xl bg-dss-navy border border-white/10">
               <button
                 type="button"
                 onClick={() => setActiveTab('curriculum')}
-                className={`px-5 py-2 text-xs font-bold rounded-lg transition-colors ${
+                className={`px-5 py-3 min-h-[48px] text-sm font-bold rounded-lg transition-colors ${
                   activeTab === 'curriculum'
                     ? 'bg-dss-blue text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
@@ -614,7 +629,7 @@ export default function DSSLandingClient() {
               <button
                 type="button"
                 onClick={() => setActiveTab('rubric')}
-                className={`px-5 py-2 text-xs font-bold rounded-lg transition-colors ${
+                className={`px-5 py-3 min-h-[48px] text-sm font-bold rounded-lg transition-colors ${
                   activeTab === 'rubric'
                     ? 'bg-dss-blue text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
@@ -1049,8 +1064,11 @@ export default function DSSLandingClient() {
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-4">
               Practise prospecting, discovery, follow-up and closing through the DSS programme. Use <code className="font-mono font-bold text-dss-sky bg-black/40 px-2 py-0.5 rounded border border-white/10">cohort001</code> at checkout to take 50% off an eligible enrolment fee.
             </p>
-            <p className="text-xs sm:text-sm text-slate-400 mb-8">
+            <p className="text-xs sm:text-sm text-slate-400 mb-4">
               Choose your eligible programme, apply the code and review your final fee before you pay.
+            </p>
+            <p className="text-sm sm:text-base font-semibold text-white mb-8">
+              Get 50% off eligible DSS enrolment fees with code cohort001. A ₦100,000 fee becomes ₦50,000.
             </p>
 
             {/* Code Redemption Box */}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import React, { useState } from 'react';
 import { ArrowRight, Calendar, Download } from 'lucide-react';
 import { submitClinicRegistration } from './actions';
-import { Logo, DSSLogo } from '@/components/ui/Logo';
+import { DSSLogo } from '@/components/ui/Logo';
 
 export default function DSSClinicPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -30,13 +30,12 @@ export default function DSSClinicPage() {
     <div className="min-h-screen bg-[#0d1117] text-gray-300 flex flex-col pt-12 pb-24 font-sans">
       <div className="flex-1 max-w-3xl mx-auto w-full px-6 flex flex-col items-center">
         
-        <div className="w-full flex items-center justify-between mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 transition-colors">
-              <Logo variant="icon" size="xs" />
-              <span>&larr; Back to Closecraft Home</span>
-            </Link>
-            <Link href="/dss" className="hover:opacity-90 transition-opacity">
+        <div className="w-full flex items-center justify-between gap-4 mb-10">
+            <Link href="/dss" className="hover:opacity-90 transition-opacity shrink-0" aria-label="Digital Sales School">
               <DSSLogo variant="full" size="md" alt="Digital Sales School" />
+            </Link>
+            <Link href="/" className="inline-flex items-center min-h-[48px] text-sm font-semibold text-gray-400 hover:text-white transition-colors">
+              &larr; Closecraft Home
             </Link>
           </div>
           <div className="text-center mb-12">
@@ -54,7 +53,7 @@ export default function DSSClinicPage() {
           </p>
         </div>
 
-        <div className="bg-[#161b22] p-8 rounded-2xl border border-white/5 w-full">
+        <div className="bg-[#161b22] p-6 sm:p-8 rounded-2xl border border-white/5 w-full">
           <form className="space-y-8" action={async (formData) => {
             const res = await submitClinicRegistration(formData);
             if (res.success) setSubmitted(true);
@@ -62,17 +61,17 @@ export default function DSSClinicPage() {
             
             <div>
               <label className="block text-sm font-bold text-white mb-2">Name <span className="text-red-500">*</span></label>
-              <input type="text" name="name" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none" />
+              <input type="text" name="name" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none" />
             </div>
 
             <div>
               <label className="block text-sm font-bold text-white mb-2">Email Address <span className="text-red-500">*</span></label>
-              <input type="email" name="email" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none" />
+              <input type="email" name="email" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none" />
             </div>
 
             <div>
               <label className="block text-sm font-bold text-white mb-2">Chosen Session <span className="text-red-500">*</span></label>
-              <select name="session" required className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none">
+              <select name="session" required className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none">
                 <option value="">Select a session...</option>
                 <option value="Wednesday 14 October, 7 pm WAT">Wednesday 14 October, 7 pm WAT</option>
                 <option value="Saturday 24 October, 11 am WAT">Saturday 24 October, 11 am WAT</option>
@@ -93,7 +92,7 @@ export default function DSSClinicPage() {
                 </span>
               </label>
               <div className="pl-7">
-                 <input type="tel" name="phone" placeholder="Phone number (optional)" className="w-full h-11 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none" />
+                 <input type="tel" name="phone" placeholder="Phone number (optional)" className="w-full h-12 px-3 rounded-lg bg-[#0d1117] text-white border border-white/10 focus:border-emerald-500 focus:outline-none" />
               </div>
             </div>
 

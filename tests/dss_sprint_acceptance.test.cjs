@@ -179,8 +179,31 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
 
   await t.test('11. Secondary partner placement in footer & Closecraft ecosystem links', () => {
     assert.match(landingClientFile, /href="\/dss\/affiliate"/, 'Affiliate link in footer');
-    assert.match(landingClientFile, /Looking for sales software for your business\?[\s\S]*Explore Closecraft →/);
+    // Emmanuel, 3 Dec 2026: the ecosystem strip under the header was removed
+    // to make the header simple like EduVistar's. The Closecraft parent link
+    // now lives in the header menu and the footer instead of a stacked strip.
+    assert.ok(
+      !landingClientFile.includes('Looking for sales software for your business?'),
+      'The stacked ecosystem strip under the header must stay removed'
+    );
+    assert.match(landingClientFile, /Closecraft Home/, 'Closecraft parent link present (menu/footer)');
     assert.match(landingClientFile, /Emmanuel Effiong is the founder of Digital Sales School and Closecraft under Zeerocodes Automation Limited\./);
+  });
+
+  await t.test('13. Simple mobile-first header (EduVistar pattern, Emmanuel 3 Dec 2026)', () => {
+    // One slim sticky bar at top-0, 64px tall — no stacked offset header.
+    assert.match(landingClientFile, /<header className="sticky top-0 z-50[^"]*">/, 'Single sticky header at top-0');
+    assert.match(landingClientFile, /h-16 flex items-center justify-between/, 'Header bar is slim (h-16)');
+    assert.ok(!landingClientFile.includes('top-[41px]'), 'No offset stacked header remains');
+    // Hamburger menu with accessible labelling and 48px tap targets.
+    assert.match(landingClientFile, /aria-label=\{mobileMenuOpen \? 'Close navigation menu' : 'Open navigation menu'\}/, 'Menu button has an aria-label');
+    assert.match(landingClientFile, /aria-expanded=\{mobileMenuOpen\}/, 'Menu button exposes aria-expanded');
+    assert.match(landingClientFile, /min-h-\[48px\]/, 'Menu links and actions have >=48px tap height');
+    // Every in-page menu/CTA anchor must target a section id that exists.
+    for (const id of ['curriculum', 'how-you-learn', 'ai-practice', 'fees-and-dates', 'early-bird-offer', 'faqs', 'apply']) {
+      assert.ok(landingClientFile.includes(`href="#${id}"`), `Menu links to #${id}`);
+      assert.ok(landingClientFile.includes(`id="${id}"`), `Section #${id} exists`);
+    }
   });
 
   await t.test('12. Legacy catalog preservation: historical tracks remain in products.ts', () => {
