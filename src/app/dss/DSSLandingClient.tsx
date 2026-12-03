@@ -528,8 +528,8 @@ export default function DSSLandingClient() {
               <div aria-hidden="true" className="absolute -inset-4 rounded-[2rem] bg-dss-blue/10 blur-xl" />
               <div className="relative aspect-[4/5] max-h-[540px] w-full overflow-hidden rounded-3xl border border-white/10 shadow-2xl">
                 <Image
-                  src="/images/dss/hero-sales-call.jpg"
-                  alt="Remote sales professional wearing a headset and smiling at a laptop during a sales call"
+                  src="/images/dss/hero-sales-woman.jpg"
+                  alt="Sales professional wearing a headset, smiling during a call at her laptop"
                   fill
                   priority
                   sizes="(min-width: 1024px) 44vw, 92vw"
