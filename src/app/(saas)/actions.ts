@@ -8,6 +8,7 @@
  * - dealActions: Deal creation, stage transition, commissions, payouts
  * - appointmentActions: Appointment booking, scheduling, Google Calendar integration
  * - revenueEngineActions: AI qualification, action claiming, policy updates, action overrides
+ * - leadRecoveryActions: Lead Recovery Agent approvals/rejections (AG-1)
  * - teamActions: Team member management, availability, routing, organization identity & approval
  * - pilotActions: Sales support, client blockers, pilot efforts, terms acceptance, Bachs checkout
  * - workspaceActions: Demo workspace seeding and cleanup
@@ -17,6 +18,7 @@ import * as leads from './actions/leadActions';
 import * as deals from './actions/dealActions';
 import * as appointments from './actions/appointmentActions';
 import * as revEngine from './actions/revenueEngineActions';
+import * as leadRecovery from './actions/leadRecoveryActions';
 import * as team from './actions/teamActions';
 import * as pilot from './actions/pilotActions';
 import * as workspace from './actions/workspaceActions';
@@ -145,6 +147,15 @@ export async function acceptPilotTermsAction(...args: Parameters<typeof pilot.ac
 
 export async function createBachsCheckoutAction(...args: Parameters<typeof pilot.createBachsCheckoutAction>) {
   return pilot.createBachsCheckoutAction(...args);
+}
+
+// Lead Recovery Agent Actions (AG-1, Tier 3: human approval required)
+export async function approveAgentAction(...args: Parameters<typeof leadRecovery.approveAgentAction>) {
+  return leadRecovery.approveAgentAction(...args);
+}
+
+export async function rejectAgentAction(...args: Parameters<typeof leadRecovery.rejectAgentAction>) {
+  return leadRecovery.rejectAgentAction(...args);
 }
 
 // Workspace Actions

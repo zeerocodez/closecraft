@@ -60,7 +60,9 @@ export function AgentApprovalPanel({ action }: { action: AgentActionLike }) {
     setFeedback(null);
     startTransition(async () => {
       const result = await approveAgentAction(action.id, edited ? text : undefined);
-      if (result.success) {
+      if ('error' in result) {
+        setFeedback({ ok: false, message: result.error || 'Approval failed. Please try again.' });
+      } else {
         setDone(true);
         setFeedback({
           ok: true,
@@ -68,8 +70,6 @@ export function AgentApprovalPanel({ action }: { action: AgentActionLike }) {
             ? 'Approved and sent.'
             : 'Approved. It will send when the next send window opens (08:00–20:00).',
         });
-      } else {
-        setFeedback({ ok: false, message: result.error || 'Approval failed. Please try again.' });
       }
     });
   };
