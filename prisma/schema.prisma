@@ -460,6 +460,7 @@ model RevenueAction {
   source           String?
   result           String?
   cancellationReason String?
+  payload          Json?        // Structured per-action payload (e.g. Lead Recovery Agent draft/channel/cadence state, AG-1)
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
