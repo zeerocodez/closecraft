@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, FormEvent, useId } from 'react';
+import React, { useState, useEffect, useRef, FormEvent, useId } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ShieldCheck,
   Calendar,
@@ -28,6 +29,8 @@ import {
   CreditCard,
   Lock,
   Menu,
+  GraduationCap,
+  FolderOpen,
 } from 'lucide-react';
 import { DSSLogo } from '@/components/ui/Logo';
 import BrevoNewsletterSection from '@/components/marketing/BrevoNewsletterSection';
@@ -40,6 +43,68 @@ import {
   DSS_FLAGSHIP_SPRINT_CONFIG,
 } from '@/lib/dss/sprint-curriculum';
 import { DSS_PRODUCTS, DSSProduct } from '@/lib/dss/products';
+
+/**
+ * Scroll-reveal wrapper: fades content up the first time it enters the viewport.
+ * Content renders visible by default; the hidden state is only armed from
+ * useEffect (i.e. after hydration), so with JavaScript disabled or failed the
+ * page content is never hidden. Honours prefers-reduced-motion.
+ */
+function Reveal({
+  children,
+  className = '',
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [armed, setArmed] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    // Arm on the next frame so the server-rendered (visible) first paint is
+    // never replaced by a hidden state before the observer takes over.
+    const raf = requestAnimationFrame(() => setArmed(true));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    );
+    observer.observe(node);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, []);
+
+  const hidden = armed && !visible;
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delayMs}ms` }}
+      className={`${className} transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+        hidden ? 'opacity-0 translate-y-6' : 'opacity-100 translate-y-0'
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function DSSLandingClient() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -54,6 +119,28 @@ export default function DSSLandingClient() {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
+
+  // Sticky mobile CTA: appears after the hero, hides while the application
+  // form is on screen and near the page footer so it never covers content.
+  const [showStickyCta, setShowStickyCta] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const pastHero = window.scrollY > 560;
+      const applyEl = document.getElementById('apply');
+      let applyVisible = false;
+      if (applyEl) {
+        const rect = applyEl.getBoundingClientRect();
+        applyVisible = rect.top < window.innerHeight && rect.bottom > 0;
+      }
+      const nearBottom =
+        window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 360;
+      setShowStickyCta(pastHero && !applyVisible && !nearBottom);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<'curriculum' | 'rubric'>('curriculum');
   const [openWeek, setOpenWeek] = useState<number>(1);
@@ -351,247 +438,412 @@ export default function DSSLandingClient() {
         )}
       </header>
 
-      {/* 4.B HERO */}
-      <section className="relative pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden bg-gradient-to-b from-dss-navy via-[#0B1A3A] to-dss-navy border-b border-white/5">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dss-blue/15 border border-dss-blue/30 text-blue-400 text-xs font-bold uppercase tracking-wider mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>FOUR-WEEK REMOTE SALES SPRINT</span>
+      {/* 4.B HERO — funnel step 1: one promise, who it is for, one primary CTA, HD visual */}
+      <section className="relative pt-14 pb-20 md:pt-20 md:pb-24 overflow-hidden bg-gradient-to-b from-dss-navy via-[#0B1A3A] to-dss-navy border-b border-white/5">
+        {/* Soft animated accent glow (decorative, stills under reduced motion) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-0 w-96 h-96 rounded-full bg-dss-blue/15 blur-3xl animate-pulse-glow motion-reduce:animate-none"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Copy column */}
+          <div className="text-center lg:text-left animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none">
+            {/* Eyebrow */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dss-blue/15 border border-dss-blue/30 text-blue-400 text-xs font-bold uppercase tracking-wider mb-6">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>FOUR-WEEK REMOTE SALES SPRINT</span>
+            </div>
+
+            {/* Headline */}
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-6 leading-[1.15]">
+              Learn remote sales. <span className="text-dss-sky">Build work you can show.</span>
+            </h1>
+
+            {/* Who it is for */}
+            <p className="max-w-xl mx-auto lg:mx-0 text-base sm:text-lg text-slate-300 mb-8 leading-relaxed">
+              DSS is built for Nigerians breaking into remote sales — fresh graduates, NYSC members, career switchers
+              and business owners. In four weeks of live workshops and AI-buyer practice, you build the
+              appointment-setting and closing skills employers ask for — and the assessed portfolio that proves you
+              have them.
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
+              <a
+                href="#apply"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-dss-blue hover:bg-dss-royal text-white text-sm font-bold transition-all shadow-lg shadow-dss-blue/25 flex items-center justify-center gap-2"
+              >
+                <span>Apply for the Sprint</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              <a
+                href="#curriculum"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-semibold transition-colors border border-white/15 flex items-center justify-center gap-2"
+              >
+                <span>View the Curriculum</span>
+              </a>
+            </div>
+
+            {/* Four Key Programme Facts */}
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 max-w-4xl mx-auto lg:mx-0 mb-6">
+              <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
+                <div className="text-2xl sm:text-3xl font-extrabold text-white mb-1">4 weeks</div>
+                <div className="text-xs text-slate-400">Structured teaching</div>
+              </div>
+              <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
+                <div className="text-2xl sm:text-3xl font-extrabold text-dss-sky mb-1">12</div>
+                <div className="text-xs text-slate-400">Live practical workshops</div>
+              </div>
+              <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
+                <div className="text-2xl sm:text-3xl font-extrabold text-white mb-1">24</div>
+                <div className="text-xs text-slate-400">Lesson topics</div>
+              </div>
+              <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
+                <div className="text-xl sm:text-2xl font-extrabold text-blue-400 mb-1">~21 hrs</div>
+                <div className="text-xs text-slate-400">Commitment per week</div>
+              </div>
+            </div>
+
+            {/* Supporting line */}
+            <p className="text-xs sm:text-sm text-slate-400 italic">
+              No previous sales experience is required. You do need time to practise.
+            </p>
+
+            {/* Cohort Notice (Honest fee/schedule state - no fake countdowns) */}
+            <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300">
+              <Calendar className="w-4 h-4 text-dss-sky" />
+              <span>Next Cohort: Accepting initial applications • </span>
+              <span className="text-dss-sky font-medium">
+                {DSS_FLAGSHIP_SPRINT_CONFIG.priceNGN
+                  ? `₦${DSS_FLAGSHIP_SPRINT_CONFIG.priceNGN.toLocaleString()}`
+                  : 'Request the current cohort fee and schedule.'}
+              </span>
+            </div>
           </div>
 
-          {/* Headline */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-6 leading-[1.15]">
-            Learn remote sales. <span className="text-dss-sky">Build work you can show.</span>
-          </h1>
+          {/* Visual column */}
+          <div className="animate-in fade-in zoom-in-95 duration-700 motion-reduce:animate-none">
+            <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+              <div aria-hidden="true" className="absolute -inset-4 rounded-[2rem] bg-dss-blue/10 blur-xl" />
+              <div className="relative aspect-[4/5] max-h-[540px] w-full overflow-hidden rounded-3xl border border-white/10 shadow-2xl">
+                <Image
+                  src="/images/dss/hero-sales-call.jpg"
+                  alt="Remote sales professional wearing a headset and smiling at a laptop during a sales call"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 44vw, 92vw"
+                  className="object-cover object-top"
+                />
+                {/* Fact chip — programme facts only */}
+                <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-dss-navy/90 backdrop-blur border border-white/10 px-5 py-4 flex items-center justify-between gap-3 text-center">
+                  <div>
+                    <div className="text-base font-extrabold text-white">12</div>
+                    <div className="text-[10px] uppercase tracking-wide text-slate-400">Live workshops</div>
+                  </div>
+                  <div aria-hidden="true" className="w-px self-stretch bg-white/10" />
+                  <div>
+                    <div className="text-base font-extrabold text-white">24</div>
+                    <div className="text-[10px] uppercase tracking-wide text-slate-400">Lesson topics</div>
+                  </div>
+                  <div aria-hidden="true" className="w-px self-stretch bg-white/10" />
+                  <div>
+                    <div className="text-base font-extrabold text-white">84</div>
+                    <div className="text-[10px] uppercase tracking-wide text-slate-400">Total hours</div>
+                  </div>
+                </div>
+              </div>
+              <p className="relative mt-3 text-center lg:text-left text-[11px] text-slate-500">
+                Illustrative photography — DSS workshops are delivered live online.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          {/* Body */}
-          <p className="max-w-3xl mx-auto text-base sm:text-lg text-slate-300 mb-8 leading-relaxed">
-            Develop practical appointment-setting and closing skills through live workshops and guided practice. Finish
-            with corrected work samples you can explain to a prospective employer or apply in your business.
-          </p>
+      {/* 4.C THE PAIN — funnel step 2: the traps the audience actually lives */}
+      <section className="py-20 bg-dss-navy border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          {/* Visual */}
+          <Reveal>
+            <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-2xl aspect-[3/2]">
+              <Image
+                src="/images/dss/graduates-nigeria.jpg"
+                alt="Graduates in academic gowns seated at a graduation ceremony in Nigeria"
+                fill
+                sizes="(min-width: 1024px) 45vw, 92vw"
+                className="object-cover"
+              />
+            </div>
+            <p className="mt-3 text-[11px] text-slate-500">
+              Illustrative photography — a graduation ceremony in Nigeria.
+            </p>
+          </Reveal>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
+          {/* The three traps */}
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-slate-400 mb-4">
+              <AlertCircle className="w-3.5 h-3.5 text-dss-sky" />
+              <span>THE GAP</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-8 leading-tight">
+              You did everything right. <span className="text-dss-sky">The offers still aren’t coming.</span>
+            </h2>
+
+            <div className="space-y-6">
+              <Reveal>
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 shrink-0 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center">
+                    <Briefcase className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white mb-1">
+                      “2 years of experience” — for an entry-level job.
+                    </h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">
+                      The adverts demand experience beginners have no way to get. So the applications go out, and the
+                      silence comes back.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+
+              <Reveal delayMs={100}>
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 shrink-0 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white mb-1">School done. NYSC done. Still waiting.</h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">
+                      You finished the degree and the service year. What you don’t yet have is a skill an employer can
+                      test in ten minutes — and proof that you have it.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+
+              <Reveal delayMs={200}>
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 shrink-0 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center">
+                    <FolderOpen className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white mb-1">You can talk. You just can’t show it.</h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">
+                      Watching sales lessons is useful, but it leaves you with nothing to send: no portfolio, no scored
+                      calls, no evidence. When a buyer hesitates — or a hiring manager asks you to explain your
+                      process — the gap shows.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+
+            <p className="mt-8 text-sm sm:text-base text-slate-300 leading-relaxed">
+              DSS closes that gap the honest way: structured tasks, live practice and feedback against a published
+              standard — so you finish with work you can present as evidence of your ability.
+            </p>
             <a
-              href="#apply"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-dss-blue hover:bg-dss-royal text-white text-sm font-bold transition-all shadow-lg shadow-dss-blue/25 flex items-center justify-center gap-2"
+              href="#how-you-learn"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-dss-sky hover:text-white transition-colors"
             >
-              <span>Apply for the Sprint</span>
+              <span>See how the Sprint works</span>
               <ArrowRight className="w-4 h-4" />
             </a>
-
-            <a
-              href="#curriculum"
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-semibold transition-colors border border-white/15 flex items-center justify-center gap-2"
-            >
-              <span>View the Curriculum</span>
-            </a>
-          </div>
-
-          {/* Four Key Programme Facts */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto mb-6">
-            <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white mb-1">4 weeks</div>
-              <div className="text-xs text-slate-400">Structured teaching</div>
-            </div>
-            <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-dss-sky mb-1">12</div>
-              <div className="text-xs text-slate-400">Live practical workshops</div>
-            </div>
-            <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white mb-1">24</div>
-              <div className="text-xs text-slate-400">Lesson topics</div>
-            </div>
-            <div className="bg-[#0D1C3D]/80 backdrop-blur border border-white/10 rounded-xl p-4 text-center">
-              <div className="text-xl sm:text-2xl font-extrabold text-blue-400 mb-1">~21 hrs</div>
-              <div className="text-xs text-slate-400">Commitment per week</div>
-            </div>
-          </div>
-
-          {/* Supporting line */}
-          <p className="text-xs sm:text-sm text-slate-400 italic">
-            No previous sales experience is required. You do need time to practise.
-          </p>
-
-          {/* Cohort Notice (Honest fee/schedule state - no fake countdowns) */}
-          <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300">
-            <Calendar className="w-4 h-4 text-dss-sky" />
-            <span>Next Cohort: Accepting initial applications • </span>
-            <span className="text-dss-sky font-medium">
-              {DSS_FLAGSHIP_SPRINT_CONFIG.priceNGN
-                ? `₦${DSS_FLAGSHIP_SPRINT_CONFIG.priceNGN.toLocaleString()}`
-                : 'Request the current cohort fee and schedule.'}
-            </span>
           </div>
         </div>
       </section>
 
-      {/* 4.C THE LEARNING GAP */}
-      <section className="py-20 bg-dss-navy border-b border-white/5">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-r from-[#0C1A38] to-[#0F234D] border border-white/10 rounded-2xl p-8 sm:p-12 shadow-xl">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6 leading-snug">
-              Watching sales lessons is useful. Being able to handle the conversation takes practice.
-            </h2>
-            <div className="space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
-              <p>
-                You may know what an appointment setter or closer does, yet still feel unsure about the next message to send
-                or the question to ask.
-              </p>
-              <p>
-                That gap becomes obvious when a buyer hesitates. It also shows up when an employer asks you to explain
-                your process.
-              </p>
-              <p>
-                DSS gives you structured tasks and feedback, so you can practise the work and improve it before presenting
-                it as evidence of your ability.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4.D THE PRACTICAL OUTCOMES */}
-      <section className="py-20 bg-dss-deep border-b border-white/5">
+      {/* 4.G HOW YOU LEARN */}
+      <section id="how-you-learn" className="py-20 bg-dss-navy border-b border-white/5 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-slate-400 mb-3">
+              <Compass className="w-3.5 h-3.5 text-dss-sky" />
+              <span>HOW DSS WORKS</span>
+            </div>
             <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">
-              Build the skills behind a useful sales conversation.
+              Learn it. Practise it. Get scored. Graduate with proof.
             </h2>
             <p className="text-sm sm:text-base text-slate-400">
-              Observable capabilities developed through authentic commercial exercises, reviewed against verified rubrics.
+              A continuous loop of live demonstration, structured deliberate practice, and objective instructor feedback.
+              This loop — not video watching — is the DSS mechanism.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-            {/* Outcome 1 */}
-            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
-                01
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <Reveal>
+              <div className="h-full bg-dss-deep border border-white/10 rounded-2xl p-6 hover:border-dss-blue/40 hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center">
+                    <BookOpen className="w-5 h-5" />
+                  </div>
+                  <span className="text-xs font-extrabold text-slate-500">STEP 1</span>
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">Learn live</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Watch how a task is handled in live workshops and inspect the decisions behind it.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Research before reaching out.</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Identify a suitable buyer and use real observations to write relevant opening messages.
-              </p>
-            </div>
+            </Reveal>
 
-            {/* Outcome 2 */}
-            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
-                02
+            <Reveal delayMs={100}>
+              <div className="h-full bg-dss-deep border border-white/10 rounded-2xl p-6 hover:border-dss-blue/40 hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center">
+                    <Compass className="w-5 h-5" />
+                  </div>
+                  <span className="text-xs font-extrabold text-slate-500">STEP 2</span>
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">Practise on purpose</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Work through role-plays and practical assignments using approved offer facts — including rehearsals
+                  against AI buyers, below.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Qualify and book with purpose.</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Understand whether an enquiry fits, then arrange a meeting with a clear purpose and a useful handoff.
-              </p>
-            </div>
+            </Reveal>
 
-            {/* Outcome 3 */}
-            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
-                03
+            <Reveal delayMs={200}>
+              <div className="h-full bg-dss-deep border border-white/10 rounded-2xl p-6 hover:border-dss-blue/40 hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <span className="text-xs font-extrabold text-slate-500">STEP 3</span>
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">Get scored, not just praised</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Identify the part that needs correction against the published rubric, then save an improved attempt.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Lead discovery and explain value.</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Investigate the buyer's situation and connect your recommendation to what they have actually told you.
-              </p>
-            </div>
+            </Reveal>
 
-            {/* Outcome 4 */}
-            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
-                04
+            <Reveal delayMs={300}>
+              <div className="h-full bg-dss-deep border border-white/10 rounded-2xl p-6 hover:border-dss-blue/40 hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <span className="text-xs font-extrabold text-slate-500">STEP 4</span>
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">Graduate with proof</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Keep the offer and buyer information consistent across your messages and operating records — the
+                  connected project work that becomes your portfolio.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Handle concerns and document the decision.</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Clarify objections, stay within approved terms and keep accurate records of the next action.
-              </p>
-            </div>
+            </Reveal>
           </div>
 
-          {/* Supporting copy */}
-          <div className="bg-dss-navy/60 border border-white/10 rounded-xl p-5 text-center max-w-3xl mx-auto text-sm text-slate-300">
-            You will also work on a sales pipeline and prepare an onboarding handover, so your portfolio shows how the
-            process connects.
+          {/* Workload panel & Access line */}
+          <div className="bg-gradient-to-r from-[#0C1B3B] to-[#0E224C] border border-white/10 rounded-2xl p-8 max-w-4xl mx-auto space-y-4">
+            <div className="flex items-start gap-4">
+              <Clock className="w-6 h-6 text-dss-sky shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-base font-bold text-white mb-1">Time Commitment</h4>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Plan approximately 21 hours each week: 9 scheduled live hours and 12 hours of guided preparation and
+                  practice. Each live workshop includes breaks.
+                </p>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-white/10 text-xs text-slate-400">
+              A computer supports the final project records. Written practice alternatives are available where recording is
+              unsuitable.
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4.E TWO WAYS TO APPLY THE LEARNING */}
-      <section className="py-20 bg-dss-navy border-b border-white/5">
+      {/* 4.H AI PRACTICE */}
+      <section id="ai-practice" className="py-20 bg-dss-deep border-b border-white/5 scroll-mt-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">Choose the goal you want your work to support.</h2>
-            <p className="text-sm sm:text-base text-slate-400">
-              Both application routes learn the same foundational skills through the four-week sprint. Your final project
-              records reflect your objective.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-            {/* Route 1: Remote Sales Starter */}
-            <div
-              onClick={() => setSelectedRoute('Remote Sales Starter')}
-              className={`cursor-pointer rounded-2xl p-8 border transition-all ${
-                selectedRoute === 'Remote Sales Starter'
-                  ? 'bg-[#0E2046] border-dss-blue shadow-lg shadow-dss-blue/15'
-                  : 'bg-[#091633] border-white/10 hover:border-white/20'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-dss-sky bg-dss-blue/20 px-3 py-1 rounded-full border border-dss-blue/30">
-                  Career Track
-                </span>
-                {selectedRoute === 'Remote Sales Starter' && (
-                  <CheckCircle2 className="w-5 h-5 text-dss-sky" />
-                )}
+          <div className="bg-dss-navy border border-white/10 rounded-3xl p-8 sm:p-12 overflow-hidden relative shadow-2xl">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10 items-center">
+              <div className="space-y-6">
+              {/* Eyebrow */}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dss-blue/20 border border-dss-blue/40 text-blue-400 text-xs font-bold uppercase tracking-wider">
+                <Bot className="w-4 h-4 text-dss-sky" />
+                <span>SALES PRACTICE POWERED BY CLOSECRAFT</span>
               </div>
-              <h3 className="text-xl font-bold text-white mb-3">Remote Sales Starter</h3>
-              <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                Build practical samples for suitable appointment-setting or sales roles. Prepare a tailored application and
-                learn to review the compensation terms before accepting an opportunity.
+
+              {/* Heading */}
+              <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
+                Practise the conversation before the next real buyer.
+              </h2>
+
+              {/* Main Copy */}
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Use an AI buyer to rehearse a sales situation with approved offer facts. After the attempt, review feedback
+                connected to the saved conversation.
               </p>
-              <div className="text-xs text-slate-400 pt-4 border-t border-white/10 flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-dss-sky" />
-                <span>Focus: Demonstrable evidence for sales hiring teams & SDR/BDR managers</span>
-              </div>
-            </div>
-
-            {/* Route 2: Business Builder */}
-            <div
-              onClick={() => setSelectedRoute('Business Builder')}
-              className={`cursor-pointer rounded-2xl p-8 border transition-all ${
-                selectedRoute === 'Business Builder'
-                  ? 'bg-[#0E2046] border-dss-blue shadow-lg shadow-dss-blue/15'
-                  : 'bg-[#091633] border-white/10 hover:border-white/20'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-dss-sky bg-dss-blue/20 px-3 py-1 rounded-full border border-dss-blue/30">
-                  Founder & Team Track
-                </span>
-                {selectedRoute === 'Business Builder' && (
-                  <CheckCircle2 className="w-5 h-5 text-dss-sky" />
-                )}
-              </div>
-              <h3 className="text-xl font-bold text-white mb-3">Business Builder</h3>
-              <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                Use an authorised offer from your business, or begin with the DSS fictional training offer. Develop a scoped
-                plan for improving how enquiries and sales conversations are handled.
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                See which assessed behaviours met the standard and what needs correction. Use the next exercise to practise
+                that correction under a different buyer condition.
               </p>
-              <div className="text-xs text-slate-400 pt-4 border-t border-white/10 flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-dss-sky" />
-                <span>Focus: Immediate conversion and pipeline improvement for real business offers</span>
+
+              {/* Feature Explanation */}
+              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 text-xs sm:text-sm text-slate-400 space-y-1">
+                <p>
+                  <strong className="text-white">Performance Intelligence</strong> helps you revisit the evidence behind your
+                  results.
+                </p>
+                <p>
+                  Your <strong className="text-white">Coach Plan</strong> identifies a useful next exercise.
+                </p>
               </div>
+
+              {/* Supporting Line */}
+              <p className="text-xs text-slate-400 italic">
+                AI practice feedback supports learning. Formal DSS readiness decisions include an authorised trainer's review.
+              </p>
+
+              {/* Action Buttons based on status */}
+              <div className="flex flex-wrap items-center gap-4 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowPracticeModal(true)}
+                  className="px-5 py-2.5 rounded-xl bg-dss-blue hover:bg-dss-royal text-white text-xs font-bold transition-colors flex items-center gap-2 shadow-sm"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>See a Practice Example</span>
+                </button>
+
+                <Link
+                  href="/practice"
+                  className="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition-colors border border-white/15 flex items-center gap-1.5"
+                >
+                  <span>Open Practice Studio</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+
+                <a
+                  href="#apply"
+                  className="px-4 py-2.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+                >
+                  Ask About Practice Access &rarr;
+                </a>
+              </div>
+              </div>
+
+              {/* Practice visual */}
+              <Reveal>
+                <div className="relative overflow-hidden rounded-2xl border border-white/10 aspect-[4/5] max-h-[440px] w-full">
+                  <Image
+                    src="/images/dss/practice-notebook.jpg"
+                    alt="Sales professional wearing a headset and writing practice notes in a notebook at a workspace"
+                    fill
+                    sizes="(min-width: 1024px) 320px, 92vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <p className="mt-3 text-[11px] text-slate-500">
+                  Illustrative photography — practice, feedback and corrected attempts are the DSS routine.
+                </p>
+              </Reveal>
             </div>
           </div>
-
-          {/* Shared line */}
-          <p className="text-center text-xs sm:text-sm text-slate-400 italic max-w-2xl mx-auto">
-            Both routes use the same core curriculum. Your final application task reflects your goal. Choosing a route
-            describes your learning focus and does not purchase an unverified placement.
-          </p>
         </div>
       </section>
 
@@ -783,150 +1035,117 @@ export default function DSSLandingClient() {
               </div>
             </div>
           )}
+
+          {/* The two certification routes this curriculum feeds */}
+          <div className="max-w-5xl mx-auto mt-14">
+            <h3 className="text-center text-lg sm:text-xl font-bold text-white mb-2">
+              One curriculum. Two certifications.
+            </h3>
+            <p className="text-center text-sm text-slate-400 max-w-2xl mx-auto mb-8">
+              The Sprint builds the connected sales process. The DSS routes turn it into a named, verifiable
+              certification.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {(['dss-setters-route', 'dss-closers-route'] as const).map((slug, i) => {
+                const route = DSS_PRODUCTS.find((p) => p.slug === slug);
+                if (!route) return null;
+                return (
+                  <Reveal key={route.id} delayMs={i * 120}>
+                    <div className="h-full bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Award className="w-5 h-5 text-dss-sky" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-dss-sky">
+                          {slug === 'dss-setters-route' ? 'Setter Route' : 'Closer Route'}
+                        </span>
+                      </div>
+                      <h4 className="text-lg font-bold text-white mb-2">{route.certificationName}</h4>
+                      <p className="text-sm text-slate-400 leading-relaxed mb-4">{route.tagline}</p>
+                      <div className="text-xs text-slate-400 space-y-1.5">
+                        <div>{route.features[0]}</div>
+                        <div>{route.duration}</div>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+            <p className="text-center mt-8">
+              <a
+                href="#fees-and-dates"
+                className="inline-flex items-center gap-2 text-sm font-bold text-dss-sky hover:text-white transition-colors"
+              >
+                <span>Compare routes and fees</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* 4.G HOW YOU LEARN */}
-      <section id="how-you-learn" className="py-20 bg-dss-navy border-b border-white/5 scroll-mt-24">
+      {/* 4.D THE PRACTICAL OUTCOMES */}
+      <section className="py-20 bg-dss-deep border-b border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">Learn the skill, then put it to work.</h2>
+            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">
+              Build the skills behind a useful sales conversation.
+            </h2>
             <p className="text-sm sm:text-base text-slate-400">
-              A continuous loop of live demonstration, structured deliberate practice, and objective instructor feedback.
+              Observable capabilities developed through authentic commercial exercises, reviewed against verified rubrics.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            <div className="bg-dss-deep border border-white/10 rounded-2xl p-6">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center mb-4">
-                <BookOpen className="w-5 h-5" />
+          <Reveal>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            {/* Outcome 1 */}
+            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
+                01
               </div>
-              <h3 className="text-base font-bold text-white mb-2">Live demonstrations</h3>
+              <h3 className="text-lg font-bold text-white mb-2">Research before reaching out.</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
-                Watch how a task is handled and inspect the decisions behind it.
+                Identify a suitable buyer and use real observations to write relevant opening messages.
               </p>
             </div>
 
-            <div className="bg-dss-deep border border-white/10 rounded-2xl p-6">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center mb-4">
-                <Compass className="w-5 h-5" />
+            {/* Outcome 2 */}
+            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
+                02
               </div>
-              <h3 className="text-base font-bold text-white mb-2">Guided practice</h3>
+              <h3 className="text-lg font-bold text-white mb-2">Qualify and book with purpose.</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
-                Work through role-plays and practical assignments using approved offer facts.
+                Understand whether an enquiry fits, then arrange a meeting with a clear purpose and a useful handoff.
               </p>
             </div>
 
-            <div className="bg-dss-deep border border-white/10 rounded-2xl p-6">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center mb-4">
-                <Award className="w-5 h-5" />
+            {/* Outcome 3 */}
+            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
+                03
               </div>
-              <h3 className="text-base font-bold text-white mb-2">Focused feedback</h3>
+              <h3 className="text-lg font-bold text-white mb-2">Lead discovery and explain value.</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
-                Identify the part that needs correction, then save an improved attempt.
+                Investigate the buyer's situation and connect your recommendation to what they have actually told you.
               </p>
             </div>
 
-            <div className="bg-dss-deep border border-white/10 rounded-2xl p-6">
-              <div className="w-10 h-10 rounded-xl bg-dss-blue/20 text-blue-400 flex items-center justify-center mb-4">
-                <Layers className="w-5 h-5" />
+            {/* Outcome 4 */}
+            <div className="bg-dss-navy border border-white/10 rounded-2xl p-7 hover:border-dss-blue/40 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-dss-blue/15 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-base mb-5">
+                04
               </div>
-              <h3 className="text-base font-bold text-white mb-2">Connected project work</h3>
+              <h3 className="text-lg font-bold text-white mb-2">Handle concerns and document the decision.</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
-                Keep the offer and buyer information consistent across your messages and operating records.
+                Clarify objections, stay within approved terms and keep accurate records of the next action.
               </p>
             </div>
           </div>
+          </Reveal>
 
-          {/* Workload panel & Access line */}
-          <div className="bg-gradient-to-r from-[#0C1B3B] to-[#0E224C] border border-white/10 rounded-2xl p-8 max-w-4xl mx-auto space-y-4">
-            <div className="flex items-start gap-4">
-              <Clock className="w-6 h-6 text-dss-sky shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-base font-bold text-white mb-1">Time Commitment</h4>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Plan approximately 21 hours each week: 9 scheduled live hours and 12 hours of guided preparation and
-                  practice. Each live workshop includes breaks.
-                </p>
-              </div>
-            </div>
-            <div className="pt-3 border-t border-white/10 text-xs text-slate-400">
-              A computer supports the final project records. Written practice alternatives are available where recording is
-              unsuitable.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4.H AI PRACTICE */}
-      <section id="ai-practice" className="py-20 bg-dss-deep border-b border-white/5 scroll-mt-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-dss-navy border border-white/10 rounded-3xl p-8 sm:p-12 overflow-hidden relative shadow-2xl">
-            <div className="max-w-3xl space-y-6">
-              {/* Eyebrow */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dss-blue/20 border border-dss-blue/40 text-blue-400 text-xs font-bold uppercase tracking-wider">
-                <Bot className="w-4 h-4 text-dss-sky" />
-                <span>SALES PRACTICE POWERED BY CLOSECRAFT</span>
-              </div>
-
-              {/* Heading */}
-              <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
-                Practise the conversation before the next real buyer.
-              </h2>
-
-              {/* Main Copy */}
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Use an AI buyer to rehearse a sales situation with approved offer facts. After the attempt, review feedback
-                connected to the saved conversation.
-              </p>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                See which assessed behaviours met the standard and what needs correction. Use the next exercise to practise
-                that correction under a different buyer condition.
-              </p>
-
-              {/* Feature Explanation */}
-              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 text-xs sm:text-sm text-slate-400 space-y-1">
-                <p>
-                  <strong className="text-white">Performance Intelligence</strong> helps you revisit the evidence behind your
-                  results.
-                </p>
-                <p>
-                  Your <strong className="text-white">Coach Plan</strong> identifies a useful next exercise.
-                </p>
-              </div>
-
-              {/* Supporting Line */}
-              <p className="text-xs text-slate-400 italic">
-                AI practice feedback supports learning. Formal DSS readiness decisions include an authorised trainer's review.
-              </p>
-
-              {/* Action Buttons based on status */}
-              <div className="flex flex-wrap items-center gap-4 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowPracticeModal(true)}
-                  className="px-5 py-2.5 rounded-xl bg-dss-blue hover:bg-dss-royal text-white text-xs font-bold transition-colors flex items-center gap-2 shadow-sm"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>See a Practice Example</span>
-                </button>
-
-                <Link
-                  href="/practice"
-                  className="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition-colors border border-white/15 flex items-center gap-1.5"
-                >
-                  <span>Open Practice Studio</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-
-                <a
-                  href="#apply"
-                  className="px-4 py-2.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
-                >
-                  Ask About Practice Access &rarr;
-                </a>
-              </div>
-            </div>
+          {/* Supporting copy */}
+          <div className="bg-dss-navy/60 border border-white/10 rounded-xl p-5 text-center max-w-3xl mx-auto text-sm text-slate-300">
+            You will also work on a sales pipeline and prepare an onboarding handover, so your portfolio shows how the
+            process connects.
           </div>
         </div>
       </section>
@@ -942,7 +1161,23 @@ export default function DSSLandingClient() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8 max-w-6xl mx-auto mb-8 items-start">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-3xl border border-white/10 aspect-[3/4] max-h-[460px] w-full shadow-2xl">
+                <Image
+                  src="/images/dss/portfolio-at-work.jpg"
+                  alt="Sales professional in a suit working at a laptop with a headset, preparing client work"
+                  fill
+                  sizes="(min-width: 1024px) 320px, 92vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <p className="mt-3 text-[11px] text-slate-500">
+                Illustrative photography — your portfolio is built from your own assessed DSS work.
+              </p>
+            </Reveal>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {SPRINT_PORTFOLIO_GROUPS.map((grp) => (
               <div key={grp.groupNumber} className="bg-dss-deep border border-white/10 rounded-2xl p-6">
                 <div className="flex items-center gap-3 mb-3">
@@ -954,6 +1189,7 @@ export default function DSSLandingClient() {
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{grp.description}</p>
               </div>
             ))}
+            </div>
           </div>
 
           <p className="text-center text-xs sm:text-sm text-slate-400 italic max-w-2xl mx-auto">
@@ -977,6 +1213,7 @@ export default function DSSLandingClient() {
           </div>
 
           {/* Standards Panel */}
+          <Reveal>
           <div className="bg-dss-navy border border-white/10 rounded-2xl p-8 mb-6 shadow-lg">
             <h3 className="text-base font-bold uppercase tracking-wider text-dss-sky mb-6">
               Published Passing Standards
@@ -1000,6 +1237,7 @@ export default function DSSLandingClient() {
               </div>
             </div>
           </div>
+          </Reveal>
 
           {/* Supporting copy */}
           <div className="space-y-3 text-xs sm:text-sm text-slate-400 leading-relaxed">
@@ -1011,42 +1249,6 @@ export default function DSSLandingClient() {
               A Certificate of Completion is subject to the programme's completion requirements.
             </p>
           </div>
-        </div>
-      </section>
-
-      {/* 4.K FOUNDER */}
-      <section className="py-20 bg-dss-navy border-b border-white/5">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-dss-deep border border-white/10 rounded-2xl p-8 sm:p-12">
-            <div className="flex flex-col sm:flex-row items-start gap-6">
-              <div className="w-16 h-16 rounded-2xl bg-dss-blue/20 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-xl shrink-0">
-                EE
-              </div>
-              <div className="space-y-4">
-                <h2 className="text-2xl font-bold text-white">Meet Emmanuel Effiong.</h2>
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                  Emmanuel Effiong is the founder of Digital Sales School and Closecraft under Zeerocodes Automation Limited.
-                  He is an educator focused on helping learners connect technology with practical business work.
-                </p>
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                  DSS uses structured exercises and evidence-based review to make progress visible.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4.L THE CLOSECRAFT CONNECTION */}
-      <section className="py-16 bg-dss-deep border-b border-white/5">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-white">A training pathway connected to real sales work.</h2>
-          <p className="text-sm text-slate-300 leading-relaxed max-w-3xl mx-auto">
-            Closecraft provides sales software and separately scoped sales support for businesses. DSS develops practical
-            skills through its training programme. Relevant assessed work can support an application for an available
-            opportunity. Any internship or client assignment requires a separately confirmed arrangement.
-          </p>
-          <p className="text-xs text-slate-400 italic">Training does not guarantee employment, placement or income.</p>
         </div>
       </section>
 
@@ -1343,7 +1545,7 @@ export default function DSSLandingClient() {
       <section id="fees-and-dates" className="py-20 bg-dss-navy border-b border-white/5 scroll-mt-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">Check the commitment. Choose your next step.</h2>
+            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">Choose your route. Know your fee. No surprises.</h2>
             <p className="text-sm sm:text-base text-slate-400">
               Review the structured programme deliverables, calendar requirements, and transparent terms before applying.
             </p>
@@ -1519,6 +1721,126 @@ export default function DSSLandingClient() {
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* 4.K FOUNDER */}
+      <section className="py-20 bg-dss-navy border-b border-white/5">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+          <div className="bg-dss-deep border border-white/10 rounded-2xl p-8 sm:p-12">
+            <div className="flex flex-col sm:flex-row items-start gap-6">
+              <div className="w-16 h-16 rounded-2xl bg-dss-blue/20 border border-dss-blue/30 text-blue-400 flex items-center justify-center font-bold text-xl shrink-0">
+                EE
+              </div>
+              <div className="space-y-4">
+                <h2 className="text-2xl font-bold text-white">Meet Emmanuel Effiong.</h2>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  Emmanuel Effiong is the founder of Digital Sales School and Closecraft under Zeerocodes Automation Limited.
+                  He is an educator focused on helping learners connect technology with practical business work.
+                </p>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  DSS uses structured exercises and evidence-based review to make progress visible.
+                </p>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  DSS is a programme of Zeerocodes Automation Limited (RC 8181339) and runs on Closecraft, the sales
+                  platform Zeerocodes builds — so the work you practise here is the same work real sales teams do in
+                  the software every day.
+                </p>
+              </div>
+            </div>
+          </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 4.L THE CLOSECRAFT CONNECTION */}
+      <section className="py-16 bg-dss-deep border-b border-white/5">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-white">A training pathway connected to real sales work.</h2>
+          <p className="text-sm text-slate-300 leading-relaxed max-w-3xl mx-auto">
+            Closecraft provides sales software and separately scoped sales support for businesses. DSS develops practical
+            skills through its training programme. Relevant assessed work can support an application for an available
+            opportunity. Any internship or client assignment requires a separately confirmed arrangement.
+          </p>
+          <p className="text-xs text-slate-400 italic">Training does not guarantee employment, placement or income.</p>
+        </div>
+      </section>
+
+      {/* 4.E TWO WAYS TO APPLY THE LEARNING */}
+      <section className="py-20 bg-dss-navy border-b border-white/5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">Choose the goal you want your work to support.</h2>
+            <p className="text-sm sm:text-base text-slate-400">
+              Both application routes learn the same foundational skills through the four-week sprint. Your final project
+              records reflect your objective.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            {/* Route 1: Remote Sales Starter */}
+            <div
+              onClick={() => setSelectedRoute('Remote Sales Starter')}
+              className={`cursor-pointer rounded-2xl p-8 border transition-all ${
+                selectedRoute === 'Remote Sales Starter'
+                  ? 'bg-[#0E2046] border-dss-blue shadow-lg shadow-dss-blue/15'
+                  : 'bg-[#091633] border-white/10 hover:border-white/20'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-dss-sky bg-dss-blue/20 px-3 py-1 rounded-full border border-dss-blue/30">
+                  Career Track
+                </span>
+                {selectedRoute === 'Remote Sales Starter' && (
+                  <CheckCircle2 className="w-5 h-5 text-dss-sky" />
+                )}
+              </div>
+              <h3 className="text-xl font-bold text-white mb-3">Remote Sales Starter</h3>
+              <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                Build practical samples for suitable appointment-setting or sales roles. Prepare a tailored application and
+                learn to review the compensation terms before accepting an opportunity.
+              </p>
+              <div className="text-xs text-slate-400 pt-4 border-t border-white/10 flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-dss-sky" />
+                <span>Focus: Demonstrable evidence for sales hiring teams & SDR/BDR managers</span>
+              </div>
+            </div>
+
+            {/* Route 2: Business Builder */}
+            <div
+              onClick={() => setSelectedRoute('Business Builder')}
+              className={`cursor-pointer rounded-2xl p-8 border transition-all ${
+                selectedRoute === 'Business Builder'
+                  ? 'bg-[#0E2046] border-dss-blue shadow-lg shadow-dss-blue/15'
+                  : 'bg-[#091633] border-white/10 hover:border-white/20'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-dss-sky bg-dss-blue/20 px-3 py-1 rounded-full border border-dss-blue/30">
+                  Founder & Team Track
+                </span>
+                {selectedRoute === 'Business Builder' && (
+                  <CheckCircle2 className="w-5 h-5 text-dss-sky" />
+                )}
+              </div>
+              <h3 className="text-xl font-bold text-white mb-3">Business Builder</h3>
+              <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                Use an authorised offer from your business, or begin with the DSS fictional training offer. Develop a scoped
+                plan for improving how enquiries and sales conversations are handled.
+              </p>
+              <div className="text-xs text-slate-400 pt-4 border-t border-white/10 flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-dss-sky" />
+                <span>Focus: Immediate conversion and pipeline improvement for real business offers</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Shared line */}
+          <p className="text-center text-xs sm:text-sm text-slate-400 italic max-w-2xl mx-auto">
+            Both routes use the same core curriculum. Your final application task reflects your goal. Choosing a route
+            describes your learning focus and does not purchase an unverified placement.
+          </p>
         </div>
       </section>
 
@@ -1898,13 +2220,15 @@ export default function DSSLandingClient() {
 
       {/* 4.P FINAL CTA */}
       <section className="py-20 bg-gradient-to-b from-dss-navy via-[#0D1C3D] to-dss-navy border-b border-white/5 text-center">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <Reveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight">
             Give yourself practical work to show.
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Choose structured learning and make time to practise. Build a portfolio you can explain, with feedback that
-            shows what to improve.
+            DSS is a new school, and this page will not pretend otherwise: there are no past-student testimonials
+            here, because the first cohorts are still forming. What you get instead is a published curriculum, a
+            published pass standard, and a founding cohort small enough for your work to be seen properly. Join it,
+            do the work, and let your portfolio be the proof.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
@@ -1927,7 +2251,7 @@ export default function DSSLandingClient() {
           <p className="text-xs text-slate-400 italic pt-4">
             Four teaching weeks. A clear commitment to practical work.
           </p>
-        </div>
+        </Reveal>
       </section>
 
       {/* Newsletter Signup (Brevo) */}
@@ -1985,6 +2309,32 @@ export default function DSSLandingClient() {
           </div>
         </div>
       </footer>
+
+      {/* Sticky mobile CTA — funnel companion on small screens.
+          Slides away over the application form and the footer. */}
+      <div
+        aria-hidden={!showStickyCta}
+        className={`fixed bottom-0 inset-x-0 z-40 lg:hidden transition-transform duration-300 motion-reduce:transition-none ${
+          showStickyCta ? 'translate-y-0' : 'translate-y-full pointer-events-none'
+        }`}
+      >
+        <div className="bg-dss-navy/95 backdrop-blur-md border-t border-white/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold text-white leading-tight">DSS Early Bird Offer</div>
+            <div className="text-[11px] text-slate-400 leading-tight">
+              A ₦100,000 fee becomes ₦50,000 with <span className="font-mono text-dss-sky">cohort001</span>
+            </div>
+          </div>
+          <a
+            href="#apply"
+            tabIndex={showStickyCta ? 0 : -1}
+            className="ml-auto shrink-0 inline-flex items-center justify-center min-h-[48px] px-5 rounded-xl bg-dss-blue hover:bg-dss-royal text-white text-sm font-bold transition-colors shadow-lg shadow-dss-blue/25 gap-1.5"
+          >
+            <span>Apply Now</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+      </div>
 
       {/* Practice Example Modal */}
       {showPracticeModal && (
