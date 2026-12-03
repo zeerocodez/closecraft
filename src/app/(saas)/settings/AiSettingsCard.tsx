@@ -23,6 +23,12 @@ const TOGGLES: { key: keyof AiSettings; label: string; description: string }[] =
     description:
       'Powers the \u201CBrief me\u201D summary card in the Inbox lead panel — what the lead wants, what is blocking the deal, and the suggested next step.',
   },
+  {
+    key: 'leadRecoveryAgent',
+    label: 'Lead Recovery Agent',
+    description:
+      'Drafts a first response to every new enquiry and a short follow-up sequence, and queues each message in your Action Queue for approval. Nothing is ever sent without a human approving it, approvals expire after 24 hours, and the agent stops the moment a prospect replies. Off by default — turning it off also cancels anything still pending.',
+  },
 ];
 
 export function AiSettingsCard({ initialSettings }: { initialSettings: AiSettings }) {

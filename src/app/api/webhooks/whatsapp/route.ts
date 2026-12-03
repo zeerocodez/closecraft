@@ -222,6 +222,9 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       OR: phoneCandidates.map((p) => ({ phone: p })),
     },
   });
+  // AG-1: distinguishes the lead's first-ever enquiry (not a "reply")
+  // from a follow-up message by an already-known prospect.
+  const leadExistedBefore = !!lead;
 
   const isOptOut = /^(stop|unsubscribe|cancel|opt\s*out)$/i.test(content.trim());
 
@@ -256,6 +259,14 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
         nextAction: 'Opted out - no further outreach',
       },
     });
+    // Lead Recovery Agent (AG-1): an opt-out stops the agent for this
+    // lead immediately — cancel any queued/pending touches.
+    try {
+      const { cancelLeadRecoveryChain } = await import('@/lib/agents/lead-recovery/service');
+      await cancelLeadRecoveryChain(db as any, { leadId: lead.id, stopCode: 'OPTED_OUT' });
+    } catch (err) {
+      console.error('[WhatsApp Webhook] Lead Recovery Agent opt-out cancel failed:', err);
+    }
     console.log(`[WhatsApp Webhook] Prospect ${fromPhone} in org ${org.slug} marked as opted-out.`);
     return;
   }
@@ -310,5 +321,20 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
     await RevenueEngine.processNewLead(lead.id);
   } catch (err: any) {
     console.error(`[WhatsApp Webhook] RevenueEngine evaluation error for lead ${lead.id}:`, err.message);
+  }
+
+  // 7. Lead Recovery Agent (AG-1) hand-off: a follow-up message from an
+  // already-known prospect means they are engaged — the agent stops
+  // for this lead and a human takes over (§5.2.4). A brand-new lead's
+  // first message is the enquiry itself, not a reply, so it is exempt.
+  // Runs after the Revenue Engine so the hand-off is the final state.
+  // Failure-isolated.
+  if (leadExistedBefore) {
+    try {
+      const { handleLeadRecoveryInboundReply } = await import('@/lib/agents/lead-recovery/runtime');
+      await handleLeadRecoveryInboundReply(org.id, lead.id);
+    } catch (err) {
+      console.error('[WhatsApp Webhook] Lead Recovery Agent hand-off failed:', err);
+    }
   }
 }

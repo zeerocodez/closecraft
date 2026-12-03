@@ -2,12 +2,19 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { sendTransactionalEmail } from '@/lib/email';
 import { verifyCronAuth } from '@/lib/apiSecurity';
+import { runLeadRecoveryTick } from '@/lib/agents/lead-recovery/runtime';
 
 export async function GET(request: Request) {
   const cronCheck = verifyCronAuth(request);
   if (!cronCheck.authorized) {
     return cronCheck.response || new NextResponse('Unauthorized', { status: 401 });
   }
+
+  // Lead Recovery Agent (AG-1) executor tick: materialise due follow-up
+  // touches into approval actions, expire stale approvals, send
+  // approved actions whose send window has opened, resume paused ones.
+  // Failure-isolated — the agent tick can never fail the engine tick.
+  const leadRecovery = await runLeadRecoveryTick();
 
   try {
  console.log('[RevenueEngine Cron] Starting automation tick...');
@@ -26,7 +33,7 @@ export async function GET(request: Request) {
  });
 
  if (pendingActions.length === 0) {
- return NextResponse.json({ success: true, message: 'No pending actions' });
+ return NextResponse.json({ success: true, message: 'No pending actions', leadRecovery });
  }
 
  console.log(`[RevenueEngine Cron] Found ${pendingActions.length} pending actions`);
@@ -97,7 +104,7 @@ export async function GET(request: Request) {
  }
  }
 
- return NextResponse.json({ success: true, processed: pendingActions.length });
+ return NextResponse.json({ success: true, processed: pendingActions.length, leadRecovery });
  } catch (error) {
  console.error('[RevenueEngine Cron] Tick failed:', error);
  return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

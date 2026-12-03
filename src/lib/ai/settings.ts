@@ -11,6 +11,12 @@
  *                   a lead is never blocked or lost.
  *   draftReplies  — "Draft with AI" / "Personalise with AI" drafting.
  *   leadBriefs    — the Inbox "Conversation Brief" card.
+ *   leadRecoveryAgent — AG-1 Lead Recovery Agent (first response +
+ *                   follow-up cadence, Tier 3 act-with-approval).
+ *                   DEFAULT OFF (unlike the three above): the agent is
+ *                   activated per workspace on purpose, after review of
+ *                   its approval queue behaviour. Off = kill switch:
+ *                   no new agent actions, pending ones are cancelled.
  *
  * Reads are defensive: any failure (including the window before the
  * aiSettings migration is applied to a database) returns the defaults
@@ -24,12 +30,17 @@ export interface AiSettings {
   qualification: boolean;
   draftReplies: boolean;
   leadBriefs: boolean;
+  leadRecoveryAgent: boolean;
 }
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
   qualification: true,
   draftReplies: true,
   leadBriefs: true,
+  // AG-1: deliberately default OFF — the Lead Recovery Agent is enabled
+  // per workspace as an explicit activation step (see AGENTIC plan §5.8
+  // runbook), never as a silent default.
+  leadRecoveryAgent: false,
 };
 
 const KEYS = Object.keys(DEFAULT_AI_SETTINGS) as (keyof AiSettings)[];

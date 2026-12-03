@@ -7,7 +7,11 @@ import { getAiSettings, updateAiSettings, type AiSettings } from '@/lib/ai/setti
  *
  * GET   -> { settings } for the caller's workspace.
  * PATCH -> accepts any subset of { qualification, draftReplies,
- *          leadBriefs } as booleans and returns the merged settings.
+ *          leadBriefs, leadRecoveryAgent } as booleans and returns
+ *          the merged settings. Setting leadRecoveryAgent to false is
+ *          the Lead Recovery Agent's kill switch: every pending agent
+ *          action for the workspace is cancelled, with the reason
+ *          recorded (Agentic Platform Plan §5.4).
  *
  * The organisation comes from the session via the shared
  * integration-manager guard (Owner / Admin / Manager / SUPER_ADMIN) —
@@ -36,7 +40,7 @@ export async function PATCH(request: Request) {
   }
 
   const patch: Partial<AiSettings> = {};
-  for (const key of ['qualification', 'draftReplies', 'leadBriefs'] as const) {
+  for (const key of ['qualification', 'draftReplies', 'leadBriefs', 'leadRecoveryAgent'] as const) {
     if (key in body) {
       if (typeof body[key] !== 'boolean') {
         return NextResponse.json({ error: `${key} must be true or false` }, { status: 400 });
@@ -50,6 +54,13 @@ export async function PATCH(request: Request) {
 
   try {
     const settings = await updateAiSettings(guard.organizationId, patch);
+    if (patch.leadRecoveryAgent === false) {
+      // Kill switch: cancel all pending Lead Recovery Agent actions
+      // for this workspace (failure-isolated; the setting itself has
+      // already been saved and stays authoritative).
+      const { cancelLeadRecoveryForOrg } = await import('@/lib/agents/lead-recovery/runtime');
+      await cancelLeadRecoveryForOrg(guard.organizationId);
+    }
     return NextResponse.json({ settings });
   } catch (err) {
     console.error('[settings/ai] update failed', err);

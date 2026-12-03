@@ -4,6 +4,7 @@ import React, { useState, useEffect, useTransition } from 'react';
 import { StatusBadge, ActorBadge } from './Badges';
 import { formatDistanceToNow } from 'date-fns';
 import { claimRevenueAction } from '@/app/(saas)/actions';
+import { AgentApprovalPanel, isAgentAction } from './AgentApprovalPanel';
 import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import type { RevenueActionWithRelations } from '@/lib/revenue-engine/dashboardService';
 import { Badge } from '@/components/ui/Badge';
@@ -295,6 +296,11 @@ export function ActionQueue({
                 </div>
               </div>
 
+              {/* Lead Recovery Agent (AG-1) Tier-3 approval controls */}
+              {isAgentAction(selectedAction) && (
+                <AgentApprovalPanel action={selectedAction} />
+              )}
+
               {/* Contact & WhatsApp Outreach Trigger */}
               <div className="p-4 rounded-2xl bg-surface-container border border-outline-variant/30 space-y-3">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant block">
@@ -350,21 +356,27 @@ export function ActionQueue({
                 Close
               </button>
 
-              <button
-                type="button"
-                onClick={handleClaim}
-                disabled={isPending || selectedAction.status === 'COMPLETED'}
-                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-on-primary font-bold text-xs flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
-              >
-                <UserCheck size={14} />
-                <span>
-                  {isPending
-                    ? 'Claiming...'
-                    : selectedAction.assignedUserId
-                    ? 'Claimed'
-                    : 'Claim Action'}
+              {isAgentAction(selectedAction) ? (
+                <span className="text-[11px] text-on-surface-variant max-w-[220px] text-right leading-relaxed">
+                  Agent actions are decided with Approve / Reject above — claiming does not apply.
                 </span>
-              </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleClaim}
+                  disabled={isPending || selectedAction.status === 'COMPLETED'}
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-on-primary font-bold text-xs flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                >
+                  <UserCheck size={14} />
+                  <span>
+                    {isPending
+                      ? 'Claiming...'
+                      : selectedAction.assignedUserId
+                      ? 'Claimed'
+                      : 'Claim Action'}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>

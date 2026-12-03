@@ -1,12 +1,1 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/engine",
-      "schedule": "0 0 * * *"
-    },
-    {
-      "path": "/api/cron/revenue-leak",
-      "schedule": "0 12 * * *"
-    }
-  ]
-}
+{"crons":[{"path":"/api/cron/engine","schedule":"*/5 * * * *"},{"path":"/api/cron/follow-ups","schedule":"*/5 * * * *"},{"path":"/api/cron/revenue-leak","schedule":"0 12 * * *"}]}

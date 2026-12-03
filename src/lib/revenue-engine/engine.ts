@@ -285,6 +285,17 @@ export const RevenueEngine = {
       }
     });
 
+    // 10. Lead Recovery Agent (AG-1): in the same run as qualification,
+    // queue a Tier-3 first response for human approval when the
+    // workspace has the agent enabled. Fully failure-isolated — the
+    // agent can never break lead processing.
+    try {
+      const { maybeStartLeadRecoveryForLead } = await import('@/lib/agents/lead-recovery/runtime');
+      await maybeStartLeadRecoveryForLead(lead.id);
+    } catch (err) {
+      console.error('[RevenueEngine] Lead Recovery Agent hook failed (non-fatal):', err);
+    }
+
     console.log(`[RevenueEngine] Completed processing lead: ${leadId}. Generated Action: ${aiData.nextActionType} assigned to ${aiData.recommendedActor}`);
   },
 

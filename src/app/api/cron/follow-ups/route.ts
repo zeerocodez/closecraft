@@ -16,10 +16,14 @@ export async function GET(request: Request) {
   }
 
   try {
-    // 1. Process explicit scheduled follow-up tasks
+    // 1. Process explicit scheduled follow-up tasks.
+    // AGENT_TOUCH tasks are cadence timers owned by the Lead Recovery
+    // Agent executor (engine cron) — they are approval-gated and must
+    // never be sent from here, so they are excluded explicitly.
     const scheduledTasks = await db.followUpTask.findMany({
       where: {
         status: 'PENDING',
+        actionType: { not: 'AGENT_TOUCH' },
         scheduledFor: {
           lte: new Date()
         }

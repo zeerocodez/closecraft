@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import { claimLead, assignLeadToUser, claimRevenueAction, seedSampleWorkspaceAction, clearSampleWorkspaceAction } from '@/app/(saas)/actions';
 import { LeadAiAssessmentModal } from '@/components/revenue-engine/LeadAiAssessmentModal';
+import { AgentApprovalPanel, isAgentAction } from '@/components/revenue-engine/AgentApprovalPanel';
 import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import { Database, Sparkles, ArrowRight, Trash2 } from 'lucide-react';
 
@@ -41,7 +42,7 @@ interface LeadRecord {
   nextActionDueAt?: Date | string | null;
   assignedUser?: AssignedUser | null;
   deals: Array<{ id: string; amount: number; stage: string; currency: string }>;
-  revenueActions: Array<{ id: string; type: string; reason?: string | null; priority: number; recommendedActor: string; status: string }>;
+  revenueActions: Array<{ id: string; type: string; reason?: string | null; priority: number; recommendedActor: string; status: string; source?: string | null; payload?: unknown }>;
   revenueSignals: Array<{ id: string; type: string; value: number }>;
 }
 
@@ -386,6 +387,11 @@ export default function LeadsTableClient({
                   </div>
                 ) : null}
 
+                {/* Lead Recovery Agent (AG-1) approval controls */}
+                {nextAction && isAgentAction(nextAction) ? (
+                  <AgentApprovalPanel action={nextAction} />
+                ) : null}
+
                 {/* Footer Controls: Assignee & Action Buttons */}
                 <div className="pt-2 border-t border-outline-variant/20 flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs text-on-surface-variant flex items-center gap-1.5">
@@ -472,8 +478,8 @@ export default function LeadsTableClient({
                   const assignedName = lead.assignedUser?.name || lead.assignedUser?.email?.split('@')[0];
 
                   return (
-                    <tr 
-                      key={lead.id} 
+                    <React.Fragment key={lead.id}>
+                    <tr
                       className={`hover:bg-surface-container/30 transition-colors ${
                         isAssignedToMe ? 'bg-emerald-500/[0.03]' : (isUnassigned ? 'bg-amber-500/[0.02]' : '')
                       }`}
@@ -626,6 +632,14 @@ export default function LeadsTableClient({
                         )}
                       </td>
                     </tr>
+                    {nextAction && isAgentAction(nextAction) ? (
+                      <tr className="bg-primary/[0.02]">
+                        <td colSpan={7} className="py-3 px-4">
+                          <AgentApprovalPanel action={nextAction} />
+                        </td>
+                      </tr>
+                    ) : null}
+                    </React.Fragment>
                   );
                 })
               )}

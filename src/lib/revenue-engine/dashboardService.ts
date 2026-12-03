@@ -159,6 +159,11 @@ export type RevenueActionWithRelations = {
   scheduledAt: Date | null;
   executedAt: Date | null;
   status: string;
+  source?: string | null;
+  result?: string | null;
+  cancellationReason?: string | null;
+  /** AG-1: Lead Recovery Agent payload (draft, channel, decision). */
+  payload?: unknown;
   createdAt: Date;
   lead: {
     id: string;
