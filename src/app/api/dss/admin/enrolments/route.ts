@@ -1,0 +1,73 @@
+import { NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
+import { grantCompEnrolment, CompEnrolmentError } from '@/lib/dss/comp-enrolment';
+
+/**
+ * DSS admin comp (₦0) enrolment (Platform Upgrade Phase 1).
+ *
+ * POST { email, reason, courseSlug? } → enrols an EXISTING user into a
+ * published course as a COMP enrolment: Enrollment.source = 'COMP' with
+ * grantedBy/grantedAt/grantReason set, plus an AuditLog row. No payment
+ * record is created and the billing path is never touched.
+ *
+ * Guard: session + OWNER/ADMIN membership of the session's own
+ * organisation (or platform SUPER_ADMIN). Organisation comes from the
+ * session, never from the request body.
+ */
+
+const STATUS_BY_CODE: Record<string, number> = {
+  VALIDATION: 400,
+  ADMIN_CONTEXT_REQUIRED: 403,
+  COURSE_OTHER_ORG: 403,
+  STUDENT_OTHER_ORG: 403,
+  COURSE_NOT_FOUND: 404,
+  STUDENT_NOT_FOUND: 404,
+};
+
+export async function POST(req: Request) {
+  const admin = await requireDssAdmin();
+  if (!admin) {
+    const signedIn = await hasSession();
+    return NextResponse.json(
+      { error: signedIn ? 'DSS admin access is required.' : 'Authentication required.' },
+      { status: signedIn ? 403 : 401 },
+    );
+  }
+
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
+  }
+
+  try {
+    const result = await grantCompEnrolment(db as any, {
+      organizationId: admin.organizationId,
+      actorUserId: admin.userId,
+      actorRole: admin.role,
+      studentEmail: body?.email,
+      reason: body?.reason,
+      courseSlug: body?.courseSlug || undefined,
+    });
+    return NextResponse.json({
+      success: true,
+      created: result.created,
+      enrollmentId: result.enrollment.id,
+      studentProfileId: result.studentProfileId,
+      cohortId: result.cohortId,
+      courseId: result.courseId,
+      source: 'COMP',
+    });
+  } catch (error) {
+    if (error instanceof CompEnrolmentError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: STATUS_BY_CODE[error.code] ?? 400 },
+      );
+    }
+    console.error('Comp enrolment failed:', error);
+    return NextResponse.json({ error: 'Comp enrolment failed.' }, { status: 500 });
+  }
+}

@@ -792,6 +792,15 @@ model Enrollment {
   status         String       @default("ACTIVE") // ACTIVE, COMPLETED, DROPPED
   enrolledAt     DateTime     @default(now())
 
+  // How this enrolment came to exist. PAID rows are written only by the
+  // billing path (Paystack webhook / Inngest). COMP rows are ₦0 enrolments
+  // granted by an organisation admin through the DSS admin comp function;
+  // they never create or imply a payment.
+  source         String       @default("PAID") // PAID, COMP
+  grantedById    String? // Admin user id who granted a COMP enrolment
+  grantedAt      DateTime? // When the COMP enrolment was granted
+  grantReason    String? // Admin-supplied reason for the COMP enrolment
+
   studentId      String
   student        StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
   

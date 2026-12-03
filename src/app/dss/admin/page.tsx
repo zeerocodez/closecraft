@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { DSSLogo } from '@/components/ui/Logo';
+import SprintLoaderPanel from './SprintLoaderPanel';
 
 export default async function DSSAdminPage() {
  const session = await auth();
@@ -78,6 +79,10 @@ export default async function DSSAdminPage() {
  <button className="px-5 py-2.5 bg-[#45bfae] text-[#0f1214] font-bold rounded-xl hover:bg-[#5cd4c3] transition-colors shadow-lg flex items-center gap-2">
  <Plus size={18} /> Add Course
  </button>
+ </div>
+
+ <div className="mb-8">
+ <SprintLoaderPanel />
  </div>
 
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
