@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { Users, Search, Target, TrendingUp, ChevronRight } from 'lucide-react';
 import { DSSLogo } from '@/components/ui/Logo';
+import CompEnrolmentPanel from './CompEnrolmentPanel';
 
 export default async function DSSAdminStudentsPage() {
  const session = await auth();
@@ -81,6 +82,8 @@ export default async function DSSAdminStudentsPage() {
  />
  </div>
  </div>
+
+ <CompEnrolmentPanel />
 
  <div className="bg-[#121c1a] border border-[#248277]/30 rounded-2xl overflow-hidden shadow-xl">
  <table className="w-full text-left text-sm text-gray-300">
