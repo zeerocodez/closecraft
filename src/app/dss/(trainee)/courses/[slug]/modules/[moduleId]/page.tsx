@@ -10,15 +10,16 @@ import { Logo } from '@/components/ui/Logo';
 export default async function ModuleAssessmentPage({
   params,
 }: {
-  params: { slug?: string; moduleId: string };
+  params: Promise<{ slug?: string; moduleId: string }>;
 }) {
+  const { moduleId } = await params;
   const session = await auth();
   if (!session?.user) redirect('/login');
 
   const studentId = session.user.id;
 
   const moduleData = await db.module.findUnique({
-    where: { id: params.moduleId },
+    where: { id: moduleId },
     include: {
       lessons: { orderBy: { orderIndex: 'asc' } },
       progress: { where: { studentId } },
@@ -128,9 +129,9 @@ export default async function ModuleAssessmentPage({
               {scenario && (
                 <LaunchDrillButton
                   scenarioId={scenario.id}
-                  assignmentId={params.moduleId}
+                  assignmentId={moduleId}
                   lessonId={moduleData?.lessons?.[0]?.id}
-                  moduleId={params.moduleId}
+                  moduleId={moduleId}
                   variant="dss"
                   label={latestEval ? 'Practise Drill Again' : 'Start Live Roleplay Drill'}
                   className="px-6 py-3 text-sm font-bold w-full sm:w-auto"

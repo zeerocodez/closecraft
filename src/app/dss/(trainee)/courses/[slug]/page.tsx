@@ -5,7 +5,8 @@ import { auth } from '@/lib/auth';
 import { BookOpen, ShieldCheck, Clock, ArrowRight, ChevronLeft, Lock, CheckCircle2, Sparkles } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
-export default async function CourseDetailPage({ params }: { params: { slug: string } }) {
+export default async function CourseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const session = await auth();
   const orgId = (session as any)?.organizationId;
   const organizationId = orgId || (await db.organization.findFirst())?.id;
@@ -16,7 +17,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
   }
 
   const course = await db.course.findUnique({
-    where: { slug: params.slug },
+    where: { slug },
     include: {
       modules: {
         include: { 

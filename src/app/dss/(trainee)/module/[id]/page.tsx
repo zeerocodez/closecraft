@@ -18,20 +18,22 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import WatchBlock from './WatchBlock';
 
-export default async function ModulePage({ 
-  params, 
-  searchParams 
-}: { 
-  params: { id: string }; 
-  searchParams: { lesson?: string };
+export default async function ModulePage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ lesson?: string }>;
 }) {
+  const { id } = await params;
+  const { lesson: requestedLessonId } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect('/login');
-  
+
   const studentId = session.user.id || '';
-  
+
   const moduleData = await db.module.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: { 
       lessons: { orderBy: { orderIndex: 'asc' } },
       progress: { where: { studentId } }
@@ -84,8 +86,8 @@ export default async function ModulePage({
   
   // Determine current lesson
   let activeLessonIndex = 0;
-  if (searchParams.lesson) {
-    activeLessonIndex = moduleData.lessons.findIndex(l => l.id === searchParams.lesson);
+  if (requestedLessonId) {
+    activeLessonIndex = moduleData.lessons.findIndex(l => l.id === requestedLessonId);
     if (activeLessonIndex === -1) activeLessonIndex = 0;
   } else {
     // Find first incomplete
