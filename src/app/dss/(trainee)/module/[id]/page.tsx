@@ -16,6 +16,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import WatchBlock from './WatchBlock';
 
 export default async function ModulePage({ 
   params, 
@@ -328,6 +329,9 @@ export default async function ModulePage({
                       </form>
                     </div>
                   </div>
+
+                  {/* Watch Block: curated videos for this workshop */}
+                  <WatchBlock workshopNumber={workshopNum} />
 
                   {/* Transcript Content */}
                   <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 font-sans leading-relaxed">
