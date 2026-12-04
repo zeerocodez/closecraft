@@ -20,6 +20,8 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { SPRINT_WEEKS, DSS_SPRINT_FACTS } from '@/lib/dss/sprint-curriculum';
+import { listTuitionPlansForLearner, verifyPaystackTransaction } from '@/lib/dss/tuition-plan';
+import TuitionPlanCard from './TuitionPlanCard';
 
 export const metadata = {
   title: 'DSS Student Hub | Digital Sales School',
@@ -72,6 +74,24 @@ export default async function DSSDashboardPage() {
   }
 
   const activeCohort = studentProfile.enrollments?.[0]?.cohort;
+
+  // 1b. Tuition instalment plans for this learner (reconciled against
+  // Paystack server-side). A lookup failure must never break the
+  // dashboard, so it degrades to no card.
+  let tuitionPlans: any[] = [];
+  if (session?.user?.email) {
+    try {
+      tuitionPlans = await listTuitionPlansForLearner(
+        db as any,
+        session.user.email,
+        verifyPaystackTransaction
+      );
+    } catch (tuitionErr) {
+      console.error('[DSS Dashboard] Tuition plan lookup failed', tuitionErr);
+      tuitionPlans = [];
+    }
+  }
+  const visibleTuitionPlans = tuitionPlans.filter((p) => p.status !== 'SUPERSEDED');
 
   // 2. Fetch Modules & Lessons
   const modules = await db.module.findMany({
@@ -180,6 +200,11 @@ export default async function DSSDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* 1c. Tuition instalment plan(s): verified paid/balance state */}
+      {visibleTuitionPlans.map((plan) => (
+        <TuitionPlanCard key={plan.id} plan={plan} />
+      ))}
 
       {/* 2. Attention Pod: "What should I do right now?" */}
       <section className="bg-gradient-to-r from-dss-card to-dss-panel border border-accent-deep/40 rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
