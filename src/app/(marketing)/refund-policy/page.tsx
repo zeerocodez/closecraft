@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 export const metadata: Metadata = {
   alternates: {
@@ -12,21 +12,11 @@ export const metadata: Metadata = {
 
 export default function RefundPolicyPage() {
   return (
-    <div className="min-h-screen bg-surface flex flex-col pt-24 px-4 pb-20">
-      <div className="max-w-4xl mx-auto w-full">
-        <div className="mb-8 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center group py-1" aria-label="Closecraft Home">
-            <Logo variant="full" size="md" alt="Closecraft" />
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-on-surface hover:text-primary transition-colors px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 shadow-sm"
-            >
-              &larr; Back to Home
-            </Link>
-            <span className="text-xs text-on-surface-variant hidden sm:inline">Effective Date: October 28, 2026</span>
-          </div>
+    <div className="min-h-screen bg-surface flex flex-col">
+      <MarketingHeader />
+      <div className="max-w-4xl mx-auto w-full px-4 pt-32 pb-20 flex-1">
+        <div className="mb-8 flex items-center justify-end">
+          <span className="text-xs text-on-surface-variant">Effective Date: October 28, 2026</span>
         </div>
 
         <div className="mb-10">
@@ -112,6 +102,7 @@ export default function RefundPolicyPage() {
           </section>
         </div>
       </div>
+      <MarketingFooter />
     </div>
   );
 }

@@ -15,9 +15,80 @@ import {
   MessageSquare,
   Clock
 } from 'lucide-react';
-import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { GROWTH_SERVICES, GrowthServiceKey } from '@/lib/growth/services';
 import ProjectBriefModal from '@/components/growth/ProjectBriefModal';
+
+/**
+ * Directory completion (Platform Upgrade Phase 3): the rich brief-based
+ * cards above cover five growth services; these link cards complete the
+ * directory with every remaining service, grouped the way the shared
+ * footer groups them. Descriptions are each service page's own
+ * published description — no new copy.
+ */
+const LEAD_GENERATION_CARD = {
+  href: '/services/lead-generation',
+  name: 'Lead Generation',
+  description:
+    'Facebook and Instagram campaigns managed for you, with every enquiry connected to a follow-up workflow in CloseCraft HQ. Ad spend is paid directly to Meta.',
+};
+
+const SALES_SERVICE_CARDS = [
+  {
+    href: '/services/appointment-setting',
+    name: 'Appointment Setting',
+    description:
+      'Convert raw enquiries into confirmed calendar bookings. Dedicated, DSS-trained remote SDRs qualify inbound leads and schedule meetings for your closers.',
+  },
+  {
+    href: '/services/sales-closing',
+    name: 'Sales Closing',
+    description:
+      'Vetted, high-performing remote sales closers trained through the Digital Sales School. Discovery calls, objection handling, and deal closing on performance.',
+  },
+  {
+    href: '/services/sales-training',
+    name: 'Team Training',
+    description:
+      'Empower your internal sales representatives with battle-tested playbooks, AI roleplay simulations, objection handling drills, and DSS sales certification.',
+  },
+  {
+    href: '/services/sales-outsourcing',
+    name: 'Sales Outsourcing',
+    description:
+      'Deploy a dedicated team of trained remote setters, closers and pipeline managers — without hiring overhead. Managed by CloseCraft HQ.',
+  },
+  {
+    href: '/services/lead-management',
+    name: 'Lead Management',
+    description:
+      'Respond in under 15 minutes. Automatically capture, organize, and nurture inbound customer enquiries with unified multi-channel follow-up.',
+  },
+];
+
+const DSS_CARD = {
+  href: '/services/dss',
+  name: 'Digital Sales School (DSS)',
+  description:
+    'Digital Sales School trains setters and closers with practical playbooks, AI buyer roleplay and competency certification for sales teams.',
+};
+
+function DirectoryLinkCard({ href, name, description }: { href: string; name: string; description: string }) {
+  return (
+    <div className="rounded-3xl bg-[#101010] border border-[#1f1f1f] hover:border-[#248277]/50 transition-all p-7 sm:p-8 flex flex-col justify-between group shadow-xl">
+      <div className="space-y-2">
+        <h3 className="text-lg font-bold text-white group-hover:text-[#45bfae] transition-colors">{name}</h3>
+        <p className="text-xs text-[#a1a1aa] leading-relaxed">{description}</p>
+      </div>
+      <div className="pt-6 mt-6 border-t border-[#1f1f1f]">
+        <Link href={href} className="text-xs font-semibold text-zinc-400 hover:text-white transition-colors">
+          Details &rarr;
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export default function ServicesDirectoryClient() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -38,29 +109,11 @@ export default function ServicesDirectoryClient() {
 
   return (
     <div className="min-h-screen bg-[#000000] text-white selection:bg-[#248277] selection:text-white font-sans antialiased">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1f1f1f]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center group" aria-label="CloseCraft HQ Home">
-            <Logo variant="full" size="md" alt="CloseCraft HQ" />
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link 
-              href="/" 
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white transition-colors px-3 py-2 rounded-xl bg-[#101010] border border-[#1f1f1f]"
-            >
-              &larr; Back to Home
-            </Link>
-            <button
-              type="button"
-              onClick={() => handleOpenBrief()}
-              className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all shadow-md shadow-[#248277]/25 cursor-pointer"
-            >
-              Request Services
-            </button>
-          </div>
-        </div>
-      </header>
+      {/* Platform Upgrade Phase 3: the shared marketing header replaces
+          this directory's bespoke header (its Request Services button was
+          the third copy of the brief offer — every card's GET STARTED and
+          the closing brief band below still open the same brief). */}
+      <MarketingHeader />
 
       <main className="pt-32 pb-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
         {/* Hero */}
@@ -149,6 +202,30 @@ export default function ServicesDirectoryClient() {
           })}
         </div>
 
+        {/* Phase 3 directory completion: lead generation completes the
+            growth group; the sales services and DSS follow under the
+            footer's own group labels. -mt-12 closes the section gap so
+            the lead-generation card reads as part of the grid above. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 -mt-12">
+          <DirectoryLinkCard {...LEAD_GENERATION_CARD} />
+        </div>
+
+        <div className="space-y-8">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Sales Services</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {SALES_SERVICE_CARDS.map((service) => (
+              <DirectoryLinkCard key={service.href} {...service} />
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-8">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Digital Sales School</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <DirectoryLinkCard {...DSS_CARD} />
+          </div>
+        </div>
+
         {/* 5 Core Questions for Professional Services */}
         <div className="space-y-12 pt-8">
           <div className="text-center space-y-2 max-w-2xl mx-auto">
@@ -226,6 +303,8 @@ export default function ServicesDirectoryClient() {
           </div>
         </div>
       </main>
+
+      <MarketingFooter />
 
       {/* Project Brief Modal */}
       <ProjectBriefModal

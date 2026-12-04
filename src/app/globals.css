@@ -104,6 +104,28 @@
   --color-mkt-raised: #1A1A1A;
   --color-mkt-drawer: #080808;
   --color-mkt-line: #1F1F1F;
+  /* Pricing surfaces (Platform Upgrade Phase 3): exact values the pricing
+     sections carried as raw hex, homed as tokens so the sections can sit
+     under the token-only rule. Values are unchanged from the hex they
+     replace. */
+  --color-mkt-canvas: #060608;
+  --color-mkt-notice: #101917;
+  --color-mkt-band: #131E1C;
+  --color-mkt-band-deep: #0D1112;
+  --color-mkt-bar: #111114;
+  --color-mkt-bar-line: #222226;
+  --color-mkt-chip: #1A1A1F;
+  --color-mkt-chip-hover: #23232A;
+  --color-mkt-card: #101013;
+  --color-mkt-card-line: #222227;
+  --color-mkt-cta: #1C1C22;
+  --color-mkt-cta-hover: #272730;
+  --color-mkt-table-head: #16161A;
+  --color-mkt-table-line: #1E1E24;
+  --color-mkt-tier: #17171C;
+  --color-mkt-offer: #0C1815;
+  --color-mkt-section-line: #1E1E1E;
+  --color-mkt-interval-line: #2A2A30;
 
   /* Trainee shell surfaces (Phase 2): the DSS trainee sidebar/header
      near-blacks, tokenized from TraineeNavClient. */

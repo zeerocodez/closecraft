@@ -15,7 +15,8 @@ import {
   Layers,
   Sparkles
 } from 'lucide-react';
-import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import RevenueLeakageCalculator from '@/components/landing/RevenueLeakageCalculator';
 import DiagnosticAuditModal from '@/components/landing/DiagnosticAuditModal';
 
@@ -24,28 +25,8 @@ export default function FullCalculatorPageClient() {
 
   return (
     <div className="min-h-screen bg-[#000000] text-white selection:bg-[#248277] selection:text-white font-sans antialiased">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1f1f1f]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center group" aria-label="CloseCraft HQ Home">
-            <Logo variant="full" size="md" alt="CloseCraft HQ" />
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link 
-              href="/" 
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white transition-colors px-3 py-2 rounded-xl bg-[#101010] border border-[#1f1f1f]"
-            >
-              &larr; Back to Home
-            </Link>
-            <Link
-              href="/signup"
-              className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all shadow-md shadow-[#248277]/25"
-            >
-              Start Free Trial
-            </Link>
-          </div>
-        </div>
-      </header>
+      {/* Shared marketing header (Phase 3 M-2 adoption) */}
+      <MarketingHeader />
 
       <main className="pt-32 pb-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Hero */}
@@ -153,6 +134,8 @@ export default function FullCalculatorPageClient() {
           </div>
         </div>
       </main>
+
+      <MarketingFooter />
 
       {/* Audit Modal */}
       <DiagnosticAuditModal

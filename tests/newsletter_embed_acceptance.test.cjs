@@ -43,17 +43,21 @@ test('Closecraft & DSS Newsletter Embed Acceptance Tests', async (t) => {
     assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
     assert.ok(landingContent.includes('Request a Revenue Audit'));
 
-    // Placement: Below final CTA, before footer
-    const finalCtaIndex = landingContent.indexOf('Give your next opportunity a clear next step.');
+    // Placement: below the FAQ section, before the footer.
+    // Phase 3 (2026-12-04): the final-CTA block that used to precede the
+    // newsletter was deleted in the homepage pruning pass (it repeated the
+    // hero and audit offers a third time); the newsletter now follows the
+    // FAQ section directly. The placement pin moves to the FAQ anchor.
+    const faqIndex = landingContent.indexOf('HomepageFaqSection');
     const newsletterIndex = landingContent.indexOf('Make your next sales conversation count.');
     const footerIndex = landingContent.indexOf('<footer');
 
-    assert.ok(finalCtaIndex !== -1, 'Final CTA must exist');
+    assert.ok(faqIndex !== -1, 'FAQ section must exist');
     assert.ok(newsletterIndex !== -1, 'Newsletter must exist');
     assert.ok(footerIndex !== -1, 'Footer must exist');
     assert.ok(
-      newsletterIndex > finalCtaIndex,
-      'Newsletter must be placed below product and services sections'
+      newsletterIndex > faqIndex,
+      'Newsletter must be placed below the FAQ section'
     );
     assert.ok(newsletterIndex < footerIndex, 'Newsletter must be placed before footer');
 

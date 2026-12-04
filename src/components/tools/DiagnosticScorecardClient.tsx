@@ -20,7 +20,8 @@ import {
   Sparkles,
   Lock
 } from 'lucide-react';
-import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { 
   CurrencyCode, 
   CURRENCY_CONFIGS, 
@@ -106,48 +107,10 @@ export default function DiagnosticScorecardClient() {
 
   return (
     <div className="min-h-screen bg-[#000000] text-white selection:bg-[#248277] selection:text-white font-sans antialiased">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1f1f1f]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center group" aria-label="CloseCraft HQ Home">
-            <Logo variant="full" size="md" alt="CloseCraft HQ" />
-          </Link>
-
-          <div className="flex items-center gap-3">
-            {/* Currency Switcher */}
-            <div className="flex items-center bg-[#101010] p-1 rounded-xl border border-[#1f1f1f] text-xs font-mono font-bold">
-              {(['NGN', 'USD', 'GBP'] as CurrencyCode[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCurrency(c)}
-                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                    currency === c ? 'bg-[#248277] text-white shadow-sm' : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  {CURRENCY_CONFIGS[c].symbol} {c}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#101010] hover:bg-[#181818] border border-[#1f1f1f] text-xs font-medium text-zinc-300 transition-colors cursor-pointer"
-            >
-              {copiedLink ? <Check size={14} className="text-[#45bfae]" /> : <Share2 size={14} />}
-              <span>{copiedLink ? 'Link Copied!' : 'Share Scorecard'}</span>
-            </button>
-
-            <Link
-              href={signupUrl}
-              className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all shadow-md shadow-[#248277]/25"
-            >
-              Claim Workspace
-            </Link>
-          </div>
-        </div>
-      </header>
+      {/* Shared marketing header (Phase 3 M-2 adoption). The scorecard's
+          own controls (currency, share, claim) live in the report toolbar
+          below — they are page actions, not navigation chrome. */}
+      <MarketingHeader />
 
       <main className="pt-28 pb-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Top Identification Badge */}
@@ -170,6 +133,42 @@ export default function DiagnosticScorecardClient() {
               GRADE {report.grade} &middot; {report.score}/100
             </span>
           </div>
+        </div>
+
+        {/* Report toolbar — the scorecard's own controls, relocated from
+            the retired bespoke header (Phase 3 M-2 adoption). */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Currency Switcher */}
+          <div className="flex items-center bg-[#101010] p-1 rounded-xl border border-[#1f1f1f] text-xs font-mono font-bold">
+            {(['NGN', 'USD', 'GBP'] as CurrencyCode[]).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCurrency(c)}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  currency === c ? 'bg-[#248277] text-white shadow-sm' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                {CURRENCY_CONFIGS[c].symbol} {c}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#101010] hover:bg-[#181818] border border-[#1f1f1f] text-xs font-medium text-zinc-300 transition-colors cursor-pointer"
+          >
+            {copiedLink ? <Check size={14} className="text-[#45bfae]" /> : <Share2 size={14} />}
+            <span>{copiedLink ? 'Link Copied!' : 'Share Scorecard'}</span>
+          </button>
+
+          <Link
+            href={signupUrl}
+            className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all shadow-md shadow-[#248277]/25"
+          >
+            Claim Workspace
+          </Link>
         </div>
 
         {/* Hero Scorecard Overview Grid */}
@@ -411,6 +410,8 @@ export default function DiagnosticScorecardClient() {
           </div>
         </div>
       </main>
+
+      <MarketingFooter />
     </div>
   );
 }

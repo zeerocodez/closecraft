@@ -14,10 +14,18 @@ const header = read('src/components/marketing/MarketingHeader.tsx');
 const footer = read('src/components/marketing/MarketingFooter.tsx');
 const home = read('src/app/(marketing)/LandingClientWrapper.tsx');
 
-test('shared header carries the full nav with site-wide anchors', () => {
+test('shared header carries the full nav with cross-page-safe route links', () => {
   assert.ok(header.includes('START FREE TRIAL'));
-  assert.ok(header.includes('href="#how-it-works"'), 'section anchors keep the homepage form in M-1');
-  assert.ok(header.includes('href="#services-catalogue"'));
+  // Phase 3 (2026-12-04): the M-1 homepage anchors (href="#how-it-works",
+  // href="#services-catalogue") are superseded — anchors broke from every
+  // non-home page, so the nav now uses routes. The pins below replace the
+  // two anchor assertions.
+  assert.ok(header.includes('href="/platform"'), 'Platform is a route link');
+  assert.ok(header.includes('href="/services"'), 'the Services index is linked');
+  assert.ok(header.includes('href="/pricing"'), 'Pricing is a route link');
+  assert.ok(header.includes('href="/demo"'), 'Live Demo is a route link');
+  assert.ok(header.includes('href="/dss"'), 'DSS Academy is a route link');
+  assert.ok(!header.includes('href="#'), 'no homepage anchors remain in the shared header');
   assert.ok(header.includes('DSS Academy'));
   assert.ok(header.includes('onServiceEnquiry'), 'homepage modal behaviour is injected, not hardcoded');
   assert.ok(header.includes('onOpenAudit'));

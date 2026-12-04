@@ -138,7 +138,9 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
   await t.test('4. Discoverability & Navigation Menu', () => {
     // Services menu in desktop nav
     assert.ok(landingContent.includes('<span>Services</span>'));
-    assert.ok(landingContent.includes('href="#services"'));
+    // Phase 3 (2026-12-04): the Services nav target is the /services index
+    // route, not the old homepage anchor.
+    assert.ok(landingContent.includes('href="/services"'));
 
     // Desktop dropdown items
     assert.ok(landingContent.includes('Team Training'));

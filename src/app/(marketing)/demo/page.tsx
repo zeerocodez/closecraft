@@ -1,6 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -196,35 +198,21 @@ export default function DemoPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070b0e] text-slate-100 antialiased py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-6xl mx-auto space-y-12">
-        {/* Navigation Bar */}
-        <div className="flex items-center justify-between pb-6 border-b border-slate-800">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 text-slate-400 hover:text-white transition-colors text-sm font-semibold"
-          >
-            <span>&larr; Back to CloseCraft Home</span>
-          </Link>
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#070b0e] text-slate-100 antialiased font-sans">
+      {/* Shared marketing header (Phase 3 M-2 adoption) */}
+      <MarketingHeader />
+      <div className="max-w-6xl mx-auto space-y-12 px-4 sm:px-6 lg:px-8 pt-32 pb-12">
+        {/* Hero Section */}
+        <div className="text-center space-y-4 max-w-3xl mx-auto">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
+              <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+              <span>AI Startup Challenge — Demonstration & Architecture Walkthrough</span>
+            </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               Evaluation Build Verified
             </span>
-            <Link
-              href="/login"
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold transition-all shadow-md shadow-emerald-500/10"
-            >
-              Sign In to Demo Workspace &rarr;
-            </Link>
-          </div>
-        </div>
-
-        {/* Hero Section */}
-        <div className="text-center space-y-4 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
-            <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-            <span>AI Startup Challenge — Demonstration & Architecture Walkthrough</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
             CloseCraft <span className="text-emerald-400">Revenue OS</span>
@@ -474,21 +462,9 @@ export default function DemoPage() {
           </div>
         </div>
 
-        {/* CTA Footer */}
-        <div className="text-center py-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-400">
-            CloseCraft HQ &copy; 2026 Zeerocodes Automation Limited. Built for the AI Startup Challenge.
-          </p>
-          <div className="flex items-center gap-4">
-            <Link href="/" className="text-xs text-slate-400 hover:text-white transition-colors">
-              Platform Home
-            </Link>
-            <Link href="/login" className="text-xs text-emerald-400 font-bold hover:underline">
-              Sign In to Workspace &rarr;
-            </Link>
-          </div>
-        </div>
       </div>
+
+      <MarketingFooter />
     </div>
   );
 }

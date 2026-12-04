@@ -19,6 +19,9 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 // The audited file set for the raw-hex scan: every component file Phase 2
 // created or edited. Keep this list exact — it is the scan's scope.
+// Phase 3 (2026-12-04) appended its created/edited files per the rule in
+// the header comment: the pricing split pages and the two pricing
+// sections (tokenized with exact-value mkt-* tokens).
 const SCANNED_FILES = [
   'src/components/marketing/MarketingHeader.tsx',
   'src/components/marketing/MarketingFooter.tsx',
@@ -28,6 +31,10 @@ const SCANNED_FILES = [
   'src/components/ui/Section.tsx',
   'src/components/ui/PageHeader.tsx',
   'src/components/ui/StatCard.tsx',
+  'src/app/(marketing)/pricing/page.tsx',
+  'src/app/(marketing)/pricing/services/page.tsx',
+  'src/components/landing/HomepagePricingSection.tsx',
+  'src/components/landing/ServicesPricingSection.tsx',
 ];
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/;
