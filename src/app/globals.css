@@ -135,6 +135,29 @@
      near-blacks, tokenized from TraineeNavClient. */
   --color-dss-canvas: #161A1D;
   --color-dss-panel: #0F1214;
+  /* Phase 5 (DSS completion): the DSS admin/trainee/public surfaces' private
+     hex values, homed as exact-value tokens so those surfaces render
+     pixel-identically on the shared system. */
+  --color-dss-card: #121C1A;
+  --color-dss-inset: #0A0D12;
+  --color-dss-field: #161B22;
+  --color-dss-raised: #1A2624;
+  --color-dss-amber: #F59E0B;
+  --color-accent-deep-hover: #2E9C8F;
+  --color-dss-green: #2EA043;
+  --color-dss-green-hover: #3FB950;
+  --color-dss-mint: #6AD6A7;
+  --color-dss-product-canvas: #070B12;
+  --color-dss-product-panel: #0C1222;
+  --color-dss-product-deep: #090E1A;
+  --color-dss-panel-blue: #0D1C3D;
+  --color-dss-preview-paper: #F4F7FA;
+  --color-dss-ink: #050B1A;
+  --color-brand-deep: #15352F;
+  --color-brand-surface-hover: #172431;
+  --color-brand-section: #0D151D;
+  --color-brand-track: #1C2D3C;
+  --color-brand-blue-light: #7AA2FF;
 
   /* Teal glow used by the trainee shell's highlighted nav item. */
   --shadow-glow-teal: 0 0 15px rgba(36, 130, 119, 0.2);
@@ -226,6 +249,21 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(69, 191, 174, 0.85);
+}
+
+/* Decorative dot grid used across the DSS surfaces (Phase 5: replaces the
+   per-page inline radial-gradient styles so the pattern is defined once). */
+.bg-dot-grid {
+  background-image: radial-gradient(#ffffff 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.bg-dot-grid-sm {
+  background-image: radial-gradient(#ffffff 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.bg-dot-grid-lg {
+  background-image: radial-gradient(#ffffff 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 .material-symbols-outlined {
