@@ -49,7 +49,14 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 export default async function PublicJobPage({ params }: { params: { id: string } }) {
   const flags = await getEcosystemFlags();
   if (!flags.publicJobs) notFound();
-  const job = await load(params.id);
+  // A failed read (ecosystem job schema not provisioned in this
+  // environment) resolves to the same 404 as a job that does not
+  // exist or is not public, never a 500. The failure is logged
+  // server-side so it stays visible in the runtime logs.
+  const job = await load(params.id).catch((err) => {
+    console.error("[jobs/[id]] job lookup failed; rendering 404.", err);
+    return null;
+  });
   if (!job) notFound();
   const session = await getSession();
   const closes = closesIn(job.closingDate.toISOString());

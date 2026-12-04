@@ -66,7 +66,14 @@ export default async function PublicJobsPage({ searchParams }: { searchParams: {
  }
  : {}),
  };
- const [rows, total] = await Promise.all([
+ // The board reads from the ecosystem job schema. If that read fails
+ // (the schema is not provisioned in this environment yet), the board
+ // renders its honest empty state instead of a 500, and the failure is
+ // logged server-side so it stays visible in the runtime logs.
+ let rows: any[] = [];
+ let total = 0;
+ try {
+ [rows, total] = await Promise.all([
  prisma.jobPosting.findMany({
  where,
  orderBy: { createdAt: "desc" },
@@ -80,7 +87,10 @@ export default async function PublicJobsPage({ searchParams }: { searchParams: {
  }),
  prisma.jobPosting.count({ where }),
  ]);
- const jobs: LandingJob[] = rows.map((j) => ({
+ } catch (err) {
+ console.error("[jobs] public job board query failed; rendering the empty state.", err);
+ }
+ const jobs: LandingJob[] = rows.map((j: any) => ({
  id: j.id, title: j.title, company: j.employer.companyName, summary: excerpt(j.description, 160),
  skills: j.skills.map((s) => s.skill.name).slice(0, 4), closingDate: j.closingDate.toISOString(),
  href: `/jobs/${j.id}`, at: j.createdAt.toISOString(), isSample: false,

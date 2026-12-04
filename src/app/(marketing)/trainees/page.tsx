@@ -65,7 +65,14 @@ export default async function PublicTraineesPage({ searchParams }: { searchParam
  }
  : {}),
  };
- const [rows, total] = await Promise.all([
+ // The directory reads from the ecosystem trainee schema. If that read
+ // fails (the schema is not provisioned in this environment yet), the
+ // directory renders its honest empty state instead of a 500, and the
+ // failure is logged server-side so it stays visible in the runtime logs.
+ let rows: any[] = [];
+ let total = 0;
+ try {
+ [rows, total] = await Promise.all([
  prisma.trainee.findMany({
  where,
  orderBy: { createdAt: "desc" },
@@ -78,7 +85,10 @@ export default async function PublicTraineesPage({ searchParams }: { searchParam
  }),
  prisma.trainee.count({ where }),
  ]);
- const trainees: LandingTrainee[] = rows.map((t, i) => ({
+ } catch (err) {
+ console.error("[trainees] public trainee directory query failed; rendering the empty state.", err);
+ }
+ const trainees: LandingTrainee[] = rows.map((t: any, i: number) => ({
  id: t.id, name: t.name, username: t.username ?? "", avatarUrl: t.avatarUrl, location: t.location, openToWork: t.openToWork,
  skills: t.skills.map((s) => s.skill.name), href: `/profile/u/${t.username}`, avatarSeed: i + 1 + (page - 1) * PAGE_SIZE, isSample: false,
  }));
