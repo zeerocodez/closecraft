@@ -16,6 +16,12 @@ import { DSS_PRODUCTS, getDSSProduct } from '@/lib/dss/products';
 // student registered for, and exactly what happens next. Account creation
 // alone does not enrol anyone — enrolment activates on confirmed tuition
 // payment — and the confirmation says so plainly.
+//
+// Student-only accounts (Dec 2026): the form sends the explicit
+// accountType=DSS_STUDENT registration context, so the endpoint creates a
+// student account and NO personal CloseCraft workspace (Emmanuel's
+// decision: "Use a student only account"). The selected route is sent as
+// the track so the student's profile carries it from day one.
 export default function DSSRegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -44,6 +50,8 @@ export default function DSSRegisterPage() {
           email: email.trim(),
           whatsappNumber: whatsappNumber.trim(),
           password,
+          accountType: 'DSS_STUDENT',
+          track,
         }),
       });
       const data = await res.json().catch(() => ({}));

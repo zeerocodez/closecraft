@@ -4,6 +4,12 @@ import bcrypt from "bcryptjs";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { sendTransactionalEmailEvent } from "@/lib/email/service";
+import {
+  DSS_STUDENT_ACCOUNT_TYPE,
+  dssTrackForProductSlug,
+  provisionStudentProfile,
+} from "@/lib/dss/student-account";
+import { resolveDssOrganizationId } from "@/lib/dss/home-org";
 
 export async function POST(req: Request) {
   // Rate limit registration attempts: max 10 attempts per 15 minutes per IP
@@ -30,7 +36,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const { name, email, password, companyName, whatsappNumber, ref: bodyRef } = body;
+    const { name, email, password, companyName, whatsappNumber, ref: bodyRef, accountType, track } = body;
+    // Explicit registration context: ONLY the DSS register flow sends
+    // accountType=DSS_STUDENT. Every other caller (the SaaS signup above
+    // all) takes the default workspace path below, unchanged.
+    const isDssStudent = accountType === DSS_STUDENT_ACCOUNT_TYPE;
     const cookieHeader = req.headers.get("cookie") || "";
     const refMatch = cookieHeader.match(/(?:^|;\s*)(?:closecraft_ref|ref)=([A-Za-z0-9_-]{3,50})(?:;|$)/);
     const activeRefCode = bodyRef || (refMatch ? refMatch[1] : null)
@@ -84,6 +94,90 @@ export async function POST(req: Request) {
 
     // Hash the password securely
     const passwordHash = await bcrypt.hash(password, 10);
+
+    // ------------------------------------------------------------------
+    // Student-only DSS accounts (Emmanuel's decision, 4 Dec 2026: "Use a
+    // student only account"). A DSS registration creates a student
+    // account and NO personal CloseCraft workspace: no Organization, no
+    // membership, no trial WorkspaceSubscription. The student is anchored
+    // to the DSS home organisation through their StudentProfile instead.
+    // Notes on deliberate omissions in this branch:
+    // - No affiliate ReferralAttribution: that record requires an
+    //   organizationId (FK), so it cannot exist for an org-less account;
+    //   DSS affiliate tracking lives in the DSS affiliate store.
+    // - No SOFTWARE_ACTIVATION conversion: a student did not activate
+    //   the SaaS, and recording one would fabricate a software metric.
+    // - The WhatsApp number is validated (the DSS form collects it for
+    //   admissions contact) but not persisted: its only store was the
+    //   organisation's WhatsApp field, and this branch creates none.
+    // ------------------------------------------------------------------
+    if (isDssStudent) {
+      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const verificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+      const user = await db.user.create({
+        data: {
+          email: cleanEmail,
+          name: cleanName,
+          passwordHash,
+          emailVerified: null, // Required email verification
+          emailVerificationCode: verificationCode,
+          emailVerificationExpiresAt: verificationExpiresAt,
+        }
+      });
+
+      // Best-effort: anchor the StudentProfile to the DSS home
+      // organisation so the trainee area resolves for an account with
+      // no membership. If this cannot complete, the trainee dashboard
+      // auto-provisions the same profile on first visit — a failure
+      // here must never fail the registration itself.
+      try {
+        const homeOrgId = await resolveDssOrganizationId(db as any, null);
+        if (homeOrgId) {
+          await provisionStudentProfile(db as any, {
+            userId: user.id,
+            organizationId: homeOrgId,
+            track: dssTrackForProductSlug(typeof track === 'string' ? track : null),
+          });
+        }
+      } catch (profileErr) {
+        console.error('[Register] Student profile provisioning failed (non-blocking):', profileErr);
+      }
+
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || 'https://www.closecrafthq.com';
+      const verificationUrl = `${baseUrl}/verify-email?code=${verificationCode}&email=${encodeURIComponent(cleanEmail)}`;
+
+      // Dispatch transactional email (CC-01) with the 6-digit OTP.
+      // No organizationId: a student-only account has no organisation.
+      try {
+        await sendTransactionalEmailEvent({
+          templateId: 'CC-01',
+          recipientEmail: cleanEmail,
+          recipientName: cleanName,
+          sourceEvent: 'user.registered',
+          data: {
+            first_name: cleanName.split(' ')[0],
+            verification_code: verificationCode,
+            verification_url: verificationUrl,
+            verification_expiry_description: 'in 24 hours',
+          },
+        });
+      } catch (emailErr) {
+        console.error('[Register] Failed to dispatch CC-01 verification email:', emailErr);
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Account created successfully. Verification required.",
+          userId: user.id,
+          organizationId: null,
+          accountType: DSS_STUDENT_ACCOUNT_TYPE,
+          verificationRequired: true,
+        },
+        { status: 201 }
+      );
+    }
 
     // Generate a unique URL slug for the organization
     const baseSlug = cleanCompanyName
