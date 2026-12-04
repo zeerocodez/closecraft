@@ -1,3 +1,11 @@
+export type DSSInstalmentPlan = {
+  /** Number of instalments the full fee splits into. Approved schedule: 2. */
+  count: 2;
+  /** Per-instalment amount against the full (undiscounted) fee. */
+  perInstalmentNGN: number;
+  perInstalmentKobo: number;
+};
+
 export type DSSProduct = {
   id: string;
   slug: string;
@@ -8,6 +16,13 @@ export type DSSProduct = {
   priceNGN: number;
   priceUSD: number;
   priceKobo: number;
+  /**
+   * Approved instalment schedule for this product's full fee (Emmanuel,
+   * 4 Dec 2026): 2 equal instalments. At checkout the split is applied to
+   * the learner's actual payable amount (after any discount), so a
+   * discounted fee splits into two equal halves of the discounted total.
+   */
+  instalmentPlan: DSSInstalmentPlan;
   savingsNGN?: number;
   savingsUSD?: number;
   badge?: string;
@@ -36,6 +51,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceNGN: 100000,
     priceUSD: 100,
     priceKobo: 10000000, // ₦100,000 in kobo
+    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
     badge: 'Pipeline Starter',
     isPopular: false,
     duration: '3 Weeks • Live Coaching & Exercises',
@@ -70,6 +86,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceNGN: 100000,
     priceUSD: 100,
     priceKobo: 10000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
     badge: 'High-Ticket Specialist',
     isPopular: true,
     duration: '4 Weeks • Intensive Deal Closing',
@@ -104,6 +121,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceNGN: 100000,
     priceUSD: 100,
     priceKobo: 10000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
     badge: 'Closer Pool Eligibility',
     isPopular: false,
     duration: 'Intensive Practical Lab',
@@ -138,6 +156,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceNGN: 150000,
     priceUSD: 150,
     priceKobo: 15000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 75000, perInstalmentKobo: 7500000 }, // 2 × ₦75,000
     savingsNGN: 50000,
     savingsUSD: 50,
     badge: 'Best Value • Full Academy',
@@ -168,6 +187,22 @@ export const DSS_PRODUCTS: DSSProduct[] = [
 
 export function getDSSProduct(slug: string): DSSProduct | undefined {
   return DSS_PRODUCTS.find((p) => p.slug === slug || p.id === slug);
+}
+
+/**
+ * Splits a payable amount (integer kobo, after any discount) into the
+ * approved 2 equal instalments. The first instalment absorbs any odd
+ * kobo so the two always sum exactly to the payable amount. For every
+ * current DSS fee the split is exact: ₦100,000 → ₦50,000 + ₦50,000;
+ * ₦150,000 → ₦75,000 + ₦75,000; the ₦50,000 early-bird fee → ₦25,000 +
+ * ₦25,000.
+ */
+export function splitIntoTwoInstalments(payableKobo: number): {
+  firstKobo: number;
+  secondKobo: number;
+} {
+  const firstKobo = Math.ceil(payableKobo / 2);
+  return { firstKobo, secondKobo: payableKobo - firstKobo };
 }
 
 export function formatPrice(amount: number, currency: 'NGN' | 'USD' = 'NGN'): string {

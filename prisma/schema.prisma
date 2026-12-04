@@ -2483,6 +2483,38 @@ model DiscountReservation {
   @@index([orderReference])
 }
 
+// DSS tuition instalment plan (approved 4 Dec 2026: every DSS programme
+// fee may be split into 2 equal instalments). DSS enrolment-layer state,
+// created by the DSS checkout when a learner chooses instalments and
+// reconciled by the DSS tuition service against Paystack's own
+// transaction records (server-side verification). It never writes PAID
+// Enrollment rows and never replaces the billing path: the Paystack
+// webhook / Inngest remain the only writers of billing truth. The plan
+// records what is owed; each status advance requires a provider-verified
+// payment of the exact expected instalment amount.
+model DssTuitionPlan {
+  id               String    @id @default(cuid())
+  learnerEmail     String
+  learnerName      String?
+  productSlug      String
+  programmeTitle   String
+  orderReference   String    @unique // Instalment 1 order reference
+  balanceReference String?   @unique // Instalment 2 order reference, once payment is initialized
+  totalPayableKobo Int
+  instalment1Kobo  Int
+  instalment2Kobo  Int
+  discountCode     String?
+  // AWAITING_FIRST_PAYMENT, ACTIVE_BALANCE_OUTSTANDING, SETTLED, SUPERSEDED
+  status           String    @default("AWAITING_FIRST_PAYMENT")
+  firstPaidAt      DateTime?
+  settledAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([learnerEmail, status])
+  @@index([orderReference])
+}
+
 // -------------------------------------------------------------
 // TRANSACTIONAL EMAIL DELIVERY & AUDIT ENGINE
 // -------------------------------------------------------------
