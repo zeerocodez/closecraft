@@ -1,7 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle, XCircle, Calendar, User, Award, Check, Search, ShieldCheck } from 'lucide-react';
-import { DSSLogo } from '@/components/ui/Logo';
+import DSSPublicHeader from '@/components/dss/DSSPublicHeader';
+import DSSPublicFooter from '@/components/dss/DSSPublicFooter';
 import { getVerifiableCredentialByCode } from '@/lib/practice/credentials';
 
 export const metadata = {
@@ -22,43 +23,30 @@ export default async function CertificateResultPage({
   const isAuthentic = credential && credential.status === 'ACTIVE' && credential.isPublicOptIn;
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-gray-300 relative font-sans flex flex-col">
-      <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
-      />
+    <div className="min-h-screen bg-canvas text-gray-300 relative font-sans flex flex-col">
+      <div className="bg-dot-grid-lg absolute inset-0 opacity-[0.03] pointer-events-none" />
 
-      {/* Top Nav */}
-      <header className="sticky top-0 z-50 bg-[#0d1117]/90 backdrop-blur-md border-b border-white/5 h-16 flex items-center px-4 sm:px-6 md:px-12">
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <Link href="/dss" className="flex items-center gap-3 hover:opacity-90 transition-opacity shrink-0">
-            <DSSLogo variant="full" size="md" alt="Digital Sales School" />
-          </Link>
-          <Link
-            href="/dss/verify"
-            className="text-sm font-semibold text-gray-400 hover:text-white transition-colors flex items-center min-h-[48px] gap-2"
-          >
-            <ArrowLeft size={16} /> Search Another Record
-          </Link>
-        </div>
-      </header>
+      <DSSPublicHeader />
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 relative z-10">
         <div className="w-full max-w-3xl">
+          <Link
+            href="/dss/verify"
+            className="mb-6 inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-gray-400 transition-colors hover:text-white"
+          >
+            <ArrowLeft size={16} /> Search Another Record
+          </Link>
           {isAuthentic ? (
-            <div className="bg-[#161b22] p-8 md:p-12 rounded-2xl border-2 border-[#2ea043]/30 shadow-2xl relative overflow-hidden space-y-6">
-              <div className="absolute top-0 left-0 w-full h-1 bg-[#2ea043]" />
+            <div className="bg-dss-field p-8 md:p-12 rounded-2xl border-2 border-dss-green/30 shadow-2xl relative overflow-hidden space-y-6">
+              <div className="absolute top-0 left-0 w-full h-1 bg-dss-green" />
 
               <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
-                <div className="w-20 h-20 rounded-full bg-[#2ea043]/10 flex items-center justify-center shrink-0 border border-[#2ea043]/20">
-                  <CheckCircle size={44} className="text-[#2ea043]" />
+                <div className="w-20 h-20 rounded-full bg-dss-green/10 flex items-center justify-center shrink-0 border border-dss-green/20">
+                  <CheckCircle size={44} className="text-dss-green" />
                 </div>
 
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 text-[#2ea043] font-bold text-xs tracking-wider uppercase mb-1">
+                  <div className="flex items-center gap-2 text-dss-green font-bold text-xs tracking-wider uppercase mb-1">
                     <Check size={16} /> Verified Authentic Credential
                   </div>
                   <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">
@@ -73,7 +61,7 @@ export default async function CertificateResultPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#0d1117] p-6 rounded-xl border border-gray-800 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-canvas p-6 rounded-xl border border-gray-800 text-sm">
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-widest font-bold mb-1 flex items-center gap-1">
                     <User size={13} /> Issued To
@@ -126,7 +114,7 @@ export default async function CertificateResultPage({
               </div>
             </div>
           ) : (
-            <div className="bg-[#161b22] p-8 md:p-12 rounded-2xl border-2 border-red-500/30 shadow-2xl relative overflow-hidden text-center space-y-5">
+            <div className="bg-dss-field p-8 md:p-12 rounded-2xl border-2 border-red-500/30 shadow-2xl relative overflow-hidden text-center space-y-5">
               <div className="absolute top-0 left-0 w-full h-1 bg-red-500" />
 
               <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center border border-red-500/20 mx-auto">
@@ -153,6 +141,7 @@ export default async function CertificateResultPage({
           )}
         </div>
       </main>
+      <DSSPublicFooter />
     </div>
   );
 }

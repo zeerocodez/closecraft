@@ -109,8 +109,8 @@ export default function DSSProductClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans">
-      <header className="border-b border-slate-800 bg-[#0a0f1d] sticky top-0 z-40">
+    <div className="min-h-screen bg-dss-product-canvas text-slate-100 flex flex-col font-sans">
+      <header className="border-b border-slate-800 bg-surface-container-lowest sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/">
             <Logo variant="full" size="md" alt="Closecraft" />
@@ -167,8 +167,8 @@ export default function DSSProductClient() {
       </section>
 
       {/* Flagship pointer — the individual DSS flagship lives at /dss */}
-      <section className="py-10 px-4 sm:px-6 lg:px-8 bg-[#070b12] border-b border-slate-800">
-        <div className="max-w-6xl mx-auto p-6 rounded-3xl bg-[#0c1222] border border-teal-700/40 flex flex-col md:flex-row md:items-center gap-4 justify-between">
+      <section className="py-10 px-4 sm:px-6 lg:px-8 bg-dss-product-canvas border-b border-slate-800">
+        <div className="max-w-6xl mx-auto p-6 rounded-3xl bg-dss-product-panel border border-teal-700/40 flex flex-col md:flex-row md:items-center gap-4 justify-between">
           <div className="space-y-1">
             <p className="text-base sm:text-lg font-extrabold text-white">
               Certified, not just trained.
@@ -188,7 +188,7 @@ export default function DSSProductClient() {
       </section>
 
       {/* Product Packages Grid */}
-      <section className="py-16 bg-[#090e1a] border-y border-slate-800 px-4 sm:px-6 lg:px-8">
+      <section className="py-16 bg-dss-product-deep border-y border-slate-800 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-xs font-bold text-teal-400 uppercase tracking-widest mb-2">Service Catalogue</h2>
@@ -199,7 +199,7 @@ export default function DSSProductClient() {
             {packages.map((pkg, i) => (
               <div
                 key={i}
-                className="p-6 rounded-3xl bg-[#0c1222] border border-slate-800 flex flex-col justify-between shadow-sm relative"
+                className="p-6 rounded-3xl bg-dss-product-panel border border-slate-800 flex flex-col justify-between shadow-sm relative"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -240,7 +240,7 @@ export default function DSSProductClient() {
       </section>
 
       {/* Offer B5: The Team Sprint — presented without a per-seat price */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#090e1a] border-b border-slate-800">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-dss-product-deep border-b border-slate-800">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-xs font-bold text-teal-400 uppercase tracking-widest mb-2">For Business Teams</h2>
@@ -259,20 +259,20 @@ export default function DSSProductClient() {
           </p>
 
           <div className="grid sm:grid-cols-3 gap-4 mb-10">
-            <div className="p-5 rounded-2xl bg-[#0c1222] border border-slate-800 space-y-1.5">
+            <div className="p-5 rounded-2xl bg-dss-product-panel border border-slate-800 space-y-1.5">
               <p className="text-sm font-bold text-white">Individual scorecards</p>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Every rep scored individually &mdash; discovery, objection handling, closing, records &mdash; in numbers
                 you can act on.
               </p>
             </div>
-            <div className="p-5 rounded-2xl bg-[#0c1222] border border-slate-800 space-y-1.5">
+            <div className="p-5 rounded-2xl bg-dss-product-panel border border-slate-800 space-y-1.5">
               <p className="text-sm font-bold text-white">One published standard</p>
               <p className="text-xs text-slate-400 leading-relaxed">
                 The same rubric, the same pass mark, for every rep &mdash; no attendance certificates, no guesswork.
               </p>
             </div>
-            <div className="p-5 rounded-2xl bg-[#0c1222] border border-slate-800 space-y-1.5">
+            <div className="p-5 rounded-2xl bg-dss-product-panel border border-slate-800 space-y-1.5">
               <p className="text-sm font-bold text-white">Pipeline discipline installed</p>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Your team returns with a follow-up rhythm and records discipline your pipeline keeps after the sprint
@@ -297,7 +297,7 @@ export default function DSSProductClient() {
       </section>
 
       {/* FAQs */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#070b12]">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-dss-product-canvas">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-10">
             <h3 className="text-xs font-bold text-teal-400 uppercase tracking-widest mb-2">Frequently Asked Questions</h3>
