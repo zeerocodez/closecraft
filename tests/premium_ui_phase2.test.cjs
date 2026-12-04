@@ -10,7 +10,9 @@ const ROOT = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 test('landing: the hero text is readable on the dark shell and the CTA is the signature lime', () => {
-  const css = read('src/app/(marketing)/landing.css');
+  // Platform Upgrade Phase 2 (2026-12-04): the marketing system moved into
+  // globals.css and landing.css was deleted; the pins follow the system.
+  const css = read('src/app/globals.css');
   assert.ok(!css.includes('#455047'), 'dark-on-dark hero lede colour is gone');
   assert.ok(!css.includes('#637065'), 'dark-on-dark eyebrow colour is gone');
   assert.match(css, /\.hero-lede \{[^}]*color: var\(--muted\)/);

@@ -15,7 +15,7 @@ export default function MarketingFooter() {
   const linkClass = 'hover:text-white transition-colors';
 
   return (
-    <footer className="bg-[#000000] border-t border-[#1f1f1f] py-16 text-xs text-zinc-500">
+    <footer className="bg-black border-t border-mkt-line py-16 text-xs text-zinc-500">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
           {/* Brand Col */}
@@ -26,10 +26,10 @@ export default function MarketingFooter() {
             <p className="text-xs text-zinc-400 max-w-sm leading-relaxed">
               CloseCraft HQ is the AI revenue operations, lead recovery, and fulfilment platform connecting customer acquisition with accountable sales conversion.
             </p>
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-xs text-zinc-500">
               CloseCraft HQ is a revenue operations platform for businesses. It is not affiliated with CloseCraft App.
             </p>
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-xs text-zinc-500">
               Zeerocodes Automation Limited. RC 8181339.
             </p>
             <div className="pt-1">
@@ -98,7 +98,7 @@ export default function MarketingFooter() {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-[#1f1f1f] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-500">
+        <div className="pt-8 border-t border-mkt-line flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <p>&copy; {new Date().getFullYear()} CloseCraft HQ (Zeerocodes Automation Limited). All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/cookies" className={linkClass}>Cookie Settings</Link>

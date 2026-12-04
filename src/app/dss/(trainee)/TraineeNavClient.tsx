@@ -74,29 +74,29 @@ export default function TraineeNavClient({
   ];
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-[#161a1d] text-gray-300 font-sans overflow-hidden relative">
+    <div className="flex flex-col md:flex-row h-screen bg-dss-canvas text-gray-300 font-sans overflow-hidden relative">
       <div 
         className="absolute inset-0 opacity-[0.02] pointer-events-none z-0" 
-        style={{ backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', backgroundSize: '32px 32px' }}
+        style={{ backgroundImage: 'radial-gradient(rgb(255, 255, 255) 1px, transparent 1px)', backgroundSize: '32px 32px' }}
       />
 
       {/* Mobile Header Bar */}
-      <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[#0f1214] border-b border-white/5 z-40 shrink-0">
+      <header className="md:hidden flex items-center justify-between px-4 py-3 bg-dss-panel border-b border-white/5 z-40 shrink-0">
         <Link href="/dss" className="flex items-center gap-2">
           <DSSLogo variant="icon" size="sm" alt="Digital Sales School" />
-          <span className="font-serif font-bold text-white text-base">Digital Sales School</span>
+          <span className="font-heading font-bold text-white text-base">Digital Sales School</span>
         </Link>
         <div className="flex items-center gap-2">
           <Link
             href="/dss/roleplay"
-            className="px-2.5 py-1 rounded-lg bg-[#248277]/20 border border-[#248277]/30 text-[#45bfae] text-xs font-bold flex items-center gap-1"
+            className="px-2.5 py-1 rounded-lg bg-accent-deep/20 border border-accent-deep/30 text-brand-teal text-xs font-bold flex items-center gap-1"
           >
             <Sparkles size={13} /> AI Sim
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 transition-colors"
+            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -114,7 +114,7 @@ export default function TraineeNavClient({
 
       {/* Sidebar (Desktop Permanent + Mobile Slide-Over) */}
       <aside 
-        className={`fixed md:static inset-y-0 left-0 w-[270px] bg-[#0f1214] border-r border-white/5 flex flex-col z-50 shrink-0 h-full overflow-y-auto transition-transform duration-300 ease-in-out ${
+        className={`fixed md:static inset-y-0 left-0 w-[270px] bg-dss-panel border-r border-white/5 flex flex-col z-50 shrink-0 h-full overflow-y-auto transition-transform duration-300 ease-in-out ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -136,13 +136,13 @@ export default function TraineeNavClient({
         {/* Student Avatar Card */}
         <div className="px-5 mb-4">
           <div className="flex items-center gap-3 p-3 bg-white/5 rounded-xl border border-white/5">
-            <div className="w-10 h-10 rounded-full bg-[#248277] flex items-center justify-center text-white font-bold shrink-0">
+            <div className="w-10 h-10 rounded-full bg-accent-deep flex items-center justify-center text-white font-bold shrink-0">
               {user.name?.substring(0, 2) || 'ST'}
             </div>
             <div className="flex-1 overflow-hidden">
               <div className="font-bold text-white text-sm truncate">{user.name || 'Student'}</div>
-              <div className="text-xs text-[#45bfae] flex items-center gap-1 font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#45bfae] animate-pulse"></span>
+              <div className="text-xs text-brand-teal flex items-center gap-1 font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-teal animate-pulse"></span>
                 DSS Trainee
               </div>
             </div>
@@ -162,7 +162,7 @@ export default function TraineeNavClient({
                 <Building2 size={14} className="text-emerald-400 shrink-0" />
                 <span className="truncate">{businessMembership.organization.name}</span>
               </div>
-              <span className="text-[10px] text-gray-400 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-transform shrink-0">&rarr;</span>
+              <span className="text-xs text-gray-400 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-transform shrink-0">&rarr;</span>
             </Link>
           </div>
         )}
@@ -179,18 +179,18 @@ export default function TraineeNavClient({
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-sm transition-colors border ${
+                  className={`flex items-center justify-between px-3 py-2.5 min-h-[48px] rounded-xl font-semibold text-sm transition-colors border ${
                     active
-                      ? 'bg-[#248277]/25 text-[#5cd4c3] border-[#248277]/40 shadow-[0_0_15px_rgba(36,130,119,0.2)]'
-                      : 'bg-[#248277]/10 hover:bg-[#248277]/20 text-[#45bfae] hover:text-[#5cd4c3] border-[#248277]/20'
+                      ? 'bg-accent-deep/25 text-brand-teal-light border-accent-deep/40 shadow-glow-teal'
+                      : 'bg-accent-deep/10 hover:bg-accent-deep/20 text-brand-teal hover:text-brand-teal-light border-accent-deep/20'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <IconComponent size={18} className="text-[#45bfae]" />
+                    <IconComponent size={18} className="text-brand-teal" />
                     <span>{link.label}</span>
                   </div>
                   {link.badge && (
-                    <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#45bfae]/20 text-[#45bfae] font-bold">
+                    <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-teal/20 text-brand-teal font-bold">
                       {link.badge}
                     </span>
                   )}
@@ -203,20 +203,20 @@ export default function TraineeNavClient({
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-xl font-medium text-sm transition-colors ${
                   active
                     ? 'bg-white/10 text-white font-semibold'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <IconComponent size={18} className={active ? 'text-[#45bfae]' : ''} />
+                <IconComponent size={18} className={active ? 'text-brand-teal' : ''} />
                 <span>{link.label}</span>
               </Link>
             );
           })}
 
           <div className="pt-3 pb-1">
-            <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">Curriculum Activities</div>
+            <div className="px-3 text-xs font-bold uppercase tracking-wider text-gray-500">Curriculum Activities</div>
           </div>
 
           {secondaryLinks.map((link) => {
@@ -228,13 +228,13 @@ export default function TraineeNavClient({
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl font-medium text-sm transition-colors ${
                   active
                     ? 'bg-white/10 text-white font-semibold'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <IconComponent size={16} className={active ? 'text-[#45bfae]' : ''} />
+                <IconComponent size={16} className={active ? 'text-brand-teal' : ''} />
                 <span>{link.label}</span>
               </Link>
             );
@@ -250,11 +250,11 @@ export default function TraineeNavClient({
           >
             <div className="flex items-center gap-2">
               <Logo variant="icon" size="xs" />
-              <span className="text-[11px]">Powered by <strong className="text-white">Closecraft</strong></span>
+              <span className="text-xs">Powered by <strong className="text-white">Closecraft</strong></span>
             </div>
             <ExternalLink size={12} className="text-gray-500" />
           </Link>
-          <div className="flex items-center justify-between text-[10px] text-gray-500">
+          <div className="flex items-center justify-between text-xs text-gray-500">
             <span>Simulation Engine v2.4</span>
             <span className="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 font-mono">8-Rubric</span>
           </div>
@@ -270,7 +270,7 @@ export default function TraineeNavClient({
       <div className="fixed bottom-6 right-6 z-30">
         <Link
           href="/dss/ask"
-          className="w-12 h-12 rounded-full bg-[#45bfae] hover:bg-[#5cd4c3] shadow-lg shadow-[#248277]/30 flex items-center justify-center text-[#0f1214] transition-transform hover:scale-105 p-3"
+          className="w-12 h-12 rounded-full bg-brand-teal hover:bg-brand-teal-light shadow-lg shadow-accent-deep/30 flex items-center justify-center text-dss-panel transition-transform hover:scale-105 p-3"
           title="Ask DSS Faculty & AI Coach"
         >
           <MessageSquare size={20} fill="currentColor" />

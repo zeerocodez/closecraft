@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
-import "./landing.css";
 
 /**
  * Marketing group layout.
  *
- * landing.css defines the marketing design system (eyebrow, hero, button,
- * audience/bento/faq sections — 200+ classes used across the marketing
- * pages), but nothing imported it, so those pages rendered unstyled.
- * Importing it here scopes the stylesheet to the (marketing) route group
- * only; the app shell keeps using globals.css alone.
+ * The marketing design system (eyebrow, hero, button, audience/bento/faq
+ * sections — 200+ classes) lives in src/app/globals.css: Platform Upgrade
+ * Phase 2 consolidated it there as the single token source and retired
+ * this group's private stylesheet (landing.css). The root layout loads
+ * globals.css for every route, so no stylesheet import is needed here.
  */
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return <>{children}</>;
