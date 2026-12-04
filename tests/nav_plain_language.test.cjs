@@ -2,6 +2,16 @@
 // job of a business that runs ads (enquiries in → follow up → close), uses
 // plain customer language instead of internal product names, keeps every
 // href unchanged, and carries live counts for waiting work.
+//
+// Re-pinned 2026-12-04 (Platform Upgrade Phase 4 — one nav model): the
+// five primary destinations moved into the shared list
+// src/components/layout/primaryNav.ts, which the sidebar AND the mobile
+// bottom nav both render, so the primary labels/hrefs/counts are now
+// asserted against that module. The primary set follows the Phase 4
+// plan (Overview, Inbox, Enquiries, Pipeline, Follow-ups — 'Sales
+// Pipeline' shortens to 'Pipeline'), and the second-level sections are
+// Grow / Insights / Setup (the ENQUIRIES and BUSINESS groupings are
+// retired). Every href is still unchanged.
 const { describe, it } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -12,12 +22,17 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 describe('Sidebar plain-language navigation', () => {
   it('uses plain labels for the core loop and the rest of the app', () => {
     const src = read('src/components/layout/Sidebar.tsx');
+    const primary = read('src/components/layout/primaryNav.ts');
     for (const label of [
       "label: 'Overview'",
       "label: 'Inbox'",
       "label: 'Enquiries'",
       "label: 'Follow-ups'",
-      "label: 'Sales Pipeline'",
+      "label: 'Pipeline'",
+    ]) {
+      assert.ok(primary.includes(label), `primary nav is missing ${label}`);
+    }
+    for (const label of [
       "label: 'Customer Promises'",
       "label: 'Team'",
       "label: 'Settings'",
@@ -26,8 +41,9 @@ describe('Sidebar plain-language navigation', () => {
     ]) {
       assert.ok(src.includes(label), `sidebar is missing ${label}`);
     }
-    assert.ok(src.includes("title: 'ENQUIRIES'"), 'the daily loop gets its own ENQUIRIES section');
+    assert.ok(src.includes("title: 'GROW'"), 'second-level destinations get a GROW home');
     assert.ok(src.includes("title: 'INSIGHTS'"), 'INTELLIGENCE is renamed to INSIGHTS');
+    assert.ok(src.includes("title: 'SETUP'"), 'settings and billing get a SETUP home');
   });
 
   it('drops the internal jargon labels and marketing badges', () => {
@@ -51,12 +67,11 @@ describe('Sidebar plain-language navigation', () => {
 
   it('keeps every destination href unchanged so no link breaks', () => {
     const src = read('src/components/layout/Sidebar.tsx');
+    const primary = read('src/components/layout/primaryNav.ts');
+    for (const href of ['/dashboard', '/inbox', '/leads', '/today', '/pipeline']) {
+      assert.ok(primary.includes(`href: '${href}'`), `primary nav lost the ${href} destination`);
+    }
     for (const href of [
-      '/dashboard',
-      '/inbox',
-      '/leads',
-      '/today',
-      '/pipeline',
       '/recovery',
       '/dashboard/analytics',
       '/rep',
@@ -73,24 +88,29 @@ describe('Sidebar plain-language navigation', () => {
     }
   });
 
-  it('orders the daily loop first: Inbox, Enquiries, Follow-ups, Sales Pipeline', () => {
-    const src = read('src/components/layout/Sidebar.tsx');
+  it('orders the primary five first: Overview, Inbox, Enquiries, Pipeline, Follow-ups', () => {
+    const src = read('src/components/layout/primaryNav.ts');
+    const overview = src.indexOf("label: 'Overview'");
     const inbox = src.indexOf("label: 'Inbox'");
     const enquiries = src.indexOf("label: 'Enquiries'");
+    const pipeline = src.indexOf("label: 'Pipeline'");
     const followUps = src.indexOf("label: 'Follow-ups'");
-    const pipeline = src.indexOf("label: 'Sales Pipeline'");
-    assert.ok(inbox !== -1 && inbox < enquiries && enquiries < followUps && followUps < pipeline);
+    assert.ok(
+      overview !== -1 && overview < inbox && inbox < enquiries && enquiries < pipeline && pipeline < followUps
+    );
   });
 });
 
 describe('Sidebar live counts', () => {
   it('sidebar fetches counts and binds them to Inbox and Follow-ups', () => {
     const src = read('src/components/layout/Sidebar.tsx');
+    const primary = read('src/components/layout/primaryNav.ts');
     assert.ok(src.includes("fetch('/api/nav-counts')"), 'sidebar polls the nav-counts route');
     // Phase 3: the Inbox badge counts unread messages now that read-state
     // exists (Phase 1 badged new enquiries because it did not).
-    assert.ok(src.includes("countKey: 'unreadMessages'"), 'Inbox carries the unread-messages count');
-    assert.ok(src.includes("countKey: 'followUpsDue'"), 'Follow-ups carries the due count');
+    // Phase 4: the bindings live on the shared primary list.
+    assert.ok(primary.includes("countKey: 'unreadMessages'"), 'Inbox carries the unread-messages count');
+    assert.ok(primary.includes("countKey: 'followUpsDue'"), 'Follow-ups carries the due count');
   });
 
   it('nav-counts route is session-scoped and mirrors the Today page definitions', () => {

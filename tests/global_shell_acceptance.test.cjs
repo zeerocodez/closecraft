@@ -28,8 +28,12 @@ describe('CloseCraft Phase 3: Global Application Shell Acceptance Tests', () => 
     assert.ok(content.includes('getActiveProduct(pathname)'), 'Sidebar must determine active product');
     assert.ok(content.includes('/growth/projects'), 'CloseCraft projects link must exist');
     assert.ok(content.includes('/services'), 'CloseCraft services catalogue link must exist');
-    assert.ok(content.includes('/leads'), 'Revenue Engine enquiries link must exist');
-    assert.ok(content.includes('/pipeline'), 'Revenue Engine pipeline link must exist');
+    // Phase 4 (2026-12-04): the Enquiries and Pipeline destinations moved
+    // into the shared primary list the sidebar renders — asserted there.
+    const primaryNav = fs.readFileSync(path.join(layoutDir, 'primaryNav.ts'), 'utf-8');
+    assert.ok(primaryNav.includes('/leads'), 'Revenue Engine enquiries link must exist');
+    assert.ok(primaryNav.includes('/pipeline'), 'Revenue Engine pipeline link must exist');
+    assert.ok(content.includes('PRIMARY_NAV_ITEMS'), 'Sidebar must render the shared primary list');
     assert.ok(content.includes('/dss/dashboard'), 'DSS My Learning link must exist');
     assert.ok(content.includes('/dss/courses'), 'DSS Courses link must exist');
     assert.ok(content.includes('isOperator'), 'Sidebar must guard Operator Queue with isOperator');

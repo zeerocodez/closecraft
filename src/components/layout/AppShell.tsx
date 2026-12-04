@@ -7,6 +7,7 @@ import Sidebar from './Sidebar';
 import WorkspaceHeader from './WorkspaceHeader';
 import { Icon } from '@/components/ui/Icon';
 import { getActiveProduct } from '@/components/ui/ProductSwitcher';
+import { PRIMARY_NAV_ITEMS } from './primaryNav';
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -29,13 +30,18 @@ export default function AppShell({ children, user }: AppShellProps) {
   const userRole = user?.role || 'MEMBER';
   const isExternalPro = userRole === 'EXTERNAL_PROFESSIONAL';
 
-  // Product-Aware Mobile Bottom Navigation
+  // Product-Aware Mobile Bottom Navigation (Platform Upgrade Phase 4 —
+  // one nav model): the workspace bottom nav renders the SAME five
+  // primary destinations with the SAME labels as the sidebar, from the
+  // shared PRIMARY_NAV_ITEMS list — the two surfaces cannot drift.
+  // The partner view mirrors its own sidebar's labels the same way.
   const getBottomNavItems = () => {
     if (isExternalPro) {
       return [
-        { href: '/rep/growth', icon: 'Briefcase', label: 'Hub', exact: true },
+        { href: '/work', icon: 'ClipboardList', label: 'My Work', exact: true },
+        { href: '/rep/growth', icon: 'Briefcase', label: 'Growth Hub', exact: true },
         { href: '/growth/projects', icon: 'Layers', label: 'Projects' },
-        { href: '/dss/roleplay', icon: 'PlayCircle', label: 'Roleplay' },
+        { href: '/leads', icon: 'Users', label: 'Enquiries' },
         { href: '/settings', icon: 'Settings', label: 'Settings' },
       ];
     }
@@ -49,14 +55,7 @@ export default function AppShell({ children, user }: AppShellProps) {
       ];
     }
 
-    // CloseCraft Revenue Operating System: RECOVER • CONVERT • DELIVER
-    return [
-      { href: '/dashboard', icon: 'TrendingUp', label: 'Command', exact: true },
-      { href: '/recovery', icon: 'Sparkles', label: 'Recover' },
-      { href: '/inbox', icon: 'Inbox', label: 'Inbox' },
-      { href: '/pipeline', icon: 'Layers', label: 'Pipeline' },
-      { href: '/commitments', icon: 'CheckSquare', label: 'Deliver' },
-    ];
+    return PRIMARY_NAV_ITEMS;
   };
 
   const bottomNavItems = getBottomNavItems();
@@ -99,7 +98,7 @@ export default function AppShell({ children, user }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all min-w-[56px] min-h-[48px] select-none ${
+                className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all min-w-[56px] min-h-[48px] select-none ${
                   isActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -114,7 +113,7 @@ export default function AppShell({ children, user }: AppShellProps) {
                     className={isActive ? 'text-primary-fixed' : 'text-on-surface-variant'}
                   />
                 </div>
-                <span className="text-xs tracking-tight mt-0.5">{item.label}</span>
+                <span className="text-xs tracking-tight mt-0.5 whitespace-nowrap">{item.label}</span>
               </Link>
             );
           })}

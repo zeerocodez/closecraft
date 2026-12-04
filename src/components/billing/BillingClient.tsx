@@ -25,6 +25,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { formatMoneyDisplay } from '@/lib/billing/catalog';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface BillingClientProps {
   subscription: any;
@@ -688,7 +689,11 @@ export default function BillingClient({
         <h3 className="font-serif font-bold text-base text-white">Billing History, Invoices &amp; Receipts</h3>
 
         {invoices.length === 0 ? (
-          <p className="text-xs text-gray-500 italic">No invoices issued yet.</p>
+          <EmptyState
+            title="No invoices issued yet."
+            description="Invoices and receipts from your subscription payments will appear here."
+            icon="FileText"
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">

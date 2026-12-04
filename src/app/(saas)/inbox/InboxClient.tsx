@@ -4,6 +4,7 @@ import React, { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import { assignLeadToUser } from '@/app/(saas)/actions';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { 
   MessageSquare, 
   Send, 
@@ -574,9 +575,11 @@ export default function InboxClient({
           {/* Conversation Cards Stream */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
             {filteredLeads.length === 0 ? (
-              <div className="p-10 text-center text-sm text-gray-500">
-                No active conversations matching criteria.
-              </div>
+              <EmptyState
+                title="No active conversations matching criteria."
+                description="Conversations matching the current filter and search will appear here."
+                icon="MessageSquare"
+              />
             ) : (
               filteredLeads.map((lead) => {
                 const latestMsg = lead.conversations?.[0]?.messages?.[0];
@@ -791,13 +794,12 @@ export default function InboxClient({
               {/* Message Thread Scroll Area */}
               <div className="flex-1 overflow-y-auto px-5 py-6 md:px-8 md:py-8 space-y-5 flex flex-col">
                 {messages.length === 0 ? (
-                  <div className="flex-1 flex flex-col items-center justify-center text-gray-500 text-xs text-center space-y-2 p-6">
-                    <MessageSquare size={36} className="text-emerald-500/30" />
-                    <p className="font-semibold text-gray-300 text-sm">No messages exchanged yet.</p>
-                    <p className="text-gray-500 max-w-sm">
-                      Use the smart composer below to send a verified introductory template, or click WhatsApp to initiate direct outreach.
-                    </p>
-                  </div>
+                  <EmptyState
+                    title="No messages exchanged yet."
+                    description="Use the smart composer below to send a verified introductory template, or click WhatsApp to initiate direct outreach."
+                    icon="MessageSquare"
+                    className="flex-1"
+                  />
                 ) : (
                   messages.map((msg: any) => {
                     const isProspect = msg.senderType === 'PROSPECT';

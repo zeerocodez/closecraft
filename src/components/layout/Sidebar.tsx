@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/ui/Icon';
 import Logo from '@/components/ui/Logo';
 import { getActiveProduct, ProductKey } from '@/components/ui/ProductSwitcher';
+import { PRIMARY_NAV_ITEMS } from './primaryNav';
 import {
   X,
   PanelLeftClose,
@@ -78,7 +79,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
   }, [pathname, userRole]);
 
   const sidebarClasses = `
-    fixed left-0 top-0 h-full bg-gradient-to-b from-surface-container-lowest via-surface-container-lowest to-[#070B14] border-r border-outline-variant/30 z-50 flex flex-col justify-between select-none shadow-sm
+    fixed left-0 top-0 h-full bg-gradient-to-b from-surface-container-lowest via-surface-container-lowest to-sidebar-deep border-r border-outline-variant/30 z-50 flex flex-col justify-between select-none shadow-sm
     transition-[width,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)]
     ${
       isMobile
@@ -96,8 +97,8 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
     const proNavItems = [
       { href: '/work', icon: 'ClipboardList', label: 'My Work', exact: true },
       { href: '/rep/growth', icon: 'Briefcase', label: 'Growth Hub', exact: true },
-      { href: '/growth/projects', icon: 'Layers', label: 'Assigned Projects' },
-      { href: '/leads', icon: 'Users', label: 'Assigned Enquiries' },
+      { href: '/growth/projects', icon: 'Layers', label: 'Projects' },
+      { href: '/leads', icon: 'Users', label: 'Enquiries' },
       { href: '/dss/roleplay', icon: 'PlayCircle', label: 'Skills & Roleplay' },
       { href: '/settings', icon: 'Settings', label: 'Settings' },
     ];
@@ -137,7 +138,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                   href={item.href}
                   onClick={() => isMobile && setIsOpen(false)}
                   title={!isExpanded && !isMobile ? item.label : undefined}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors group relative overflow-hidden ${
+                  className={`flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
                     isActive
                       ? 'bg-primary/15 text-primary-fixed font-bold border border-primary/30 shadow-sm shadow-primary/10'
                       : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -211,25 +212,28 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
       ];
     }
 
-    // Master CloseCraft navigation, organised around the daily job of a
-    // business that runs ads: enquiries come in, get followed up, and get
-    // closed. Labels use the customer's words, not internal product names,
-    // and every href is unchanged so no link, guide step or bookmark breaks.
+    // Master CloseCraft navigation (Platform Upgrade Phase 4 — one nav
+    // model): the five primary destinations come from the shared
+    // PRIMARY_NAV_ITEMS list that the mobile bottom nav also renders, so
+    // both surfaces carry identical labels and targets. Everything else
+    // lives one level down under three second-level homes — Grow,
+    // Insights, Setup. Labels use the customer's words, not internal
+    // product names, and every href is unchanged so no link, guide step
+    // or bookmark breaks.
     return [
       {
-        title: 'OVERVIEW',
-        items: [
-          { href: '/dashboard', icon: 'TrendingUp', label: 'Overview', exact: true },
-        ],
+        title: '',
+        items: PRIMARY_NAV_ITEMS,
       },
       {
-        title: 'ENQUIRIES',
+        title: 'GROW',
         items: [
-          { href: '/inbox', icon: 'Inbox', label: 'Inbox', countKey: 'unreadMessages' },
-          { href: '/leads', icon: 'Users', label: 'Enquiries' },
-          { href: '/today', icon: 'Clock', label: 'Follow-ups', countKey: 'followUpsDue' },
-          { href: '/pipeline', icon: 'Layers', label: 'Sales Pipeline' },
           { href: '/recovery', icon: 'Sparkles', label: 'Lead Recovery' },
+          { href: '/services', icon: 'Briefcase', label: 'Growth Services' },
+          { href: '/commitments', icon: 'CheckSquare', label: 'Customer Promises' },
+          { href: '/practice', icon: 'Target', label: 'AI Practice Coach' },
+          { href: '/team', icon: 'UserCheck', label: 'Team', visible: isManagerOrOwner },
+          { href: '/dss/dashboard', icon: 'GraduationCap', label: 'Digital Sales School' },
         ],
       },
       {
@@ -237,20 +241,10 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
         items: [
           { href: '/dashboard/analytics', icon: 'Activity', label: 'Revenue Analytics' },
           { href: '/rep', icon: 'Award', label: 'Sales Performance' },
-          { href: '/practice', icon: 'Target', label: 'AI Practice Coach' },
         ],
       },
       {
-        title: 'BUSINESS',
-        items: [
-          { href: '/commitments', icon: 'CheckSquare', label: 'Customer Promises' },
-          { href: '/services', icon: 'Briefcase', label: 'Growth Services' },
-          { href: '/team', icon: 'UserCheck', label: 'Team', visible: isManagerOrOwner },
-          { href: '/dss/dashboard', icon: 'GraduationCap', label: 'Digital Sales School' },
-        ],
-      },
-      {
-        title: 'SETTINGS',
+        title: 'SETUP',
         items: [
           { href: '/settings', icon: 'Settings', label: 'Settings' },
           { href: '/settings#meta-ads', icon: 'Share2', label: 'Meta Lead Ads' },
@@ -287,17 +281,21 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
 
         {/* Navigation Sections */}
         <nav className="flex-1 px-3 py-4 space-y-4">
-          {productNavSections.map((section) => {
+          {productNavSections.map((section, sectionIndex) => {
             const visibleItems = section.items.filter((item) => item.visible !== false);
             return (
-              <div key={section.title} className="space-y-1">
-                {isExpanded || isMobile ? (
-                  <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70">
-                    {section.title}
-                  </div>
-                ) : (
+              <div key={section.title || 'primary'} className="space-y-1">
+                {section.title ? (
+                  isExpanded || isMobile ? (
+                    <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70">
+                      {section.title}
+                    </div>
+                  ) : (
+                    <div className="my-1 border-t border-outline-variant/20 mx-2" />
+                  )
+                ) : sectionIndex > 0 && !isExpanded && !isMobile ? (
                   <div className="my-1 border-t border-outline-variant/20 mx-2" />
-                )}
+                ) : null}
 
                 {visibleItems.map((item) => {
                   const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
@@ -308,7 +306,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                       href={item.href}
                       onClick={() => isMobile && setIsOpen(false)}
                       title={!isExpanded && !isMobile ? item.label : undefined}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all group relative overflow-hidden ${
+                      className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-all group relative overflow-hidden ${
                         isActive
                           ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/35 shadow-sm shadow-emerald-500/10'
                           : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
@@ -371,7 +369,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                 href="/work"
                 onClick={() => isMobile && setIsOpen(false)}
                 title={!isExpanded && !isMobile ? 'My Work' : undefined}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors group relative overflow-hidden ${
+                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
                   pathname.startsWith('/work')
                     ? 'bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30'
                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -396,7 +394,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                 href="/operator"
                 onClick={() => isMobile && setIsOpen(false)}
                 title={!isExpanded && !isMobile ? 'Operator Queue' : undefined}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors group relative overflow-hidden ${
+                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
                   pathname.startsWith('/operator')
                     ? 'bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30'
                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -421,7 +419,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                 href="/admin"
                 onClick={() => isMobile && setIsOpen(false)}
                 title={!isExpanded && !isMobile ? 'Commercial Control' : undefined}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors group relative overflow-hidden ${
+                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
                   pathname.startsWith('/admin')
                     ? 'bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30'
                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'

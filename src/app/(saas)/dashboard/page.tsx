@@ -33,7 +33,8 @@ import {
   ArrowUpRight,
   Inbox,
   History,
-  FileText
+  FileText,
+  CheckCircle2
 } from 'lucide-react';
 
 export const metadata = {
@@ -81,7 +82,9 @@ export default async function CommandCentrePage({
     stalledDeals,
     recentAudits,
     recoveredCount,
-    unreadInboxCount
+    unreadInboxCount,
+    hotLeadsCount,
+    overdueFollowUpsCount
   ] = await Promise.all([
     db.organization.findUnique({
       where: { id: organizationId },
@@ -179,6 +182,26 @@ export default async function CommandCentrePage({
         status: 'ACTIVE',
       },
     }),
+    // Priority strip (Phase 4): the true hot-lead total — the list above
+    // is capped at 4 for display, so the strip counts separately.
+    db.lead.count({
+      where: {
+        organizationId,
+        OR: [
+          { buyingIntent: { gte: 70 } },
+          { status: { in: ['QUALIFYING', 'OPPORTUNITY', 'ENGAGED'] } },
+        ],
+      },
+    }),
+    // Priority strip (Phase 4): overdue follow-ups — the next action date
+    // has passed on a lead that is not closed.
+    db.lead.count({
+      where: {
+        organizationId,
+        status: { notIn: ['WON', 'LOST'] },
+        nextActionDueAt: { lt: now },
+      },
+    }),
   ]);
 
   // Activation state for the getting-started card (owners/admins only, and
@@ -223,6 +246,13 @@ export default async function CommandCentrePage({
   // Urgent attention count
   const attentionItemsCount =
     hotLeads.length + overdueCommitments.filter((c) => c.isOverdue).length + stalledDeals.length;
+
+  // Priority strip totals (Phase 4): hot leads + overdue follow-ups +
+  // open revenue leaks — all real counts from the queries above and the
+  // dashboard metrics service. Nothing here is estimated.
+  const priorityTotal = hotLeadsCount + overdueFollowUpsCount + metrics.openLeaks;
+  const priorityClear =
+    hotLeadsCount === 0 && overdueFollowUpsCount === 0 && metrics.revenueAtRisk === 0;
 
   return (
     <div className="flex flex-col gap-8 w-full max-w-7xl mx-auto pb-16">
@@ -291,6 +321,86 @@ export default async function CommandCentrePage({
           hasDemoSeed={Boolean(activationDemoSeed)}
         />
       )}
+
+      {/* ========================================================================= */}
+      {/* 1b. PRIORITY STRIP: WHAT NEEDS ATTENTION NOW (Phase 4 — leads the page;   */}
+      {/*     the metrics and worked detail follow below it)                        */}
+      {/* ========================================================================= */}
+      <section
+        aria-label="Needs attention now"
+        className="p-4 sm:p-5 rounded-2xl bg-surface-container-low border border-accent-lime/30 space-y-3"
+      >
+        <div className="flex items-center gap-2.5">
+          <div className="w-2.5 h-2.5 rounded-full bg-accent-lime animate-pulse" />
+          <h2 className="text-sm font-bold text-on-surface tracking-tight">
+            Needs Attention Now
+          </h2>
+          <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-accent-lime/15 text-accent-lime border border-accent-lime/30">
+            {priorityTotal} items
+          </span>
+        </div>
+
+        {priorityClear ? (
+          <p className="text-sm text-on-surface-variant flex items-center gap-2">
+            <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+            <span>
+              All clear — no hot leads waiting, no follow-ups overdue, and no revenue at risk
+              right now.
+            </span>
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Link
+              href="/leads"
+              className="p-4 rounded-xl bg-surface-container border border-outline-variant/40 hover:border-accent-lime/40 transition-colors flex flex-col gap-1"
+            >
+              <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                <Flame size={14} />
+                <span>Hot Leads Waiting</span>
+              </span>
+              <span className="text-2xl sm:text-3xl font-mono font-extrabold text-on-surface tracking-tight">
+                {hotLeadsCount}
+              </span>
+              <span className="text-xs text-on-surface-variant">
+                High-intent prospects awaiting follow-up
+              </span>
+            </Link>
+
+            <Link
+              href="/today"
+              className="p-4 rounded-xl bg-surface-container border border-outline-variant/40 hover:border-accent-lime/40 transition-colors flex flex-col gap-1"
+            >
+              <span className="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                <Clock size={14} />
+                <span>Overdue Follow-ups</span>
+              </span>
+              <span className="text-2xl sm:text-3xl font-mono font-extrabold text-on-surface tracking-tight">
+                {overdueFollowUpsCount}
+              </span>
+              <span className="text-xs text-on-surface-variant">
+                Next action date has passed on an open enquiry
+              </span>
+            </Link>
+
+            <Link
+              href="/dashboard/revenue-engine"
+              className="p-4 rounded-xl bg-surface-container border border-outline-variant/40 hover:border-accent-lime/40 transition-colors flex flex-col gap-1"
+            >
+              <span className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
+                <AlertTriangle size={14} />
+                <span>Revenue at Risk</span>
+              </span>
+              <span className="text-2xl sm:text-3xl font-mono font-extrabold text-on-surface tracking-tight">
+                ₦{metrics.revenueAtRisk.toLocaleString()}
+              </span>
+              <span className="text-xs text-on-surface-variant">
+                {metrics.openLeaks} open {metrics.openLeaks === 1 ? 'leak' : 'leaks'} on live
+                deals
+              </span>
+            </Link>
+          </div>
+        )}
+      </section>
 
       {/* ========================================================================= */}
       {/* 2. REVENUE SNAPSHOT (FOUR COMPACT TRUTHFUL METRICS)                        */}
