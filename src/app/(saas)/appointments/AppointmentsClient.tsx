@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition } from 'react';
 import { bookOrUpdateAppointment, updateAppointmentStatus, updateGoogleCalendarIntegration } from '@/app/(saas)/actions';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import { 
   Calendar, 
@@ -300,22 +301,15 @@ export default function AppointmentsClient({
       {activeView === 'AGENDA' && (
         <div className="space-y-3">
           {filteredAppointments.length === 0 ? (
-            <div className="py-16 text-center text-gray-400 text-xs bg-[#0f1214] rounded-2xl border border-white/5 flex flex-col items-center justify-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#248277]/10 flex items-center justify-center text-[#45bfae]">
-                <Calendar size={22} />
-              </div>
-              <div>
-                <p className="font-bold text-sm text-white">No upcoming appointments scheduled</p>
-                <p className="text-xs text-gray-500 mt-1">Book your first sales discovery call with any qualified lead.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowScheduleModal(true)}
-                className="mt-2 px-4 py-2 rounded-xl bg-[#45bfae] hover:bg-[#5cd4c3] text-[#0f1214] font-bold text-xs transition-all"
-              >
-                Schedule Appointment
-              </button>
-            </div>
+            <EmptyState
+              title="No upcoming appointments scheduled"
+              description="Book your first sales discovery call with any qualified lead."
+              icon="Calendar"
+              action={{
+                label: 'Schedule Appointment',
+                onClick: () => setShowScheduleModal(true),
+              }}
+            />
           ) : (
             filteredAppointments.map((appt) => {
               const dateObj = new Date(appt.scheduledAt);
