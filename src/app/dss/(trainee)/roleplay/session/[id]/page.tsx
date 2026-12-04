@@ -84,8 +84,8 @@ export default async function DSSPracticeSessionPage({
       {/* Simulation Engine Watermark */}
       <div className="flex items-center justify-between text-xs text-gray-500 pb-2 border-b border-white/5">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#45bfae] animate-pulse"></span>
-          <span className="text-[#45bfae] font-semibold">DSS Live Roleplay Simulator</span>
+          <span className="w-2 h-2 rounded-full bg-brand-teal animate-pulse"></span>
+          <span className="text-brand-teal font-semibold">DSS Live Roleplay Simulator</span>
         </div>
         <div className="flex items-center gap-1.5 text-gray-400">
           <Logo variant="icon" size="xs" />

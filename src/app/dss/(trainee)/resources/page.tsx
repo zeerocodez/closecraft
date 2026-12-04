@@ -31,10 +31,10 @@ export default async function ResourcesPage() {
  return (
  <div className="max-w-6xl mx-auto w-full p-8 md:p-12 relative">
  <div className="mb-10">
- <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-[#45bfae] bg-[#248277]/10 px-3 py-1.5 rounded-full border border-[#248277]/20 mb-4">
+ <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-4">
  <FolderOpen size={14} /> Library
  </div>
- <h1 className="text-4xl font-serif font-bold text-white tracking-tight mb-4">
+ <h1 className="text-4xl font-bold text-white tracking-tight mb-4">
  Resource Library
  </h1>
  <p className="text-gray-400 text-lg">
@@ -42,15 +42,15 @@ export default async function ResourcesPage() {
  </p>
  </div>
 
- <div className="bg-[#121c1a] border border-[#248277]/30 rounded-2xl overflow-hidden shadow-xl mb-8">
- <div className="p-4 border-b border-white/5 bg-[#0a0d12] flex items-center justify-between">
+ <div className="bg-dss-card border border-accent-deep/30 rounded-2xl overflow-hidden shadow-xl mb-8">
+ <div className="p-4 border-b border-white/5 bg-dss-inset flex items-center justify-between">
  <h2 className="font-bold text-white">All Resources</h2>
  <div className="relative">
  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
  <input 
  type="text" 
  placeholder="Search library..." 
- className="bg-[#161b22] border border-white/10 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#45bfae]"
+ className="bg-dss-field border border-white/10 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-teal"
  />
  </div>
  </div>
@@ -82,7 +82,7 @@ export default async function ResourcesPage() {
  </div>
  </div>
  <div className="flex items-center gap-3">
- <a href={resource.url} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-400 hover:text-[#45bfae] bg-white/5 hover:bg-[#248277]/20 rounded-lg transition-colors border border-white/5 hover:border-[#248277]/30 opacity-0 group-hover:opacity-100 flex items-center gap-2">
+ <a href={resource.url} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-400 hover:text-brand-teal bg-white/5 hover:bg-accent-deep/20 rounded-lg transition-colors border border-white/5 hover:border-accent-deep/30 opacity-0 group-hover:opacity-100 flex items-center gap-2">
  <span className="text-xs font-bold hidden sm:block">Open</span>
  <Download size={16} />
  </a>

@@ -128,13 +128,13 @@ export default async function DSSPracticeStudioPage({
       {/* Hero Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-white/5 pb-8">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#248277]/10 border border-[#248277]/30 text-xs font-bold text-[#45bfae] mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-deep/10 border border-accent-deep/30 text-xs font-bold text-brand-teal mb-3">
             <Sparkles size={14} />
             <span>Digital Sales School Practice Studio</span>
             <span className="text-gray-500">•</span>
             <span className="text-gray-400 font-normal">Powered by Closecraft Engine</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-white tracking-tight">
+          <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
             Sales Buyer Simulator & Role-Play
           </h1>
           <p className="text-gray-400 text-sm md:text-base mt-2 max-w-2xl leading-relaxed">
@@ -143,13 +143,13 @@ export default async function DSSPracticeStudioPage({
         </div>
 
         {/* Quick Stats Pill */}
-        <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#121c1a] border border-[#248277]/30 shadow-xl shrink-0">
+        <div className="flex items-center gap-4 p-4 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl shrink-0">
           <div className="text-center px-3 border-r border-white/10">
-            <div className="text-2xl font-serif font-bold text-white">{studentSessions.length}</div>
+            <div className="text-2xl font-bold text-white">{studentSessions.length}</div>
             <div className="text-[11px] text-gray-400 font-medium">Drills Completed</div>
           </div>
           <div className="text-center px-3">
-            <div className="text-2xl font-serif font-bold text-[#45bfae]">
+            <div className="text-2xl font-bold text-brand-teal">
               {studentSessions.filter(s => s.evaluations[0]?.passedThreshold).length}
             </div>
             <div className="text-[11px] text-gray-400 font-medium">Passed Rubrics</div>
@@ -159,10 +159,10 @@ export default async function DSSPracticeStudioPage({
 
       {/* Target Scenario Banner (If redirected from a lesson) */}
       {targetScenario && (
-        <div className="p-6 rounded-2xl bg-gradient-to-r from-[#248277]/20 via-[#121c1a] to-emerald-950/30 border border-[#45bfae]/40 shadow-2xl relative overflow-hidden">
+        <div className="p-6 rounded-2xl bg-gradient-to-r from-accent-deep/20 via-dss-card to-emerald-950/30 border border-brand-teal/40 shadow-2xl relative overflow-hidden">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#45bfae] mb-1">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">
                 <Target size={15} />
                 <span>Assigned Lesson Exercise</span>
                 {targetScenario.workshopNumber && (
@@ -171,7 +171,7 @@ export default async function DSSPracticeStudioPage({
                   </span>
                 )}
               </div>
-              <h3 className="text-xl font-serif font-bold text-white">{targetScenario.title}</h3>
+              <h3 className="text-xl font-bold text-white">{targetScenario.title}</h3>
               <p className="text-sm text-gray-300 mt-1 max-w-2xl">{targetScenario.studentBrief}</p>
             </div>
             <div className="shrink-0 flex items-center gap-3">
@@ -224,7 +224,7 @@ export default async function DSSPracticeStudioPage({
           href="/dss/roleplay"
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 0
-              ? 'bg-[#45bfae] text-[#0f1214] shadow-md shadow-[#248277]/20'
+              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
@@ -234,7 +234,7 @@ export default async function DSSPracticeStudioPage({
           href="/dss/roleplay?sprint=1"
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 1
-              ? 'bg-[#45bfae] text-[#0f1214] shadow-md shadow-[#248277]/20'
+              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
@@ -244,7 +244,7 @@ export default async function DSSPracticeStudioPage({
           href="/dss/roleplay?sprint=2"
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 2
-              ? 'bg-[#45bfae] text-[#0f1214] shadow-md shadow-[#248277]/20'
+              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
@@ -254,7 +254,7 @@ export default async function DSSPracticeStudioPage({
           href="/dss/roleplay?sprint=3"
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 3
-              ? 'bg-[#45bfae] text-[#0f1214] shadow-md shadow-[#248277]/20'
+              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
@@ -264,7 +264,7 @@ export default async function DSSPracticeStudioPage({
           href="/dss/roleplay?sprint=4"
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 4
-              ? 'bg-[#45bfae] text-[#0f1214] shadow-md shadow-[#248277]/20'
+              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
@@ -282,12 +282,12 @@ export default async function DSSPracticeStudioPage({
           return (
             <div
               key={s.id}
-              className="bg-[#121c1a] border border-[#248277]/30 hover:border-[#45bfae]/50 rounded-2xl p-6 shadow-xl flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 group"
+              className="bg-dss-card border border-accent-deep/30 hover:border-brand-teal/50 rounded-2xl p-6 shadow-xl flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 group"
             >
               <div>
                 {/* Card Top: Workshop Tag + Difficulty */}
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#45bfae] bg-[#248277]/10 px-2.5 py-1 rounded-md border border-[#248277]/20">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-teal bg-accent-deep/10 px-2.5 py-1 rounded-md border border-accent-deep/20">
                     {s.isCapstone ? 'Capstone Exam' : `Workshop ${s.workshopNumber || 1}`}
                   </span>
                   <span className="text-[10px] font-mono text-gray-400 px-2 py-0.5 rounded bg-white/5">
@@ -296,13 +296,13 @@ export default async function DSSPracticeStudioPage({
                 </div>
 
                 {/* Scenario Title */}
-                <h3 className="text-lg font-serif font-bold text-white group-hover:text-[#5cd4c3] transition-colors mb-2">
+                <h3 className="text-lg font-bold text-white group-hover:text-brand-teal-light transition-colors mb-2">
                   {s.title}
                 </h3>
 
                 {/* Persona & Role Info */}
                 <div className="text-xs text-gray-400 mb-4 flex items-center gap-2">
-                  <span className="text-[#45bfae] font-medium">{s.targetRole}</span>
+                  <span className="text-brand-teal font-medium">{s.targetRole}</span>
                   <span>•</span>
                   <span>{s.channel}</span>
                   <span>•</span>
@@ -328,7 +328,7 @@ export default async function DSSPracticeStudioPage({
                 {latestEval && (
                   <div className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 border border-white/5 mb-4 text-xs">
                     <span className="text-gray-400 font-medium">Previous Result:</span>
-                    <span className={`font-bold font-mono ${latestEval.passedThreshold ? 'text-[#45bfae]' : 'text-amber-400'}`}>
+                    <span className={`font-bold font-mono ${latestEval.passedThreshold ? 'text-brand-teal' : 'text-amber-400'}`}>
                       {latestEval.totalScore}/16 ({latestEval.passedThreshold ? 'PASSED' : 'RETRY SUGGESTED'})
                     </span>
                   </div>
@@ -354,11 +354,11 @@ export default async function DSSPracticeStudioPage({
 
       {/* Recent Practice Evidence & Rubric Submissions */}
       {studentSessions.length > 0 && (
-        <div className="mt-12 bg-[#0f1214] border border-white/5 rounded-2xl p-6 md:p-8 shadow-2xl">
+        <div className="mt-12 bg-dss-panel border border-white/5 rounded-2xl p-6 md:p-8 shadow-2xl">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#45bfae] mb-1">Evidence Portfolio</div>
-              <h2 className="text-xl font-serif font-bold text-white">Your Saved Practice Attempts & Feedback</h2>
+              <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">Evidence Portfolio</div>
+              <h2 className="text-xl font-bold text-white">Your Saved Practice Attempts & Feedback</h2>
             </div>
             <Link
               href="/dss/analytics"
@@ -399,7 +399,7 @@ export default async function DSSPracticeStudioPage({
                   <div className="flex items-center gap-4 shrink-0">
                     {evalResult ? (
                       <div className="text-right">
-                        <div className={`text-sm font-bold font-mono ${evalResult.passedThreshold ? 'text-[#45bfae]' : 'text-amber-400'}`}>
+                        <div className={`text-sm font-bold font-mono ${evalResult.passedThreshold ? 'text-brand-teal' : 'text-amber-400'}`}>
                           {evalResult.totalScore}/16
                         </div>
                         <div className="text-[10px] text-gray-500 uppercase font-medium">

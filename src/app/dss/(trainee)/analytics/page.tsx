@@ -10,7 +10,7 @@ export default async function AnalyticsPage() {
  return (
  <div className="max-w-6xl mx-auto w-full p-8 md:p-12 relative">
  <div className="mb-12">
- <h1 className="text-4xl font-serif font-bold text-white tracking-tight mb-4">
+ <h1 className="text-4xl font-bold text-white tracking-tight mb-4">
  Performance Analytics
  </h1>
  <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
@@ -19,44 +19,44 @@ export default async function AnalyticsPage() {
  </div>
 
  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
- <div className="bg-[#121c1a] border border-[#248277]/30 rounded-2xl p-6 shadow-lg">
- <div className="flex items-center gap-3 text-[#45bfae] mb-4">
+ <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-6 shadow-lg">
+ <div className="flex items-center gap-3 text-brand-teal mb-4">
  <Target size={20} />
  <h3 className="font-bold text-white text-sm">Overall Score</h3>
  </div>
- <div className="text-4xl font-serif font-bold text-white mb-2">0%</div>
+ <div className="text-4xl font-bold text-white mb-2">0%</div>
  <p className="text-xs text-gray-500 font-medium">Weighted average of all assessments</p>
  </div>
  
- <div className="bg-[#0a0d12] border border-white/5 rounded-2xl p-6 shadow-lg">
+ <div className="bg-dss-inset border border-white/5 rounded-2xl p-6 shadow-lg">
  <div className="flex items-center gap-3 text-gray-400 mb-4">
  <BrainCircuit size={20} />
  <h3 className="font-bold text-white text-sm">Discovery Mastery</h3>
  </div>
- <div className="text-4xl font-serif font-bold text-white mb-2">--</div>
+ <div className="text-4xl font-bold text-white mb-2">--</div>
  <p className="text-xs text-gray-500 font-medium">Not enough data to calculate</p>
  </div>
 
- <div className="bg-[#0a0d12] border border-white/5 rounded-2xl p-6 shadow-lg">
+ <div className="bg-dss-inset border border-white/5 rounded-2xl p-6 shadow-lg">
  <div className="flex items-center gap-3 text-gray-400 mb-4">
  <Activity size={20} />
  <h3 className="font-bold text-white text-sm">Objection Handling</h3>
  </div>
- <div className="text-4xl font-serif font-bold text-white mb-2">--</div>
+ <div className="text-4xl font-bold text-white mb-2">--</div>
  <p className="text-xs text-gray-500 font-medium">Not enough data to calculate</p>
  </div>
 
- <div className="bg-[#0a0d12] border border-white/5 rounded-2xl p-6 shadow-lg">
+ <div className="bg-dss-inset border border-white/5 rounded-2xl p-6 shadow-lg">
  <div className="flex items-center gap-3 text-gray-400 mb-4">
  <TrendingUp size={20} />
  <h3 className="font-bold text-white text-sm">Closing Velocity</h3>
  </div>
- <div className="text-4xl font-serif font-bold text-white mb-2">--</div>
+ <div className="text-4xl font-bold text-white mb-2">--</div>
  <p className="text-xs text-gray-500 font-medium">Not enough data to calculate</p>
  </div>
  </div>
 
- <div className="bg-[#0a0d12] border border-white/5 rounded-2xl p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
+ <div className="bg-dss-inset border border-white/5 rounded-2xl p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
  <BarChart3 size={48} className="text-gray-600 mb-4" />
  <h3 className="text-xl font-bold text-white mb-2">Insufficient Assessment Data</h3>
  <p className="text-gray-500 max-w-md">

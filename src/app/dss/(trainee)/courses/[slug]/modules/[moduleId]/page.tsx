@@ -56,14 +56,14 @@ export default async function ModuleAssessmentPage({
       <div>
         <Link 
           href={moduleData?.course?.slug ? `/dss/courses/${moduleData.course.slug}` : '/dss/courses'} 
-          className="text-[#45bfae] hover:text-[#5cd4c3] text-sm font-bold flex items-center gap-2 mb-6 transition-colors"
+          className="text-brand-teal hover:text-brand-teal-light text-sm font-bold flex items-center gap-2 mb-6 transition-colors"
         >
           <ArrowLeft size={16} /> Back to Course Curriculum
         </Link>
-        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-[#45bfae] bg-[#248277]/10 px-3 py-1.5 rounded-full border border-[#248277]/20 mb-4">
+        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-4">
           <BookOpen size={14} /> Module Assessment • Workshop {workshopNum}
         </div>
-        <h1 className="text-4xl md:text-5xl font-serif font-bold text-white tracking-tight mb-4">
+        <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight mb-4">
           {scenario?.title || 'Objection Handling Roleplay Simulation'}
         </h1>
         <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
@@ -74,11 +74,11 @@ export default async function ModuleAssessmentPage({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Col: Live Simulation Launch Hub */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-[#121c1a] border border-[#248277]/30 rounded-2xl p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-4 border-b border-[#248277]/20">
+              <div className="flex items-center justify-between pb-4 border-b border-accent-deep/20">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-[#45bfae]/20 flex items-center justify-center text-[#45bfae]">
+                  <div className="w-12 h-12 rounded-full bg-brand-teal/20 flex items-center justify-center text-brand-teal">
                     <Sparkles size={24} />
                   </div>
                   <div>
@@ -90,13 +90,13 @@ export default async function ModuleAssessmentPage({
                     </span>
                   </div>
                 </div>
-                <div className="px-3 py-1 bg-[#248277]/20 text-[#45bfae] border border-[#248277]/30 text-xs font-bold uppercase tracking-wider rounded-md">
+                <div className="px-3 py-1 bg-accent-deep/20 text-brand-teal border border-accent-deep/30 text-xs font-bold uppercase tracking-wider rounded-md">
                   Active Simulation Engine
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#45bfae]">Simulation Brief</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Simulation Brief</div>
                 <p className="text-sm text-gray-300 leading-relaxed">
                   {scenario?.studentBrief || 'Handle customer objections effectively without unapproved discounts.'}
                 </p>
@@ -106,7 +106,7 @@ export default async function ModuleAssessmentPage({
                 <div className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
                   <div>
                     <div className="text-xs text-gray-400">Latest Demonstrated Score:</div>
-                    <div className={`text-xl font-bold font-mono ${latestEval.passed ? 'text-[#45bfae]' : 'text-amber-400'}`}>
+                    <div className={`text-xl font-bold font-mono ${latestEval.passed ? 'text-brand-teal' : 'text-amber-400'}`}>
                       {latestEval.totalScore}/16 pts ({latestEval.passed ? 'PASSED' : 'NEEDS PRACTICE'})
                     </div>
                   </div>
@@ -143,29 +143,29 @@ export default async function ModuleAssessmentPage({
 
         {/* Right Col: Rubric & Criteria */}
         <div className="space-y-6">
-          <div className="bg-[#121c1a] border border-[#248277]/30 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-            <h3 className="text-white font-serif font-bold text-xl mb-4">Required Rubric Standards</h3>
+          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+            <h3 className="text-white font-bold text-xl mb-4">Required Rubric Standards</h3>
             <ul className="space-y-3">
               <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-[#45bfae] shrink-0 mt-0.5" />
+                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
                 <span>Discovery & Needs Diagnosis before prescribing offer.</span>
               </li>
               <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-[#45bfae] shrink-0 mt-0.5" />
+                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
                 <span>Follow approved PAS (Problem-Agitate-Solve) structure.</span>
               </li>
               <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-[#45bfae] shrink-0 mt-0.5" />
+                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
                 <span>Commercial Guardrails: Never invent prices or grant unauthorized terms.</span>
               </li>
               <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-[#45bfae] shrink-0 mt-0.5" />
+                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
                 <span>Next-Step Progression: Concrete commitment with clear scheduled time.</span>
               </li>
             </ul>
           </div>
 
-          <div className="bg-[#121c1a] border border-[#248277]/30 rounded-2xl p-6 shadow-xl text-center space-y-3">
+          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-6 shadow-xl text-center space-y-3">
             <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
               <ShieldCheck size={24} />
             </div>

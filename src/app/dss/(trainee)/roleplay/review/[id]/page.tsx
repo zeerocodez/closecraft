@@ -56,7 +56,7 @@ export default async function DSSPracticeReviewPage({
         </p>
         <Link
           href={`/dss/roleplay/session/${session.id}`}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#45bfae] text-[#0f1214] font-bold text-xs"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-teal text-dss-panel font-bold text-xs"
         >
           Open Session &rarr;
         </Link>
@@ -91,7 +91,7 @@ export default async function DSSPracticeReviewPage({
             <span>/</span>
             <span>Attempt Review</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-serif font-bold text-white mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-white mt-1">
             {scenario.title}
           </h1>
           <p className="text-xs text-gray-400 mt-1 font-mono">
@@ -112,7 +112,7 @@ export default async function DSSPracticeReviewPage({
 
           <Link
             href={`/dss/roleplay/session/new?scenarioId=${scenario.id}&parentAttemptId=${session.id}&changedCondition=Price-sensitive%20timeline%20pressure${returnUrl ? `&returnUrl=${encodeURIComponent(returnUrl)}` : ''}`}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-brand-teal text-dss-panel hover:bg-brand-teal-light transition-colors shadow-sm"
           >
             <RotateCcw size={14} />
             Practise Again (Preserve History)
@@ -123,7 +123,7 @@ export default async function DSSPracticeReviewPage({
       {/* AI Practice Feedback Badge & Evidence Provenance */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs">
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-md bg-[#248277]/20 text-[#45bfae] font-bold tracking-wide uppercase text-[11px] border border-[#248277]/40 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-md bg-accent-deep/20 text-brand-teal font-bold tracking-wide uppercase text-[11px] border border-accent-deep/40 flex items-center gap-1.5">
             <Sparkles size={13} />
             AI Practice Feedback
           </span>
@@ -167,10 +167,10 @@ export default async function DSSPracticeReviewPage({
       {/* Score & Readiness Hero Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Score */}
-        <div className="p-6 rounded-2xl bg-[#121c1a] border border-[#248277]/30 shadow-xl space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#45bfae]">Rubric Score</div>
+        <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl space-y-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Rubric Score</div>
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-serif font-bold text-white">{evalData.totalScore}</span>
+            <span className="text-4xl font-bold text-white">{evalData.totalScore}</span>
             <span className="text-sm text-gray-400 font-mono">/ {evalData.maxPossibleScore || 16} pts ({evalData.percentage || 0}%)</span>
           </div>
           <div className="pt-2">
@@ -186,18 +186,18 @@ export default async function DSSPracticeReviewPage({
         </div>
 
         {/* Readiness Tier */}
-        <div className="p-6 rounded-2xl bg-[#121c1a] border border-[#248277]/30 shadow-xl space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#45bfae]">Demonstrated Tier</div>
-          <div className="text-2xl font-serif font-bold text-white">{evalData.objectiveOutcome}</div>
+        <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl space-y-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Demonstrated Tier</div>
+          <div className="text-2xl font-bold text-white">{evalData.objectiveOutcome}</div>
           <p className="text-xs text-gray-400">
             {evalData.strongestBehaviour || 'Demonstrated foundational sales process adherence.'}
           </p>
         </div>
 
         {/* Trainer Submission Card */}
-        <div className="p-6 rounded-2xl bg-[#121c1a] border border-[#248277]/30 shadow-xl flex flex-col justify-between">
+        <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl flex flex-col justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#45bfae] mb-1">Trainer Submission</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">Trainer Submission</div>
             <div className="text-sm font-bold text-white">DSS Faculty Portfolio</div>
             <p className="text-xs text-gray-400 mt-1">
               Submit this verified attempt to your DSS cohort trainer for portfolio review and credential verification.
@@ -212,7 +212,7 @@ export default async function DSSPracticeReviewPage({
           >
             <button
               type="submit"
-              className="w-full py-2.5 px-4 bg-[#248277] hover:bg-[#2e9c8f] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md shadow-[#248277]/20"
+              className="w-full py-2.5 px-4 bg-accent-deep hover:bg-accent-deep-hover text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md shadow-accent-deep/20"
             >
               <Send size={14} />
               Submit to Trainer Portfolio
@@ -223,9 +223,9 @@ export default async function DSSPracticeReviewPage({
 
       {/* Submitted Handoff Notes (If Any) */}
       {session.submittedNotes && (
-        <div className="p-5 rounded-2xl bg-[#121c1a] border border-[#248277]/30 space-y-2">
+        <div className="p-5 rounded-2xl bg-dss-card border border-accent-deep/30 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#45bfae] flex items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-teal flex items-center gap-2">
               <BookOpen size={14} />
               Submitted Handoff Note & CRM Opportunity Summary
             </span>
@@ -238,8 +238,8 @@ export default async function DSSPracticeReviewPage({
       )}
 
       {/* Executive Feedback */}
-      <div className="p-6 rounded-2xl bg-[#0f1214] border border-white/5 space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#45bfae] flex items-center gap-2">
+      <div className="p-6 rounded-2xl bg-dss-panel border border-white/5 space-y-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-brand-teal flex items-center gap-2">
           <Sparkles size={14} />
           Executive Coaching Assessment
         </h3>
@@ -252,8 +252,8 @@ export default async function DSSPracticeReviewPage({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#45bfae] mb-0.5">8-Criterion DSS Rubric</div>
-            <h2 className="text-xl font-serif font-bold text-white">Criterion Scorecard & Evidence</h2>
+            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">8-Criterion DSS Rubric</div>
+            <h2 className="text-xl font-bold text-white">Criterion Scorecard & Evidence</h2>
           </div>
           <span className="text-xs text-gray-500 font-mono">0 = Absent • 1 = Partial • 2 = Mastered</span>
         </div>
@@ -272,7 +272,7 @@ export default async function DSSPracticeReviewPage({
             return (
               <div 
                 key={cs.id}
-                className="p-5 rounded-2xl bg-[#121c1a] border border-[#248277]/20 hover:border-[#248277]/40 transition-colors space-y-3"
+                className="p-5 rounded-2xl bg-dss-card border border-accent-deep/20 hover:border-accent-deep/40 transition-colors space-y-3"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -301,10 +301,10 @@ export default async function DSSPracticeReviewPage({
                 {/* Evidence Quote from student */}
                 {(cs.observedEvidence || cs.evidenceQuote) && (
                   <div className="p-3 rounded-xl bg-black/40 border border-white/5 text-xs text-gray-300">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#45bfae] block mb-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal block mb-1">
                       Cited Evidence:
                     </span>
-                    <blockquote className="italic border-l-2 border-[#45bfae] pl-3 py-0.5 text-gray-300">
+                    <blockquote className="italic border-l-2 border-brand-teal pl-3 py-0.5 text-gray-300">
                       "{cs.observedEvidence || cs.evidenceQuote}"
                     </blockquote>
                   </div>
@@ -319,13 +319,13 @@ export default async function DSSPracticeReviewPage({
       {sentenceUpgrades.length > 0 && (
         <div className="space-y-4 pt-4">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#45bfae] mb-0.5">High-Ticket Polish</div>
-            <h2 className="text-xl font-serif font-bold text-white">Recommended Sentence Upgrades</h2>
+            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">High-Ticket Polish</div>
+            <h2 className="text-xl font-bold text-white">Recommended Sentence Upgrades</h2>
           </div>
 
           <div className="space-y-3">
             {sentenceUpgrades.map((upgrade: any, idx: number) => (
-              <div key={idx} className="p-5 rounded-2xl bg-[#121c1a] border border-[#248277]/30 space-y-3">
+              <div key={idx} className="p-5 rounded-2xl bg-dss-card border border-accent-deep/30 space-y-3">
                 <div className="text-xs font-mono text-gray-400">Focus: {upgrade.rubricFocus}</div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/20 text-xs">

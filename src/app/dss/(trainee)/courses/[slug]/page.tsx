@@ -45,17 +45,17 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       {/* Back Navigation */}
       <Link 
         href="/dss/courses" 
-        className="inline-flex items-center gap-2 text-gray-400 hover:text-[#45bfae] font-bold text-xs uppercase tracking-wider transition-colors"
+        className="inline-flex items-center gap-2 text-gray-400 hover:text-brand-teal font-bold text-xs uppercase tracking-wider transition-colors"
       >
         <ChevronLeft size={16} /> Back to Courses
       </Link>
 
       {/* Course Header */}
       <div className="border-b border-white/5 pb-8">
-        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-[#45bfae] bg-[#248277]/10 px-3 py-1.5 rounded-full border border-[#248277]/20 mb-3">
+        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-3">
           <BookOpen size={14} /> Curriculum Track
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-white tracking-tight">
+        <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
           {course.title}
         </h1>
         <p className="text-gray-400 text-sm md:text-base max-w-3xl mt-2 leading-relaxed">
@@ -65,7 +65,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
         {/* Progress Summary Strip */}
         <div className="mt-6 flex flex-wrap items-center gap-6 text-xs text-gray-400">
           <span className="flex items-center gap-1.5 font-medium">
-            <ShieldCheck size={16} className="text-[#45bfae]" />
+            <ShieldCheck size={16} className="text-brand-teal" />
             Sequential Progression Gated (N &rarr; N+1)
           </span>
           <span>•</span>
@@ -78,7 +78,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       {/* Modules Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {course.modules.length === 0 ? (
-          <div className="col-span-full p-12 bg-[#121c1a] border border-[#248277]/30 border-dashed rounded-2xl text-center shadow-xl">
+          <div className="col-span-full p-12 bg-dss-card border border-accent-deep/30 border-dashed rounded-2xl text-center shadow-xl">
             <p className="text-gray-400 text-sm">No modules have been added to this course yet.</p>
           </div>
         ) : (
@@ -91,17 +91,17 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
             return (
               <div 
                 key={mod.id} 
-                className={`group relative bg-[#121c1a] border rounded-2xl p-6 shadow-xl flex flex-col h-full overflow-hidden transition-all duration-300 ${
+                className={`group relative bg-dss-card border rounded-2xl p-6 shadow-xl flex flex-col h-full overflow-hidden transition-all duration-300 ${
                   isLocked 
                     ? 'border-white/5 opacity-70' 
                     : isCompleted 
                     ? 'border-emerald-500/30' 
-                    : 'border-[#248277]/40 hover:border-[#248277]/80 hover:-translate-y-1'
+                    : 'border-accent-deep/40 hover:border-accent-deep/80 hover:-translate-y-1'
                 }`}
               >
                 {/* Locked Overlay */}
                 {isLocked && (
-                  <div className="absolute inset-0 bg-[#0f1214]/75 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center p-6 text-center">
+                  <div className="absolute inset-0 bg-dss-panel/75 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center p-6 text-center">
                     <div className="w-12 h-12 rounded-full bg-black/60 border border-white/10 flex items-center justify-center text-gray-400 mb-3 shadow-lg">
                       <Lock size={20} />
                     </div>
@@ -115,8 +115,8 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
                 )}
 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#45bfae]">
-                    Module 0{mod.orderIndex + 1}
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-teal">
+                    Module {mod.orderIndex + 1}
                   </span>
                   {isCompleted ? (
                     <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
@@ -124,12 +124,13 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
                     </span>
                   ) : (
                     <span className="text-xs text-gray-500 font-medium flex items-center gap-1">
-                      <Clock size={12} /> {mod.lessons.length} Lessons
+                      <Clock size={12} /> {mod.lessons.length}{' '}
+                      {mod.lessons.length === 1 ? 'Lesson' : 'Lessons'}
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-lg md:text-xl font-serif font-bold text-white mb-2 line-clamp-2">
+                <h2 className="text-lg md:text-xl font-bold text-white mb-2 line-clamp-2">
                   {mod.title}
                 </h2>
 
@@ -144,7 +145,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
                       ? 'bg-white/5 text-gray-600 cursor-not-allowed'
                       : isCompleted
                       ? 'bg-white/5 hover:bg-white/10 text-white border border-white/10'
-                      : 'bg-[#45bfae] hover:bg-[#5cd4c3] text-[#0f1214] shadow-lg'
+                      : 'bg-brand-teal hover:bg-brand-teal-light text-dss-panel shadow-lg'
                   }`}
                 >
                   <span>{isCompleted ? 'Review Workshop' : 'Start Workshop'}</span>

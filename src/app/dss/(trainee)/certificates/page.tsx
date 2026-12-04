@@ -15,7 +15,7 @@ export default async function CertificatesPage() {
  return (
  <div className="max-w-5xl mx-auto w-full p-8 md:p-12 relative">
  <div className="mb-12">
- <h1 className="text-4xl font-serif font-bold text-white tracking-tight mb-4">
+ <h1 className="text-4xl font-bold text-white tracking-tight mb-4">
  Credentials Vault
  </h1>
  <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
@@ -24,25 +24,25 @@ export default async function CertificatesPage() {
  </div>
 
  {hasCredential ? (
- <div className="bg-[#121c1a] border border-[#248277]/30 rounded-2xl p-8 shadow-2xl flex flex-col md:flex-row gap-8 items-start md:items-center relative overflow-hidden">
- <div className="absolute top-0 right-0 w-32 h-32 bg-[#45bfae]/5 rounded-full blur-3xl"></div>
+ <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-8 shadow-2xl flex flex-col md:flex-row gap-8 items-start md:items-center relative overflow-hidden">
+ <div className="absolute top-0 right-0 w-32 h-32 bg-brand-teal/5 rounded-full blur-3xl"></div>
  
- <div className="w-full md:w-64 aspect-[4/3] bg-[#0a0d12] rounded-xl border border-white/5 flex flex-col items-center justify-center p-4 relative">
- <Award size={48} className="text-[#45bfae] mb-2 opacity-80" />
+ <div className="w-full md:w-64 aspect-[4/3] bg-dss-inset rounded-xl border border-white/5 flex flex-col items-center justify-center p-4 relative">
+ <Award size={48} className="text-brand-teal mb-2 opacity-80" />
  <div className="text-[10px] font-bold text-white uppercase tracking-widest text-center">Certified Digital Sales Professional</div>
  </div>
  
  <div className="flex-1 z-10">
- <div className="flex items-center gap-2 text-[#45bfae] font-bold text-xs uppercase tracking-widest mb-2">
+ <div className="flex items-center gap-2 text-brand-teal font-bold text-xs uppercase tracking-widest mb-2">
  <CheckCircle size={14} /> Verified Active
  </div>
- <h2 className="text-2xl font-serif font-bold text-white mb-2">Digital Sales Professional</h2>
+ <h2 className="text-2xl font-bold text-white mb-2">Digital Sales Professional</h2>
  <p className="text-gray-400 text-sm mb-6">
  Issued on {new Date().toLocaleDateString()} • Credential ID: DSS-A792-B41X
  </p>
  
  <div className="flex flex-wrap items-center gap-3">
- <Link href="/dss/verify/DSS-A792-B41X" target="_blank" className="px-5 py-2.5 bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-sm rounded-xl transition-colors shadow-lg flex items-center gap-2">
+ <Link href="/dss/verify/DSS-A792-B41X" target="_blank" className="px-5 py-2.5 bg-brand-teal text-dss-panel hover:bg-brand-teal-light font-bold text-sm rounded-xl transition-colors shadow-lg flex items-center gap-2">
  <Share2 size={16} /> Share Credential
  </Link>
  <button className="px-5 py-2.5 bg-white/5 text-white hover:bg-white/10 font-bold text-sm rounded-xl border border-white/10 transition-colors flex items-center gap-2">
@@ -52,7 +52,7 @@ export default async function CertificatesPage() {
  </div>
  </div>
  ) : (
- <div className="bg-[#0a0d12] border border-white/5 border-dashed rounded-2xl p-12 text-center flex flex-col items-center justify-center">
+ <div className="bg-dss-inset border border-white/5 border-dashed rounded-2xl p-12 text-center flex flex-col items-center justify-center">
  <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center text-gray-600 mb-6">
  <Award size={32} />
  </div>

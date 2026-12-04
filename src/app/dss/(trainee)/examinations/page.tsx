@@ -59,10 +59,10 @@ export default async function ExaminationsPage() {
     <div className="max-w-5xl mx-auto w-full p-6 md:p-10 space-y-8">
       {/* Header */}
       <div className="border-b border-white/5 pb-8">
-        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-[#45bfae] bg-[#248277]/10 px-3 py-1.5 rounded-full border border-[#248277]/20 mb-3">
+        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-3">
           <BrainCircuit size={14} /> AI Assessor & Credentialing
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-white tracking-tight">
+        <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
           Certification Examinations
         </h1>
         <p className="text-gray-400 text-sm md:text-base max-w-2xl mt-2 leading-relaxed">
@@ -74,15 +74,15 @@ export default async function ExaminationsPage() {
         {/* Main Certification Exam Card */}
         <div className={`relative overflow-hidden rounded-2xl p-6 md:p-8 border transition-all ${
           isEligible 
-            ? 'bg-[#121c1a] border-[#248277]/50 shadow-[0_0_40px_rgba(36,130,119,0.15)]' 
-            : 'bg-[#0a0d12] border-white/10 opacity-80'
+            ? 'bg-dss-card border-accent-deep/50 shadow-[0_0_40px_rgba(36,130,119,0.15)]' 
+            : 'bg-dss-inset border-white/10 opacity-80'
         }`}>
           {!isEligible && (
-            <div className="absolute inset-0 bg-[#0d1117]/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-6 text-center">
+            <div className="absolute inset-0 bg-canvas/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-6 text-center">
               <div className="w-14 h-14 rounded-full bg-black/80 border border-white/10 flex items-center justify-center text-gray-400 mb-4 shadow-xl">
                 <Lock size={22} />
               </div>
-              <h3 className="font-serif font-bold text-white text-lg mb-2">Assessment Locked</h3>
+              <h3 className="font-bold text-white text-lg mb-2">Assessment Locked</h3>
               <p className="text-gray-400 text-xs max-w-xs leading-relaxed">
                 You must complete all {totalModules} curriculum modules before taking the final certification exam. Currently completed: {completedModules} of {totalModules}.
               </p>
@@ -96,7 +96,7 @@ export default async function ExaminationsPage() {
           )}
           
           <div className="flex justify-between items-start mb-6">
-            <div className="w-14 h-14 rounded-2xl bg-[#248277]/20 border border-[#248277]/30 flex items-center justify-center text-[#45bfae]">
+            <div className="w-14 h-14 rounded-2xl bg-accent-deep/20 border border-accent-deep/30 flex items-center justify-center text-brand-teal">
               <Award size={28} />
             </div>
             <span className="px-3 py-1 bg-white/5 text-gray-400 font-bold uppercase tracking-widest text-[10px] rounded-full border border-white/10">
@@ -104,7 +104,7 @@ export default async function ExaminationsPage() {
             </span>
           </div>
           
-          <h2 className="text-xl md:text-2xl font-serif font-bold text-white mb-3">
+          <h2 className="text-xl md:text-2xl font-bold text-white mb-3">
             Certified Digital Sales Professional (CDSP)
           </h2>
           <p className="text-gray-400 text-xs md:text-sm mb-6 leading-relaxed">
@@ -113,16 +113,16 @@ export default async function ExaminationsPage() {
           
           <div className="space-y-3 mb-8">
             <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <ShieldCheck size={16} className="text-[#45bfae]" /> AI-Graded in Real Time (8 Rubrics)
+              <ShieldCheck size={16} className="text-brand-teal" /> AI-Graded in Real Time (8 Rubrics)
             </div>
             <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <ShieldCheck size={16} className="text-[#45bfae]" /> Requires 12/16 Passing Score
+              <ShieldCheck size={16} className="text-brand-teal" /> Requires 12/16 Passing Score
             </div>
             <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <UserCheck size={16} className="text-[#45bfae]" /> Authoritative Faculty Review & Oversight
+              <UserCheck size={16} className="text-brand-teal" /> Authoritative Faculty Review & Oversight
             </div>
             <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <FileCheck size={16} className="text-[#45bfae]" /> Generates Verifiable DSS Public Credential
+              <FileCheck size={16} className="text-brand-teal" /> Generates Verifiable DSS Public Credential
             </div>
           </div>
           
@@ -146,7 +146,7 @@ export default async function ExaminationsPage() {
               href={isEligible ? "/dss/roleplay?sprint=4" : "#"}
               className={`w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all text-sm ${
                 isEligible 
-                  ? 'bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] shadow-lg hover:shadow-[0_0_20px_rgba(69,191,174,0.3)]' 
+                  ? 'bg-brand-teal text-dss-panel hover:bg-brand-teal-light shadow-lg hover:shadow-[0_0_20px_rgba(69,191,174,0.3)]' 
                   : 'bg-white/5 text-gray-500 cursor-not-allowed border border-white/5'
               }`}
             >
@@ -158,24 +158,24 @@ export default async function ExaminationsPage() {
 
         {/* Info & Rubric Panel */}
         <div className="flex flex-col gap-6">
-          <div className="bg-[#121c1a] border border-[#248277]/20 p-6 rounded-2xl space-y-3">
-            <h3 className="font-serif font-bold text-white text-base">How AI Assessor Works</h3>
+          <div className="bg-dss-card border border-accent-deep/20 p-6 rounded-2xl space-y-3">
+            <h3 className="font-bold text-white text-base">How AI Assessor Works</h3>
             <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
               The AI Assessor evaluates your conversation dynamically against an 8-criterion rubric formulated by experienced revenue leaders. It analyzes your messages for offer accuracy, diagnostic questions, active listening, and objection composure without bias.
             </p>
           </div>
           
-          <div className="bg-[#0a0d12] border border-white/5 p-6 rounded-2xl space-y-3">
-            <h3 className="font-serif font-bold text-white text-base">Authoritative Human Oversight</h3>
+          <div className="bg-dss-inset border border-white/5 p-6 rounded-2xl space-y-3">
+            <h3 className="font-bold text-white text-base">Authoritative Human Oversight</h3>
             <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
               In accordance with DSS quality standards, high-stakes certifications are reviewed and endorsed by human faculty. The AI provides fast, unvarnished scoring; human trainers verify edge-case evidence before issuing official credentials.
             </p>
           </div>
 
-          <div className="bg-[#0a0d12] border border-white/5 p-6 rounded-2xl space-y-3">
-            <h3 className="font-serif font-bold text-white text-base">Verifiable Digital Badging</h3>
+          <div className="bg-dss-inset border border-white/5 p-6 rounded-2xl space-y-3">
+            <h3 className="font-bold text-white text-base">Verifiable Digital Badging</h3>
             <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-              Upon passing, a cryptographic credential record is created at <code className="text-[#45bfae]">/dss/verify/[code]</code>, allowing potential hiring partners, remote sales agencies, and SaaS founders to independently verify your competence.
+              Upon passing, a cryptographic credential record is created at <code className="text-brand-teal">/dss/verify/[code]</code>, allowing potential hiring partners, remote sales agencies, and SaaS founders to independently verify your competence.
             </p>
           </div>
         </div>

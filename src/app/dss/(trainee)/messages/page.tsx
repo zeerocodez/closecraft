@@ -9,10 +9,10 @@ export default async function MessagesPage() {
 
  return (
  <div className="max-w-6xl mx-auto w-full h-[calc(100vh-4rem)] p-4 md:p-8">
- <div className="bg-[#0a0d12] border border-white/5 rounded-2xl h-full flex overflow-hidden shadow-xl">
+ <div className="bg-dss-inset border border-white/5 rounded-2xl h-full flex overflow-hidden shadow-xl">
  
  {/* Sidebar List */}
- <div className="w-1/3 border-r border-white/5 bg-[#0d1117] flex flex-col">
+ <div className="w-1/3 border-r border-white/5 bg-canvas flex flex-col">
  <div className="p-4 border-b border-white/5">
  <h2 className="text-lg font-bold text-white mb-4">Messages</h2>
  <div className="relative">
@@ -20,7 +20,7 @@ export default async function MessagesPage() {
  <input 
  type="text" 
  placeholder="Search conversations..." 
- className="w-full bg-[#161b22] border border-white/10 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#45bfae]"
+ className="w-full bg-dss-field border border-white/10 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-teal"
  />
  </div>
  </div>
@@ -34,8 +34,8 @@ export default async function MessagesPage() {
  </div>
  
  {/* Chat Area */}
- <div className="flex-1 flex flex-col items-center justify-center bg-[#121c1a] relative">
- <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', backgroundSize: '30px 30px' }}></div>
+ <div className="flex-1 flex flex-col items-center justify-center bg-dss-card relative">
+ <div className="bg-dot-grid absolute inset-0 opacity-[0.02]"></div>
  <div className="z-10 text-center">
  <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center text-gray-600 mb-4 mx-auto border border-white/5">
  <MessageSquare size={24} />

@@ -42,7 +42,7 @@ export default async function ModulePage({
 
   if (!moduleData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0d1117] text-white">
+      <div className="min-h-screen flex items-center justify-center bg-canvas text-white">
         Module not found.
       </div>
     );
@@ -142,9 +142,9 @@ export default async function ModulePage({
   }
 
   return (
-    <div className="min-h-screen bg-[#0d1117] flex flex-col font-sans">
+    <div className="min-h-screen bg-canvas flex flex-col font-sans">
       {/* Top Nav */}
-      <header className="sticky top-0 z-40 bg-[#0d1117]/95 backdrop-blur-xl border-b border-white/5 h-16 flex items-center px-6">
+      <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-xl border-b border-white/5 h-16 flex items-center px-6">
         <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between">
           <Link 
             href="/dss/dashboard" 
@@ -152,11 +152,11 @@ export default async function ModulePage({
           >
             <ArrowLeft size={16} /> Back to Hub
           </Link>
-          <div className="flex items-center gap-2 font-serif font-bold text-white text-base md:text-lg">
+          <div className="flex items-center gap-2 font-bold text-white text-base md:text-lg">
             <span>Module {moduleData.orderIndex + 1}:</span>
-            <span className="text-[#45bfae] truncate max-w-xs md:max-w-md">{moduleData.title}</span>
+            <span className="text-brand-teal truncate max-w-xs md:max-w-md">{moduleData.title}</span>
           </div>
-          <div className="w-8 h-8 rounded-full bg-[#248277]/20 border border-[#248277]/30 flex items-center justify-center text-[#45bfae] font-bold text-xs uppercase shadow-lg">
+          <div className="w-8 h-8 rounded-full bg-accent-deep/20 border border-accent-deep/30 flex items-center justify-center text-brand-teal font-bold text-xs uppercase shadow-lg">
             {session.user.name?.substring(0, 2) || 'ST'}
           </div>
         </div>
@@ -165,20 +165,20 @@ export default async function ModulePage({
       {/* Main Layout Grid */}
       <div className="flex-1 flex flex-col lg:flex-row w-full max-w-[1440px] mx-auto overflow-hidden">
         {/* Left Sidebar: Lesson List */}
-        <aside className="w-full lg:w-80 border-r border-white/5 bg-[#0a0d12] flex flex-col shrink-0 lg:h-[calc(100vh-4rem)] overflow-y-auto">
+        <aside className="w-full lg:w-80 border-r border-white/5 bg-dss-inset flex flex-col shrink-0 lg:h-[calc(100vh-4rem)] overflow-y-auto">
           <div className="p-6 border-b border-white/5">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-[#45bfae] mb-3">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-brand-teal mb-3">
               Curriculum Progress
             </div>
-            <div className="w-full h-1.5 bg-[#0f1214] rounded-full overflow-hidden mb-3 border border-white/5">
+            <div className="w-full h-1.5 bg-dss-panel rounded-full overflow-hidden mb-3 border border-white/5">
               <div 
-                className="h-full bg-gradient-to-r from-[#248277] to-[#45bfae] transition-all duration-500" 
+                className="h-full bg-gradient-to-r from-accent-deep to-brand-teal transition-all duration-500" 
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
             <div className="text-xs text-gray-400 font-medium flex justify-between">
               <span>{completedCount} of {totalLessons} Lessons</span>
-              <span className="font-bold text-[#45bfae]">{progressPercent}%</span>
+              <span className="font-bold text-brand-teal">{progressPercent}%</span>
             </div>
           </div>
           
@@ -195,21 +195,21 @@ export default async function ModulePage({
                   href={isLocked ? '#' : `/dss/module/${moduleData.id}?lesson=${lesson.id}`}
                   className={`w-full text-left p-3.5 rounded-xl flex gap-3 items-start transition-all ${
                     isActive 
-                      ? 'bg-[#248277]/15 border border-[#248277]/40 shadow-lg shadow-[#248277]/10' 
+                      ? 'bg-accent-deep/15 border border-accent-deep/40 shadow-lg shadow-accent-deep/10' 
                       : isLocked 
                       ? 'opacity-40 cursor-not-allowed border border-transparent' 
                       : 'hover:bg-white/5 border border-transparent'
                   }`}
                 >
                   <div className={`mt-0.5 shrink-0 ${
-                    isActive ? 'text-[#45bfae]' : isCompleted ? 'text-emerald-400' : 'text-gray-500'
+                    isActive ? 'text-brand-teal' : isCompleted ? 'text-emerald-400' : 'text-gray-500'
                   }`}>
                     {isCompleted && !isActive ? (
                       <CheckCircle size={16} />
                     ) : isLocked ? (
                       <Lock size={16} />
                     ) : (
-                      <PlayCircle size={16} className={isActive ? "fill-[#248277]/20" : ""} />
+                      <PlayCircle size={16} className={isActive ? "fill-accent-deep/20" : ""} />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -219,7 +219,7 @@ export default async function ModulePage({
                       {index + 1}. {lesson.title}
                     </div>
                     <div className={`text-[11px] mt-0.5 font-medium ${
-                      isActive ? 'text-[#45bfae]' : isLocked ? 'text-gray-600' : isCompleted ? 'text-emerald-400' : 'text-gray-500'
+                      isActive ? 'text-brand-teal' : isLocked ? 'text-gray-600' : isCompleted ? 'text-emerald-400' : 'text-gray-500'
                     }`}>
                       {isActive ? 'Playing Now' : isLocked ? 'Locked (Sequential)' : isCompleted ? 'Completed' : 'Ready'}
                     </div>
@@ -234,18 +234,18 @@ export default async function ModulePage({
                 href={progressPercent === 100 ? "/dss/roleplay" : "#"} 
                 className={`w-full text-left p-3.5 rounded-xl flex gap-3 items-start ${
                   progressPercent === 100 
-                    ? 'bg-[#45bfae]/10 border border-[#45bfae]/30 hover:bg-[#45bfae]/20' 
+                    ? 'bg-brand-teal/10 border border-brand-teal/30 hover:bg-brand-teal/20' 
                     : 'opacity-40 cursor-not-allowed border border-transparent'
                 }`}
               >
-                <div className={`mt-0.5 ${progressPercent === 100 ? 'text-[#45bfae]' : 'text-gray-500'}`}>
+                <div className={`mt-0.5 ${progressPercent === 100 ? 'text-brand-teal' : 'text-gray-500'}`}>
                   {progressPercent === 100 ? <ShieldCheck size={18} /> : <Lock size={18} />}
                 </div>
                 <div className="flex-1">
                   <div className={`text-xs md:text-sm font-bold ${progressPercent === 100 ? 'text-white' : 'text-gray-400'}`}>
                     Module Assessment
                   </div>
-                  <div className={`text-[11px] mt-0.5 ${progressPercent === 100 ? 'text-[#45bfae]' : 'text-gray-500'}`}>
+                  <div className={`text-[11px] mt-0.5 ${progressPercent === 100 ? 'text-brand-teal' : 'text-gray-500'}`}>
                     {progressPercent === 100 ? 'Unlocked — Start AI Roleplay' : 'Complete all lessons to unlock'}
                   </div>
                 </div>
@@ -260,32 +260,31 @@ export default async function ModulePage({
             <>
               {/* Video Player Container */}
               <div className="w-full aspect-video max-h-[500px] bg-black flex items-center justify-center relative border-b border-white/5 shadow-2xl">
-                <div 
-                  className="absolute inset-0 opacity-20 pointer-events-none" 
-                  style={{ backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', backgroundSize: '20px 20px' }} 
+                <div
+                  className="bg-dot-grid-sm pointer-events-none absolute inset-0 opacity-20"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d1117] via-transparent to-transparent flex flex-col justify-end p-6 md:p-10 z-10">
-                  <div className="text-[10px] uppercase font-bold tracking-widest text-[#45bfae] mb-1 drop-shadow-md">
-                    Lesson 0{activeLessonIndex + 1}
+                <div className="absolute inset-0 bg-gradient-to-t from-canvas via-transparent to-transparent flex flex-col justify-end p-6 md:p-10 z-10">
+                  <div className="text-[10px] uppercase font-bold tracking-widest text-brand-teal mb-1 drop-shadow-md">
+                    Lesson {activeLessonIndex + 1}
                   </div>
-                  <div className="text-white font-serif font-bold text-2xl md:text-3xl drop-shadow-lg">
+                  <div className="text-white font-bold text-2xl md:text-3xl drop-shadow-lg">
                     {activeLesson.title}
                   </div>
                 </div>
 
                 {/* Big Center Play Overlay */}
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-[#248277]/80 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-[#248277] transition-all hover:scale-105 shadow-[0_0_30px_rgba(36,130,119,0.5)] z-20 border border-[#45bfae]/30">
+                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-accent-deep/80 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-accent-deep transition-all hover:scale-105 shadow-[0_0_30px_rgba(36,130,119,0.5)] z-20 border border-brand-teal/30">
                   <PlayCircle className="text-white" size={36} fill="rgba(69, 191, 174, 0.2)" />
                 </div>
               </div>
 
               {/* Transcript & Materials */}
-              <div className="flex-1 bg-[#0d1117] p-6 md:p-10">
+              <div className="flex-1 bg-canvas p-6 md:p-10">
                 <div className="max-w-4xl mx-auto space-y-8">
                   {/* Action Bar */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
                     <div>
-                      <h2 className="font-serif font-bold text-xl text-white">Lesson Overview</h2>
+                      <h2 className="font-bold text-xl text-white">Lesson Overview</h2>
                       <p className="text-gray-400 text-xs">Instructor: Zeerocodes DSS Faculty</p>
                     </div>
 
@@ -298,11 +297,11 @@ export default async function ModulePage({
                               ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
                               : latestEvaluation
                               ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25'
-                              : 'bg-[#248277] text-white hover:bg-[#2e9c8f] shadow-[#248277]/20'
+                              : 'bg-accent-deep text-white hover:bg-accent-deep-hover shadow-accent-deep/20'
                           }`}
                           title="Practice this skill with realistic AI buyer simulation"
                         >
-                          <Sparkles size={15} className="text-[#45bfae]" />
+                          <Sparkles size={15} className="text-brand-teal" />
                           <span>
                             {latestEvaluation?.passedThreshold
                               ? `Demonstrated Competence (${latestEvaluation.totalScore}/16 pts)`
@@ -321,8 +320,8 @@ export default async function ModulePage({
                           disabled={completedLessonIds.has(activeLesson.id)}
                           className={`px-6 py-2.5 font-bold rounded-xl shadow-lg flex items-center gap-2 transition-all text-xs ${
                             completedLessonIds.has(activeLesson.id) 
-                              ? 'bg-white/5 text-[#45bfae] cursor-default border border-white/5' 
-                              : 'bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3]'
+                              ? 'bg-white/5 text-brand-teal cursor-default border border-white/5' 
+                              : 'bg-brand-teal text-dss-panel hover:bg-brand-teal-light'
                           }`}
                         >
                           <CheckCircle size={15} /> 
@@ -343,9 +342,9 @@ export default async function ModulePage({
                   </div>
 
                   {/* Attached Materials Card */}
-                  <div className="p-6 bg-[#121c1a] rounded-2xl border border-[#248277]/20 shadow-xl space-y-4">
+                  <div className="p-6 bg-dss-card rounded-2xl border border-accent-deep/20 shadow-xl space-y-4">
                     <h4 className="font-bold text-white flex items-center gap-2 text-sm md:text-base">
-                      <BookOpen size={18} className="text-[#45bfae]" /> Attached Playbooks & Guides
+                      <BookOpen size={18} className="text-brand-teal" /> Attached Playbooks & Guides
                     </h4>
 
                     {activeLesson.contentUrl ? (
@@ -353,7 +352,7 @@ export default async function ModulePage({
                         href={activeLesson.contentUrl} 
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-3 p-3.5 bg-white/5 hover:bg-white/10 rounded-xl transition-colors border border-white/5 text-xs font-bold text-[#45bfae]"
+                        className="inline-flex items-center gap-3 p-3.5 bg-white/5 hover:bg-white/10 rounded-xl transition-colors border border-white/5 text-xs font-bold text-brand-teal"
                       >
                         <Download size={16} />
                         <span>Download Playbook / PDF Reference Guide</span>

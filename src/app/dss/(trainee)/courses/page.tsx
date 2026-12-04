@@ -40,10 +40,10 @@ export default async function CoursesPage() {
     <div className="max-w-6xl mx-auto w-full p-6 md:p-10 space-y-8">
       {/* Editorial Header */}
       <div className="border-b border-white/5 pb-8">
-        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-[#45bfae] bg-[#248277]/10 px-3 py-1.5 rounded-full border border-[#248277]/20 mb-3">
+        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-3">
           <BookOpen size={14} /> Curriculum Tracks
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-white tracking-tight">
+        <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
           Training Programs & Courses
         </h1>
         <p className="text-gray-400 text-sm md:text-base max-w-2xl mt-2 leading-relaxed">
@@ -54,11 +54,11 @@ export default async function CoursesPage() {
       {/* Courses Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {courses.length === 0 ? (
-          <div className="col-span-full p-12 bg-[#121c1a] border border-[#248277]/30 border-dashed rounded-2xl text-center shadow-xl">
-            <div className="w-16 h-16 rounded-full bg-[#248277]/10 flex items-center justify-center mx-auto mb-4 text-[#45bfae]">
+          <div className="col-span-full p-12 bg-dss-card border border-accent-deep/30 border-dashed rounded-2xl text-center shadow-xl">
+            <div className="w-16 h-16 rounded-full bg-accent-deep/10 flex items-center justify-center mx-auto mb-4 text-brand-teal">
               <BookOpen size={28} />
             </div>
-            <h3 className="font-serif font-bold text-white text-xl mb-2">No Courses Available</h3>
+            <h3 className="font-bold text-white text-xl mb-2">No Courses Available</h3>
             <p className="text-gray-400 text-sm max-w-md mx-auto">
               Your organization has not published any training courses yet. Please check back shortly or speak with your cohort lead.
             </p>
@@ -78,14 +78,14 @@ export default async function CoursesPage() {
             return (
               <div 
                 key={course.id} 
-                className="group relative bg-[#121c1a] border border-[#248277]/30 hover:border-[#248277]/60 rounded-2xl p-6 shadow-xl flex flex-col h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+                className="group relative bg-dss-card border border-accent-deep/30 hover:border-accent-deep/60 rounded-2xl p-6 shadow-xl flex flex-col h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#45bfae]">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-teal">
                     Flagship Program
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] uppercase font-bold tracking-widest text-[#45bfae] bg-[#45bfae]/10 px-2.5 py-1 rounded-md border border-[#45bfae]/20">
+                    <span className="text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-brand-teal/10 px-2.5 py-1 rounded-md border border-brand-teal/20">
                       {priceDisplay}
                     </span>
                     {isEnrolled && (
@@ -96,7 +96,7 @@ export default async function CoursesPage() {
                   </div>
                 </div>
 
-                <h2 className="text-xl md:text-2xl font-serif font-bold text-white mb-2 group-hover:text-[#5cd4c3] transition-colors line-clamp-2">
+                <h2 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-brand-teal-light transition-colors line-clamp-2">
                   {course.title}
                 </h2>
 
@@ -106,19 +106,19 @@ export default async function CoursesPage() {
 
                 <div className="flex items-center gap-4 py-3 border-y border-white/5 mb-6 text-xs text-gray-400">
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Layers size={14} className="text-[#45bfae]" /> {totalModules} Modules
+                    <Layers size={14} className="text-brand-teal" /> {totalModules} Modules
                   </span>
                   <span className="flex items-center gap-1.5 font-medium">
-                    <BookOpen size={14} className="text-[#45bfae]" /> {totalLessons} Lessons
+                    <BookOpen size={14} className="text-brand-teal" /> {totalLessons} Lessons
                   </span>
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Sparkles size={14} className="text-[#45bfae]" /> AI Roleplay
+                    <Sparkles size={14} className="text-brand-teal" /> AI Roleplay
                   </span>
                 </div>
 
                 <Link 
                   href={`/dss/courses/${course.slug}`} 
-                  className="mt-auto inline-flex items-center justify-between w-full px-4 py-3 bg-[#45bfae] hover:bg-[#5cd4c3] text-[#0f1214] font-bold rounded-xl transition-all shadow-lg text-sm group"
+                  className="mt-auto inline-flex items-center justify-between w-full px-4 py-3 bg-brand-teal hover:bg-brand-teal-light text-dss-panel font-bold rounded-xl transition-all shadow-lg text-sm group"
                 >
                   <span>
                     {isEnrolled ? 'Continue Course' : (course.isFree ? 'Enroll for Free' : `View Curriculum`)}
