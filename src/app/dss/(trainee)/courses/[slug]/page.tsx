@@ -2,14 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { BookOpen, ShieldCheck, Clock, ArrowRight, ChevronLeft, Lock, CheckCircle2, Sparkles } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const session = await auth();
-  const orgId = (session as any)?.organizationId;
-  const organizationId = orgId || (await db.organization.findFirst())?.id;
+  const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
   const studentId = session?.user?.id || '';
 
   if (!organizationId) {

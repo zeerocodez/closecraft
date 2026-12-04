@@ -1,13 +1,13 @@
 import React from 'react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { FileText, Download, PlaySquare, Link as LinkIcon, Search, FolderOpen } from 'lucide-react';
 
 export default async function ResourcesPage() {
  const session = await auth();
  if (!session?.user?.id) return null;
- const orgId = (session as any)?.organizationId;
- const organizationId = orgId || (await db.organization.findFirst())?.id;
+ const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
  
  if (!organizationId) {
  return <div className="text-white p-8">Error: No organization found for LMS.</div>;

@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { 
   ShieldCheck, 
   Lock, 
@@ -21,8 +22,7 @@ export const metadata = {
 
 export default async function ExaminationsPage() {
   const session = await auth();
-  const orgId = (session as any)?.organizationId;
-  const organizationId = orgId || (await db.organization.findFirst())?.id;
+  const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
   const studentId = session?.user?.id;
   
   if (!organizationId || !studentId) {

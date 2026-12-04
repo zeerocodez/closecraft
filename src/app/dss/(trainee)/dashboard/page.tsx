@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { 
   Sparkles, 
   BookOpen, 
@@ -28,8 +29,7 @@ export const metadata = {
 export default async function DSSDashboardPage() {
   const session = await auth();
   const userId = session?.user?.id;
-  const orgId = (session as any)?.organizationId;
-  const organizationId = orgId || (await db.organization.findFirst())?.id;
+  const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
 
   if (!organizationId || !userId) {
     return (

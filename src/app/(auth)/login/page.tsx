@@ -128,8 +128,26 @@ export default function LoginPage() {
       setIsLoading(false);
     } else {
       const searchParams = new URLSearchParams(window.location.search);
-      const callback = searchParams.get('callbackUrl') || '/dashboard';
-      window.location.href = callback;
+      const callback = searchParams.get('callbackUrl');
+      if (callback) {
+        window.location.href = callback;
+        return;
+      }
+      // Default landing by account type: workspace members go to the SaaS
+      // dashboard; student-only DSS accounts (no organisation) land in
+      // the student hub instead of a workspace they do not have.
+      let destination = '/dashboard';
+      try {
+        const sessionRes = await fetch('/api/auth/session');
+        const sessionData = await sessionRes.json().catch(() => null);
+        if (sessionData && !sessionData.organizationId) {
+          destination = '/dss/dashboard';
+        }
+      } catch {
+        // Session probe failed — fall back to the standard dashboard,
+        // whose layout guard routes org-less users onward.
+      }
+      window.location.href = destination;
     }
   };
 

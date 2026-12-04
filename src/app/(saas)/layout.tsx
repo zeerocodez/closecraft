@@ -20,7 +20,12 @@ export default async function SaasLayout({ children }: { children: React.ReactNo
 
   const organizationId = session.organizationId;
   if (!organizationId) {
-    redirect("/login");
+    // A signed-in user with no organisation is a student-only DSS
+    // account (the only account type created without a workspace).
+    // Send them to their student hub — never bounce a signed-in
+    // student back to the login page, and never force workspace
+    // creation on them.
+    redirect("/dss/dashboard");
   }
 
   // Server-authoritative approval check + membership + cached subscription lookup in parallel
