@@ -671,12 +671,17 @@ export default async function CommandCentrePage({
                     <span className="font-bold text-xs text-on-surface truncate max-w-[140px]">
                       {lead.name}
                     </span>
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-accent-lime/15 text-accent-lime border border-accent-lime/30">
-                      {lead.buyingIntent ?? 80}% Fit
-                    </span>
+                    {lead.buyingIntent != null && (
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-accent-lime/15 text-accent-lime border border-accent-lime/30">
+                        {lead.buyingIntent}% Fit
+                      </span>
+                    )}
                   </div>
                   <p className="text-[11px] text-on-surface-variant mt-1">
-                    Value: ₦{(Number(lead.estimatedValue) || 250000).toLocaleString()} · Source: {lead.source}
+                    {Number(lead.estimatedValue) > 0 && (
+                      <>Value: ₦{Number(lead.estimatedValue).toLocaleString()} · </>
+                    )}
+                    Source: {lead.source}
                   </p>
                 </div>
                 <Link
