@@ -75,12 +75,15 @@ export async function POST(req: NextRequest) {
       const baseSlug = `affiliate-${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 15)}-${Date.now().toString(36)}`;
 
       const verificationCode = crypto.randomInt(100000, 1000000).toString();
+      // Phase 6 cleanup: no placeholder phone is ever stored — the
+      // organisation's WhatsApp number stays null until a real one is given.
+      const cleanWhatsappNumber = whatsappNumber ? String(whatsappNumber).trim().slice(0, 30) : '';
       const created = await db.$transaction(async (tx) => {
         const org = await tx.organization.create({
           data: {
             name: `${cleanName} (Partner)`,
             slug: baseSlug,
-            whatsappNumber: whatsappNumber || '08000000000',
+            whatsappNumber: cleanWhatsappNumber || null,
             plan: 'STARTER',
             status: 'APPROVED',
           },
