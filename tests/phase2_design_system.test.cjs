@@ -35,6 +35,14 @@ const SCANNED_FILES = [
   'src/app/(marketing)/pricing/services/page.tsx',
   'src/components/landing/HomepagePricingSection.tsx',
   'src/components/landing/ServicesPricingSection.tsx',
+  // Platform Upgrade Phase 4 (2026-12-04) appended the SaaS shell and
+  // dashboard files it edited and made token-clean (the sidebar's last
+  // raw hex became the --color-sidebar-deep token). The settings page and
+  // the Inbox/Billing/Appointments clients keep legacy hex and stay out
+  // of the set, per the header rule.
+  'src/components/layout/Sidebar.tsx',
+  'src/app/(saas)/dashboard/page.tsx',
+  'src/app/(saas)/settings/SettingsTabs.tsx',
 ];
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/;

@@ -20,6 +20,9 @@ const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 const READ_ROUTE = read('src/app/api/messages/read/route.ts');
 const NAV_COUNTS = read('src/app/api/nav-counts/route.ts');
 const SIDEBAR = read('src/components/layout/Sidebar.tsx');
+// Phase 4 (2026-12-04): the primary nav items — including the Inbox
+// badge's countKey — moved into the shared primaryNav module.
+const PRIMARY_NAV = read('src/components/layout/primaryNav.ts');
 const INBOX = read('src/app/(saas)/inbox/InboxClient.tsx');
 const TODAY = read('src/components/today/TodayViewClient.tsx');
 
@@ -40,7 +43,7 @@ test('nav-counts returns a true unread count, scoped to the session organisation
   assert.ok(NAV_COUNTS.includes("senderType: 'PROSPECT'"), 'unread = inbound messages');
   assert.ok(NAV_COUNTS.includes('readAt: null'), 'unread = not yet opened');
   assert.ok(NAV_COUNTS.includes('conversation: { organizationId }'), 'unread count is org-scoped');
-  assert.ok(SIDEBAR.includes("countKey: 'unreadMessages'"), 'Inbox badge uses the unread count');
+  assert.ok(PRIMARY_NAV.includes("countKey: 'unreadMessages'"), 'Inbox badge uses the unread count');
 });
 
 test('inbox counts unread per lead, shows a pill, and marks read on open', () => {
