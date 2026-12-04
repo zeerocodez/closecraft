@@ -97,6 +97,10 @@
   --color-dss-navy: #071126;
   --color-dss-deep: #0B1733;
 
+  /* SaaS shell deep (Platform Upgrade Phase 4): the sidebar gradient's end
+     stop, previously the layout shell's last raw hex (#070B14). */
+  --color-sidebar-deep: #070B14;
+
   /* Marketing shell ramp (Phase 2): the near-black neutrals the marketing
      header, footer, dropdowns and mobile drawer ship with, tokenized so
      the shells reference tokens instead of raw hex. */
