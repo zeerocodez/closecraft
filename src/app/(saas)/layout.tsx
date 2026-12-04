@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from 'next/link';
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import EvaluatorBanner from '@/components/layout/EvaluatorBanner';
@@ -15,6 +16,19 @@ export const metadata: Metadata = {
 export default async function SaasLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user) {
+    // Services gate exemption (Emmanuel's decision, 2026-12-04): the
+    // /services directory is public marketing content — its page
+    // renders ServicesDirectoryClient (the static growth-services
+    // catalogue, no tenant data) for visitors without an
+    // organisation, and every marketing surface links to it. Only
+    // this one path is exempt; the gate below is unchanged for every
+    // other route in this group. `x-pathname` is stamped by
+    // src/proxy.ts on every page request, so it always carries the
+    // true request path and cannot be forged to widen the exemption.
+    const pathname = (await headers()).get('x-pathname');
+    if (pathname === '/services') {
+      return <>{children}</>;
+    }
     redirect('/login');
   }
 
