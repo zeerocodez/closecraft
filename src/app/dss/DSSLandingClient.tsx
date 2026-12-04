@@ -42,7 +42,7 @@ import {
   SPRINT_PORTFOLIO_GROUPS,
   DSS_FLAGSHIP_SPRINT_CONFIG,
 } from '@/lib/dss/sprint-curriculum';
-import { DSS_PRODUCTS, DSSProduct } from '@/lib/dss/products';
+import { DSS_PRODUCTS, DSSProduct, splitIntoTwoInstalments } from '@/lib/dss/products';
 
 /**
  * Scroll-reveal wrapper: fades content up the first time it enters the viewport.
@@ -162,6 +162,7 @@ export default function DSSLandingClient() {
   const [learnerName, setLearnerName] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [paymentPlanChoice, setPaymentPlanChoice] = useState<'full' | 'instalments'>('full');
 
   // Form State
   const [formData, setFormData] = useState({
@@ -259,6 +260,7 @@ export default function DSSLandingClient() {
 
   const handleOpenCheckout = (product: DSSProduct) => {
     setCheckoutProduct(product);
+    setPaymentPlanChoice('full');
     setCouponInput('cohort001');
     setCouponApplied(true);
     // Initial 50% calculation for cohort001
@@ -327,6 +329,7 @@ export default function DSSLandingClient() {
           learnerName: learnerName.trim() || undefined,
           couponCode: couponApplied ? couponInput : undefined,
           currency: 'NGN',
+          paymentPlan: paymentPlanChoice,
         }),
       });
 
@@ -342,6 +345,17 @@ export default function DSSLandingClient() {
       setCheckoutLoading(false);
     }
   };
+
+  // Checkout figures for the open modal: the payable amount (fee after
+  // any applied discount) and its approved 2-instalment split. The split
+  // always runs on the learner's actual payable, so the amounts shown
+  // are exactly what checkout will charge.
+  const modalPayableNGN = checkoutProduct
+    ? checkoutProduct.priceNGN - (couponApplied ? discountAmount : 0)
+    : 0;
+  const modalInstalments = splitIntoTwoInstalments(modalPayableNGN * 100);
+  const modalInstalment1NGN = modalInstalments.firstKobo / 100;
+  const modalInstalment2NGN = modalInstalments.secondKobo / 100;
 
   return (
     <div id="top" className="min-h-screen bg-dss-navy text-brand-ink font-sans selection:bg-dss-blue/30 selection:text-white">
@@ -1369,6 +1383,12 @@ export default function DSSLandingClient() {
                         <div className="text-[11px] font-semibold text-emerald-500 text-right">
                           Save ₦{savings.toLocaleString()}
                         </div>
+                        <div className="flex items-center justify-between text-xs text-slate-400">
+                          <span>Instalments (regular fee):</span>
+                          <span className="font-semibold text-slate-200">
+                            2 × ₦{prod.instalmentPlan.perInstalmentNGN.toLocaleString()}
+                          </span>
+                        </div>
                       </div>
 
                       <ul className="space-y-2 mb-6">
@@ -1404,7 +1424,10 @@ export default function DSSLandingClient() {
             {/* Close Button */}
             <button
               type="button"
-              onClick={() => setCheckoutProduct(null)}
+              onClick={() => {
+                setCheckoutProduct(null);
+                setPaymentPlanChoice('full');
+              }}
               className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
@@ -1517,6 +1540,64 @@ export default function DSSLandingClient() {
                   ₦{(checkoutProduct.priceNGN - (couponApplied ? discountAmount : 0)).toLocaleString()}
                 </span>
               </div>
+              {paymentPlanChoice === 'instalments' && (
+                <>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Due today — instalment 1 of 2</span>
+                    <span className="font-bold text-white">₦{modalInstalment1NGN.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-300">
+                    <span>Balance — instalment 2 of 2</span>
+                    <span className="font-bold text-white">₦{modalInstalment2NGN.toLocaleString()}</span>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Payment Plan Choice */}
+            <div className="mb-6">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                How would you like to pay?
+              </div>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setPaymentPlanChoice('full')}
+                  aria-pressed={paymentPlanChoice === 'full'}
+                  className={`w-full min-h-[48px] px-4 py-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                    paymentPlanChoice === 'full'
+                      ? 'border-dss-blue bg-dss-blue/10'
+                      : 'border-white/10 bg-dss-deep hover:border-white/25'
+                  }`}
+                >
+                  <span className="text-xs font-bold text-white">Pay in full</span>
+                  <span className="text-xs text-slate-300">
+                    ₦{modalPayableNGN.toLocaleString()} today
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentPlanChoice('instalments')}
+                  aria-pressed={paymentPlanChoice === 'instalments'}
+                  className={`w-full min-h-[48px] px-4 py-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                    paymentPlanChoice === 'instalments'
+                      ? 'border-dss-blue bg-dss-blue/10'
+                      : 'border-white/10 bg-dss-deep hover:border-white/25'
+                  }`}
+                >
+                  <span className="text-xs font-bold text-white">2 instalments</span>
+                  <span className="text-xs text-slate-300">
+                    ₦{modalInstalment1NGN.toLocaleString()} today · ₦
+                    {modalInstalment2NGN.toLocaleString()} balance
+                  </span>
+                </button>
+              </div>
+              {paymentPlanChoice === 'instalments' && (
+                <p className="text-[11px] text-slate-400 leading-relaxed mt-2">
+                  Your enrolment activates when the first instalment is confirmed. The balance
+                  stays recorded on your student dashboard, where you can pay it at any time.
+                </p>
+              )}
             </div>
 
             {/* Payment CTA */}
@@ -1530,7 +1611,9 @@ export default function DSSLandingClient() {
               <span>
                 {checkoutLoading
                   ? 'Preparing secure checkout...'
-                  : `Pay ₦${(checkoutProduct.priceNGN - (couponApplied ? discountAmount : 0)).toLocaleString()} and Enrol`}
+                  : paymentPlanChoice === 'instalments'
+                    ? `Pay ₦${modalInstalment1NGN.toLocaleString()} — Instalment 1 & Enrol`
+                    : `Pay ₦${(checkoutProduct.priceNGN - (couponApplied ? discountAmount : 0)).toLocaleString()} and Enrol`}
               </span>
             </button>
 
@@ -2168,6 +2251,10 @@ export default function DSSLandingClient() {
               {
                 q: 'How much will I pay?',
                 a: 'An eligible ₦100,000 fee becomes ₦50,000. An eligible ₦150,000 fee becomes ₦75,000. Your programme’s final total is shown at checkout.',
+              },
+              {
+                q: 'Can I pay in instalments?',
+                a: 'Yes. Every DSS programme fee can be split into 2 equal instalments. Pay the first instalment at checkout to activate your enrolment, and pay the balance at any time from your student dashboard. On the regular fees that is ₦50,000 + ₦50,000 for a ₦100,000 route and ₦75,000 + ₦75,000 for the ₦150,000 bundle. If you use the cohort001 early bird code, your discounted fee splits into two equal halves the same way — checkout shows your exact instalments before you pay.',
               },
               {
                 q: 'Does this code apply to Closecraft software?',
