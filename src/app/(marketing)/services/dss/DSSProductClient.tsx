@@ -47,7 +47,7 @@ export default function DSSProductClient() {
         'Weekly live review clinics with certified instructors',
         'Standardized 8-criterion competency scoring',
         'Verifiable Closecraft Certificate of Competence',
-        'Placement eligibility for Closecraft remote talent pool',
+        'Eligibility to be considered for the Closecraft remote talent pool',
       ],
       ctaText: 'Apply for Career Sprint &rarr;',
       ctaLink: '/dss/apply',

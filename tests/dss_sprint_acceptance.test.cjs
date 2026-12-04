@@ -189,6 +189,45 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
     assert.match(landingClientFile, /scored AI roleplay practice/, 'Roleplay line keeps the provable mechanism, without the invented count');
   });
 
+  await t.test('10B. Sibling claims rewritten to eligibility language', () => {
+    // Emmanuel, 4 Dec 2026 (go-ahead 22:31 WAT): the four sibling claims
+    // flagged in the flagship-claims removal report are rewritten under
+    // the same claims rule. Graduates CAN BE CONSIDERED for the talent
+    // pool / live deal flow; commissions are paid WHERE ASSIGNED WORK
+    // PAYS THEM. Nothing may promise placement, assignment or earnings,
+    // and the unverifiable 10%-20% commission range is out. The provable
+    // facts stay: the talent pool and the internship track exist, and
+    // assigned client work is how the pool operates.
+    const productClientFile = fs.readFileSync(path.join(ROOT, 'src/app/(marketing)/services/dss/DSSProductClient.tsx'), 'utf8');
+    const affiliatePageFile = fs.readFileSync(path.join(ROOT, 'src/app/dss/affiliate/page.tsx'), 'utf8');
+
+    // (1) products.ts — the internship track's placement/commission copy.
+    assert.ok(!productsFile.includes('Direct placement into'), 'No direct-placement promise in the catalogue');
+    assert.ok(!productsFile.includes('10%-20%'), 'The unverifiable commission range is out of the catalogue');
+    assert.ok(!productsFile.includes('Direct Deal Placement'), 'No placement badge');
+    assert.ok(!productsFile.includes('Deal Placement Engine'), 'No placement-engine tagline');
+    assert.ok(!productsFile.includes('Direct Placement Pipeline'), 'No placement-pipeline feature');
+    assert.ok(!productsFile.includes('Priority access'), 'No priority-access-to-assignments feature');
+    assert.ok(!productsFile.includes('Ongoing Placement'), 'No ongoing-placement duration');
+    assert.ok(!productsFile.includes('cash commissions'), 'No cash-commissions audience promise');
+    assert.match(productsFile, /Graduates can be considered for Closecraft live deal flow/, 'Internship description uses consideration language');
+    assert.match(productsFile, /pays commissions at the rate agreed for that assignment/, 'Commissions are stated as terms of assigned work, never as an outcome');
+
+    // (2) DSSLandingClient flagship card — pool entry stays (it is the
+    // product mechanism); assignment becomes consideration.
+    assert.ok(!landingClientFile.includes('where real client work is'), 'No assigned-work promise on the flagship card');
+    assert.match(landingClientFile, /considered for real client work as assignments arise/, 'Flagship card uses consideration language');
+
+    // (3) DSSProductClient — the hedged eligibility line, aligned.
+    assert.ok(!productClientFile.includes('Placement eligibility for'), 'Old hedged placement line is gone');
+    assert.match(productClientFile, /Eligibility to be considered for the Closecraft remote talent pool/, 'Services page uses consideration language');
+
+    // (4) Affiliate page — listing in the network stays; "for business
+    // placement" goes.
+    assert.ok(!affiliatePageFile.includes('for business placement'), 'No placement purpose promised on the affiliate page');
+    assert.match(affiliatePageFile, /Graduates can be listed in the Closecraft Closer Network/, 'Affiliate page uses consideration language');
+  });
+
   await t.test('11. Secondary partner placement in footer & Closecraft ecosystem links', () => {
     assert.match(landingClientFile, /href="\/dss\/affiliate"/, 'Affiliate link in footer');
     // Emmanuel, 3 Dec 2026: the ecosystem strip under the header was removed

@@ -1660,8 +1660,8 @@ export default function DSSLandingClient() {
               8-week journey &mdash; Foundations, Setter (DSS-SDR), Closer Core and Closer Professional (DSS-CHTC) &mdash;
               with live classes, recorded lessons, scored AI roleplay practice, a portfolio of real work artefacts,
               and a human-reviewed capstone marked against a published 8-criterion rubric: pass is 12 out of 16, with no
-              zeros on the protected criteria. Pass, and you enter the CloseCraft talent pool, where real client work is
-              assigned.
+              zeros on the protected criteria. Pass, and you enter the CloseCraft talent pool, where you can be
+              considered for real client work as assignments arise.
             </p>
 
             {/* Flagship Facts Grid */}

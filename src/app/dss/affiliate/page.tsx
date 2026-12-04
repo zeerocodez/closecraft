@@ -241,7 +241,7 @@ export default function DSSAffiliateProgramPage() {
             </div>
             <h3 className="text-lg font-bold text-white mb-2">Closecraft Pipeline Backing</h3>
             <p className="text-sm text-brand-muted leading-relaxed">
-              DSS isn&apos;t just an ebook course. It’s the talent engine for Closecraft SaaS. Graduates get listed in the Closecraft Closer Network for business placement.
+              DSS isn&apos;t just an ebook course. It’s the talent engine for Closecraft SaaS. Graduates can be listed in the Closecraft Closer Network, where businesses can consider them for sales work.
             </p>
           </div>
 
