@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
-import { getDSSProduct } from '@/lib/dss/products';
+import { getDSSProduct, splitIntoTwoInstalments } from '@/lib/dss/products';
 import { reserveDiscount, releaseDiscountReservation, validateEarlyBirdCode } from '@/lib/dss/early-bird';
+import { createTuitionPlan } from '@/lib/dss/tuition-plan';
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
       learnerName,
       couponCode,
       currency = 'NGN',
+      paymentPlan,
     } = body;
 
     // Validate email
@@ -76,6 +78,41 @@ export async function POST(req: Request) {
     const payableNGN = originalFeeNGN - discountNGN;
     const payableKobo = originalFeeKobo - discountKobo;
 
+    // Approved instalment schedule (Emmanuel, 4 Dec 2026): the payable
+    // amount may be split into 2 equal instalments. Instalment 1 is
+    // charged now; instalment 2 becomes the recorded balance on the
+    // learner's tuition plan, payable from the student dashboard.
+    const wantsInstalments =
+      typeof paymentPlan === 'string' && paymentPlan.trim().toLowerCase() === 'instalments';
+    const instalmentSplit = wantsInstalments ? splitIntoTwoInstalments(payableKobo) : null;
+    const chargeKobo = instalmentSplit ? instalmentSplit.firstKobo : payableKobo;
+
+    if (instalmentSplit) {
+      // The plan record is created BEFORE payment is initialized: a
+      // learner must never be charged a first instalment the platform
+      // cannot account for. If the record cannot be created, the
+      // checkout fails honestly instead of taking a partial payment.
+      try {
+        await createTuitionPlan(db as any, {
+          learnerEmail: cleanEmail,
+          learnerName: learnerName || null,
+          productSlug,
+          programmeTitle: product.title,
+          orderReference,
+          totalPayableKobo: payableKobo,
+          instalment1Kobo: instalmentSplit.firstKobo,
+          instalment2Kobo: instalmentSplit.secondKobo,
+          discountCode: appliedCode,
+        });
+      } catch (planErr) {
+        console.error('[DSS Tuition Plan Creation Failed]', planErr);
+        return NextResponse.json(
+          { error: 'We couldn’t set up the instalment plan just now. Please try again, or choose Pay in full.' },
+          { status: 500 }
+        );
+      }
+    }
+
     // Calculate affiliate commission on discounted or final payable amount
     // Rule: Do not calculate commissions against an inflated undiscounted price unless an explicit approved agreement requires it.
     const affiliateRate = 0.35; // 35% standard approved affiliate policy
@@ -98,7 +135,7 @@ export async function POST(req: Request) {
           },
           body: JSON.stringify({
             email: cleanEmail,
-            amount: payableKobo, // Paystack requires integer kobo
+            amount: chargeKobo, // Paystack requires integer kobo; instalment 1 when splitting
             currency: 'NGN',
             reference: orderReference,
             callback_url: callbackUrl,
@@ -114,6 +151,15 @@ export async function POST(req: Request) {
               learnerName: learnerName || '',
               learnerEmail: cleanEmail,
               affiliateCommissionNGN,
+              paymentPlan: instalmentSplit ? 'INSTALMENTS_2' : 'FULL',
+              ...(instalmentSplit
+                ? {
+                    instalmentNumber: 1,
+                    instalmentAmountKobo: instalmentSplit.firstKobo,
+                    balanceAmountKobo: instalmentSplit.secondKobo,
+                    totalPayableKobo: payableKobo,
+                  }
+                : {}),
             },
           }),
         });
@@ -149,6 +195,18 @@ export async function POST(req: Request) {
         payableNGN,
         payableKobo,
         reservationId,
+        paymentPlan: instalmentSplit ? 'INSTALMENTS_2' : 'FULL',
+        ...(instalmentSplit
+          ? {
+              instalmentNumber: 1,
+              dueTodayNGN: instalmentSplit.firstKobo / 100,
+              dueTodayKobo: instalmentSplit.firstKobo,
+              dueToday: `₦${(instalmentSplit.firstKobo / 100).toLocaleString()}`,
+              balanceNGN: instalmentSplit.secondKobo / 100,
+              balanceKobo: instalmentSplit.secondKobo,
+              balance: `₦${(instalmentSplit.secondKobo / 100).toLocaleString()}`,
+            }
+          : {}),
       },
     });
   } catch (err: any) {
