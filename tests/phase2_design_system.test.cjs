@@ -22,6 +22,14 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 // Phase 3 (2026-12-04) appended its created/edited files per the rule in
 // the header comment: the pricing split pages and the two pricing
 // sections (tokenized with exact-value mkt-* tokens).
+// Phase 5 (2026-12-04) appended the DSS completion set: the DSS admin
+// pages and their new client tables/nav, the trainee area pages, the DSS
+// public remainder (register, apply, clinic, verify, affiliate) and the
+// shared DSS public header/footer components — all tokenized with
+// exact-value tokens homed in globals.css (dss-card, dss-field, dss-ink,
+// dss-green, brand-deep, …). The Phase 0 landing client
+// (src/app/dss/DSSLandingClient.tsx) keeps its own bespoke sections and
+// stays outside the set, as before.
 const SCANNED_FILES = [
   'src/components/marketing/MarketingHeader.tsx',
   'src/components/marketing/MarketingFooter.tsx',
@@ -43,6 +51,50 @@ const SCANNED_FILES = [
   'src/components/layout/Sidebar.tsx',
   'src/app/(saas)/dashboard/page.tsx',
   'src/app/(saas)/settings/SettingsTabs.tsx',
+  // Phase 5 — DSS admin
+  'src/app/dss/admin/DSSAdminNav.tsx',
+  'src/app/dss/admin/page.tsx',
+  'src/app/dss/admin/SprintLoaderPanel.tsx',
+  'src/app/dss/admin/students/page.tsx',
+  'src/app/dss/admin/students/StudentsTable.tsx',
+  'src/app/dss/admin/students/CompEnrolmentPanel.tsx',
+  'src/app/dss/admin/resources/page.tsx',
+  'src/app/dss/admin/resources/ResourcesTable.tsx',
+  'src/app/dss/admin/roleplays/page.tsx',
+  'src/app/dss/admin/campaigns/page.tsx',
+  'src/app/dss/admin/emails/page.tsx',
+  'src/app/dss/admin/emails/EmailPreviewClient.tsx',
+  // Phase 5 — DSS trainee area
+  'src/app/dss/(trainee)/layout.tsx',
+  'src/app/dss/(trainee)/dashboard/page.tsx',
+  'src/app/dss/(trainee)/courses/page.tsx',
+  'src/app/dss/(trainee)/courses/[slug]/page.tsx',
+  'src/app/dss/(trainee)/courses/[slug]/modules/[moduleId]/page.tsx',
+  'src/app/dss/(trainee)/module/[id]/page.tsx',
+  'src/app/dss/(trainee)/module/[id]/WatchBlock.tsx',
+  'src/app/dss/(trainee)/analytics/page.tsx',
+  'src/app/dss/(trainee)/ask/page.tsx',
+  'src/app/dss/(trainee)/assignments/page.tsx',
+  'src/app/dss/(trainee)/certificates/page.tsx',
+  'src/app/dss/(trainee)/examinations/page.tsx',
+  'src/app/dss/(trainee)/messages/page.tsx',
+  'src/app/dss/(trainee)/resources/page.tsx',
+  'src/app/dss/(trainee)/roleplay/page.tsx',
+  'src/app/dss/(trainee)/roleplay/review/[id]/page.tsx',
+  'src/app/dss/(trainee)/roleplay/session/[id]/page.tsx',
+  'src/app/dss/(trainee)/roleplay/session/new/page.tsx',
+  'src/app/dss/(trainee)/settings/page.tsx',
+  // Phase 5 — DSS public remainder + shared public chrome
+  'src/components/dss/DSSPublicHeader.tsx',
+  'src/components/dss/DSSPublicFooter.tsx',
+  'src/app/dss/register/page.tsx',
+  'src/app/dss/apply/page.tsx',
+  'src/app/dss/clinic/page.tsx',
+  'src/app/dss/verify/page.tsx',
+  'src/app/dss/verify/[code]/page.tsx',
+  'src/app/dss/affiliate/page.tsx',
+  'src/app/dss/affiliate/dashboard/page.tsx',
+  'src/app/(marketing)/services/dss/DSSProductClient.tsx',
 ];
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/;

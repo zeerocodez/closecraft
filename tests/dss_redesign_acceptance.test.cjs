@@ -126,10 +126,24 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const adminContent = fs.readFileSync(adminPath, 'utf8');
     const studentsContent = fs.readFileSync(studentsPath, 'utf8');
 
-    assert.match(adminContent, /DSS Faculty Portal/, 'Faculty header');
-    assert.match(adminContent, /Enforce Sequential Progression/, 'Sequential gating toggle');
+    // Phase 5 re-pin (2026-12-04): the Faculty Portal header is defined once
+    // in the shared admin layout instead of being copied into the curriculum
+    // page, so the header assertion now reads the layout. The "Enforce
+    // Sequential Progression" control the old pin asserted was a decorative
+    // toggle (no state, no handler, no persistence) inside a fake Global
+    // Settings card — Phase 5 removed it; sequential progression is enforced
+    // by the curriculum logic, not by an admin switch. The students table
+    // columns moved with the table into its client component (the search
+    // box is wired there), so those assertions read page + table together.
+    const layoutContent = fs.readFileSync(path.join(ROOT, 'src/app/dss/admin/layout.tsx'), 'utf8');
+    const studentsTableContent = fs.readFileSync(
+      path.join(ROOT, 'src/app/dss/admin/students/StudentsTable.tsx'),
+      'utf8'
+    );
+    assert.match(layoutContent, /Faculty Portal/, 'Faculty header');
+    assert.doesNotMatch(adminContent, /Enforce Sequential Progression/, 'Decorative settings toggle removed in Phase 5');
     assert.match(studentsContent, /Student Progress (?:&|&amp;) Grades/, 'Student tracking portal');
-    assert.match(studentsContent, /Module Progress/, 'Module progress column');
-    assert.match(studentsContent, /Final AI Grade/, 'Final AI grade column');
+    assert.match(studentsTableContent, /Module Progress/, 'Module progress column');
+    assert.match(studentsTableContent, /Final AI Grade/, 'Final AI grade column');
   });
 });
