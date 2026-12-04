@@ -1,10 +1,8 @@
 import React from 'react';
-import Link from 'next/link';
-import { Mail, ArrowLeft, Shield } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import { DSSLogo } from '@/components/ui/Logo';
 import { renderEmail } from '@/lib/email/service';
 import EmailPreviewClient, { ALL_TEMPLATES } from './EmailPreviewClient';
 
@@ -231,54 +229,17 @@ export default async function DSSAdminEmailsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#071126] text-[#F3F7FA] font-sans">
-      {/* Top Header */}
-      <header className="bg-[#071126]/90 backdrop-blur-xl border-b border-white/10 h-16 flex items-center px-6 sticky top-0 z-40">
-        <div className="w-full flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <DSSLogo variant="icon" size="sm" alt="Digital Sales School" />
-            <span className="font-bold text-white text-base sm:text-lg">Transactional Email System</span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <nav className="hidden md:flex gap-6 text-xs font-bold">
-              <Link href="/dss/admin" className="text-[#94A3B8] hover:text-white py-5">
-                Curriculum
-              </Link>
-              <Link href="/dss/admin/students" className="text-[#94A3B8] hover:text-white py-5">
-                Students
-              </Link>
-              <Link href="/dss/admin/campaigns" className="text-[#94A3B8] hover:text-white py-5">
-                Campaigns
-              </Link>
-              <Link
-                href="/dss/admin/emails"
-                className="text-[#38BDF8] border-b-2 border-[#38BDF8] py-5"
-              >
-                Email Previews
-              </Link>
-            </nav>
-
-            <Link
-              href="/dss"
-              className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold border border-white/10"
-            >
-              &larr; View Landing Page
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div className="flex-1 bg-dss-navy font-sans text-brand-ink">
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#38BDF8] bg-[#0066FF]/10 px-3 py-1 rounded-full border border-[#0066FF]/30 mb-2">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-dss-sky bg-dss-blue/10 px-3 py-1 rounded-full border border-dss-blue/30 mb-2">
             <Mail size={13} /> Multi-Brand Transactional Engine
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
             Email Template Gallery & Test Console
           </h1>
-          <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
+          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
             21 responsive HTML templates with plain-text parity, deduplication key enforcement, and test allowlisting.
           </p>
         </div>
