@@ -1,45 +1,30 @@
-// @ts-nocheck
 import { inngest } from '@/lib/inngest/client';
 import { db } from '@/lib/db';
-import { generateObject } from 'ai';
-import { openai } from '@ai-sdk/openai';
-import { z } from 'zod';
+import { evaluateSignalAutomations } from './service';
 
+/**
+ * Signal automations engine (AG-2) — Inngest shell.
+ *
+ * Trigger and function id are unchanged. The evaluation itself lives in
+ * ./service.ts, which reads the real Lead/Deal records (tenant-scoped)
+ * and never invents a figure: a created deal carries the source lead's
+ * recorded estimatedValue, and a lead without one gets no deal.
+ *
+ * (Pre-AG-2 this handler evaluated hard-coded thresholds against the raw
+ * event payload and created deals with a hard-coded five-million-naira
+ * amount — the Agentic Platform Plan's standing counterexample. There is no
+ * WorkflowRule model in the schema; the platform's native signal rules
+ * are the pair the service implements and the Automations page documents.)
+ */
 export const executeAutomations = inngest.createFunction(
   { id: 'execute-automations-engine', triggers: [{ event: 'revenue/signal.evaluated' }] },
-  async ({ event, step }) => {
-    const { leadId, organizationId, buyingIntent } = event.data;
-    
-    // In a real app, you would fetch `WorkflowRule` models belonging to this organization.
-    // For this implementation, we evaluate the conditions strictly natively.
-    await step.run('evaluate-rules', async () => {
-      if (buyingIntent >= 80) {
-        // High Intent: Create an internal deal automatically
-        const existingDeal = await db.deal.findFirst({
-          where: { leadId, stage: 'OPPORTUNITY' }
-        });
+  async ({ event, step }: { event: any; step: any }) => {
+    const { leadId, organizationId, buyingIntent } = event.data ?? {};
 
-        if (!existingDeal) {
-          await db.deal.create({
-            data: {
-              organizationId,
-              leadId,
-              stage: 'OPPORTUNITY',
-              amount: 5000000 // Default estimated ACV
-            }
-          });
-        }
-      }
+    const result = await step.run('evaluate-rules', async () =>
+      evaluateSignalAutomations(db, { leadId, organizationId, buyingIntent })
+    );
 
-      if (buyingIntent < 30) {
-        // Low Intent: Mark lead as NURTURE
-        await db.lead.update({
-          where: { id: leadId },
-          data: { status: 'NURTURE' }
-        });
-      }
-    });
-
-    return { success: true };
+    return { success: true, ...result };
   }
 );
