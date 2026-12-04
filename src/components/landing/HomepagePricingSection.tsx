@@ -9,9 +9,6 @@ import {
   Sparkles,
   ChevronDown,
   ChevronUp,
-  Briefcase,
-  Database,
-  Users,
   ShieldCheck,
 } from 'lucide-react';
 
@@ -134,19 +131,7 @@ const SAAS_PLANS: PlanView[] = [
   },
 ];
 
-const RECOVERY_TIERS_PUBLIC = [
-  { code: 'TIER_500', name: 'Tier 1 — Up to 500 Historical Leads', ngn: '₦25,000', usd: '$35', detail: 'Import, segmentation, context messaging & tracked responses.' },
-  { code: 'TIER_2000', name: 'Tier 2 — 501 to 2,000 Historical Leads', ngn: '₦50,000', usd: '$69', detail: 'Multi-segment reactivation waves & objection tagging.' },
-  { code: 'TIER_5000', name: 'Tier 3 — 2,001 to 5,000 Historical Leads', ngn: '₦100,000', usd: '$129', detail: 'High-volume campaign batching & closer handoff.' },
-  { code: 'CUSTOM', name: '5,000+ Enterprise Reactivation', ngn: 'Custom Quote', usd: 'Custom Quote', detail: 'Dedicated data cleanup & staged regional delivery.' },
-];
 
-const SALES_ENABLEMENT_MODELS = [
-  { tier: 'Foundation Sales Executive', range: '2% – 5%', model: 'Commission / Hybrid', desc: 'Trained DSS reps assigned for consistent lead response & appointment setting.' },
-  { tier: 'Growth Revenue Executive', range: '5% – 10%', model: 'Commission / Retainer + Commission', desc: 'Experienced closers managing full negotiation & follow-up.' },
-  { tier: 'Managed Dedicated Closing', range: '8% – 15%', model: 'Verified-Payment Commission', desc: 'End-to-end objection resolution and high-value closing.' },
-  { tier: 'Managed Sales Pod (Team)', range: 'Monthly Retainer + Commission', model: 'Enterprise Team Agreement', desc: 'Multi-rep sales capacity audited by human review.' },
-];
 
 export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterpriseModal?: () => void }) {
   const [market, setMarket] = useState<MarketCode>('NG');
@@ -162,7 +147,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
   };
 
   return (
-    <section id="pricing" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-[#1e1e1e] bg-[#060608]">
+    <section id="pricing" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-mkt-section-line bg-mkt-canvas">
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Heading + Trial Notice */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -179,14 +164,14 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
             Pricing is based primarily on business workspace and usage capacity — not per-user licence penalties.
           </p>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#101917] border border-[#248277]/40 text-xs font-semibold text-accent-lime">
-            <ShieldCheck size={15} className="text-[#45bfae]" />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mkt-notice border border-accent-deep/40 text-xs font-semibold text-accent-lime">
+            <ShieldCheck size={15} className="text-brand-teal" />
             <span>Experience CloseCraft HQ free for 7 days. No credit card required.</span>
           </div>
         </div>
 
         {/* Offer B1: The 7-Day Follow-Up Fix */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#131e1c] to-[#0d1112] border border-accent-lime/50 text-center space-y-3 shadow-2xl shadow-accent-lime/5">
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-mkt-band to-mkt-band-deep border border-accent-lime/50 text-center space-y-3 shadow-2xl shadow-accent-lime/5">
           <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-accent-lime/20 text-accent-lime font-bold uppercase tracking-wider border border-accent-lime/40">
             The 7-Day Follow-Up Fix
           </span>
@@ -202,10 +187,10 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
         </div>
 
         {/* Regional Currency & Billing Interval Controls */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-[#111114] border border-[#222226]">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-mkt-bar border border-mkt-bar-line">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-zinc-400 font-semibold inline-flex items-center gap-1.5 mr-1">
-              <Globe size={14} className="text-[#45bfae]" />
+              <Globe size={14} className="text-brand-teal" />
               Market:
             </span>
             {(Object.keys(MARKET_META) as MarketCode[]).map((code) => (
@@ -215,8 +200,8 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                 onClick={() => setMarket(code)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   market === code
-                    ? 'bg-accent-lime text-[#111827]'
-                    : 'bg-[#1a1a1f] text-zinc-300 hover:bg-[#23232a]'
+                    ? 'bg-accent-lime text-deep-ink'
+                    : 'bg-mkt-chip text-zinc-300 hover:bg-mkt-chip-hover'
                 }`}
               >
                 {MARKET_META[code].label}
@@ -224,12 +209,12 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
             ))}
           </div>
 
-          <div className="flex items-center gap-2 bg-[#1a1a1f] p-1 rounded-xl border border-[#2a2a30]">
+          <div className="flex items-center gap-2 bg-mkt-chip p-1 rounded-xl border border-mkt-interval-line">
             <button
               type="button"
               onClick={() => setInterval('MONTHLY')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                interval === 'MONTHLY' ? 'bg-white text-[#111827]' : 'text-zinc-400 hover:text-white'
+                interval === 'MONTHLY' ? 'bg-white text-deep-ink' : 'text-zinc-400 hover:text-white'
               }`}
             >
               Monthly Billing
@@ -238,11 +223,11 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
               type="button"
               onClick={() => setInterval('ANNUAL')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                interval === 'ANNUAL' ? 'bg-accent-lime text-[#111827]' : 'text-zinc-400 hover:text-white'
+                interval === 'ANNUAL' ? 'bg-accent-lime text-deep-ink' : 'text-zinc-400 hover:text-white'
               }`}
             >
               <span>Annual Billing</span>
-              <span className="px-1.5 py-0.5 rounded bg-[#111827]/15 text-[10px] font-extrabold">
+              <span className="px-1.5 py-0.5 rounded bg-deep-ink/15 text-[10px] font-extrabold">
                 ~2 Months Free
               </span>
             </button>
@@ -265,15 +250,15 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                 key={plan.code}
                 className={`p-6 rounded-3xl flex flex-col justify-between gap-6 border transition-all ${
                   isRecommended
-                    ? 'bg-gradient-to-b from-[#131e1c] to-[#0d1112] border-accent-lime shadow-2xl shadow-accent-lime/10'
-                    : 'bg-[#101013] border-[#222227]'
+                    ? 'bg-gradient-to-b from-mkt-band to-mkt-band-deep border-accent-lime shadow-2xl shadow-accent-lime/10'
+                    : 'bg-mkt-card border-mkt-card-line'
                 }`}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-xl font-heading font-extrabold text-white">{plan.name}</h3>
                     {isRecommended && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-accent-lime text-[#111827] text-[10px] font-extrabold uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded-full bg-accent-lime text-deep-ink text-[10px] font-extrabold uppercase tracking-wider">
                         RECOMMENDED PLAN
                       </span>
                     )}
@@ -308,7 +293,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                     <div>{plan.limits.workspaces}</div>
                     <div>{plan.limits.leads}</div>
                     <div>{plan.limits.seats}</div>
-                    <div className="text-[#45bfae]">{plan.limits.aiOps}</div>
+                    <div className="text-brand-teal">{plan.limits.aiOps}</div>
                   </div>
 
                   <ul className="space-y-2 text-xs text-zinc-300 pt-1">
@@ -335,8 +320,8 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                     href={signupHref}
                     className={`w-full py-3 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-colors ${
                       isRecommended
-                        ? 'bg-accent-lime hover:bg-accent-lime-soft text-[#111827]'
-                        : 'bg-[#1c1c22] hover:bg-[#272730] text-white border border-white/10'
+                        ? 'bg-accent-lime hover:bg-accent-lime-soft text-deep-ink'
+                        : 'bg-mkt-cta hover:bg-mkt-cta-hover text-white border border-white/10'
                     }`}
                   >
                     <span>{plan.ctaLabel}</span>
@@ -349,7 +334,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
         </div>
 
         {/* Expandable Feature Comparison Table */}
-        <div className="rounded-2xl bg-[#101013] border border-[#222227] overflow-hidden">
+        <div className="rounded-2xl bg-mkt-card border-mkt-card-line overflow-hidden">
           <button
             type="button"
             onClick={() => setShowCompare((prev) => !prev)}
@@ -365,10 +350,10 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           </button>
 
           {showCompare && (
-            <div className="overflow-x-auto border-t border-[#222227]">
+            <div className="overflow-x-auto border-t border-mkt-card-line">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-[#16161a] text-zinc-300 border-b border-[#222227]">
+                  <tr className="bg-mkt-table-head text-zinc-300 border-b border-mkt-card-line">
                     <th className="p-4 font-bold">Capability</th>
                     <th className="p-4 font-bold">Starter</th>
                     <th className="p-4 font-bold text-accent-lime">Growth</th>
@@ -376,7 +361,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                     <th className="p-4 font-bold">Enterprise</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e1e24] text-zinc-300">
+                <tbody className="divide-y divide-mkt-table-line text-zinc-300">
                   <tr>
                     <td className="p-4 font-semibold text-white">Business Workspaces</td>
                     <td className="p-4">1</td>
@@ -417,106 +402,9 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           )}
         </div>
 
-        {/* Separated Commercial Streams (Services + Lead Recovery + Sales Enablement) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Stream B & C: Introductory Services & Lead Recovery Tiers */}
-          <div className="p-6 rounded-3xl bg-[#101013] border border-[#222227] space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#45bfae] font-bold">
-                  Independent Commercial Streams
-                </span>
-                <h3 className="text-lg font-heading font-extrabold text-white mt-1 flex items-center gap-2">
-                  <Database size={18} className="text-accent-lime" />
-                  <span>Lead Recovery &amp; Introductory Services</span>
-                </h3>
-              </div>
-              <Link
-                href="/services"
-                className="px-4 py-2 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] font-extrabold text-xs shrink-0"
-              >
-                GET STARTED
-              </Link>
-            </div>
-
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Combine Meta/Instagram Ad Campaigns, AI Flyers, AI Videos, Landing Pages, or VSL Production in a custom quotation request — or run structured dormant lead reactivation waves powered by Bachs.io invoicing.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {RECOVERY_TIERS_PUBLIC.map((tier) => (
-                <div key={tier.code} className="p-3 rounded-xl bg-[#17171c] border border-white/5 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-white">{tier.name}</span>
-                  </div>
-                  <div className="text-xs font-mono font-extrabold text-accent-lime">
-                    {market === 'NG' ? tier.ngn : tier.usd}
-                  </div>
-                  <p className="text-[11px] text-zinc-400">{tier.detail}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Offer B2: Dead Leads, New Money — approved pricing model */}
-            <div className="p-4 rounded-2xl bg-[#0c1815] border border-[#248277]/40 space-y-1.5">
-              <p className="text-xs font-bold text-white">Dead Leads, New Money &mdash; how Lead Recovery is priced</p>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                A campaign fee for the reactivation work above, plus a success fee only on{' '}
-                <strong className="text-zinc-200">verified</strong> recovered revenue. Verified means a deal tracked
-                closed inside CloseCraft &mdash; you watch every revived conversation and every verified closed deal in
-                your workspace, so a success fee is never charged on a claim you cannot see.
-              </p>
-            </div>
-          </div>
-
-          {/* Stream D: Sales Enablement & DSS Commissions */}
-          <div className="p-6 rounded-3xl bg-[#101013] border border-[#222227] space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#45bfae] font-bold">
-                  Digital Sales School &amp; Closers
-                </span>
-                <h3 className="text-lg font-heading font-extrabold text-white mt-1 flex items-center gap-2">
-                  <Users size={18} className="text-accent-lime" />
-                  <span>Sales Enablement &amp; Commission Structure</span>
-                </h3>
-              </div>
-              {onOpenEnterpriseModal ? (
-                <button
-                  type="button"
-                  onClick={onOpenEnterpriseModal}
-                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs shrink-0 cursor-pointer"
-                >
-                  DISCUSS SALES SUPPORT
-                </button>
-              ) : (
-                <Link
-                  href="/signup?intent=sales-enablement"
-                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs shrink-0"
-                >
-                  DISCUSS SALES SUPPORT
-                </Link>
-              )}
-            </div>
-
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Need trained sales capacity to follow up and close your leads? Commissions accrue strictly upon verified customer payments and reverse automatically if an invoice is refunded.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {SALES_ENABLEMENT_MODELS.map((item) => (
-                <div key={item.tier} className="p-3 rounded-xl bg-[#17171c] border border-white/5 space-y-1">
-                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Briefcase size={12} className="text-[#45bfae]" />
-                    <span>{item.tier}</span>
-                  </div>
-                  <div className="text-xs font-mono font-extrabold text-accent-lime">{item.range}</div>
-                  <p className="text-[11px] text-zinc-400">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Platform Upgrade Phase 3: the Lead Recovery and Sales Enablement
+            pricing streams moved to their own page (/pricing/services),
+            rendered by ServicesPricingSection. Copy and values moved verbatim. */}
       </div>
     </section>
   );

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 import EmptyState from "@/components/ui/EmptyState";
+import MarketingHeader from "@/components/marketing/MarketingHeader";
+import MarketingFooter from "@/components/marketing/MarketingFooter";
 
 import { Rail, TraineeCard } from "@/components/landing/Cards";
 import { db as prisma } from "@/lib/db";
@@ -85,9 +87,8 @@ export default async function PublicTraineesPage({ searchParams }: { searchParam
 
  return (
  <>
- 
- 
- <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+ <MarketingHeader />
+ <main className="mx-auto max-w-6xl px-4 pt-28 pb-10 sm:px-6">
  <h1 className="font-display text-2xl font-semibold text-brand-ink">Trainees</h1>
  <p className="mt-1 text-sm text-gray-600">People who chose to make their profile public. Each profile shows what that person decided to share.</p>
 
@@ -126,6 +127,7 @@ export default async function PublicTraineesPage({ searchParams }: { searchParam
  </nav>
  )}
  </main>
+ <MarketingFooter />
  </>
  );
 }

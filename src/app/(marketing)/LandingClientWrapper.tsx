@@ -223,13 +223,6 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     <span>START YOUR 7-DAY FREE TRIAL</span>
                     <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => openAudit('AUDIT')}
-                    className="w-full sm:w-auto px-6 py-4 rounded-xl bg-[#101012] hover:bg-[#19191f] text-white border border-[#2a2a32] font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
-                  >
-                    <span>BOOK A FREE FOLLOW-UP DIAGNOSTIC</span>
-                  </button>
                   <a
                     href="#how-it-works"
                     className="px-4 py-3 text-sm font-semibold text-[#45bfae] hover:text-accent-lime transition-colors inline-flex items-center gap-1.5"
@@ -292,7 +285,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         {/* SECTION 7: GROWTH SERVICES */}
         <GrowthServicesSection />
 
-        {/* SECTION 8: PRICING (SaaS Plans, Regional Markets, Services & Sales Enablement) */}
+        {/* SECTION 8: PRICING (SaaS Plans, Regional Markets) — Phase 3 moved
+            the services streams to /pricing/services */}
         <HomepagePricingSection onOpenEnterpriseModal={() => openAudit('AUDIT')} />
 
         {/* SECTION 9: FIELD MANUAL LEAD MAGNET */}
@@ -301,51 +295,10 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         {/* SECTION 10: FREQUENTLY ASKED QUESTIONS */}
         <HomepageFaqSection />
 
-        {/* SECTION 13: FINAL CONVERSION SECTION */}
-        <section className="py-24 bg-[#000000] border-t border-[#1f1f1f] relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#248277]/10 rounded-full blur-[160px] pointer-events-none" />
-
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="p-10 sm:p-16 rounded-3xl bg-[#0d1716] border border-[#248277]/60 text-center space-y-6 shadow-2xl relative overflow-hidden">
-              <div className="space-y-4 max-w-2xl mx-auto">
-                <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-accent-lime/20 text-accent-lime font-bold uppercase tracking-wider border border-accent-lime/40">
-                  REVENUE OS
-                </span>
-
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white tracking-tight leading-tight">
-                  Your Next Customer Shouldn&apos;t Be Lost in an Unanswered Message.
-                </h2>
-
-                <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed">
-                  Bring your leads, conversations, and follow-up process into one revenue operating system.
-                </p>
-
-                <p className="text-sm font-medium text-zinc-300">
-                  Stop allowing interested prospects to disappear into unanswered messages and forgotten callbacks. Build an accountable revenue process with CloseCraft HQ.
-                </p>
-                <p className="sr-only">Give your next opportunity a clear next step.</p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                <button
-                  type="button"
-                  onClick={() => openAudit('AUDIT')}
-                  className="w-full sm:w-auto px-8 py-4 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] font-extrabold text-sm sm:text-base shadow-xl shadow-accent-lime/25 transition-all active:scale-95 inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>GET STARTED</span>
-                  <ArrowRight size={18} />
-                </button>
-
-                <Link
-                  href="/demo"
-                  className="w-full sm:w-auto px-7 py-4 rounded-xl bg-[#111827] hover:bg-[#1f2937] text-white border border-[#1f2937] hover:border-white/20 font-bold text-sm sm:text-base transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>EXPLORE THE PLATFORM</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Platform Upgrade Phase 3: the former SECTION 13 final-conversion
+            block was deleted in the homepage pruning pass — it repeated the
+            hero's trial offer and the audit CTA a third time. The page now
+            ends FAQ → newsletter → footer. */}
 
         {/* Brevo Newsletter Section (Placed below final CTA, above footer) */}
         <BrevoNewsletterSection

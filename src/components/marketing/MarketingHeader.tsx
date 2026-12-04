@@ -2,18 +2,21 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronRight, Download, Menu, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 
 /**
- * Shared marketing header (Phase M-1) — extracted from the homepage so
- * every marketing page carries the same navigation. Homepage-specific
- * behaviour is injected: the Services dropdown's enquiry items and the
- * mobile drawer's diagnostic CTA open the homepage's modals when the
- * callbacks are provided, and fall back to plain links elsewhere.
- * Section anchors keep the homepage's original #… form in M-1 (the
- * header's first home is the homepage); cross-page anchor handling is
- * part of the M-2 adoption work.
+ * Shared marketing header (Phase M-1 extraction, completed by Platform
+ * Upgrade Phase 3) — every marketing route carries this same header.
+ * Phase 3 finished the cross-page work M-1 deferred: the desktop nav is
+ * five route links (Platform, Services, Pricing, Live Demo, DSS
+ * Academy), the duplicate Live Demo pill is gone, homepage-only section
+ * anchors (#how-it-works / #solutions / #services-catalogue) no longer
+ * appear in the global header, and Sign In is visible at every width.
+ * Homepage-specific behaviour is still injected: the Services
+ * dropdown's enquiry items and the mobile drawer's diagnostic CTA open
+ * the homepage's modals when the callbacks are provided, and fall back
+ * to plain links elsewhere.
  */
 interface MarketingHeaderProps {
   onServiceEnquiry?: (service: string) => void;
@@ -39,6 +42,8 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
       </Link>
     );
 
+  const navLinkClass = 'px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors';
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-xl border-b border-mkt-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -48,74 +53,50 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1">
-            <Link href="/" className="px-3 py-1.5 text-sm font-medium text-white hover:text-brand-teal transition-colors">
-              Home
+            <Link href="/platform" className={navLinkClass}>
+              Platform
             </Link>
-            <Link href="/demo" className="px-3 py-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Live Demo</span>
-            </Link>
-            <a href="#how-it-works" className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors">
-              How It Works
-            </a>
-            <a href="#solutions" className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors">
-              Solutions
-            </a>
 
             {/* Services Dropdown */}
             <div className="relative group">
-              <a
-                href="#services"
+              <Link
+                href="/services"
                 className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>Services</span>
                 <ChevronDown size={14} className="group-hover:rotate-180 transition-transform text-zinc-500" />
-              </a>
+              </Link>
               <div className="absolute top-full left-0 mt-2 w-64 p-2 rounded-2xl bg-mkt-panel border border-mkt-line shadow-2xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-150 z-50">
-                <a
-                  href="#services-catalogue"
+                <Link
+                  href="/services"
                   className="block p-2.5 rounded-xl hover:bg-mkt-raised transition-colors group/item"
                 >
                   <p className="text-xs font-bold text-white group-hover/item:text-brand-teal">Growth Services</p>
                   <p className="text-xs text-zinc-400">Ads, AI Video, Flyers, Landing Pages &amp; VSLs</p>
-                </a>
+                </Link>
                 {renderEnquiryItem('Team training', 'Team Training', 'Train your team to follow up consistently')}
                 {renderEnquiryItem('Managed sales', 'Managed Sales', 'Dedicated closing and follow-up support')}
                 {renderEnquiryItem('External closer', 'External Sales Professionals', 'External setters and closers for your leads')}
               </div>
             </div>
 
+            <Link href="/pricing" className={navLinkClass}>
+              Pricing
+            </Link>
+            <Link href="/demo" className="px-3 py-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Live Demo</span>
+            </Link>
             <Link href="/dss" className="px-3 py-1.5 text-sm font-semibold text-brand-teal hover:underline transition-colors flex items-center gap-1">
               <span>DSS Academy</span>
-            </Link>
-            <a
-              href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-              download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-              className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-brand-teal transition-colors flex items-center gap-1.5"
-              title="Download Free 22-Page User Guide (PDF)"
-            >
-              <Download size={14} className="text-brand-teal" />
-              <span>User Guide</span>
-            </a>
-            <Link href="/about" className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors">
-              About
             </Link>
           </nav>
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
           <Link
-            href="/demo"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-lime/15 hover:bg-accent-lime/25 text-accent-lime border border-accent-lime/30 text-xs sm:text-sm font-bold transition-all shadow-sm hover:border-accent-lime"
-            title="Interactive AI Startup Challenge Demonstration Workspace"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-lime animate-pulse" />
-            <span>Live Demo</span>
-          </Link>
-
-          <Link
             href="/login"
-            className="hidden sm:inline-flex items-center px-3.5 py-2 text-sm font-medium text-zinc-400 hover:text-white transition-colors"
+            className="inline-flex items-center px-3.5 py-2 text-sm font-medium text-zinc-400 hover:text-white transition-colors"
           >
             Sign In
           </Link>
@@ -141,8 +122,14 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-mkt-drawer border-b border-mkt-line px-6 py-5 flex flex-col gap-3 shadow-2xl animate-in slide-in-from-top-2 duration-150">
-          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/">
-            Home
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/platform">
+            Platform
+          </Link>
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/services">
+            Services
+          </Link>
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/pricing">
+            Pricing
           </Link>
           <Link onClick={closeMenu} className="px-3 min-h-[48px] rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-sm flex items-center justify-between border border-emerald-500/30" href="/demo">
             <span className="flex items-center gap-2">
@@ -151,30 +138,9 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
             </span>
             <ChevronRight size={14} />
           </Link>
-          <a onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="#how-it-works">
-            How It Works
-          </a>
-          <a onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="#solutions">
-            Solutions
-          </a>
-          <a onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="#services-catalogue">
-            Professional Services
-          </a>
           <Link onClick={closeMenu} className="px-3 min-h-[48px] rounded-lg bg-accent-deep/15 text-brand-teal font-bold text-sm flex items-center justify-between border border-accent-deep/30" href="/dss">
             <span>Digital Sales School</span>
             <ChevronRight size={14} />
-          </Link>
-          <a
-            onClick={closeMenu}
-            className="px-3 min-h-[48px] text-brand-teal hover:bg-mkt-panel rounded-lg text-sm font-medium flex items-center gap-2"
-            href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-            download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf"
-          >
-            <Download size={14} />
-            <span>Download User Guide (PDF)</span>
-          </a>
-          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/about">
-            About Us
           </Link>
 
           <div className="pt-3 border-t border-mkt-line flex flex-col gap-2.5">

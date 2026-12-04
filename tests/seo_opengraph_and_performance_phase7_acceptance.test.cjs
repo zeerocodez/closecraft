@@ -66,7 +66,10 @@ test('CloseCraft HQ Phase 7: SEO, OpenGraph, Structured Data & Performance Accep
     assert.ok(sitemapContent.includes("'/platform'"));
     assert.ok(sitemapContent.includes("'/revenue-engine'"));
     assert.ok(sitemapContent.includes("'/dss'"));
-    assert.ok(!sitemapContent.includes("url: '/services',"), 'Sitemap must not list the bare /services index (it serves the workspace sign-in screen)');
+    // Phase 3 (2026-12-04): /services is now a real directory page; the old
+    // "must not list" pin (from when the bare path served the sign-in
+    // screen) is superseded — the index is listed.
+    assert.ok(sitemapContent.includes("url: '/services',"), 'Sitemap lists the real /services index');
     assert.ok(sitemapContent.includes("'/services/ads-management'"));
     assert.ok(sitemapContent.includes("'/services/ai-flyers'"));
     assert.ok(sitemapContent.includes("'/services/ai-video'"));

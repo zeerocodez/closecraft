@@ -75,9 +75,13 @@ describe('SEO meta fixes: canonicals, sitemap, honest pricing meta, real phone',
     assert.ok(content.includes("url: \"https://www.closecrafthq.com/integrations\""));
   });
 
-  it('sitemap drops the bare /services entry, dedupes /dss, and adds /case-studies', () => {
+  it('sitemap lists the real /services index, dedupes /dss, and adds /case-studies', () => {
     const sitemap = read('src/app/sitemap.ts');
-    assert.ok(!sitemap.includes("url: '/services',"), 'bare /services serves the sign-in screen and must not be listed');
+    // Phase 3 (2026-12-04): the old pin banned the bare /services entry
+    // because the path fell through to the sign-in screen. Phase 3 built
+    // the real /services directory page, so the ban is superseded — the
+    // index must be listed.
+    assert.ok(sitemap.includes("url: '/services',"), 'the /services index is a real page and must be listed');
     assert.equal(sitemap.split("url: '/dss',").length - 1, 1, '/dss must appear exactly once');
     assert.ok(sitemap.includes("url: '/case-studies',"), '/case-studies must be listed');
     assert.ok(sitemap.includes("url: '/services/lead-generation',"), 'real service pages stay listed');

@@ -38,10 +38,14 @@ test('CloseCraft HQ Phase 9: Cross-Device & Mobile Responsiveness Acceptance Tes
 
     // Mobile drawer menu items
     assert.ok(landingContent.includes('href="#how-it-works"'));
-    assert.ok(landingContent.includes('href="#solutions"'));
-    assert.ok(landingContent.includes('href="#services-catalogue"'));
+    // Phase 3 (2026-12-04): the drawer no longer carries homepage anchors
+    // (#solutions, #services-catalogue) or an About link — the shared nav
+    // is five cross-page-safe routes. Pins updated to the route set.
+    assert.ok(landingContent.includes('href="/platform"'));
+    assert.ok(landingContent.includes('href="/services"'));
+    assert.ok(landingContent.includes('href="/pricing"'));
+    assert.ok(landingContent.includes('href="/demo"'));
     assert.ok(landingContent.includes('href="/dss"'));
-    assert.ok(landingContent.includes('href="/about"'));
     assert.ok(landingContent.includes('href="/login"'));
   });
 

@@ -54,7 +54,7 @@ export default function MarketingFooter() {
               <li><Link href="/dss" className="text-brand-teal font-semibold hover:underline">Digital Sales School</Link></li>
               <li><Link href="/pricing" className={linkClass}>Software Pricing</Link></li>
               <li><a href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf" download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf" className="text-brand-teal font-semibold hover:underline flex items-center gap-1.5"><Download size={13} />Free User Guide (22p PDF)</a></li>
-              <li><a href="#how-it-works" className={linkClass}>How It Works</a></li>
+              <li><Link href="/#how-it-works" className={linkClass}>How It Works</Link></li>
             </ul>
           </div>
 
@@ -62,7 +62,7 @@ export default function MarketingFooter() {
           <div className="space-y-3">
             <h4 className="font-bold text-white text-xs uppercase tracking-wider">Growth Services</h4>
             <ul className="space-y-2">
-              <li><a href="#services-catalogue" className={linkClass}>Services Catalogue</a></li>
+              <li><Link href="/services" className={linkClass}>Services Catalogue</Link></li>
               <li><Link href="/services/ads-management" className={linkClass}>Ads Management</Link></li>
               <li><Link href="/services/lead-generation" className={linkClass}>Lead Generation</Link></li>
               <li><Link href="/services/ai-flyers" className={linkClass}>AI Flyers</Link></li>

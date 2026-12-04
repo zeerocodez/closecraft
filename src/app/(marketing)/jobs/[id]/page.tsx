@@ -8,6 +8,8 @@ import type { Metadata } from "next";
 
 
 import SignupPromptButton from "@/components/landing/SignupPrompt";
+import MarketingHeader from "@/components/marketing/MarketingHeader";
+import MarketingFooter from "@/components/marketing/MarketingFooter";
 import { db as prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
 import { getEcosystemFlags } from "@/lib/ecosystem/flags";
@@ -54,7 +56,8 @@ export default async function PublicJobPage({ params }: { params: { id: string }
 
   return (
     <>
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <MarketingHeader />
+      <main className="mx-auto max-w-3xl px-4 pt-28 pb-10 sm:px-6">
         <Link href="/jobs" className="text-sm font-medium text-brand-teal hover:underline inline-flex items-center gap-1">
           ← All opportunities
         </Link>
@@ -124,6 +127,7 @@ export default async function PublicJobPage({ params }: { params: { id: string }
  </p>
  </section>
  </main>
+ <MarketingFooter />
  </>
  );
 }

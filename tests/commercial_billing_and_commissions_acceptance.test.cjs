@@ -152,7 +152,12 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.ok(!wrapper.includes('Interactive Walkthrough &rarr;'), 'Top hero walkthrough pill removed');
     assert.match(wrapper, /START YOUR 7-DAY FREE TRIAL/);
     assert.match(wrapper, /NO CREDIT CARD REQUIRED/);
-    assert.match(wrapper, /BOOK A FREE FOLLOW-UP DIAGNOSTIC/);
+    // Phase 3 (2026-12-04): the hero's BOOK A FREE FOLLOW-UP DIAGNOSTIC
+    // button was deleted in the homepage pruning pass (the diagnostic
+    // offer appeared three times; the Revenue Leak section keeps the one
+    // diagnostic moment). The audit path itself is still on the page:
+    assert.match(wrapper, /RevenueLeakSection/);
+    assert.match(wrapper, /Request My Revenue Audit/);
     assert.match(wrapper, /DemoCaseStudiesSection/);
     assert.match(wrapper, /HomepagePricingSection/);
     assert.match(wrapper, /CloseCraft HQ is a revenue operations platform for businesses\. It is not affiliated with CloseCraft App\./);

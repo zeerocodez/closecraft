@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 import EmptyState from "@/components/ui/EmptyState";
+import MarketingHeader from "@/components/marketing/MarketingHeader";
+import MarketingFooter from "@/components/marketing/MarketingFooter";
 
 import { JobCard, Rail } from "@/components/landing/Cards";
 import { db as prisma } from "@/lib/db";
@@ -88,9 +90,8 @@ export default async function PublicJobsPage({ searchParams }: { searchParams: {
 
  return (
  <>
- 
- 
- <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+ <MarketingHeader />
+ <main className="mx-auto max-w-6xl px-4 pt-28 pb-10 sm:px-6">
  <h1 className="font-display text-2xl font-semibold text-brand-ink">Opportunities</h1>
  <p className="mt-1 text-sm text-gray-600">Open roles from approved employers. You can read everything here; you need an account to apply.</p>
 
@@ -129,6 +130,7 @@ export default async function PublicJobsPage({ searchParams }: { searchParams: {
  </nav>
  )}
  </main>
+ <MarketingFooter />
  </>
  );
 }

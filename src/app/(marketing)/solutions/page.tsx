@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Building2, GraduationCap, Briefcase, ShoppingBag } from 'lucide-react';
-import Logo from '@/components/ui/Logo';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 export const metadata: Metadata = {
   title: 'Solutions by Industry',
@@ -30,22 +31,10 @@ export const metadata: Metadata = {
 
 export default function SolutionsPage() {
  return (
- <div className="min-h-screen bg-surface flex flex-col pt-24 px-4 pb-20">
- <div className="max-w-6xl mx-auto w-full">
-      <div className="mb-8 flex items-center justify-between">
-        <Link href="/" className="inline-flex items-center group py-1" aria-label="Closecraft Home">
-          <Logo variant="full" size="md" alt="Closecraft" />
-        </Link>
-        <div className="flex items-center gap-3">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-on-surface hover:text-primary transition-colors px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 shadow-sm">
-            &larr; Back to Home
-          </Link>
-          <Link href="/dss" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#45bfae] bg-[#248277]/15 hover:bg-[#248277]/25 px-3 py-1.5 rounded-lg border border-[#248277]/30 transition-colors shadow-sm">
-            DSS Academy &rarr;
-          </Link>
-        </div>
-      </div>
- 
+ <div className="min-h-screen bg-surface flex flex-col">
+ <MarketingHeader />
+ <div className="max-w-6xl mx-auto w-full px-4 pt-32 pb-20 flex-1">
+
  <div className="text-center mb-16">
  <div className="eyebrow mb-4">BUILT FOR YOUR INDUSTRY</div>
  <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-on-surface mb-6">
@@ -120,6 +109,7 @@ export default function SolutionsPage() {
 
  </div>
  </div>
+ <MarketingFooter />
  </div>
  );
 }
