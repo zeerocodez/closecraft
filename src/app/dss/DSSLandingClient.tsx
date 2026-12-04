@@ -1658,7 +1658,7 @@ export default function DSSLandingClient() {
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
               Anybody can watch videos about selling. Our students get scored selling. The DSS flagship is the complete
               8-week journey &mdash; Foundations, Setter (DSS-SDR), Closer Core and Closer Professional (DSS-CHTC) &mdash;
-              with live classes, recorded lessons, 40+ scored AI roleplay sessions, a portfolio of real work artefacts,
+              with live classes, recorded lessons, scored AI roleplay practice, a portfolio of real work artefacts,
               and a human-reviewed capstone marked against a published 8-criterion rubric: pass is 12 out of 16, with no
               zeros on the protected criteria. Pass, and you enter the CloseCraft talent pool, where real client work is
               assigned.
@@ -1696,14 +1696,9 @@ export default function DSSLandingClient() {
                 Or take both routes together as the complete flagship for ₦150,000.
               </p>
               <p className="text-sm text-slate-300 leading-relaxed">
-                And if you don&apos;t meet the standard at a stage, you don&apos;t graduate that stage &mdash; your
-                first retake is on us. One free retake per stage.
+                And if you don&apos;t meet the standard at a stage, you don&apos;t graduate that stage.
               </p>
             </div>
-
-            <p className="text-sm sm:text-base font-semibold text-white mb-3">
-              Our Mastery learners have a 90% externship job placement success rate.
-            </p>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-8 flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-dss-sky shrink-0 mt-0.5" />

@@ -175,6 +175,18 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
     assert.ok(!landingClientFile.includes('Only 6 seats left') && !landingClientFile.includes('seats remaining'), 'No fake seats countdown');
     // No cryptocurrency/blockchain credential hype
     assert.ok(!landingClientFile.includes('cryptographic credential') && !landingClientFile.includes('blockchain certificate'));
+    // Emmanuel, 4 Dec 2026: the three pre-existing flagship claims flagged in
+    // the DSS funnel review ("90% externship placement", "40+ scored AI
+    // roleplay sessions", "one free retake per stage") are REMOVED under his
+    // claims rule — marketing may only claim what has been delivered and can
+    // be proved. None of the three is verifiable against canonical data
+    // (sprint-curriculum.ts / products.ts), so they and their variants stay
+    // off every DSS surface.
+    assert.ok(!/externship/i.test(landingClientFile), 'No externship placement claim');
+    assert.ok(!/90\s?%\s+externship|placement success rate/i.test(landingClientFile), 'No placement-rate claim');
+    assert.ok(!/40\+\s+scored/i.test(landingClientFile), 'No invented scored-session count');
+    assert.ok(!/retake/i.test(landingClientFile), 'No free-retake promise');
+    assert.match(landingClientFile, /scored AI roleplay practice/, 'Roleplay line keeps the provable mechanism, without the invented count');
   });
 
   await t.test('11. Secondary partner placement in footer & Closecraft ecosystem links', () => {
