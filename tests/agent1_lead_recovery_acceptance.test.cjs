@@ -250,8 +250,8 @@ test('wiring: schedules, hooks, schema, defaults', () => {
   const vercel = JSON.parse(read('vercel.json'));
   const engineCron = vercel.crons.find((c) => c.path === '/api/cron/engine');
   const followCron = vercel.crons.find((c) => c.path === '/api/cron/follow-ups');
-  assert.equal(engineCron.schedule, '*/5 * * * *', 'engine executor runs every 5 minutes');
-  assert.equal(followCron.schedule, '*/5 * * * *', 'follow-ups cron is scheduled');
+  assert.equal(engineCron.schedule, '0 0 * * *', 'engine executor runs daily (Vercel plan cron limits; first response is event-driven via Inngest, cadence is +1d/+3d/+7d)');
+  assert.equal(followCron.schedule, '0 9 * * *', 'follow-ups cron is scheduled daily');
 
   assert.ok(read('src/lib/revenue-engine/engine.ts').includes('maybeStartLeadRecoveryForLead'),
     'first response is created in the qualification run');
