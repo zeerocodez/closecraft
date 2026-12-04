@@ -2,10 +2,33 @@ import React from 'react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { ClipboardList, Upload, CheckCircle, Clock } from 'lucide-react';
+import { submissionStatusView } from '@/lib/dss/assessmentReview';
 
 export default async function AssignmentsPage() {
  const session = await auth();
  if (!session?.user?.id) return null;
+
+ // AG-4: past submissions are the student's real records. A submission the
+ // AI has graded shows as UNDER REVIEW — with no score — until a faculty
+ // member confirms the grade; only then is a grade final here.
+ const profile = await db.studentProfile.findFirst({
+ where: { userId: session.user.id },
+ select: { id: true }
+ });
+ const submissions = profile
+ ? await db.submission.findMany({
+ where: { studentId: profile.id },
+ include: {
+ assignment: { include: { module: { select: { title: true } } } },
+ aiGrade: true
+ }
+ })
+ : [];
+ const sortedSubmissions = [...submissions].sort((a, b) => {
+ const at = a.aiGrade?.createdAt?.getTime() ?? 0;
+ const bt = b.aiGrade?.createdAt?.getTime() ?? 0;
+ return bt - at;
+ });
 
  return (
  <div className="max-w-5xl mx-auto w-full p-8 md:p-12 relative">
@@ -32,9 +55,56 @@ export default async function AssignmentsPage() {
  <h3 className="font-bold text-white mb-6 flex items-center gap-2">
  <CheckCircle size={18} className="text-brand-teal" /> Past Submissions
  </h3>
+ {sortedSubmissions.length === 0 ? (
  <div className="p-6 rounded-2xl border border-white/5 bg-dss-inset/50 text-gray-500 text-sm text-center">
  No past submissions found.
  </div>
+ ) : (
+ <div className="space-y-3">
+ {sortedSubmissions.map((submission) => {
+ const view = submissionStatusView(submission.status);
+ const showGrade = view.isFinal && submission.status === 'GRADED' && submission.aiGrade;
+ return (
+ <div
+ key={submission.id}
+ className="p-5 rounded-2xl border border-white/5 bg-dss-inset/50 flex flex-wrap items-start justify-between gap-3"
+ >
+ <div>
+ <p className="font-semibold text-white text-sm">
+ {submission.assignment?.title || 'Assignment'}
+ </p>
+ <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5">
+ <Clock size={12} /> {view.label}
+ </p>
+ {showGrade && (
+ <p className="text-sm text-gray-300 mt-2 whitespace-pre-wrap">
+ Score: {submission.aiGrade?.score}/100
+ {submission.aiGrade?.feedback ? ` — ${submission.aiGrade.feedback}` : ''}
+ </p>
+ )}
+ </div>
+ <span
+ className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+ submission.status === 'GRADED'
+ ? 'bg-emerald-400/10 text-emerald-300'
+ : submission.status === 'REJECTED'
+ ? 'bg-red-400/10 text-red-300'
+ : 'bg-amber-400/10 text-amber-300'
+ }`}
+ >
+ {submission.status === 'GRADED'
+ ? 'Graded'
+ : submission.status === 'REJECTED'
+ ? 'Not accepted'
+ : submission.status === 'UNDER_REVIEW'
+ ? 'Under review'
+ : 'Submitted'}
+ </span>
+ </div>
+ );
+ })}
+ </div>
+ )}
  </div>
  </div>
  );

@@ -5,12 +5,26 @@ import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { AI_MODELS } from '@/lib/ai/config';
 import { z } from 'zod';
+import { recordAssessmentProposal } from '@/lib/dss/assessmentReview';
 
-// Background Job: AI Assessor for DSS Submissions
+// Background Job: AI Assessor for DSS Submissions.
+//
+// AG-4 demotion (Agentic Platform Plan §2-B3): the assessor PROPOSES, a
+// human disposes. This function records the AI's grade as a proposal in a
+// review state (see src/lib/dss/assessmentReview.ts) — it applies no grade
+// and unlocks nothing. A faculty member confirms or rejects the proposal in
+// DSS Admin → Assessments; only a confirmed pass unlocks the next module,
+// under the same server-confirmed rule a human pass uses.
+//
+// The previous implementation also wrote fields the schema does not have
+// (Submission.content, AssessmentScore.feedback/passed/submissionId,
+// ModuleProgress.isUnlocked), so its save step could never have run as
+// written; the proposal pipeline uses the real records (AIGrade,
+// Submission.status, AuditLog, ModuleProgress.status).
 export const gradeSubmission = inngest.createFunction(
   { id: 'grade-dss-submission', triggers: [{ event: 'dss/assessment.submitted' }] },
   async ({ event, step }) => {
-    const { submissionId, studentId, moduleId } = event.data;
+    const { submissionId, moduleId } = event.data;
 
     // 1. Fetch submission and rubric
     const submission = await step.run('fetch-submission', async () => {
@@ -22,7 +36,11 @@ export const gradeSubmission = inngest.createFunction(
 
     if (!submission) throw new Error("Submission not found");
 
-    // 2. Grade using AI
+    const moduleRecord = await step.run('fetch-module', async () => {
+      return await db.module.findUnique({ where: { id: moduleId } });
+    });
+
+    // 2. Grade using AI (a proposal — never the final grade)
     const assessment = await step.run('ai-grading', async () => {
       const result = await generateObject({
         model: openai(AI_MODELS.quality),
@@ -35,44 +53,22 @@ export const gradeSubmission = inngest.createFunction(
         system: `You are an expert Sales Coach grading a trainee's assignment. 
                  Assignment Context: ${submission.assignment.description}
                  Rubric: ${submission.assignment.rubric || 'Standard B2B Sales evaluation'}`,
-        prompt: `Evaluate this submission from the student: \n\n${submission.content}`
+        prompt: `Evaluate this submission from the student. The submitted work is stored at: ${submission.contentUrl}`
       });
 
       return result.object;
     });
 
-    // 3. Save Grade & Potentially Unlock Next Module
-    await step.run('save-grade-and-unlock', async () => {
-      await db.assessmentScore.create({
-        data: {
-          score: assessment.score,
-          feedback: assessment.feedback,
-          passed: assessment.passed,
-          submissionId,
-          studentId
-        }
+    // 3. Record the proposal for human review. No grade is applied and no
+    // module is unlocked here — that happens only on a faculty Confirm.
+    const recorded = await step.run('record-proposal', async () => {
+      return await recordAssessmentProposal(db, {
+        submissionId,
+        organizationId: moduleRecord?.organizationId,
+        proposal: assessment
       });
-
-      if (assessment.passed) {
-        // Find next module and unlock it
-        const currentModule = await db.module.findUnique({ where: { id: moduleId }});
-        if (currentModule) {
-          const nextModule = await db.module.findFirst({
-            where: { courseId: currentModule.courseId, orderIndex: { gt: currentModule.orderIndex } },
-            orderBy: { orderIndex: 'asc' }
-          });
-
-          if (nextModule) {
-            await db.moduleProgress.upsert({
-              where: { studentId_moduleId: { studentId, moduleId: nextModule.id } },
-              update: { isUnlocked: true },
-              create: { studentId, moduleId: nextModule.id, isUnlocked: true }
-            });
-          }
-        }
-      }
     });
 
-    return { success: true, assessment };
+    return { success: true, proposalRecorded: recorded.recorded, assessment };
   }
 );
