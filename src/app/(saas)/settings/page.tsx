@@ -9,6 +9,7 @@ import { WorkspaceIdentityForm } from './WorkspaceIdentityForm';
 import { MetaAdsConfigCard } from './MetaAdsConfigCard';
 import { WhatsAppConfigCard } from './WhatsAppConfigCard';
 import { AiSettingsCard } from './AiSettingsCard';
+import { SettingsTabs } from './SettingsTabs';
 import { parseAiSettings } from '@/lib/ai/settings';
 // Webhook verify token is read server-side only and passed to the settings
 // card as a prop — it must never be hardcoded in client components.
@@ -118,6 +119,20 @@ export default async function SettingsPage() {
         </div>
       </div>
 
+      {/* Settings sections as tabs (Phase 4): the sidebar deep-links
+          land here — #meta-ads opens Integrations, #whatsapp Workspace. */}
+      <SettingsTabs
+        tabs={[
+          { id: 'workspace', label: 'Workspace', hash: '', aliases: ['whatsapp'] },
+          { id: 'qualification', label: 'Qualification' },
+          { id: 'ai-rules', label: 'AI Rules' },
+          { id: 'integrations', label: 'Integrations', hash: 'meta-ads', aliases: ['meta-ads', 'widget'] },
+          { id: 'plan', label: 'Plan' },
+          { id: 'team', label: 'Team' },
+          { id: 'security', label: 'Security' },
+        ]}
+      >
+      <div data-settings-panel="workspace" className="space-y-8">
       {/* Section 1: Workspace Identity & WhatsApp Outreach */}
       <section className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
         <div>
@@ -152,6 +167,9 @@ export default async function SettingsPage() {
         <WhatsAppConfigCard />
       </section>
 
+      </div>
+
+      <div data-settings-panel="qualification" className="space-y-8">
       {/* Section 2: Onboarding & Fit Assessment Profile */}
       <section className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -198,6 +216,9 @@ export default async function SettingsPage() {
         </div>
       </section>
 
+      </div>
+
+      <div data-settings-panel="ai-rules" className="space-y-8">
       {/* Section 3: AI Qualification & ICP Engine */}
       <section className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
         <div>
@@ -215,6 +236,9 @@ export default async function SettingsPage() {
         <AiSettingsCard initialSettings={parseAiSettings((org as { aiSettings?: unknown }).aiSettings)} />
       </section>
 
+      </div>
+
+      <div data-settings-panel="integrations" className="space-y-8">
       {/* Section 3.B: Embeddable Website Lead Capture Widget */}
       <section className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
         <div>
@@ -309,6 +333,9 @@ export default async function SettingsPage() {
         />
       </section>
 
+      </div>
+
+      <div data-settings-panel="plan" className="space-y-8">
       {/* Section 4: Commercial Plan & Billing Overview */}
       <section className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -356,6 +383,9 @@ export default async function SettingsPage() {
         </div>
       </section>
 
+      </div>
+
+      <div data-settings-panel="team" className="space-y-8">
       {/* Section 5: Team Roster Snapshot */}
       <section className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
         <div className="flex items-center justify-between gap-4">
@@ -429,6 +459,9 @@ export default async function SettingsPage() {
         </div>
       </section>
 
+      </div>
+
+      <div data-settings-panel="security" className="space-y-8">
       {/* Section 6: Governance & Security */}
       <section className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-4">
         <div>
@@ -463,6 +496,8 @@ export default async function SettingsPage() {
           </div>
         </div>
       </section>
+      </div>
+      </SettingsTabs>
     </div>
   );
 }
