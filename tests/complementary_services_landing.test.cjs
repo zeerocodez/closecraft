@@ -13,126 +13,81 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     + fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingFooter.tsx'), 'utf8');
   const leadsApiContent = fs.readFileSync(leadsApiPath, 'utf8');
 
-  await t.test('1. Exact Hero & Core Offering Preservation', () => {
-    // Exact hero headline and copy
-    assert.ok(landingContent.includes('Stop losing sales to forgotten follow-up.'));
-    assert.ok(landingContent.includes('SALES FOLLOW-UP SOFTWARE FOR GROWING TEAMS'));
+  // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): subtests
+  // 1–5 previously pinned copy that existed ONLY in the homepage's
+  // hidden "Accessible Preservation Block" (an sr-only duplicate of the
+  // page). The Simplicity Audit (Finding 9) ordered that block removed
+  // and the tests re-pinned to VISIBLE content. The redesigned homepage
+  // is a product page (hero → 01 capture → 02 follow-up → 03 close →
+  // choose your business → lead recovery → FAQ → closing CTA);
+  // complementary services live on /services and in the shared chrome.
+  // The pins below assert the new visible content. Subtest 6 (the
+  // service-enquiry modal + API) is unchanged — that flow still exists.
+
+  await t.test('1. Hero & Core Offering (visible, redesigned homepage)', () => {
+    // The one hero line of value, and the one supporting sentence
+    assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
     assert.ok(
       landingContent.includes(
-        'Give every promising enquiry an owner and a clear next step. Closecraft helps your team follow up consistently, with AI-supported qualification and human sales support when you need it.'
-      )
-    );
-    assert.ok(
-      landingContent.includes(
-        'Try Starter free for 7 days, with no credit card required. Choose a paid plan to continue after your trial.'
+        'CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place'
       )
     );
 
-    // Exact hero CTAs
+    // The single primary CTA, repeated only as the closing CTA
     assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
     assert.ok(landingContent.includes('Request a Revenue Audit'));
-    assert.ok(landingContent.includes('Watch Explainer'));
+    assert.ok(landingContent.includes('NO CREDIT CARD REQUIRED'));
 
-    // Exact hero sanitized product card demo data
+    // The hero visual is a faithful render of the workspace, labelled
+    // as the demo data it is — visibly, not in a hidden block
     assert.ok(landingContent.includes('DEMO DATA — SAMPLE WORKSPACE'));
     assert.ok(landingContent.includes('7-Day Starter Trial'));
     assert.ok(landingContent.includes('David — ABC Consulting'));
     assert.ok(landingContent.includes('Somtochukwu O.'));
     assert.ok(landingContent.includes('Active (32m waiting)'));
     assert.ok(landingContent.includes('Schedule Discovery Call & confirm commercial scope'));
+
+    // The hidden duplicate block itself is gone (its signature was a
+    // screen-reader-only, aria-hidden copy of the whole page)
+    assert.ok(!landingContent.includes('Accessible Preservation Block'));
+    assert.ok(!landingContent.includes('className="sr-only" aria-hidden="true"'));
   });
 
-  await t.test('2. Complementary Services Section Structure & Copy', () => {
-    // Section anchor and heading
-    assert.ok(landingContent.includes('id="services"'));
-    assert.ok(landingContent.includes('Sales training and hands-on support'));
-    assert.ok(
-      landingContent.includes(
-        'Alongside our software, we help individuals develop practical sales skills and businesses improve how they work their leads. Learn through Digital Sales School or discuss sales support tailored to your team.'
-      )
-    );
-
-    // Offer A: Individual Sales Training
-    assert.ok(landingContent.includes('Learn appointment setting and sales closing'));
-    assert.ok(
-      landingContent.includes(
-        'Develop practical sales skills through Digital Sales School. Learn how to qualify enquiries and book suitable appointments, then guide buyers through discovery and a clear buying decision.'
-      )
-    );
-    assert.ok(landingContent.includes('Explore Digital Sales School'));
+  await t.test('2. Numbered Product Sections (01 Capture, 02 Follow-Up, 03 Close)', () => {
+    assert.ok(landingContent.includes('Every enquiry from your Meta ads, in one place.'));
+    assert.ok(landingContent.includes('First reply in minutes. Follow-up that never forgets.'));
+    assert.ok(landingContent.includes('Worked to a closed sale — with every step visible.'));
+    // The Lead Recovery Agent is the follow-up story
+    assert.ok(landingContent.includes('Lead Recovery Agent'));
+    // Choose-your-business: the two launch markets
+    assert.ok(landingContent.includes('Real Estate'));
+    assert.ok(landingContent.includes('Education &amp; Training'));
+    // Lead recovery: the dead-leads story, with its honest price anchor
+    assert.ok(landingContent.includes('You paid to get their attention. What happens after they enquire?'));
+    assert.ok(landingContent.includes('Campaigns from ₦25,000, priced by contact volume.'));
+    // Complementary services are one click away in the shared chrome
+    assert.ok(landingContent.includes('href="/services"'));
     assert.ok(landingContent.includes('href="/dss"'));
-
-    // Offer B: Sales Team Training
-    assert.ok(landingContent.includes('Train your team to work your leads'));
-    assert.ok(
-      landingContent.includes(
-        'Help your staff improve appointment setting and sales closing using your offer and sales process. We assess the conversations they struggle with and agree on practical training objectives.'
-      )
-    );
-    assert.ok(landingContent.includes('Qualification and appointment setting'));
-    assert.ok(landingContent.includes('Discovery and presenting value'));
-    assert.ok(landingContent.includes('Investigating objections'));
-    assert.ok(landingContent.includes('Follow-up and asking for a decision'));
-    assert.ok(landingContent.includes('Useful handovers and sales records'));
-    assert.ok(landingContent.includes('Discuss team training'));
-
-    // Offer C: Managed Sales Services
-    assert.ok(landingContent.includes('Get help managing the sales process'));
-    assert.ok(
-      landingContent.includes(
-        'Engage Closecraft to coordinate an agreed part of your sales work, including enquiry follow-up or appointment setting, with clear responsibilities and progress reporting.'
-      )
-    );
-    assert.ok(landingContent.includes('Work included and excluded'));
-    assert.ok(landingContent.includes('Available capacity and working arrangements'));
-    assert.ok(landingContent.includes('Who manages the work'));
-    assert.ok(landingContent.includes('Reporting and review expectations'));
-    assert.ok(landingContent.includes('Fees and commercial terms'));
-    assert.ok(landingContent.includes('Discuss managed sales'));
-
-    // Offer D: External Setters and Closers
-    assert.ok(landingContent.includes('Bring in a setter or closer to support your business'));
-    assert.ok(
-      landingContent.includes(
-        'Request an external sales professional to work on your existing leads. We assess your offer and available workload before recommending an appointment-setting or closing engagement.'
-      )
-    );
-    assert.ok(landingContent.includes('Dedicated focus on your existing enquiries and pipeline'));
-    assert.ok(landingContent.includes('Supervision and responsibilities agreed before work starts'));
-    assert.ok(landingContent.includes('Request a sales professional'));
   });
 
-  await t.test('3. Commercial Boundaries and Disclaimers', () => {
+  await t.test('3. Commercial Boundaries and Disclaimers (visible FAQ)', () => {
+    // The guarantee disclaimer now lives in the visible homepage FAQ
+    // data (src/lib/data/homepage-faqs.ts), rendered by HomepageFaqSection.
+    const faqData = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
+    assert.ok(faqData.includes('Do you guarantee leads or sales?'));
     assert.ok(
-      landingContent.includes(
-        'Training and managed sales services are available separately from the software. Scope and fees are agreed for the service you choose.'
+      faqData.includes(
+        'We do not guarantee a specific number of leads or closed sales.'
       )
     );
     assert.ok(
-      landingContent.includes(
-        'Sales support can work with your existing enquiries and opportunities. Lead generation is included only when explicitly agreed.'
+      faqData.includes(
+        'Training and managed sales services are available separately from the software, and training does not guarantee employment.'
       )
     );
-    assert.ok(
-      landingContent.includes(
-        'Software subscriptions do not automatically include an external closer or setter.'
-      )
-    );
-    assert.ok(
-      landingContent.includes(
-        'Training is not required to use Closecraft software.'
-      )
-    );
-    assert.ok(
-      landingContent.includes(
-        'External professionals do not guarantee sales, and training does not guarantee employment.'
-      )
-    );
-    assert.ok(
-      landingContent.includes(
-        'You remain free to choose any single service or combine them as your business needs dictate.'
-      )
-    );
+    // And the demo-data honesty boundary is stated where buyers ask it
+    assert.ok(faqData.includes('Are the numbers and results on this page real?'));
+    assert.ok(faqData.includes('CloseCraft does not publish invented results'));
   });
 
   await t.test('4. Discoverability & Navigation Menu', () => {
@@ -151,48 +106,20 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
   });
 
-  await t.test('5. Targeted FAQ Answers', () => {
-    assert.ok(landingContent.includes('Do you offer sales training?'));
-    assert.ok(
-      landingContent.includes(
-        'We offer individual sales training through Digital Sales School, where individuals develop practical appointment setting and sales closing skills. We also offer tailored team training for businesses'
-      )
-    );
-
-    assert.ok(landingContent.includes('Can you train our team using our existing leads and offer?'));
-    assert.ok(
-      landingContent.includes(
-        'Customer records and sales data are handled strictly under appropriate client authorisation.'
-      )
-    );
-
-    assert.ok(landingContent.includes('Can an external closer work our existing leads?'));
-    assert.ok(
-      landingContent.includes(
-        'We assess your offer and available workload before recommending an appointment-setting or closing engagement. Supervision, working hours, and clear responsibilities are agreed before work starts.'
-      )
-    );
-
-    assert.ok(landingContent.includes('What is the difference between managed sales and an external closer?'));
-    assert.ok(
-      landingContent.includes(
-        'Managed sales includes coordination of an agreed workflow (such as enquiry follow-up or appointment setting) with defined responsibilities and progress reporting.'
-      )
-    );
-
-    assert.ok(landingContent.includes('Are these services included in my software subscription?'));
-    assert.ok(
-      landingContent.includes(
-        'Training and managed sales services are available separately from the software. Scope and fees are agreed for the service you choose'
-      )
-    );
-
-    assert.ok(landingContent.includes('Do you guarantee sales or employment?'));
-    assert.ok(
-      landingContent.includes(
-        'We do not guarantee sales for businesses or employment/income for training students.'
-      )
-    );
+  await t.test('5. Targeted FAQ Answers (homepage FAQ data)', () => {
+    const faqData = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
+    // Meta Ads + WhatsApp connection questions are answered on the page
+    assert.ok(faqData.includes('How do enquiries from Meta Ads and WhatsApp get into CloseCraft?'));
+    assert.ok(faqData.includes('Meta Lead Ads, click-to-WhatsApp ads and your website forms'));
+    assert.ok(faqData.includes('Do I need my own WhatsApp Business number?'));
+    // Approval and human-judgement boundaries
+    assert.ok(faqData.includes('Will the AI message my customers without my approval?'));
+    assert.ok(faqData.includes('Does CloseCraft replace my sales team?'));
+    // Canonical pricing and trial terms
+    assert.ok(faqData.includes('Starter is \u20a615,000/month'));
+    assert.ok(faqData.includes('Growth is \u20a635,000/month'));
+    assert.ok(faqData.includes('Scale is \u20a675,000/month'));
+    assert.ok(faqData.includes('7-day free trial'));
   });
 
   await t.test('6. Service Enquiry Form Modal & API Handling', () => {

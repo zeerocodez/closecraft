@@ -140,7 +140,17 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
   });
 
   await t.test('7. Section 8 (Professional Services) Covers All 5 Services with Multi-Service Modal', () => {
-    assert.ok(landingContent.includes('<GrowthServicesSection'));
+    // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): the
+    // GrowthServicesSection is no longer composed onto the redesigned
+    // homepage (services live on /services — Simplicity Audit Finding
+    // 10). Professional services are reached from the homepage through
+    // the shared chrome: the header's Services dropdown opens the same
+    // multi-service enquiry modal, and the footer lists the catalogue.
+    assert.ok(landingContent.includes('onServiceEnquiry'), 'the multi-service enquiry modal is wired from the header');
+    assert.ok(landingContent.includes('Team Training'));
+    assert.ok(landingContent.includes('Managed Sales'));
+    assert.ok(landingContent.includes('href="/services"'), 'the services catalogue is linked');
+    assert.ok(landingContent.includes('href="/services/sales-closing"'), 'sales services are linked in the footer');
   });
 
   await t.test('8. Section 9 (Who We Help) & Section 10 (Why CloseCraft)', () => {

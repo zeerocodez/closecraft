@@ -39,7 +39,10 @@ test('Closecraft & DSS Newsletter Embed Acceptance Tests', async (t) => {
     );
 
     // Preserved hero and core product messaging
-    assert.ok(landingContent.includes('Stop losing sales to forgotten follow-up.'));
+    // (RE-PINNED 2026-12-06, LIO homepage redesign: the old hero line
+    // existed only in the removed sr-only block — Simplicity Audit
+    // Finding 9. The visible hero headline is pinned instead.)
+    assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
     assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
     assert.ok(landingContent.includes('Request a Revenue Audit'));
 

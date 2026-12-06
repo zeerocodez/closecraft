@@ -394,6 +394,11 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
   });
 
   // 13. Public Landing Hero Preservation Verification
+  // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): the old
+  // hero headline/subtext/trial-terms strings existed only in the
+  // homepage's hidden sr-only preservation block (Simplicity Audit
+  // Finding 9 — block removed). This test now preserves the redesigned
+  // hero's VISIBLE copy with the same strictness.
   describe('13. Public Landing Hero Preservation Verification', () => {
     it('ensures the public landing hero text, buttons, and destinations remain strictly intact', () => {
       const wrapperPath = path.join(__dirname, '../src/app/(marketing)/LandingClientWrapper.tsx');
@@ -403,13 +408,13 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
 
       // Hero headline
       assert.ok(
-        content.includes('Stop losing sales to forgotten follow-up.'),
-        'Hero headline "Stop losing sales to forgotten follow-up." must be preserved'
+        content.includes('Stop Losing Revenue to Unfollowed Leads.'),
+        'Hero headline "Stop Losing Revenue to Unfollowed Leads." must be preserved'
       );
 
       // Hero subtext
       assert.ok(
-        content.includes('Give every promising enquiry an owner and a clear next step.'),
+        content.includes('CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place'),
         'Hero subtext must be preserved'
       );
 
@@ -419,8 +424,12 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
         'Primary CTA "Start My 7-Day Free Trial" must be preserved'
       );
       assert.ok(
-        content.includes('Try Starter free for 7 days, with no credit card required.'),
+        content.includes('NO CREDIT CARD REQUIRED'),
         'Hero trial terms must be preserved verbatim'
+      );
+      assert.ok(
+        content.includes('Try Closecraft free for 7 days.'),
+        'Closing trial line must be preserved'
       );
     });
   });

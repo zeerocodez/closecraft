@@ -104,7 +104,13 @@ test('globals.css is the single token source for the marketing system', () => {
   // tokens are emitted on :root (not inlined) so component CSS can
   // reference them with var()
   assert.match(css, /^@theme \{/m);
-  assert.ok(!css.includes('@theme inline'), 'theme must not be inline-only anymore');
+  // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): the
+  // marketing (mk) tokens are emitted via ONE @theme inline block so
+  // they can resolve through the --mk-* runtime variables — that is
+  // what makes the light/dark theme switch possible without a second
+  // stylesheet. The rest of the system (brand, dss, SaaS) stays in the
+  // static @theme block above; globals.css remains the single source.
+  assert.ok(css.includes('@theme inline'), 'the mk theme tokens resolve through runtime variables');
   // the tokens the consolidation homed
   for (const token of [
     '--color-accent-deep: #248277',
@@ -113,14 +119,25 @@ test('globals.css is the single token source for the marketing system', () => {
     '--color-brand-faint: #8A9CAE',
     '--color-brand-amber: #F5BF65',
     '--color-brand-teal-light: #5CD4C3',
-    '--color-mkt-panel: #101010',
-    '--color-mkt-raised: #1A1A1A',
-    '--color-mkt-drawer: #080808',
-    '--color-mkt-line: #1F1F1F',
     '--color-dss-canvas: #161A1D',
     '--color-dss-panel: #0F1214',
   ]) {
     assert.ok(css.includes(token), `globals.css is missing token ${token}`);
+  }
+  // The Phase 2/3 mkt-* ramp no longer carries literal values: every
+  // mkt token is a pointer at the themed --mk-* variables, whose light
+  // values are the .mkt-scope defaults and whose dark values sit under
+  // the data-mkt-theme="dark" selector (2026-12-06 redesign).
+  for (const token of [
+    '--color-mkt-panel: var(--mk-surface)',
+    '--color-mkt-raised: var(--mk-raised)',
+    '--color-mkt-drawer: var(--mk-canvas)',
+    '--color-mkt-line: var(--mk-line)',
+    '--mk-canvas: #FAFAFA',
+    '--mk-ink: #121212',
+    'html[data-mkt-theme="dark"] .mkt-scope',
+  ]) {
+    assert.ok(css.includes(token), `globals.css is missing themed token ${token}`);
   }
   // the retired private palette no longer exists as literal definitions
   assert.ok(!css.includes('--ink: #F3F7FA'), 'landing-shell --ink must be a token alias, not a literal');
@@ -161,13 +178,18 @@ test('ui kit: the new components encode the §1.1 scale', () => {
 });
 
 test('shells sit on tokens', () => {
+  // RE-PINNED (LIO light-theme redesign, 2026-12-06): the marketing
+  // shells now sit on the themed mk tokens (light default, dark behind
+  // the header toggle) instead of the Phase 2 dark-only mkt literals.
+  // The DSS shells below are untouched by the redesign and keep their
+  // original pins.
   const header = read('src/components/marketing/MarketingHeader.tsx');
-  for (const cls of ['bg-black/90', 'border-mkt-line', 'bg-mkt-panel', 'bg-mkt-drawer', 'bg-accent-deep/15', 'text-deep-ink']) {
+  for (const cls of ['border-mk-line', 'bg-mk-surface', 'bg-mk-raised', 'bg-mk-accent-soft', 'text-mk-on-accent']) {
     assert.ok(header.includes(cls), `MarketingHeader must use ${cls}`);
   }
   const footer = read('src/components/marketing/MarketingFooter.tsx');
-  assert.ok(footer.includes('bg-black'), 'MarketingFooter must use bg-black');
-  assert.ok(footer.includes('border-mkt-line'), 'MarketingFooter must use the mkt-line token');
+  assert.ok(footer.includes('bg-mk-surface'), 'MarketingFooter must use the mk surface token');
+  assert.ok(footer.includes('border-mk-line'), 'MarketingFooter must use the mk-line token');
 
   const trainee = read('src/app/dss/(trainee)/TraineeNavClient.tsx');
   for (const cls of ['bg-dss-canvas', 'bg-dss-panel', 'bg-accent-deep', 'text-brand-teal', 'shadow-glow-teal']) {

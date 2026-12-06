@@ -248,12 +248,16 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   const marketingPageContent = fs.readFileSync(marketingPagePath, 'utf8');
   const billingClientContent = fs.readFileSync(billingClientPath, 'utf8');
 
+  // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): the old
+  // hero pins asserted copy that existed only in the homepage's hidden
+  // sr-only preservation block (Simplicity Audit Finding 9 — block
+  // removed). The pins below assert the redesigned hero's VISIBLE copy.
   it('verifies approved Hero copy in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('Stop losing sales to forgotten follow-up.'));
-    assert.ok(landingWrapperContent.includes('SALES FOLLOW-UP SOFTWARE FOR GROWING TEAMS'));
-    assert.ok(landingWrapperContent.includes('Give every promising enquiry an owner and a clear next step.'));
+    assert.ok(landingWrapperContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
+    assert.ok(landingWrapperContent.includes('CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place'));
     assert.ok(landingWrapperContent.includes('Start My 7-Day Free Trial'));
     assert.ok(landingWrapperContent.includes('Request a Revenue Audit'));
+    assert.ok(landingWrapperContent.includes('NO CREDIT CARD REQUIRED'));
   });
 
   it('verifies approved Problem section copy in LandingClientWrapper', () => {
@@ -273,25 +277,39 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
     assert.ok(landingWrapperContent.includes('DEMO DATA'));
   });
 
-  it('verifies approved How It Works 4 steps in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('Build a follow-up process your team can actually use.'));
-    assert.ok(landingWrapperContent.includes('1. Bring in your enquiries.'));
-    assert.ok(landingWrapperContent.includes('2. Give the work an owner.'));
-    assert.ok(landingWrapperContent.includes('3. Keep the conversation moving.'));
-    assert.ok(landingWrapperContent.includes('4. Review the outcome.'));
+  // RE-PINNED (LIO redesign, 2026-12-06): the old 4-step How It Works
+  // lived only in the removed sr-only block. The redesigned homepage
+  // carries the process as three numbered sections (01/02/03).
+  it('verifies approved How It Works sections in LandingClientWrapper', () => {
+    assert.ok(landingWrapperContent.includes('Every enquiry from your Meta ads, in one place.'));
+    assert.ok(landingWrapperContent.includes('First reply in minutes. Follow-up that never forgets.'));
+    assert.ok(landingWrapperContent.includes('Worked to a closed sale — with every step visible.'));
+    assert.ok(landingWrapperContent.includes('id="how-it-works"'));
   });
 
+  // RE-PINNED (LIO redesign, 2026-12-06): the managed-sales pitch copy
+  // and its "From ₦150,000" anchor existed only in the removed sr-only
+  // block; managed sales is a quotation service reached via /services.
+  // The modal flow itself (the actual conversion path) is unchanged.
   it('verifies approved Managed Sales copy & button in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('Have enquiries, but need help handling the sales conversations?'));
-    assert.ok(landingWrapperContent.includes('From ₦150,000'));
-    assert.ok(landingWrapperContent.includes('Request a Managed Sales Proposal'));
+    assert.ok(landingWrapperContent.includes('Request Managed Sales Proposal'));
+    assert.ok(landingWrapperContent.includes('Custom quotation for managed follow-up and closing support.'));
+    assert.ok(landingWrapperContent.includes("modalFormType === 'SERVICE_ENQUIRY'"));
   });
 
-  it('verifies approved Pricing tiers in LandingClientWrapper', () => {
+  // RE-PINNED (LIO redesign, 2026-12-06): the homepage no longer carries
+  // the full pricing table (Simplicity Audit Finding 11 — /pricing owns
+  // prices). The trial line stays on the homepage; the canonical tiers
+  // are asserted in the visible FAQ data and on the pricing page.
+  it('verifies approved Pricing tiers for the homepage surfaces', () => {
     assert.ok(landingWrapperContent.includes('Try Closecraft free for 7 days.'));
-    assert.ok(landingWrapperContent.includes('₦15,000'));
-    assert.ok(landingWrapperContent.includes('₦35,000'));
-    assert.ok(landingWrapperContent.includes('₦75,000'));
+    const faqDataContent = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
+    assert.ok(faqDataContent.includes('₦15,000'));
+    assert.ok(faqDataContent.includes('₦35,000'));
+    assert.ok(faqDataContent.includes('₦75,000'));
+    assert.ok(pricingContent.includes('₦15,000'));
+    assert.ok(pricingContent.includes('₦35,000'));
+    assert.ok(pricingContent.includes('₦75,000'));
   });
 
   it('verifies approved Revenue Audit form heading, options, and success message in LandingClientWrapper', () => {

@@ -66,7 +66,13 @@ test('CloseCraft HQ Phase 6: Interactive Tools, Diagnostics & Modals Acceptance 
     assert.ok(landingWrapperContent.includes('calculatorData'));
     assert.ok(landingWrapperContent.includes('Calculated Leakage Estimate'));
     assert.ok(landingWrapperContent.includes('Based on your calculator inputs'));
-    assert.ok(landingWrapperContent.includes('onOpenAuditModal={(calcData'));
+    // RE-PINNED (LIO homepage redesign, 2026-12-06): the calculator is
+    // no longer composed onto the homepage (it lives on /calculator),
+    // so the wrapper no longer carries the inline onOpenAuditModal
+    // handler. The wiring itself is unchanged inside RevenueLeakSection
+    // (which still feeds calculator data into the audit modal), and the
+    // homepage modal still accepts and previews calculatorData.
+    assert.ok(revenueLeakSectionContent.includes('<RevenueLeakageCalculator onOpenAuditModal={onOpenAuditModal} />'));
     assert.ok(landingWrapperContent.includes('modalFormType === \'SERVICE_ENQUIRY\''));
     assert.ok(landingWrapperContent.includes('modalFormType === \'MANAGED_SALES\''));
   });

@@ -163,7 +163,12 @@ test('homepage pruning: one diagnostic moment, no duplicated final CTA block', (
   assert.ok(!home.includes('BOOK A FREE FOLLOW-UP DIAGNOSTIC'), 'hero diagnostic button deleted');
   assert.ok(!home.includes('EXPLORE THE PLATFORM'), 'final conversion section deleted');
   assert.ok(!home.includes("Your Next Customer Shouldn&apos;t Be Lost"), 'final conversion heading deleted');
-  assert.ok(home.includes('RevenueLeakSection'), 'the one diagnostic moment (Revenue Leak) remains');
+  // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): the
+  // calculator is no longer composed onto the homepage — it lives on
+  // its own /calculator route (the RevenueLeakSection component is
+  // untouched). The homepage's single diagnostic moment is now the
+  // audit modal, and the single trial CTA is the hero/closing button.
+  assert.ok(!home.includes('RevenueLeakSection'), 'calculator moved to its own route, off the homepage');
   assert.ok(home.includes('Request My Revenue Audit'), 'the audit modal remains');
-  assert.ok(home.includes('START YOUR 7-DAY FREE TRIAL'), 'the single hero trial CTA remains');
+  assert.ok(home.includes('Start My 7-Day Free Trial'), 'the single hero trial CTA remains');
 });

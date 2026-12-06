@@ -145,21 +145,28 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
       + readRel('src/components/marketing/MarketingHeader.tsx')
       + readRel('src/components/marketing/MarketingFooter.tsx');
     assert.match(wrapper, /Stop Losing Revenue to Unfollowed Leads\./);
-    assert.match(wrapper, /RECOVER: Old Enquiries/);
-    assert.match(wrapper, /CONVERT: Sales Momentum/);
-    assert.match(wrapper, /DELIVER: Customer Promises/);
+    // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): the
+    // RECOVER/CONVERT/DELIVER hero pills were part of the old hero
+    // saying its value four times (Simplicity Audit Finding 8). The
+    // redesigned hero says it once; the three ideas now live as the
+    // numbered sections 01/02/03 and the lead-recovery band.
+    assert.match(wrapper, /Every enquiry from your Meta ads, in one place\./);
+    assert.match(wrapper, /First reply in minutes\. Follow-up that never forgets\./);
+    assert.match(wrapper, /Worked to a closed sale — with every step visible\./);
+    assert.match(wrapper, /Lead Recovery/);
     assert.ok(!wrapper.includes('REVENUE OPERATIONS PLATFORM'), 'Top hero clutter badge removed');
     assert.ok(!wrapper.includes('Interactive Walkthrough &rarr;'), 'Top hero walkthrough pill removed');
-    assert.match(wrapper, /START YOUR 7-DAY FREE TRIAL/);
+    assert.match(wrapper, /Start My 7-Day Free Trial/);
     assert.match(wrapper, /NO CREDIT CARD REQUIRED/);
-    // Phase 3 (2026-12-04): the hero's BOOK A FREE FOLLOW-UP DIAGNOSTIC
-    // button was deleted in the homepage pruning pass (the diagnostic
-    // offer appeared three times; the Revenue Leak section keeps the one
-    // diagnostic moment). The audit path itself is still on the page:
-    assert.match(wrapper, /RevenueLeakSection/);
+    // The audit path is still on the page (closing CTA + header open
+    // the same modal); the calculator, demo case studies and pricing
+    // table now live on their own routes (/calculator, /demo,
+    // /pricing) instead of being composed onto the homepage
+    // (Simplicity Audit Findings 8 & 11). The hero visual carries the
+    // demo-data honesty label visibly:
     assert.match(wrapper, /Request My Revenue Audit/);
-    assert.match(wrapper, /DemoCaseStudiesSection/);
-    assert.match(wrapper, /HomepagePricingSection/);
+    assert.match(wrapper, /DEMO DATA — SAMPLE WORKSPACE/);
+    assert.ok(!wrapper.includes('Certified Setter & Closer Talent Pool'), 'Finding 5: the non-existent talent pool is not sold');
     assert.match(wrapper, /CloseCraft HQ is a revenue operations platform for businesses\. It is not affiliated with CloseCraft App\./);
 
     const demo = readRel('src/components/landing/DemoCaseStudiesSection.tsx');
