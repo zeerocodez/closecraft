@@ -22,7 +22,7 @@ export default function UserGuideDownloadSection() {
     {
       number: '01',
       title: 'The Real Cost of Delayed Follow-Up',
-      desc: 'Why responding in under 5 minutes increases conversion rates by 391% and how leads grow cold when left in WhatsApp silos.'
+      desc: 'Why the first five minutes decide whether an enquiry becomes a customer, and how leads grow cold when left in WhatsApp silos.'
     },
     {
       number: '02',

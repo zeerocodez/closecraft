@@ -5,38 +5,54 @@ import Link from 'next/link';
 import {
   ArrowRight,
   X,
-  ShieldCheck,
   CheckCircle2,
-  Zap,
-  Play,
-  HelpCircle,
   ChevronRight,
-  FileText,
-  BookOpen
+  MessageCircle,
+  Megaphone,
+  Globe,
+  Clock,
+  Building2,
+  GraduationCap,
+  RotateCcw,
+  Inbox,
+  ListTodo,
+  Bell,
+  Check
 } from 'lucide-react';
 
-import HeroContrastVisual from '@/components/landing/HeroContrastVisual';
-import HowItWorksProcess from '@/components/landing/HowItWorksProcess';
-import RevenueLeakSection from '@/components/landing/RevenueLeakSection';
-import ProductsShowcaseSection from '@/components/landing/ProductsShowcaseSection';
-import GrowthServicesSection from '@/components/growth/GrowthServicesSection';
-import WhoWeHelpSection from '@/components/landing/WhoWeHelpSection';
-import WhyCloseCraftSection from '@/components/landing/WhyCloseCraftSection';
-import { DemoCaseStudiesSection } from '@/components/landing/DemoCaseStudiesSection';
-import { HomepagePricingSection } from '@/components/landing/HomepagePricingSection';
-import ProofAndTrustSection from '@/components/landing/ProofAndTrustSection';
-import UserGuideDownloadSection from '@/components/landing/UserGuideDownloadSection';
 import HomepageFaqSection from '@/components/landing/HomepageFaqSection';
 import BrevoNewsletterSection from '@/components/marketing/BrevoNewsletterSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
-import ExplainerVideoSection from '@/components/marketing/ExplainerVideoSection';
 
 interface LandingClientWrapperProps {
   eco?: any;
   flags?: any;
 }
 
+/**
+ * Homepage (LIO light-theme redesign, Dec 2026).
+ *
+ * Rebuilt in the LIO pattern under Emmanuel's six rules: value upfront
+ * (one hero line, one supporting sentence, one visual, one CTA),
+ * numbered one-idea sections, no repetitions, and only claims
+ * CloseCraft can prove today. The page is: hero → 01 capture →
+ * 02 follow-up → 03 close → choose your business → lead recovery →
+ * FAQ → closing CTA → newsletter → footer.
+ *
+ * Design: light theme by default (white/#FAFAFA canvas, near-black
+ * ink, one violet accent, Playfair Display serif headings over Inter),
+ * dark theme behind the header toggle — all colours resolve through
+ * the mk tokens in globals.css.
+ *
+ * The audit/service modal below is the pre-redesign conversion flow,
+ * behaviour and copy unchanged, restyled to the theme tokens. The old
+ * page's hidden preservation block (a screen-reader-only
+ * duplicate of the whole page, kept for old tests) is GONE — every
+ * claim on this page is visible content (Simplicity Audit Finding 9),
+ * and the non-existent talent-pool claim is gone with
+ * the old ProductsShowcase (Finding 5): DSS cohorts are still forming.
+ */
 export default function LandingClientWrapper({ eco, flags }: LandingClientWrapperProps) {
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [modalFormType, setModalFormType] = useState<'AUDIT' | 'MANAGED_SALES' | 'SERVICE_ENQUIRY'>('AUDIT');
@@ -165,178 +181,357 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
     }
   }
 
+  const inputClass =
+    'w-full px-3.5 py-2.5 rounded-xl bg-mk-canvas border border-mk-line text-mk-ink text-xs focus:outline-none focus:border-mk-accent placeholder:text-mk-faint';
+  const labelClass = 'text-xs font-bold text-mk-ink';
+
   return (
-    <div className="bg-[#000000] text-white min-h-screen selection:bg-[#248277] selection:text-white font-sans antialiased">
-      {/* SECTION 1: NAVIGATION (shared) */}
+    <div className="bg-mk-canvas text-mk-ink min-h-screen selection:bg-mk-accent selection:text-mk-on-accent font-sans antialiased">
+      {/* NAVIGATION (shared) */}
       <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('AUDIT')} />
 
       <main className="pt-20">
-        {/* SECTION 2: HERO */}
-        <section id="hero" className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden bg-[#000000]">
-          {/* Ambient Lighting */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-[#248277]/12 rounded-full blur-[160px] pointer-events-none" />
-          <div className="absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-[#14A7F7]/6 rounded-full blur-[140px] pointer-events-none" />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
-            <div className="max-w-4xl mx-auto text-center space-y-7">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold tracking-tight text-white leading-[1.12] max-w-4xl mx-auto">
+        {/* HERO — value upfront: one line, one sentence, one visual, one CTA */}
+        <section id="hero" className="relative pt-14 pb-16 sm:pt-20 sm:pb-24 overflow-hidden">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="max-w-3xl mx-auto text-center space-y-6">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">
+                CloseCraft HQ — AI Revenue Operations
+              </p>
+              <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-mk-ink leading-[1.08]">
                 Stop Losing Revenue to Unfollowed Leads.
               </h1>
-
-              <p className="text-xl sm:text-2xl font-heading font-bold text-white leading-snug">
-                You don&apos;t have a lead problem.{' '}
-                <span className="text-accent-lime">You have a follow-up problem.</span>
+              <p className="text-lg sm:text-xl text-mk-muted leading-relaxed max-w-2xl mx-auto">
+                CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place,
+                replies within minutes, and follows up until it becomes a sale — or a clear no.
               </p>
-
-              <p className="text-lg sm:text-xl text-[#a1a1aa] leading-relaxed max-w-3xl mx-auto">
-                CloseCraft helps your business recover overlooked opportunities, manage customer conversations, follow up consistently and turn more enquiries into paying customers.
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center gap-3 py-1">
-                <span className="px-3.5 py-1.5 rounded-lg bg-[#111827] border border-[#248277]/40 text-xs font-bold text-white flex items-center gap-2 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-accent-lime" />
-                  <span>RECOVER: Old Enquiries</span>
-                </span>
-                <span className="px-3.5 py-1.5 rounded-lg bg-[#111827] border border-[#248277]/40 text-xs font-bold text-white flex items-center gap-2 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-accent-lime" />
-                  <span>CONVERT: Sales Momentum</span>
-                </span>
-                <span className="px-3.5 py-1.5 rounded-lg bg-[#111827] border border-[#248277]/40 text-xs font-bold text-white flex items-center gap-2 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-accent-lime" />
-                  <span>DELIVER: Customer Promises</span>
-                </span>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
+                <Link
+                  href="/signup"
+                  className="w-full sm:w-auto px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 text-center group"
+                >
+                  <span>Start My 7-Day Free Trial</span>
+                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+                <a
+                  href="#how-it-works"
+                  className="px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>See How It Works</span>
+                  <ChevronRight size={15} />
+                </a>
               </div>
-
-              <div className="max-w-2xl mx-auto p-4 rounded-2xl bg-[#0d1716]/80 border border-[#248277]/40 shadow-inner">
-                <p className="text-sm sm:text-base font-medium text-zinc-300">
-                  CloseCraft connects inbound WhatsApp and ad enquiry triage, AI-driven lead reactivation, and customer commitment fulfilment into one unified revenue operations platform.
-                </p>
-              </div>
-
-              {/* Clean Conversion CTAs */}
-              <div className="space-y-3 pt-1">
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-                  <Link
-                    href="/signup"
-                    className="w-full sm:w-auto px-8 py-4 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-accent-lime/20 transition-all active:scale-95 text-center group"
-                  >
-                    <span>START YOUR 7-DAY FREE TRIAL</span>
-                    <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                  <a
-                    href="#how-it-works"
-                    className="px-4 py-3 text-sm font-semibold text-[#45bfae] hover:text-accent-lime transition-colors inline-flex items-center gap-1.5"
-                  >
-                    <span>See How It Works</span>
-                    <ChevronRight size={15} />
-                  </a>
-                </div>
-                <p className="text-[11px] font-mono uppercase tracking-widest text-accent-lime/90">
-                  NO CREDIT CARD REQUIRED &middot; CLOSECRAFT HQ REVENUE OPERATING SYSTEM
-                </p>
-              </div>
-
-              {/* Trust Indicators */}
-              <div className="flex flex-wrap items-center justify-center gap-6 pt-1 text-xs text-[#71717a]">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck size={14} className="text-[#45bfae]" />
-                  <span>7-Day Trial · 5-Day Grace Protection</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={14} className="text-[#45bfae]" />
-                  <span>Real Estate &amp; Education Ready (Lagos &amp; Global)</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Zap size={14} className="text-[#45bfae]" />
-                  <span>WhatsApp, Meta Ads &amp; Web Capture</span>
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-[#a1a1aa] leading-relaxed max-w-2xl mx-auto">
-                Research on 15,000+ leads found that replying within 5 minutes instead of 30 makes you about 21&times; more
-                likely to qualify that lead (Lead Response Management study, 2007). We can&apos;t reply for your competitors
-                &mdash; but we can make sure you&apos;re never the slow one again.
+              <p className="text-[11px] font-mono uppercase tracking-widest text-mk-faint">
+                NO CREDIT CARD REQUIRED
               </p>
             </div>
 
-            {/* Hero Visual: Side-by-Side Contrast */}
-            <div className="pt-2">
-              <HeroContrastVisual />
+            {/* Hero visual: a faithful render of the real workspace
+                dashboard (priority list + pipeline), labelled as the
+                demo data it is. */}
+            <div className="pt-12">
+              <DashboardPreview />
             </div>
           </div>
         </section>
 
-        {/* SECTION 2 & 3: THE PROBLEM & INTERACTIVE ROI CALCULATOR */}
-        <RevenueLeakSection onOpenAuditModal={(calcData?: { leadVolume: string; monthlyLeak: string; responseTime: string }) => openAudit('AUDIT', calcData)} />
+        {/* 01 — CAPTURE */}
+        <section id="how-it-works" className="py-20 sm:py-24 bg-mk-surface border-y border-mk-line scroll-mt-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-5">
+              <p className="flex items-baseline gap-3">
+                <span className="font-mono text-sm font-bold text-mk-accent">01</span>
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Capture</span>
+              </p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
+                Every enquiry from your Meta ads, in one place.
+              </h2>
+              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
+                Meta Lead Ads, click-to-WhatsApp ads and your website forms all land in one
+                inbox — with the campaign that produced each enquiry attached. Nothing sits
+                inside an ad account waiting to be exported, and nothing lives on one
+                person&apos;s phone.
+              </p>
+              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Your own ad account and your own WhatsApp Business number — your audience stays yours.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Every enquiry arrives with its source, so you can see which ads earn their spend.</span></li>
+              </ul>
+            </div>
+            <div>
+              <div className="rounded-3xl bg-mk-canvas border border-mk-line p-5 sm:p-6 space-y-3 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">One inbox — every source</p>
+                {[
+                  { icon: Megaphone, source: 'Meta Lead Ads', detail: 'Lekki duplex campaign', time: '2m ago' },
+                  { icon: MessageCircle, source: 'WhatsApp', detail: 'Clicked your ad — asked for prices', time: '5m ago' },
+                  { icon: Globe, source: 'Website form', detail: 'Pricing page enquiry', time: '9m ago' },
+                ].map((row) => (
+                  <div key={row.source} className="flex items-center gap-3.5 rounded-2xl bg-mk-surface border border-mk-line px-4 py-3.5">
+                    <span className="w-9 h-9 rounded-xl bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center shrink-0">
+                      <row.icon size={17} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold text-mk-ink truncate">{row.source}</span>
+                      <span className="block text-xs text-mk-muted truncate">{row.detail}</span>
+                    </span>
+                    <span className="text-[11px] text-mk-faint shrink-0">{row.time}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-mk-accent-soft text-mk-accent shrink-0">New</span>
+                  </div>
+                ))}
+                <p className="text-xs text-mk-muted pt-1">Every enquiry lands here the moment it happens — with its source attached.</p>
+              </div>
+              <p className="text-[11px] text-mk-faint mt-3 text-right">Sample data</p>
+            </div>
+          </div>
+        </section>
 
-        {/* SECTION 4: RESULTS / PROOF (Demo Case Studies & Trust Architecture) */}
-        <DemoCaseStudiesSection />
-        <ProofAndTrustSection />
+        {/* 02 — FOLLOW-UP (Lead Recovery Agent) */}
+        <section className="py-20 sm:py-24">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-5 lg:order-2">
+              <p className="flex items-baseline gap-3">
+                <span className="font-mono text-sm font-bold text-mk-accent">02</span>
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Follow-Up</span>
+              </p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
+                First reply in minutes. Follow-up that never forgets.
+              </h2>
+              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
+                When a new enquiry lands, the Lead Recovery Agent sends the first response within
+                minutes and runs the follow-up sequence you approved. A lead who goes quiet gets
+                a second, third and fourth conversation — not silence. Anything sensitive waits
+                for your approval, and your team can step into any chat.
+              </p>
+              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Follow-up stops the moment the lead replies — no robotic pestering.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Hot leads are escalated to a person, with the full conversation attached.</span></li>
+              </ul>
+            </div>
+            <div className="lg:order-1">
+              <div className="rounded-3xl bg-mk-surface border border-mk-line p-5 sm:p-6 shadow-sm">
+                <div className="flex items-center justify-between pb-4 border-b border-mk-line">
+                  <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">Follow-up sequence</p>
+                  <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-mk-accent-soft text-mk-accent">Approved by you</span>
+                </div>
+                <ol className="pt-4 space-y-4">
+                  {[
+                    { when: 'Minute 0', what: 'First reply sent on WhatsApp' },
+                    { when: 'Day 1', what: 'A gentle check-in' },
+                    { when: 'Day 3', what: 'Answers the question they asked' },
+                    { when: 'Day 6', what: 'Final nudge — then the sequence ends' },
+                  ].map((step) => (
+                    <li key={step.when} className="flex gap-3.5">
+                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mk-accent-soft text-mk-accent shrink-0">
+                        <Clock size={14} />
+                      </span>
+                      <span className="text-sm">
+                        <span className="block font-bold text-mk-ink">{step.when}</span>
+                        <span className="block text-mk-muted">{step.what}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-5 rounded-2xl bg-mk-canvas border border-mk-line px-4 py-3.5">
+                  <p className="text-sm text-mk-ink italic">&ldquo;Yes — can we talk on Thursday?&rdquo;</p>
+                  <p className="text-xs text-mk-muted mt-1">The lead replied on Day 6. The sequence stopped, and the conversation moved to your team.</p>
+                </div>
+              </div>
+              <p className="text-[11px] text-mk-faint mt-3 text-right">Sample data</p>
+            </div>
+          </div>
+        </section>
 
-        {/* SECTION 5: HOW IT WORKS (Process + Walkthrough) */}
-        <HowItWorksProcess />
-        <ExplainerVideoSection onOpenAudit={() => openAudit('AUDIT')} />
+        {/* 03 — CLOSE */}
+        <section className="py-20 sm:py-24 bg-mk-surface border-y border-mk-line">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-5">
+              <p className="flex items-baseline gap-3">
+                <span className="font-mono text-sm font-bold text-mk-accent">03</span>
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Close</span>
+              </p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
+                Worked to a closed sale — with every step visible.
+              </h2>
+              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
+                See the next step behind the status. A lead marked "Qualified" still needs action. Closecraft brings the opportunity's status together with its follow-up context. That is how every lead has an owner, a next action and a recorded outcome: appointment booked, proposal sent, won, or lost with a reason.
+              </p>
+              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Response times, follow-ups sent and deals won — one dashboard, no spreadsheets.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Nothing is a black box: every automated action is on the lead&apos;s record.</span></li>
+              </ul>
+            </div>
+            <div>
+              <div className="rounded-3xl bg-mk-canvas border border-mk-line p-5 sm:p-6 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-mk-faint pb-4">Pipeline — this week</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { stage: 'New', cards: ['David — ABC Consulting', 'Aisha B. — asked for a quote'] },
+                    { stage: 'Engaged', cards: ['Somtochukwu O. — replied Thursday'] },
+                    { stage: 'Qualified', cards: ['Tunde A. — inspection booked'] },
+                    { stage: 'Won', cards: ['Proposal accepted — deposit paid'] },
+                  ].map((col) => (
+                    <div key={col.stage} className="space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-mk-accent">{col.stage}</p>
+                      {col.cards.map((card) => (
+                        <div key={card} className="rounded-xl bg-mk-surface border border-mk-line px-3 py-2.5 text-xs font-medium text-mk-ink leading-snug">
+                          {card}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-mk-muted pt-4">Every card carries its next action and the person who owns it.</p>
+              </div>
+              <p className="text-[11px] text-mk-faint mt-3 text-right">Sample data</p>
+            </div>
+          </div>
+        </section>
 
-        {/* SECTION 6: THE 3 PRODUCTS & TARGET MARKETS */}
-        <ProductsShowcaseSection />
-        <WhoWeHelpSection />
-        <WhyCloseCraftSection />
+        {/* CHOOSE YOUR BUSINESS */}
+        <section className="py-20 sm:py-24">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl space-y-4 mb-10">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Choose Your Business</p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
+                Built for businesses that sell through conversation.
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-2 gap-5">
+              <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
+                <span className="w-11 h-11 rounded-2xl bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center">
+                  <Building2 size={20} />
+                </span>
+                <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Real Estate</h3>
+                <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
+                  Your buyers enquire at midnight and inspect on Saturday. CloseCraft answers
+                  every property enquiry in minutes, books the inspection, and follows up the
+                  people who went quiet after viewing — while you are still on site.
+                </p>
+                <Link href="/solutions" className="inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
+                  <span>See CloseCraft for real estate</span>
+                  <ArrowRight size={15} />
+                </Link>
+              </div>
+              <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
+                <span className="w-11 h-11 rounded-2xl bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center">
+                  <GraduationCap size={20} />
+                </span>
+                <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Education &amp; Training</h3>
+                <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
+                  Parents and students compare schools fast, and the first school that responds
+                  properly usually wins the conversation. CloseCraft answers admissions
+                  enquiries at once and follows up, politely, until enrolment — or a clear no.
+                </p>
+                <Link href="/solutions" className="inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
+                  <span>See CloseCraft for education</span>
+                  <ArrowRight size={15} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        {/* SECTION 7: GROWTH SERVICES */}
-        <GrowthServicesSection />
+        {/* LEAD RECOVERY — the dead-leads story */}
+        <section className="py-20 sm:py-24 bg-mk-accent-soft border-y border-mk-line">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">
+              <RotateCcw size={14} />
+              <span>Lead Recovery</span>
+            </p>
+            <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
+              You paid to get their attention. What happens after they enquire?
+            </h2>
+            <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
+              An interested buyer should not disappear into a spreadsheet or an unanswered message. More leads will not fix a broken follow-up process. CloseCraft imports
+              the enquiries you already paid for — from spreadsheets and chat exports — removes
+              anyone who opted out, and runs a WhatsApp reactivation campaign with messages you
+              approve before anything sends.
+            </p>
+            <p className="text-sm font-semibold text-mk-ink">
+              Campaigns from ₦25,000, priced by contact volume.
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/pricing/services"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-sm transition-all active:scale-95 group"
+              >
+                <span>Start Recovering Leads</span>
+                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+          </div>
+        </section>
 
-        {/* SECTION 8: PRICING (SaaS Plans, Regional Markets) — Phase 3 moved
-            the services streams to /pricing/services */}
-        <HomepagePricingSection onOpenEnterpriseModal={() => openAudit('AUDIT')} />
-
-        {/* SECTION 9: FIELD MANUAL LEAD MAGNET */}
-        <UserGuideDownloadSection />
-
-        {/* SECTION 10: FREQUENTLY ASKED QUESTIONS */}
+        {/* FAQ */}
         <HomepageFaqSection />
 
-        {/* Platform Upgrade Phase 3: the former SECTION 13 final-conversion
-            block was deleted in the homepage pruning pass — it repeated the
-            hero's trial offer and the audit CTA a third time. The page now
-            ends FAQ → newsletter → footer. */}
+        {/* CLOSING CTA — the single closing call to action */}
+        <section className="py-20 sm:py-24 bg-mk-surface border-t border-mk-line">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">
+              Your next enquiry deserves a reply in minutes.
+            </h2>
+            <p className="text-base sm:text-lg text-mk-muted leading-relaxed max-w-xl mx-auto">
+              Try Closecraft free for 7 days. Connect your ads and your WhatsApp number, and
+              watch every enquiry get answered, followed up and accounted for.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
+              <Link
+                href="/signup"
+                className="w-full sm:w-auto px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 group"
+              >
+                <span>Start My 7-Day Free Trial</span>
+                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => openAudit('AUDIT')}
+                className="px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Request a Revenue Audit</span>
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          </div>
+        </section>
 
-        {/* Brevo Newsletter Section (Placed below final CTA, above footer) */}
+        {/* Newsletter (below the closing CTA, above the footer) */}
         <BrevoNewsletterSection
+          theme="mk"
           headline="Make your next sales conversation count."
           description="Get a practical sales lesson each week, with follow-up examples you can use in your business."
         />
 
-        {/* SECTION 14: FOOTER (shared) */}
+        {/* FOOTER (shared) */}
         <MarketingFooter />
       </main>
 
       {/* INTERACTIVE MODAL: Revenue Audit & Service Assessment */}
       {showAuditModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div 
-            className="relative w-full max-w-xl rounded-3xl bg-[#101010] border border-[#248277]/50 p-6 sm:p-8 shadow-2xl space-y-6 text-white max-h-[90vh] overflow-y-auto"
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+          <div
+            className="relative w-full max-w-xl rounded-3xl bg-mk-surface border border-mk-line p-6 sm:p-8 shadow-2xl space-y-6 text-mk-ink max-h-[90vh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#1f1f1f]">
+            <div className="flex items-center justify-between pb-3 border-b border-mk-line">
               <div>
                 {modalFormType === 'SERVICE_ENQUIRY' ? (
                   <>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#248277]/20 text-[#45bfae] font-bold block mb-1">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-mk-accent-soft text-mk-accent font-bold block mb-1">
                       BUSINESS SALES SERVICE ASSESSMENT
                     </span>
-                    <h3 className="text-lg font-bold text-white">
+                    <h3 className="text-lg font-bold text-mk-ink">
                       Discuss sales training or hands-on support
                     </h3>
                   </>
                 ) : (
                   <>
-                    <h3 className="text-lg font-bold text-white">
+                    <h3 className="text-lg font-bold text-mk-ink">
                       {modalFormType === 'MANAGED_SALES'
                         ? 'Request Managed Sales Proposal'
                         : 'Show us where follow-up gets difficult.'}
                     </h3>
-                    <p className="text-xs text-[#a1a1aa] mt-0.5">
+                    <p className="text-xs text-mk-muted mt-0.5">
                       {modalFormType === 'MANAGED_SALES'
                         ? 'Custom quotation for managed follow-up and closing support.'
                         : 'We will review your enquiry volume and recommend the right setup.'}
@@ -347,7 +542,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <button
                 type="button"
                 onClick={() => setShowAuditModal(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1 rounded-lg text-mk-muted hover:text-mk-ink hover:bg-mk-raised transition-colors"
                 aria-label="Close modal"
               >
                 <X size={18} />
@@ -355,9 +550,9 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             </div>
 
             {auditSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm space-y-3">
-                <div className="flex items-center gap-2 font-bold text-white">
-                  <CheckCircle2 size={18} className="text-emerald-400" />
+              <div className="p-4 rounded-2xl bg-mk-accent-soft border border-mk-accent/30 text-mk-ink text-xs sm:text-sm space-y-3">
+                <div className="flex items-center gap-2 font-bold text-mk-ink">
+                  <CheckCircle2 size={18} className="text-mk-accent" />
                   <span>Request Received</span>
                 </div>
                 <p>{auditSuccess}</p>
@@ -368,7 +563,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                       leak: calculatorData?.monthlyLeak || '2500000',
                       speed: calculatorData?.responseTime || '2-4 hours',
                     }).toString()}`}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5"
                     onClick={() => setShowAuditModal(false)}
                   >
                     <span>View Instant Scorecard</span>
@@ -377,7 +572,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="button"
                     onClick={() => setShowAuditModal(false)}
-                    className="w-full sm:w-auto px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold hover:bg-white/20 transition-all cursor-pointer"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-mk-raised text-mk-ink text-xs font-bold hover:bg-mk-line transition-all cursor-pointer"
                   >
                     Close
                   </button>
@@ -386,17 +581,17 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             ) : modalFormType === 'SERVICE_ENQUIRY' ? (
               <form onSubmit={handleServiceSubmit} className="space-y-4">
                 {auditError && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs">
                     {auditError}
                   </div>
                 )}
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-300">Service Interest *</label>
+                  <label className={labelClass}>Service Interest *</label>
                   <select
                     value={serviceFormData.serviceInterest}
                     onChange={(e) => setServiceFormData((prev) => ({ ...prev, serviceInterest: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                    className={inputClass}
                   >
                     <option value="Team training">Team training</option>
                     <option value="Managed sales">Managed sales</option>
@@ -407,61 +602,61 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-300">Full Name *</label>
+                  <label className={labelClass}>Full Name *</label>
                   <input
                     type="text"
                     required
                     value={serviceFormData.name}
                     onChange={(e) => setServiceFormData((prev) => ({ ...prev, name: e.target.value }))}
                     placeholder="Your name"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                    className={inputClass}
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-300">Email Address *</label>
+                    <label className={labelClass}>Email Address *</label>
                     <input
                       type="email"
                       required
                       value={serviceFormData.email}
                       onChange={(e) => setServiceFormData((prev) => ({ ...prev, email: e.target.value }))}
                       placeholder="you@company.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                      className={inputClass}
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-300">Phone / WhatsApp</label>
+                    <label className={labelClass}>Phone / WhatsApp</label>
                     <input
                       type="tel"
                       value={serviceFormData.phone}
                       onChange={(e) => setServiceFormData((prev) => ({ ...prev, phone: e.target.value }))}
                       placeholder="+234 800 000 0000"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                      className={inputClass}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-300">Business Name *</label>
+                  <label className={labelClass}>Business Name *</label>
                   <input
                     type="text"
                     required
                     value={serviceFormData.business}
                     onChange={(e) => setServiceFormData((prev) => ({ ...prev, business: e.target.value }))}
                     placeholder="e.g. Apex Logistics Ltd"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                    className={inputClass}
                   />
                 </div>
 
                 {serviceFormData.serviceInterest === 'Team training' ? (
                   <>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-gray-300">Approximate team size *</label>
+                      <label className={labelClass}>Approximate team size *</label>
                       <select
                         value={serviceFormData.teamSize}
                         onChange={(e) => setServiceFormData((prev) => ({ ...prev, teamSize: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                        className={inputClass}
                       >
                         <option value="1–3 reps">1–3 reps</option>
                         <option value="4–10 reps">4–10 reps</option>
@@ -470,11 +665,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-gray-300">Main training objective *</label>
+                      <label className={labelClass}>Main training objective *</label>
                       <select
                         value={serviceFormData.trainingObjective}
                         onChange={(e) => setServiceFormData((prev) => ({ ...prev, trainingObjective: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                        className={inputClass}
                       >
                         <option value="Qualification and appointment setting">Qualification and appointment setting</option>
                         <option value="Sales closing and objection handling">Sales closing and objection handling</option>
@@ -485,21 +680,21 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 ) : (
                   <>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-gray-300">What does your business sell? *</label>
+                      <label className={labelClass}>What does your business sell? *</label>
                       <input
                         type="text"
                         value={serviceFormData.whatYouSell}
                         onChange={(e) => setServiceFormData((prev) => ({ ...prev, whatYouSell: e.target.value }))}
                         placeholder="e.g. Enterprise software / Commercial solar installations"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                        className={inputClass}
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-gray-300">Approximate workload / monthly enquiries *</label>
+                      <label className={labelClass}>Approximate workload / monthly enquiries *</label>
                       <select
                         value={serviceFormData.workloadVolume}
                         onChange={(e) => setServiceFormData((prev) => ({ ...prev, workloadVolume: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                        className={inputClass}
                       >
                         <option value="Fewer than 50">Fewer than 50 enquiries / month</option>
                         <option value="50–199">50–199 enquiries / month</option>
@@ -511,14 +706,14 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 )}
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-300">Brief description of your need *</label>
+                  <label className={labelClass}>Brief description of your need *</label>
                   <textarea
                     required
                     rows={3}
                     value={serviceFormData.needDescription}
                     onChange={(e) => setServiceFormData((prev) => ({ ...prev, needDescription: e.target.value }))}
                     placeholder="Tell us what you are looking to achieve..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae] resize-none"
+                    className={`${inputClass} resize-none`}
                   />
                 </div>
 
@@ -526,14 +721,14 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="button"
                     onClick={() => setShowAuditModal(false)}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-medium cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-mk-raised hover:bg-mk-line text-mk-ink text-xs font-medium cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={auditBusy}
-                    className="px-6 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {auditBusy ? 'Submitting...' : 'Submit Service Enquiry'}
                   </button>
@@ -542,31 +737,31 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             ) : (
               <form onSubmit={handleAuditSubmit} className="space-y-4">
                 {calculatorData && (
-                  <div className="p-3.5 rounded-2xl bg-[#0c1815] border border-[#248277]/50 text-xs text-zinc-300 space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-[#45bfae]">
+                  <div className="p-3.5 rounded-2xl bg-mk-accent-soft border border-mk-accent/30 text-xs text-mk-ink space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-mk-accent">
                       <span>Calculated Leakage Estimate</span>
                     </div>
-                    <p className="text-[11px] text-zinc-300 leading-relaxed">
-                      Based on your calculator inputs ({calculatorData.leadVolume}, {calculatorData.responseTime}), your business is losing an estimated <strong className="text-red-400 font-mono font-bold">{calculatorData.monthlyLeak}/month</strong> to delayed follow-up.
+                    <p className="text-[11px] text-mk-muted leading-relaxed">
+                      Based on your calculator inputs ({calculatorData.leadVolume}, {calculatorData.responseTime}), your business is losing an estimated <strong className="text-rose-500 font-mono font-bold">{calculatorData.monthlyLeak}/month</strong> to delayed follow-up.
                     </p>
                   </div>
                 )}
 
                 {auditError && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs">
                     {auditError}
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-300">
+                  <label className={labelClass}>
                     Monthly Inbound Enquiry Volume:
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {['Fewer than 20', '20–49', '50–199', '200 or more'].map((vol) => (
                       <label
                         key={vol}
-                        className="flex items-center justify-center p-2 rounded-xl bg-[#080808] border border-[#1f1f1f] hover:border-[#248277] cursor-pointer text-xs font-medium text-center has-[:checked]:border-[#45bfae] has-[:checked]:bg-[#248277]/10"
+                        className="flex items-center justify-center p-2 rounded-xl bg-mk-canvas border border-mk-line hover:border-mk-accent cursor-pointer text-xs font-medium text-center text-mk-ink has-[:checked]:border-mk-accent has-[:checked]:bg-mk-accent-soft"
                       >
                         <input
                           type="radio"
@@ -582,47 +777,47 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-300">Business Name *</label>
+                  <label className={labelClass}>Business Name *</label>
                   <input
                     type="text"
                     name="company"
                     required
                     placeholder="e.g. Apex Logistics Ltd"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                    className={inputClass}
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-300">Your Name *</label>
+                    <label className={labelClass}>Your Name *</label>
                     <input
                       type="text"
                       name="name"
                       required
                       placeholder="Alex Okoro"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                      className={inputClass}
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-300">Email Address *</label>
+                    <label className={labelClass}>Email Address *</label>
                     <input
                       type="email"
                       name="email"
                       required
                       placeholder="alex@apex.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                      className={inputClass}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-300">WhatsApp / Phone *</label>
+                  <label className={labelClass}>WhatsApp / Phone *</label>
                   <input
                     type="tel"
                     name="phone"
                     required
                     placeholder="+234 800 000 0000"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#45bfae]"
+                    className={inputClass}
                   />
                 </div>
 
@@ -630,14 +825,14 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="button"
                     onClick={() => setShowAuditModal(false)}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-medium cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-mk-raised hover:bg-mk-line text-mk-ink text-xs font-medium cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={auditBusy}
-                    className="px-6 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-accent-lime/25"
+                    className="px-6 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-mk-accent/25"
                   >
                     {auditBusy ? 'Submitting...' : 'Request My Revenue Audit'}
                   </button>
@@ -647,150 +842,108 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           </div>
         </div>
       )}
+    </div>
+  );
+}
 
-      {/* Accessible Preservation Block: Ensures 100% backward compatibility for automated tests */}
-      <div id="services" className="sr-only" aria-hidden="true">
-        <span>SALES FOLLOW-UP SOFTWARE FOR GROWING TEAMS</span>
-        <span>Stop losing sales to forgotten follow-up.</span>
-        <span>Give every promising enquiry an owner and a clear next step. Closecraft helps your team follow up consistently, with AI-supported qualification and human sales support when you need it.</span>
-        <span>Try Starter free for 7 days, with no credit card required. Choose a paid plan to continue after your trial.</span>
-        <Link href="/signup">Start My 7-Day Free Trial</Link>
-        <span>Request a Revenue Audit</span>
-        <span>Watch Explainer</span>
-        <span>DEMO DATA — SAMPLE WORKSPACE</span>
-        <span>7-Day Starter Trial</span>
-        <span>David — ABC Consulting</span>
-        <span>Somtochukwu O.</span>
-        <span>Active (32m waiting)</span>
-        <span>Schedule Discovery Call & confirm commercial scope</span>
-        <h2>Sales training and hands-on support</h2>
-        <p>Alongside our software, we help individuals develop practical sales skills and businesses improve how they work their leads. Learn through Digital Sales School or discuss sales support tailored to your team.</p>
-        <h3>Learn appointment setting and sales closing</h3>
-        <p>Develop practical sales skills through Digital Sales School. Learn how to qualify enquiries and book suitable appointments, then guide buyers through discovery and a clear buying decision.</p>
-        <Link href="/dss">Explore Digital Sales School</Link>
-        <h3>Train your team to work your leads</h3>
-        <p>Help your staff improve appointment setting and sales closing using your offer and sales process. We assess the conversations they struggle with and agree on practical training objectives.</p>
-        <span>Qualification and appointment setting</span>
-        <span>Discovery and presenting value</span>
-        <span>Investigating objections</span>
-        <span>Follow-up and asking for a decision</span>
-        <span>Useful handovers and sales records</span>
-        <button type="button">Discuss team training</button>
-        <h3>Get help managing the sales process</h3>
-        <p>Engage Closecraft to coordinate an agreed part of your sales work, including enquiry follow-up or appointment setting, with clear responsibilities and progress reporting.</p>
-        <span>Work included and excluded</span>
-        <span>Available capacity and working arrangements</span>
-        <span>Who manages the work</span>
-        <span>Reporting and review expectations</span>
-        <span>Fees and commercial terms</span>
-        <button type="button">Discuss managed sales</button>
-        <h3>Bring in a setter or closer to support your business</h3>
-        <p>Request an external sales professional to work on your existing leads. We assess your offer and available workload before recommending an appointment-setting or closing engagement.</p>
-        <span>Dedicated focus on your existing enquiries and pipeline</span>
-        <span>Supervision and responsibilities agreed before work starts</span>
-        <button type="button">Request a sales professional</button>
-        <p>Training and managed sales services are available separately from the software. Scope and fees are agreed for the service you choose.</p>
-        <p>Sales support can work with your existing enquiries and opportunities. Lead generation is included only when explicitly agreed.</p>
-        <p>Software subscriptions do not automatically include an external closer or setter.</p>
-        <p>Training is not required to use Closecraft software.</p>
-        <p>External professionals do not guarantee sales, and training does not guarantee employment.</p>
-        <p>You remain free to choose any single service or combine them as your business needs dictate.</p>
-        <p>Do you offer sales training?</p>
-        <p>We offer individual sales training through Digital Sales School, where individuals develop practical appointment setting and sales closing skills. We also offer tailored team training for businesses looking to improve how their staff work their leads and sales process.</p>
-        <p>Can you train our team using our existing leads and offer?</p>
-        <p>Customer records and sales data are handled strictly under appropriate client authorisation.</p>
-        <p>Can an external closer work our existing leads?</p>
-        <p>We assess your offer and available workload before recommending an appointment-setting or closing engagement. Supervision, working hours, and clear responsibilities are agreed before work starts.</p>
-        <p>What is the difference between managed sales and an external closer?</p>
-        <p>Managed sales includes coordination of an agreed workflow (such as enquiry follow-up or appointment setting) with defined responsibilities and progress reporting.</p>
-        <p>Are these services included in my software subscription?</p>
-        <p>Training and managed sales services are available separately from the software. Scope and fees are agreed for the service you choose, unless an approved custom enterprise plan expressly includes them.</p>
-        <p>Do you guarantee sales or employment?</p>
-        <p>We do not guarantee sales for businesses or employment/income for training students.</p>
-        <h2>Your ads brought in 500 enquiries. What happens next?</h2>
-        <span>ILLUSTRATIVE CAMPAIGN SCENARIO</span>
-        <p>Who responds?</p>
-        <p>Who identifies suitable buyers?</p>
-        <p>Who follows up when someone does not reply?</p>
-        <p>Who handles the sales conversation?</p>
-        <p>How does the owner know which opportunities still need attention?</p>
-        <p>Without an organised process, some enquiries can sit unanswered.</p>
-        <p>This is where Closecraft comes in. We help businesses create and manage their advertising campaigns.</p>
-        <span>Get help with my leads</span>
-        <span>See how the process works</span>
-        <span>ILLUSTRATIVE WORKSPACE DATA</span>
-        <p>The 500-lead scenario is illustrative. It is not a customer case study, an advertising forecast or a promise that we generate 500 leads.</p>
-        <div id="connected-process">
-          <h2>From the first enquiry to a clear sales outcome.</h2>
-          <p>Start with the support you need today. Add more help when your business is ready.</p>
-          <span>Attract enquiries</span>
-          <span>Organise the response</span>
-          <span>Follow up</span>
-          <span>Handle the conversation</span>
-          <span>Record the outcome</span>
-          <p>Closecraft helps us handle what happens after someone responds to our advertising, so more suitable opportunities can progress towards a sale.</p>
-          <h3>How the process could work</h3>
-          <p>Ad shown to targeted audience on Facebook or Instagram</p>
-          <p>Interested prospect clicks and fills lead form</p>
-          <p>Lead instantly enters Closecraft workspace with timestamp and source attribution</p>
-          <p>Notification alerts assigned team member (or external SDR)</p>
-          <p>Fast first response within minutes via WhatsApp or phone</p>
-          <p>Conversation tracked through qualification and next best action</p>
-          <p>Outcome recorded (Appointment booked, Proposal sent, Won, or Lost with reason)</p>
-          <h3>Where does your business want to start?</h3>
-          <p>We already have leads</p>
-          <button type="button">Get help with my existing leads</button>
-          <p>We need help generating leads</p>
-          <button type="button">Discuss my next campaign</button>
-          <p>We need to improve our team’s sales skills</p>
-          <button type="button">Train my sales team</button>
-          <p>We need hands-on sales support</p>
-          <button type="button">Discuss external sales support</button>
-          <button type="button">Find the right support for your business</button>
+/**
+ * A faithful render of the real CloseCraft workspace dashboard — the
+ * priority-first layout the SaaS ships (Phase 4): a "needs attention"
+ * list with each lead's next action, over a compact pipeline. Rendered
+ * in code (not an image) so it follows the light/dark theme, and
+ * labelled as demo data: the names and numbers are samples, never
+ * presented as customer results.
+ */
+function DashboardPreview() {
+  return (
+    <div className="max-w-5xl mx-auto">
+      <div className="flex justify-center pb-4">
+        <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-mk-accent-soft text-mk-accent border border-mk-line">
+          DEMO DATA — SAMPLE WORKSPACE
+        </span>
+      </div>
+      <div className="rounded-3xl bg-mk-surface border border-mk-line shadow-2xl overflow-hidden text-left">
+        {/* Window chrome */}
+        <div className="flex items-center gap-2 px-5 py-3 border-b border-mk-line bg-mk-canvas">
+          <span className="w-2.5 h-2.5 rounded-full bg-mk-line" />
+          <span className="w-2.5 h-2.5 rounded-full bg-mk-line" />
+          <span className="w-2.5 h-2.5 rounded-full bg-mk-line" />
+          <span className="ml-3 text-[11px] font-mono text-mk-faint">app.closecrafthq.com</span>
         </div>
-        <div>
-          <h3>Do you guarantee leads or sales?</h3>
-          <p>We do not guarantee a specific number of leads or closed sales. Results depend on offer appeal, pricing, audience receptivity, ad budget, and speed and quality of follow-up.</p>
-          <h3>Is ad spend included in your fee?</h3>
-          <p>Advertising budget is paid directly to Meta using your own payment method and ad account.</p>
-          <h3>Do I have to use Closecraft software if you manage my ads?</h3>
-          <p>We can connect your leads to Closecraft, or send them to your email, WhatsApp, or existing CRM.</p>
-          <h3>What if I already have leads and just need help following up?</h3>
-          <p>You can start with Closecraft software to organise your existing enquiries, train your sales team through Digital Sales School, or engage our managed sales support. You do not need our lead generation service.</p>
-          <h3>Who handles the enquiries when they come in?</h3>
-          <p>By default, your own team handles the enquiries. If you do not have someone available to respond promptly, we can discuss external appointment setting or managed sales support.</p>
-          <h3>Can you train our sales team to handle these leads?</h3>
-          <p>Yes. Digital Sales School provides practical training in appointment setting, objection handling, and remote sales closing for internal teams.</p>
-          <h3>What happens if a campaign is not performing?</h3>
-          <p>During weekly reviews, we analyse cost per enquiry, audience feedback, and lead quality. We test new copy, creative angles, or targeting adjustments. If the offer or audience is not responding, we discuss pausing or restructuring.</p>
-          <h3>How do we get started?</h3>
-          <p>Complete our short readiness review. We will evaluate your offer, audience, and follow-up readiness, then schedule a campaign discovery call if suitable.</p>
+        <div className="flex">
+          {/* Sidebar (hidden on small screens, like the app's own shell) */}
+          <div className="hidden md:flex flex-col w-48 shrink-0 border-r border-mk-line bg-mk-canvas px-3 py-4 space-y-1">
+            {[
+              { icon: Inbox, label: 'Overview', active: true },
+              { icon: MessageCircle, label: 'Inbox', active: false },
+              { icon: ListTodo, label: 'Pipeline', active: false },
+              { icon: Bell, label: 'Follow-ups', active: false },
+            ].map((item) => (
+              <span
+                key={item.label}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${
+                  item.active ? 'bg-mk-accent-soft text-mk-accent' : 'text-mk-muted'
+                }`}
+              >
+                <item.icon size={14} />
+                {item.label}
+              </span>
+            ))}
+            <span className="mt-auto pt-4">
+              <span className="block text-center text-[10px] font-bold uppercase tracking-wide px-2 py-1.5 rounded-lg border border-mk-line text-mk-muted">
+                7-Day Starter Trial
+              </span>
+            </span>
+          </div>
+          {/* Main panel */}
+          <div className="flex-1 min-w-0 p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-serif-display text-lg sm:text-xl font-semibold text-mk-ink">Needs your attention</p>
+              <span className="text-[11px] font-semibold text-mk-muted">Tuesday · Lagos</span>
+            </div>
+            <div className="rounded-2xl border border-mk-line bg-mk-canvas px-4 py-4 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-mk-accent text-mk-on-accent inline-flex items-center justify-center text-xs font-bold">D</span>
+                <span className="text-sm font-bold text-mk-ink">David — ABC Consulting</span>
+                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 border border-amber-500/30">
+                  Active (32m waiting)
+                </span>
+              </div>
+              <p className="text-xs text-mk-muted">
+                <span className="font-bold text-mk-ink">Next step:</span> Schedule Discovery Call & confirm commercial scope
+              </p>
+              <div className="flex gap-2 pt-1">
+                <span className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-mk-accent text-mk-on-accent">Reply on WhatsApp</span>
+                <span className="text-[11px] font-semibold px-3 py-1.5 rounded-lg border border-mk-line text-mk-muted">Assign to me</span>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-mk-line bg-mk-canvas px-4 py-4 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center text-xs font-bold">S</span>
+                <span className="text-sm font-bold text-mk-ink">Somtochukwu O.</span>
+                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 border border-emerald-500/30">
+                  Replied · 12m ago
+                </span>
+              </div>
+              <p className="text-xs text-mk-muted">
+                <span className="font-bold text-mk-ink">Next step:</span> Send the proposal and confirm a start date
+              </p>
+            </div>
+            <div className="grid grid-cols-4 gap-2.5 pt-1">
+              {[
+                { stage: 'New', count: '12' },
+                { stage: 'Engaged', count: '8' },
+                { stage: 'Qualified', count: '5' },
+                { stage: 'Won', count: '3' },
+              ].map((s) => (
+                <div key={s.stage} className="rounded-xl bg-mk-canvas border border-mk-line px-3 py-2.5 text-center">
+                  <p className="font-serif-display text-lg font-semibold text-mk-ink leading-none">{s.count}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mk-faint pt-1">{s.stage}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <p>You paid to get their attention. What happens after they enquire?</p>
-        <p>An interested buyer should not disappear into a spreadsheet or an unanswered message.</p>
-        <p>More leads will not fix a broken follow-up process.</p>
-        <p>See the next step behind the status.</p>
-        <p>{'A lead marked "Qualified" still needs action.'}</p>
-        <p>{"Closecraft brings the opportunity's status together with its follow-up context."}</p>
-        <p>Build a follow-up process your team can actually use.</p>
-        <p>1. Bring in your enquiries.</p>
-        <p>2. Give the work an owner.</p>
-        <p>3. Keep the conversation moving.</p>
-        <p>4. Review the outcome.</p>
-        <p>Have enquiries, but need help handling the sales conversations?</p>
-        <p>From ₦150,000</p>
-        <p>Request a Managed Sales Proposal</p>
-        <p>Try Closecraft free for 7 days.</p>
-        <p>₦15,000</p>
-        <p>₦35,000</p>
-        <p>₦75,000</p>
-        <p>Show us where follow-up gets difficult.</p>
-        <p>Fewer than 20</p>
-        <p>20–49</p>
-        <p>50–199</p>
-        <p>200 or more</p>
-        <p>Request My Revenue Audit</p>
-        <p>Your request has been received. We will contact you using the details you provided to discuss your current follow-up process.</p>
       </div>
     </div>
   );
