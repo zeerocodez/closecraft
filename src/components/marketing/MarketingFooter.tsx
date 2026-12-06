@@ -10,26 +10,35 @@ import Logo from '@/components/ui/Logo';
  * Management" label at /services/lead-generation), Lead Generation is
  * labelled as itself, and the introductory services (AI flyers, AI UGC
  * video, landing pages, VSLs) are linked for the first time.
+ *
+ * LIO light-theme redesign (Dec 2026): themed through the mk tokens —
+ * light by default, dark behind the header toggle — and the logo swaps
+ * by CSS off data-mkt-theme (see globals.css).
  */
 export default function MarketingFooter() {
-  const linkClass = 'hover:text-white transition-colors';
+  const linkClass = 'hover:text-mk-ink transition-colors';
 
   return (
-    <footer className="bg-black border-t border-mkt-line py-16 text-xs text-zinc-500">
+    <footer className="bg-mk-surface border-t border-mk-line py-16 text-xs text-mk-muted">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
           {/* Brand Col */}
           <div className="col-span-2 space-y-4">
             <Link href="/" className="inline-block" aria-label="CloseCraft HQ">
-              <Logo variant="full" size="md" alt="CloseCraft HQ" />
+              <span className="mkt-logo-for-light">
+                <Logo variant="full" size="md" alt="CloseCraft HQ" theme="dark" />
+              </span>
+              <span className="mkt-logo-for-dark">
+                <Logo variant="full" size="md" alt="CloseCraft HQ" />
+              </span>
             </Link>
-            <p className="text-xs text-zinc-400 max-w-sm leading-relaxed">
+            <p className="text-xs text-mk-muted max-w-sm leading-relaxed">
               CloseCraft HQ is the AI revenue operations, lead recovery, and fulfilment platform connecting customer acquisition with accountable sales conversion.
             </p>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-mk-faint">
               CloseCraft HQ is a revenue operations platform for businesses. It is not affiliated with CloseCraft App.
             </p>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-mk-faint">
               Zeerocodes Automation Limited. RC 8181339.
             </p>
             <div className="pt-1">
@@ -37,7 +46,7 @@ export default function MarketingFooter() {
                 href="https://wa.me/2349026365853"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-brand-teal hover:underline"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-mk-accent hover:underline"
               >
                 <span>Official WhatsApp Support: +234 902 636 5853</span>
               </a>
@@ -46,21 +55,21 @@ export default function MarketingFooter() {
 
           {/* Col 1: Platform & Products */}
           <div className="space-y-3">
-            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Products</h4>
+            <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Products</h4>
             <ul className="space-y-2">
-              <li><Link href="/demo" className="text-emerald-400 font-bold hover:underline flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />Live Demonstration</Link></li>
+              <li><Link href="/demo" className="text-mk-accent font-bold hover:underline flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />Live Demonstration</Link></li>
               <li><Link href="/platform" className={linkClass}>CloseCraft Workspace</Link></li>
               <li><Link href="/revenue-engine" className={linkClass}>Revenue Engine</Link></li>
-              <li><Link href="/dss" className="text-brand-teal font-semibold hover:underline">Digital Sales School</Link></li>
+              <li><Link href="/dss" className="text-mk-accent font-semibold hover:underline">Digital Sales School</Link></li>
               <li><Link href="/pricing" className={linkClass}>Software Pricing</Link></li>
-              <li><a href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf" download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf" className="text-brand-teal font-semibold hover:underline flex items-center gap-1.5"><Download size={13} />Free User Guide (22p PDF)</a></li>
+              <li><a href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf" download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf" className="text-mk-accent font-semibold hover:underline flex items-center gap-1.5"><Download size={13} />Free User Guide (22p PDF)</a></li>
               <li><Link href="/#how-it-works" className={linkClass}>How It Works</Link></li>
             </ul>
           </div>
 
           {/* Col 2: Growth Services */}
           <div className="space-y-3">
-            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Growth Services</h4>
+            <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Growth Services</h4>
             <ul className="space-y-2">
               <li><Link href="/services" className={linkClass}>Services Catalogue</Link></li>
               <li><Link href="/services/ads-management" className={linkClass}>Ads Management</Link></li>
@@ -74,7 +83,7 @@ export default function MarketingFooter() {
 
           {/* Col 3: Sales Services */}
           <div className="space-y-3">
-            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Sales Services</h4>
+            <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Sales Services</h4>
             <ul className="space-y-2">
               <li><Link href="/services/appointment-setting" className={linkClass}>Appointment Setting</Link></li>
               <li><Link href="/services/sales-closing" className={linkClass}>Sales Closing</Link></li>
@@ -86,7 +95,7 @@ export default function MarketingFooter() {
 
           {/* Col 4: Company & Legal */}
           <div className="space-y-3">
-            <h4 className="font-bold text-white text-xs uppercase tracking-wider">Company &amp; Legal</h4>
+            <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Company &amp; Legal</h4>
             <ul className="space-y-2">
               <li><Link href="/about" className={linkClass}>About Us</Link></li>
               <li><Link href="/contact" className={linkClass}>Contact</Link></li>
@@ -98,7 +107,7 @@ export default function MarketingFooter() {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-mkt-line flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <div className="pt-8 border-t border-mk-line flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mk-faint">
           <p>&copy; {new Date().getFullYear()} CloseCraft HQ (Zeerocodes Automation Limited). All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/cookies" className={linkClass}>Cookie Settings</Link>

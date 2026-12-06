@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import LoopGuide from "@/components/guide/LoopGuide";
 import CookieConsent from "@/components/layout/CookieConsent";
 import AnalyticsScripts from "@/components/analytics/AnalyticsScripts";
@@ -17,6 +17,16 @@ const plusJakartaSans = Plus_Jakarta_Sans({
  subsets: ["latin"],
  variable: "--font-plus-jakarta",
  weight: ["600", "700"],
+});
+
+/* Serif display face for the marketing site's light-theme redesign
+   (Dec 2026): a Canela-class serif (Canela itself is commercial, so
+   Playfair Display carries the role). Consumed only through the
+   --font-serif-display token inside the marketing theme scope. */
+const playfairDisplay = Playfair_Display({
+ subsets: ["latin"],
+ variable: "--font-playfair",
+ weight: ["500", "600", "700"],
 });
 
 export const viewport: Viewport = {
@@ -97,7 +107,7 @@ export default function RootLayout({
  </head>
  <body
  suppressHydrationWarning
- className={`${inter.variable} ${plusJakartaSans.variable} font-body-lg antialiased bg-surface text-on-surface flex flex-col min-h-screen selection:bg-primary selection:text-on-primary`}
+ className={`${inter.variable} ${plusJakartaSans.variable} ${playfairDisplay.variable} font-body-lg antialiased bg-surface text-on-surface flex flex-col min-h-screen selection:bg-primary selection:text-on-primary`}
  >
  <JsonLd data={[getOrganizationJsonLd(), getWebSiteJsonLd()]} />
  <AnalyticsScripts />

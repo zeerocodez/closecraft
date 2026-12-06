@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
+import ThemeToggle from '@/components/marketing/ThemeToggle';
 
 /**
  * Shared marketing header (Phase M-1 extraction, completed by Platform
@@ -17,6 +18,11 @@ import Logo from '@/components/ui/Logo';
  * dropdown's enquiry items and the mobile drawer's diagnostic CTA open
  * the homepage's modals when the callbacks are provided, and fall back
  * to plain links elsewhere.
+ *
+ * LIO light-theme redesign (Dec 2026): the header is themed through the
+ * mk tokens — light by default, dark behind the ThemeToggle — and the
+ * logo swaps by CSS off data-mkt-theme (see globals.css), so the right
+ * logo shows in both themes without waiting for hydration.
  */
 interface MarketingHeaderProps {
   onServiceEnquiry?: (service: string) => void;
@@ -32,24 +38,29 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
   const renderEnquiryItem = (service: string, label: string, blurb: string) =>
     onServiceEnquiry ? (
       <button type="button" onClick={() => onServiceEnquiry(service)} className={enquiryItemClass}>
-        <p className="text-xs font-bold text-white group-hover/item:text-brand-teal">{label}</p>
-        <p className="text-xs text-zinc-400">{blurb}</p>
+        <p className="text-xs font-bold text-mk-ink group-hover/item:text-mk-accent">{label}</p>
+        <p className="text-xs text-mk-muted">{blurb}</p>
       </button>
     ) : (
       <Link href="/contact" className={enquiryItemClass}>
-        <p className="text-xs font-bold text-white group-hover/item:text-brand-teal">{label}</p>
-        <p className="text-xs text-zinc-400">{blurb}</p>
+        <p className="text-xs font-bold text-mk-ink group-hover/item:text-mk-accent">{label}</p>
+        <p className="text-xs text-mk-muted">{blurb}</p>
       </Link>
     );
 
-  const navLinkClass = 'px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors';
+  const navLinkClass = 'px-3 py-1.5 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors';
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-xl border-b border-mkt-line">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-mk-surface/85 backdrop-blur-xl border-b border-mk-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <Link href="/" className="inline-flex items-center group transition-opacity hover:opacity-90" aria-label="CloseCraft HQ Home">
-            <Logo variant="full" size="md" priority alt="CloseCraft HQ" />
+            <span className="mkt-logo-for-light">
+              <Logo variant="full" size="md" priority alt="CloseCraft HQ" theme="dark" />
+            </span>
+            <span className="mkt-logo-for-dark">
+              <Logo variant="full" size="md" priority alt="CloseCraft HQ" />
+            </span>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1">
@@ -61,18 +72,18 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
             <div className="relative group">
               <Link
                 href="/services"
-                className="px-3 py-1.5 text-sm font-medium text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>Services</span>
-                <ChevronDown size={14} className="group-hover:rotate-180 transition-transform text-zinc-500" />
+                <ChevronDown size={14} className="group-hover:rotate-180 transition-transform text-mk-faint" />
               </Link>
-              <div className="absolute top-full left-0 mt-2 w-64 p-2 rounded-2xl bg-mkt-panel border border-mkt-line shadow-2xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-150 z-50">
+              <div className="absolute top-full left-0 mt-2 w-64 p-2 rounded-2xl bg-mkt-panel border border-mk-line shadow-2xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-150 z-50">
                 <Link
                   href="/services"
                   className="block p-2.5 rounded-xl hover:bg-mkt-raised transition-colors group/item"
                 >
-                  <p className="text-xs font-bold text-white group-hover/item:text-brand-teal">Growth Services</p>
-                  <p className="text-xs text-zinc-400">Ads, AI Video, Flyers, Landing Pages &amp; VSLs</p>
+                  <p className="text-xs font-bold text-mk-ink group-hover/item:text-mk-accent">Growth Services</p>
+                  <p className="text-xs text-mk-muted">Ads, AI Video, Flyers, Landing Pages &amp; VSLs</p>
                 </Link>
                 {renderEnquiryItem('Team training', 'Team Training', 'Train your team to follow up consistently')}
                 {renderEnquiryItem('Managed sales', 'Managed Sales', 'Dedicated closing and follow-up support')}
@@ -83,34 +94,36 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
             <Link href="/pricing" className={navLinkClass}>
               Pricing
             </Link>
-            <Link href="/demo" className="px-3 py-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <Link href="/demo" className="px-3 py-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Live Demo</span>
             </Link>
-            <Link href="/dss" className="px-3 py-1.5 text-sm font-semibold text-brand-teal hover:underline transition-colors flex items-center gap-1">
+            <Link href="/dss" className="px-3 py-1.5 text-sm font-semibold text-mk-accent hover:underline transition-colors flex items-center gap-1">
               <span>DSS Academy</span>
             </Link>
           </nav>
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
+          <ThemeToggle />
+
           <Link
             href="/login"
-            className="inline-flex items-center px-3.5 py-2 text-sm font-medium text-zinc-400 hover:text-white transition-colors"
+            className="inline-flex items-center px-3.5 py-2 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors"
           >
             Sign In
           </Link>
 
           <Link
             href="/signup"
-            className="hidden sm:inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-deep-ink text-xs sm:text-sm font-extrabold shadow-lg shadow-accent-lime/20 transition-all active:scale-95"
+            className="hidden sm:inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs sm:text-sm font-bold shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
           >
             START FREE TRIAL
           </Link>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden min-w-[48px] min-h-[48px] inline-flex items-center justify-center text-white hover:bg-white/10 rounded-lg transition-colors ml-1 cursor-pointer"
+            className="lg:hidden min-w-[48px] min-h-[48px] inline-flex items-center justify-center text-mk-ink hover:bg-mk-raised rounded-lg transition-colors ml-1 cursor-pointer"
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
           >
@@ -121,30 +134,30 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-mkt-drawer border-b border-mkt-line px-6 py-5 flex flex-col gap-3 shadow-2xl animate-in slide-in-from-top-2 duration-150">
-          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/platform">
+        <div className="lg:hidden bg-mkt-drawer border-b border-mk-line px-6 py-5 flex flex-col gap-3 shadow-2xl animate-in slide-in-from-top-2 duration-150">
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-mk-ink hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/platform">
             Platform
           </Link>
-          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/services">
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-mk-ink hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/services">
             Services
           </Link>
-          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-white hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/pricing">
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-mk-ink hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/pricing">
             Pricing
           </Link>
-          <Link onClick={closeMenu} className="px-3 min-h-[48px] rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-sm flex items-center justify-between border border-emerald-500/30" href="/demo">
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] rounded-lg bg-mk-accent-soft text-mk-accent font-bold text-sm flex items-center justify-between border border-mk-accent/30" href="/demo">
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Live Demo &amp; Evaluation</span>
             </span>
             <ChevronRight size={14} />
           </Link>
-          <Link onClick={closeMenu} className="px-3 min-h-[48px] rounded-lg bg-accent-deep/15 text-brand-teal font-bold text-sm flex items-center justify-between border border-accent-deep/30" href="/dss">
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] rounded-lg bg-mk-accent-soft text-mk-accent font-bold text-sm flex items-center justify-between border border-mk-accent/30" href="/dss">
             <span>Digital Sales School</span>
             <ChevronRight size={14} />
           </Link>
 
-          <div className="pt-3 border-t border-mkt-line flex flex-col gap-2.5">
-            <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-zinc-400 hover:text-white rounded-lg text-sm font-medium" href="/login">
+          <div className="pt-3 border-t border-mk-line flex flex-col gap-2.5">
+            <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-mk-muted hover:text-mk-ink rounded-lg text-sm font-medium" href="/login">
               Sign In
             </Link>
             {onOpenAudit ? (
@@ -154,7 +167,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
                   closeMenu();
                   onOpenAudit();
                 }}
-                className="w-full py-3 px-4 bg-accent-lime hover:bg-accent-lime-soft text-deep-ink text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
+                className="w-full py-3 px-4 bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
               >
                 LET'S FIX YOUR FOLLOW-UP
               </button>
@@ -162,7 +175,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
               <Link
                 onClick={closeMenu}
                 href="/signup"
-                className="w-full py-3 px-4 bg-accent-lime hover:bg-accent-lime-soft text-deep-ink text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
+                className="w-full py-3 px-4 bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
               >
                 START FREE TRIAL
               </Link>

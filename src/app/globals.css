@@ -101,35 +101,12 @@
      stop, previously the layout shell's last raw hex (#070B14). */
   --color-sidebar-deep: #070B14;
 
-  /* Marketing shell ramp (Phase 2): the near-black neutrals the marketing
-     header, footer, dropdowns and mobile drawer ship with, tokenized so
-     the shells reference tokens instead of raw hex. */
-  --color-mkt-panel: #101010;
-  --color-mkt-raised: #1A1A1A;
-  --color-mkt-drawer: #080808;
-  --color-mkt-line: #1F1F1F;
-  /* Pricing surfaces (Platform Upgrade Phase 3): exact values the pricing
-     sections carried as raw hex, homed as tokens so the sections can sit
-     under the token-only rule. Values are unchanged from the hex they
-     replace. */
-  --color-mkt-canvas: #060608;
-  --color-mkt-notice: #101917;
-  --color-mkt-band: #131E1C;
-  --color-mkt-band-deep: #0D1112;
-  --color-mkt-bar: #111114;
-  --color-mkt-bar-line: #222226;
-  --color-mkt-chip: #1A1A1F;
-  --color-mkt-chip-hover: #23232A;
-  --color-mkt-card: #101013;
-  --color-mkt-card-line: #222227;
-  --color-mkt-cta: #1C1C22;
-  --color-mkt-cta-hover: #272730;
-  --color-mkt-table-head: #16161A;
-  --color-mkt-table-line: #1E1E24;
-  --color-mkt-tier: #17171C;
-  --color-mkt-offer: #0C1815;
-  --color-mkt-section-line: #1E1E1E;
-  --color-mkt-interval-line: #2A2A30;
+  /* Marketing shell ramp + pricing surfaces (Phases 2–3) are no longer
+     static hex: since the LIO light-theme redesign (Dec 2026) they are
+     theme-driven and defined in the @theme inline block below, resolving
+     through the --mk-* runtime variables scoped to .mkt-scope. Light is
+     the default theme; the previous near-black scheme is the dark theme,
+     selected with data-mkt-theme="dark" on <html>. */
 
   /* Trainee shell surfaces (Phase 2): the DSS trainee sidebar/header
      near-blacks, tokenized from TraineeNavClient. */
@@ -166,6 +143,103 @@
   --shadow-card: 0 1px 2px rgba(2, 6, 17, 0.4), 0 12px 32px -12px rgba(2, 6, 17, 0.55);
   --shadow-pop: 0 2px 6px rgba(2, 6, 17, 0.45), 0 24px 48px -12px rgba(2, 6, 17, 0.65);
   --shadow-glow-primary: 0 8px 24px -8px rgba(16, 185, 129, 0.55);
+}
+
+/* Marketing theme tokens (LIO light-theme redesign, Dec 2026).
+   The marketing site is a two-theme system: LIGHT is the default —
+   white / #FAFAFA canvas, near-black ink, one violet accent, serif
+   display headings (Playfair Display, a Canela-class serif) over Inter.
+   DARK retains the previous near-black scheme. The @theme inline tokens
+   below resolve through --mk-* runtime variables defined on .mkt-scope
+   (see the theme block after this one), so every marketing surface —
+   including the Phase 2/3 mkt-* ramp the header, footer and pricing
+   sections already consume — flips with the visitor's toggle. The SaaS
+   app's tokens above are static and untouched. */
+@theme inline {
+  --color-mk-canvas: var(--mk-canvas);
+  --color-mk-surface: var(--mk-surface);
+  --color-mk-raised: var(--mk-raised);
+  --color-mk-ink: var(--mk-ink);
+  --color-mk-muted: var(--mk-muted);
+  --color-mk-faint: var(--mk-faint);
+  --color-mk-line: var(--mk-line);
+  --color-mk-accent: var(--mk-accent);
+  --color-mk-accent-strong: var(--mk-accent-strong);
+  --color-mk-accent-soft: var(--mk-accent-soft);
+  --color-mk-on-accent: var(--mk-on-accent);
+
+  --font-serif-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+
+  /* The Phase 2/3 marketing ramp, re-pointed at the theme variables. */
+  --color-mkt-panel: var(--mk-surface);
+  --color-mkt-raised: var(--mk-raised);
+  --color-mkt-drawer: var(--mk-canvas);
+  --color-mkt-line: var(--mk-line);
+  --color-mkt-canvas: var(--mk-canvas);
+  --color-mkt-notice: var(--mk-accent-soft);
+  --color-mkt-band: var(--mk-raised);
+  --color-mkt-band-deep: var(--mk-canvas);
+  --color-mkt-bar: var(--mk-surface);
+  --color-mkt-bar-line: var(--mk-line);
+  --color-mkt-chip: var(--mk-raised);
+  --color-mkt-chip-hover: var(--mk-line);
+  --color-mkt-card: var(--mk-surface);
+  --color-mkt-card-line: var(--mk-line);
+  --color-mkt-cta: var(--mk-raised);
+  --color-mkt-cta-hover: var(--mk-line);
+  --color-mkt-table-head: var(--mk-raised);
+  --color-mkt-table-line: var(--mk-line);
+  --color-mkt-tier: var(--mk-surface);
+  --color-mkt-offer: var(--mk-accent-soft);
+  --color-mkt-section-line: var(--mk-line);
+  --color-mkt-interval-line: var(--mk-line);
+}
+
+/* The marketing theme scope. The (marketing) layout wraps every page in
+   .mkt-scope; an inline script in that layout sets data-mkt-theme on
+   <html> before first paint (stored choice first, then the visitor's
+   prefers-color-scheme, then light). */
+.mkt-scope {
+  --mk-canvas: #FAFAFA;
+  --mk-surface: #FFFFFF;
+  --mk-raised: #F4F4F6;
+  --mk-ink: #121212;
+  --mk-muted: #52525B;
+  --mk-faint: #8E8E99;
+  --mk-line: #E7E7EC;
+  --mk-accent: #6C4CF6;
+  --mk-accent-strong: #5939E8;
+  --mk-accent-soft: #F0EDFE;
+  --mk-on-accent: #FFFFFF;
+  background: var(--mk-canvas);
+  color: var(--mk-ink);
+}
+
+html[data-mkt-theme="dark"] .mkt-scope {
+  --mk-canvas: #060608;
+  --mk-surface: #101013;
+  --mk-raised: #1A1A1F;
+  --mk-ink: #F7F7F8;
+  --mk-muted: #A7A7B3;
+  --mk-faint: #71717E;
+  --mk-line: #232329;
+  --mk-accent: #8B76FF;
+  --mk-accent-strong: #A08FFF;
+  --mk-accent-soft: #1D1836;
+  --mk-on-accent: #FFFFFF;
+}
+
+/* Logo swap for the marketing chrome: the dark-text logo shows in the
+   light theme, the white-text logo in the dark theme. Pure CSS off the
+   same data-mkt-theme attribute, so it never waits for hydration. */
+.mkt-logo-for-dark {
+  display: none;
+}
+html[data-mkt-theme="dark"] .mkt-logo-for-dark {
+  display: block;
+}
+html[data-mkt-theme="dark"] .mkt-logo-for-light {
+  display: none;
 }
 
 @layer components {
