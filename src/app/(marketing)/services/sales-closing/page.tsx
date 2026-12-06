@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     canonical: 'https://www.closecrafthq.com/services/sales-closing',
   },
   title: 'Remote Sales Closing Service',
-  description: 'Vetted, high-performing remote sales closers trained through the Digital Sales School. Discovery calls, objection handling, and deal closing on performance.',
+  description: 'Remote sales closers who run discovery calls, handle objections, and close deals on a performance basis.',
   openGraph: {
     title: 'Remote Sales Closing Service',
     description: 'Expert remote sales closers conducting discovery calls, proposals, and contract closing for ambitious B2B and high-ticket companies.',

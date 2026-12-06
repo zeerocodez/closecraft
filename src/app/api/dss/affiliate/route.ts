@@ -3,18 +3,12 @@ import { auth } from '@/lib/auth';
 import {
   getAffiliateDashboardData,
   registerAffiliate,
-  getDemoDashboardData,
 } from '@/lib/dss/affiliate-store';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
-    const isDemo = url.searchParams.get('demo') === '1';
-
-    if (isDemo) {
-      return NextResponse.json(getDemoDashboardData());
-    }
 
     const session = await auth();
     if (!session?.user?.id) {

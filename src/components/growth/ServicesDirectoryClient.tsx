@@ -45,13 +45,13 @@ const SALES_SERVICE_CARDS = [
     href: '/services/sales-closing',
     name: 'Sales Closing',
     description:
-      'Vetted, high-performing remote sales closers trained through the Digital Sales School. Discovery calls, objection handling, and deal closing on performance.',
+      'Remote sales closers who run discovery calls, handle objections, and close deals on a performance basis.',
   },
   {
     href: '/services/sales-training',
     name: 'Team Training',
     description:
-      'Empower your internal sales representatives with battle-tested playbooks, AI roleplay simulations, objection handling drills, and DSS sales certification.',
+      'Empower your internal sales representatives with structured sales playbooks, AI roleplay simulations, objection handling drills, and DSS sales certification.',
   },
   {
     href: '/services/sales-outsourcing',
@@ -63,7 +63,7 @@ const SALES_SERVICE_CARDS = [
     href: '/services/lead-management',
     name: 'Lead Management',
     description:
-      'Respond in under 15 minutes. Automatically capture, organize, and nurture inbound customer enquiries with unified multi-channel follow-up.',
+      'Automatically capture, organize, and nurture inbound customer enquiries with unified multi-channel follow-up.',
   },
 ];
 

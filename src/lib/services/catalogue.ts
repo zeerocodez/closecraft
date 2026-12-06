@@ -547,7 +547,7 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     category: 'SALES_ENABLEMENT',
     packageType: 'TEAM_TRAINING',
     title: 'DSS Sales Team Enablement & Playbooks',
-    description: 'Transform your internal team with Digital Sales School battle-tested playbooks, objection frameworks, and AI buyer role-play drills.',
+    description: 'Transform your internal team with Digital Sales School playbooks, objection frameworks, and AI buyer role-play drills.',
     suitableCustomerSummary: 'Teams of 2 to 15 sales reps who need standardized objection handling, higher conversion rates, and accountable practice.',
     defaultBasePrice: 160000.0,
     currency: 'NGN',

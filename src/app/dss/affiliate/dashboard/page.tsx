@@ -15,7 +15,6 @@ import {
   ChevronRight,
   Link2,
   RefreshCw,
-  Sparkles,
   FileText,
 } from 'lucide-react';
 import { formatNaira } from '@/lib/dss/rules';
@@ -57,13 +56,6 @@ type DashboardData = {
 
 export default function DSSAffiliateDashboardPage() {
   const [tab, setTab] = useState<'overview' | 'referrals' | 'payouts' | 'toolkit' | 'profile'>('overview');
-  const [isDemo, setIsDemo] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('demo') === '1';
-    }
-    return false;
-  });
   const [data, setData] = useState<DashboardData>({
     profile: null,
     clicks: 0,
@@ -76,30 +68,12 @@ export default function DSSAffiliateDashboardPage() {
   const [copiedCaption, setCopiedCaption] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'paid' | 'reversed'>('all');
 
-  const fetchData = React.useCallback(async (demoMode: boolean) => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/dss/affiliate${demoMode ? '?demo=1' : ''}`, { cache: 'no-store' });
-      const json = await res.json();
-      if (res.ok) {
-        setData(json);
-      }
-    } catch (err) {
-      console.error('Failed to load affiliate dashboard data:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
     let ignore = false;
-    const demoParam = typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search).get('demo') === '1'
-      : false;
 
-    fetch(`/api/dss/affiliate${demoParam ? '?demo=1' : ''}`, { cache: 'no-store' })
+    fetch('/api/dss/affiliate', { cache: 'no-store' })
       .then((res) => res.json())
       .then((json) => {
         if (!ignore) {
@@ -119,19 +93,13 @@ export default function DSSAffiliateDashboardPage() {
     };
   }, []);
 
-  function toggleDemo() {
-    setIsDemo((prev) => {
-      const next = !prev;
-      fetchData(next);
-      return next;
-    });
-  }
-
   const profile = data.profile;
-  const affiliateCode = profile?.code || 'DSS-DEMO8820A1';
-  const referralLink = typeof window !== 'undefined'
-    ? `${window.location.origin}/r/${affiliateCode}`
-    : `https://www.closecrafthq.com/r/${affiliateCode}`;
+  const affiliateCode = profile?.code ?? '';
+  const referralLink = affiliateCode
+    ? typeof window !== 'undefined'
+      ? `${window.location.origin}/r/${affiliateCode}`
+      : `https://www.closecrafthq.com/r/${affiliateCode}`
+    : '';
 
   function copyText(text: string, type: 'link' | string) {
     navigator.clipboard.writeText(text);
@@ -172,14 +140,14 @@ export default function DSSAffiliateDashboardPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `DSS_Referrals_${affiliateCode}.csv`;
+    a.download = `DSS_Referrals_${affiliateCode || 'partner'}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
   // Toolkit captions
   const captions = {
-    whatsapp: `🔥 Looking to master high-ticket sales or land high-paying remote client roles? Check out Digital Sales School (DSS) by Zeerocodes Automation.\n\nDSS now offers 4 productized tracks:\n• Setters Route: ₦100k / $100\n• Closers Route: ₦100k / $100\n• Live Role Plays/Internship: ₦100k / $100\n• Both Routes Bundle: ₦150k / $150 (Save ₦50k/$50)\n\nPractice live discovery calls, unscripted roleplays, and earn placement into Closecraft's sales engine.\n\nExplore all tracks and get a free sample lesson: ${referralLink}`,
+    whatsapp: `🔥 Looking to master high-ticket sales or land high-paying remote client roles? Check out Digital Sales School (DSS) by Zeerocodes Automation.\n\nDSS now offers 4 productized tracks:\n• Setters Route: ₦100k / $100\n• Closers Route: ₦100k / $100\n• Live Role Plays/Internship: ₦100k / $100\n• Both Routes Bundle: ₦150k / $150 (Save ₦50k/$50)\n\nPractice live discovery calls and unscripted, scored roleplays.\n\nExplore all tracks and get a free sample lesson: ${referralLink}`,
     twitter: `Most people struggle to sell not because their offer is bad, but because they don't know how to handle "it's too expensive" or book qualified meetings.\n\nDigital Sales School (DSS) launched 4 productized routes: Setters, Closers, Live Roleplays/Internship, and Both Routes.\n\nCheck out the syllabus & free sample lesson:\n${referralLink}`,
     linkedin: `Excited to recommend Digital Sales School (DSS) by Zeerocodes Automation. In B2B sales and high-ticket consulting, the ability to lead a structured discovery conversation determines your revenue.\n\nDSS offers 4 tailored tracks: Setters Route (₦100k / $100), Closers Route (₦100k / $100), Live Role Plays & Internship (₦100k / $100), and Both Routes Bundle (₦150k / $150).\n\nLearn more here: ${referralLink}`,
   };
@@ -204,20 +172,6 @@ export default function DSSAffiliateDashboardPage() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
-          {isDemo && (
-            <span className="px-2 py-0.5 rounded bg-brand-amber/20 text-brand-amber font-bold text-[10px] uppercase border border-brand-amber/30">
-              Demo Preview Mode
-            </span>
-          )}
-          <button
-            onClick={toggleDemo}
-            className="px-3 py-1 rounded-md bg-white/5 hover:bg-white/10 text-white font-semibold text-xs transition-colors border border-white/10 flex items-center gap-1.5"
-          >
-            <Sparkles size={12} className="text-brand-teal" />
-            {isDemo ? 'Switch to My Account' : 'Preview Demo Mode'}
-          </button>
-        </div>
       </div>
 
       {/* Main Container */}
@@ -278,16 +232,24 @@ export default function DSSAffiliateDashboardPage() {
             <p className="text-[11px] text-brand-faint mb-3 leading-relaxed">
               Earn ₦28,000 commission on each verified enrolment.
             </p>
-            <div className="bg-brand-paper border border-white/10 rounded-lg p-2.5 text-[11px] font-mono text-brand-teal break-all mb-3 select-all">
-              {referralLink}
-            </div>
-            <button
-              onClick={() => copyText(referralLink, 'link')}
-              className="w-full py-2 bg-brand-teal hover:bg-brand-teal-light text-brand-on text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-sm"
-            >
-              {copiedLink ? <Check size={14} /> : <Copy size={14} />}
-              {copiedLink ? 'Copied to Clipboard!' : 'Copy Referral Link'}
-            </button>
+            {referralLink ? (
+              <>
+                <div className="bg-brand-paper border border-white/10 rounded-lg p-2.5 text-[11px] font-mono text-brand-teal break-all mb-3 select-all">
+                  {referralLink}
+                </div>
+                <button
+                  onClick={() => copyText(referralLink, 'link')}
+                  className="w-full py-2 bg-brand-teal hover:bg-brand-teal-light text-brand-on text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedLink ? 'Copied to Clipboard!' : 'Copy Referral Link'}
+                </button>
+              </>
+            ) : (
+              <p className="text-[11px] text-brand-faint leading-relaxed">
+                Your referral link appears here once your partner profile is active.
+              </p>
+            )}
           </div>
         </aside>
 
@@ -351,42 +313,24 @@ export default function DSSAffiliateDashboardPage() {
                   {/* Activity Visualizer & Conversion Overview */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="md:col-span-2 bg-brand-surface border border-white/5 rounded-2xl p-6">
-                      <div className="flex items-center justify-between mb-6">
-                        <div>
-                          <h3 className="text-base font-bold text-white">Referral Traffic & Activity</h3>
-                          <p className="text-xs text-brand-faint">Visitor flow over recent promotional windows</p>
+                      <div className="mb-6">
+                        <h3 className="text-base font-bold text-white">Referral Activity</h3>
+                        <p className="text-xs text-brand-faint">Your tracked totals, updated from your live referral data</p>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="p-4 rounded-xl bg-brand-paper border border-white/5">
+                          <div className="text-xs text-brand-faint mb-1">Link Visits</div>
+                          <div className="text-2xl font-extrabold text-white">{data.clicks}</div>
                         </div>
-                        <span className="px-2 py-1 rounded bg-brand-deep text-brand-teal text-[10px] font-bold uppercase">
-                          ACTIVE
-                        </span>
-                      </div>
-
-                      <div className="h-44 flex items-end justify-between gap-3 pt-6 border-b border-white/5 pb-2">
-                        {[
-                          { day: 'Mon', h: 35, count: 14 },
-                          { day: 'Tue', h: 60, count: 28 },
-                          { day: 'Wed', h: 45, count: 19 },
-                          { day: 'Thu', h: 80, count: 36 },
-                          { day: 'Fri', h: 55, count: 24 },
-                          { day: 'Sat', h: 95, count: 42 },
-                          { day: 'Sun', h: 70, count: 31 },
-                        ].map((bar, i) => (
-                          <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                            <div className="text-[10px] text-brand-teal font-mono opacity-0 group-hover:opacity-100 transition-opacity">
-                              {bar.count}
-                            </div>
-                            <div
-                              style={{ height: `${bar.h}%` }}
-                              className="w-full rounded-t-md bg-gradient-to-t from-brand-deep to-brand-teal hover:to-brand-teal-light transition-all"
-                            />
-                            <span className="text-[10px] text-brand-faint">{bar.day}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-between text-xs text-brand-faint">
-                        <span>Attributed Enquiries: <strong className="text-white">{data.enquiries}</strong></span>
-                        <span>Verified Enrolments: <strong className="text-dss-mint">{data.sales.length}</strong></span>
+                        <div className="p-4 rounded-xl bg-brand-paper border border-white/5">
+                          <div className="text-xs text-brand-faint mb-1">Attributed Enquiries</div>
+                          <div className="text-2xl font-extrabold text-white">{data.enquiries}</div>
+                        </div>
+                        <div className="p-4 rounded-xl bg-brand-paper border border-white/5">
+                          <div className="text-xs text-brand-faint mb-1">Verified Enrolments</div>
+                          <div className="text-2xl font-extrabold text-dss-mint">{data.sales.length}</div>
+                        </div>
                       </div>
                     </div>
 
@@ -488,7 +432,9 @@ export default function DSSAffiliateDashboardPage() {
                     <div>
                       <h2 className="text-xl font-bold text-white">Referred Sales & Attributions</h2>
                       <p className="text-xs text-brand-faint mt-1">
-                        All transactions generated through link {affiliateCode}
+                        {affiliateCode
+                          ? `All transactions generated through link ${affiliateCode}`
+                          : 'All transactions generated through your referral link'}
                       </p>
                     </div>
 
@@ -745,19 +691,19 @@ export default function DSSAffiliateDashboardPage() {
                     <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="p-4 rounded-xl bg-brand-paper border border-white/5">
                         <div className="text-xs text-brand-faint mb-1">Partner Name</div>
-                        <div className="text-sm font-semibold text-white">{profile?.name || 'Partner Account'}</div>
+                        <div className="text-sm font-semibold text-white">{profile?.name || '—'}</div>
                       </div>
                       <div className="p-4 rounded-xl bg-brand-paper border border-white/5">
                         <div className="text-xs text-brand-faint mb-1">Account Email</div>
-                        <div className="text-sm font-semibold text-white">{profile?.email || 'dss@closecrafthq.com'}</div>
+                        <div className="text-sm font-semibold text-white">{profile?.email || '—'}</div>
                       </div>
                       <div className="p-4 rounded-xl bg-brand-paper border border-white/5">
                         <div className="text-xs text-brand-faint mb-1">Assigned Partner Code</div>
-                        <div className="text-sm font-mono font-bold text-brand-teal">{affiliateCode}</div>
+                        <div className="text-sm font-mono font-bold text-brand-teal">{affiliateCode || '—'}</div>
                       </div>
                       <div className="p-4 rounded-xl bg-brand-paper border border-white/5">
                         <div className="text-xs text-brand-faint mb-1">Promotion Channel / Plan</div>
-                        <div className="text-sm text-white">{profile?.channel || 'Direct Network & Online Community'}</div>
+                        <div className="text-sm text-white">{profile?.channel || '—'}</div>
                       </div>
                     </div>
                   </div>

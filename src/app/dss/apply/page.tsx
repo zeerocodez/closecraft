@@ -111,7 +111,7 @@ export default function DSSApplyPage() {
                 </option>
                 <option value="Setters Route (₦100,000 / $100)">Setters Route (₦100,000 / $100) — Outbound Prospecting & Appointment Setting</option>
                 <option value="Closers Route (₦100,000 / $100)">Closers Route (₦100,000 / $100) — High-Ticket Discovery & Deal Closing</option>
-                <option value="Live Role Plays / Internship Track (₦100,000 / $100)">Live Role Plays / Internship Track (₦100,000 / $100) — Live Sparring & Deal Placement</option>
+                <option value="Live Role Plays / Internship Track (₦100,000 / $100)">Live Role Plays / Internship Track (₦100,000 / $100) — Live Role-Play Practice Sessions</option>
                 <option value="Both Routes Bundle (₦150,000 / $150)">Both Routes Bundle (₦150,000 / $150) — Complete Sales Mastery</option>
               </select>
             </div>

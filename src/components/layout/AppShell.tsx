@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import Sidebar from './Sidebar';
 import WorkspaceHeader from './WorkspaceHeader';
 import { Icon } from '@/components/ui/Icon';
-import { getActiveProduct } from '@/components/ui/ProductSwitcher';
 import { PRIMARY_NAV_ITEMS } from './primaryNav';
 
 export interface AppShellProps {
@@ -18,7 +17,6 @@ export default function AppShell({ children, user }: AppShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname() || '';
-  const activeProduct = getActiveProduct(pathname);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -46,14 +44,10 @@ export default function AppShell({ children, user }: AppShellProps) {
       ];
     }
 
-    if (activeProduct === 'dss') {
-      return [
-        { href: '/dss/dashboard', icon: 'GraduationCap', label: 'Learning', exact: true },
-        { href: '/dss/courses', icon: 'BookOpen', label: 'Courses' },
-        { href: '/dss/roleplay', icon: 'PlayCircle', label: 'Roleplay' },
-        { href: '/dss/certificates', icon: 'ShieldCheck', label: 'Certs' },
-      ];
-    }
+    // No DSS branch here (audit Finding 14, 2026-12-06): this shell only
+    // mounts under the (saas) layout, which never serves /dss paths, so
+    // the divergent DSS bottom nav that used to live here was
+    // unreachable. TraineeNavClient is the single trainee nav truth.
 
     return PRIMARY_NAV_ITEMS;
   };

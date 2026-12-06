@@ -79,103 +79,17 @@ function ensureDataDir() {
 }
 
 function getInitialStore(): StoreData {
-  const now = Date.now();
+  // A fresh store starts EMPTY (audit Finding 2, 2026-12-06): the old
+  // seed fabricated a demo partner with invented clicks, sales,
+  // payouts and enquiries, which the partner dashboard then presented
+  // as real. Demo data is never seeded into the live store again.
   return {
     programme: defaultProgramme,
-    affiliates: [
-      {
-        userId: 'demo-partner-001',
-        code: 'DSS-DEMO8820A1',
-        name: 'Emmanuel Partner',
-        email: 'dss@closecrafthq.com',
-        channel: 'WhatsApp Community & LinkedIn Network (2,400 sales professionals)',
-        status: 'approved',
-        created: now - 30 * 86400000,
-      },
-    ],
-    clicks: [
-      { id: 'c-1', affiliate: 'DSS-DEMO8820A1', visitor: 'v-101', created: now - 6 * 86400000 },
-      { id: 'c-2', affiliate: 'DSS-DEMO8820A1', visitor: 'v-102', created: now - 5 * 86400000 },
-      { id: 'c-3', affiliate: 'DSS-DEMO8820A1', visitor: 'v-103', created: now - 4 * 86400000 },
-      { id: 'c-4', affiliate: 'DSS-DEMO8820A1', visitor: 'v-104', created: now - 3 * 86400000 },
-      { id: 'c-5', affiliate: 'DSS-DEMO8820A1', visitor: 'v-105', created: now - 2 * 86400000 },
-      { id: 'c-6', affiliate: 'DSS-DEMO8820A1', visitor: 'v-106', created: now - 86400000 },
-    ],
-    sales: [
-      {
-        id: 'sale-1',
-        affiliate: 'DSS-DEMO8820A1',
-        reference: 'DSS-PAY-882194',
-        platform: 'Paystack',
-        amount: 8000000, // ₦80,000
-        commission: 2800000, // ₦28,000 (35%)
-        status: 'paid',
-        eligible: now - 15 * 86400000,
-        created: now - 22 * 86400000,
-      },
-      {
-        id: 'sale-2',
-        affiliate: 'DSS-DEMO8820A1',
-        reference: 'DSS-PAY-993821',
-        platform: 'Selar',
-        amount: 8000000,
-        commission: 2800000,
-        status: 'paid',
-        eligible: now - 8 * 86400000,
-        created: now - 16 * 86400000,
-      },
-      {
-        id: 'sale-3',
-        affiliate: 'DSS-DEMO8820A1',
-        reference: 'DSS-PAY-441092',
-        platform: 'Nestuge',
-        amount: 8000000,
-        commission: 2800000,
-        status: 'pending',
-        eligible: now - 2 * 86400000,
-        created: now - 5 * 86400000,
-      },
-      {
-        id: 'sale-4',
-        affiliate: 'DSS-DEMO8820A1',
-        reference: 'DSS-PAY-773105',
-        platform: 'Paystack',
-        amount: 8000000,
-        commission: 2800000,
-        status: 'pending',
-        eligible: now + 5 * 86400000,
-        created: now - 2 * 86400000,
-      },
-    ],
-    payouts: [
-      {
-        id: 'payout-1',
-        affiliate: 'DSS-DEMO8820A1',
-        amount: 5600000, // ₦56,000 paid
-        reference: 'TRANSFER-ZENITH-883921',
-        created: now - 10 * 86400000,
-      },
-    ],
-    enquiries: [
-      {
-        id: 'enq-1',
-        name: 'Tunde Bakare',
-        email: 'tunde.bakare@gmail.com',
-        phone: '+2348039281726',
-        goal: 'Remote Sales Starter',
-        referral: 'DSS-DEMO8820A1',
-        created: now - 7 * 86400000,
-      },
-      {
-        id: 'enq-2',
-        name: 'Ngozi Eze',
-        email: 'ngozi.eze@techcraft.ng',
-        phone: '+2348129384711',
-        goal: 'Business Builder',
-        referral: 'DSS-DEMO8820A1',
-        created: now - 3 * 86400000,
-      },
-    ],
+    affiliates: [],
+    clicks: [],
+    sales: [],
+    payouts: [],
+    enquiries: [],
   };
 }
 
@@ -274,7 +188,7 @@ export async function registerAffiliate(params: {
 }
 
 export async function recordAffiliateClick(code: string, visitorId: string): Promise<boolean> {
-  if (!validCode(code) && code !== 'DSS-DEMO8820A1') return false;
+  if (!validCode(code)) return false;
   const store = readStore();
   const aff = store.affiliates.find((a) => a.code.toUpperCase() === code.toUpperCase());
   if (!aff) return false;
@@ -384,96 +298,6 @@ export async function getAffiliateDashboardData(codeOrEmail?: string): Promise<A
     enquiries,
     sales,
     payouts,
-  };
-}
-
-export function getDemoDashboardData(): AffiliateData {
-  const now = Date.now();
-  return {
-    profile: {
-      userId: 'demo-user',
-      name: 'Chidi Okonkwo (Top Partner)',
-      email: 'chidi.closer@gmail.com',
-      code: 'DSS-DEMO7721B9',
-      status: 'approved',
-      channel: 'Twitter/X Tech Community & 3 B2B WhatsApp Groups',
-      created: now - 45 * 86400000,
-    },
-    clicks: 142,
-    enquiries: 24,
-    sales: [
-      {
-        id: 'demo-s1',
-        affiliate: 'DSS-DEMO7721B9',
-        reference: 'DSS-PAY-992011',
-        platform: 'Paystack',
-        amount: 8000000, // ₦80,000
-        commission: 2800000, // ₦28,000
-        status: 'paid',
-        eligible: now - 20 * 86400000,
-        created: now - 35 * 86400000,
-      },
-      {
-        id: 'demo-s2',
-        affiliate: 'DSS-DEMO7721B9',
-        reference: 'DSS-PAY-992012',
-        platform: 'Selar',
-        amount: 8000000,
-        commission: 2800000,
-        status: 'paid',
-        eligible: now - 14 * 86400000,
-        created: now - 28 * 86400000,
-      },
-      {
-        id: 'demo-s3',
-        affiliate: 'DSS-DEMO7721B9',
-        reference: 'DSS-PAY-992013',
-        platform: 'Nestuge',
-        amount: 8000000,
-        commission: 2800000,
-        status: 'paid',
-        eligible: now - 7 * 86400000,
-        created: now - 21 * 86400000,
-      },
-      {
-        id: 'demo-s4',
-        affiliate: 'DSS-DEMO7721B9',
-        reference: 'DSS-PAY-992014',
-        platform: 'Paystack',
-        amount: 8000000,
-        commission: 2800000,
-        status: 'pending',
-        eligible: now - 1 * 86400000,
-        created: now - 10 * 86400000,
-      },
-      {
-        id: 'demo-s5',
-        affiliate: 'DSS-DEMO7721B9',
-        reference: 'DSS-PAY-992015',
-        platform: 'Direct Transfer',
-        amount: 8000000,
-        commission: 2800000,
-        status: 'pending',
-        eligible: now + 4 * 86400000,
-        created: now - 4 * 86400000,
-      },
-    ],
-    payouts: [
-      {
-        id: 'demo-p1',
-        affiliate: 'DSS-DEMO7721B9',
-        amount: 5600000, // ₦56,000
-        reference: 'GTB-TRANSFER-99281',
-        created: now - 18 * 86400000,
-      },
-      {
-        id: 'demo-p2',
-        affiliate: 'DSS-DEMO7721B9',
-        amount: 2800000, // ₦28,000
-        reference: 'GTB-TRANSFER-99432',
-        created: now - 6 * 86400000,
-      },
-    ],
   };
 }
 

@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/ui/Icon';
 import Logo from '@/components/ui/Logo';
-import { getActiveProduct, ProductKey } from '@/components/ui/ProductSwitcher';
 import { PRIMARY_NAV_ITEMS } from './primaryNav';
 import {
   X,
@@ -23,7 +22,6 @@ export interface SidebarProps {
 
 export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarProps) {
   const pathname = usePathname() || '';
-  const activeProduct = getActiveProduct(pathname);
   const [isExpanded, setIsExpanded] = useState(true);
 
   useEffect(() => {
@@ -195,22 +193,12 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
   }
 
   const getProductNav = (): { title: string; items: NavItem[] }[] => {
-    if (activeProduct === 'dss') {
-      return [
-        {
-          title: 'LEARNING',
-          items: [
-            { href: '/dss/dashboard', icon: 'GraduationCap', label: 'My Learning', exact: true },
-            { href: '/dss/courses', icon: 'BookOpen', label: 'Courses & Syllabus' },
-            { href: '/dss/assignments', icon: 'FileText', label: 'Assignments' },
-            { href: '/dss/examinations', icon: 'Award', label: 'Examinations' },
-            { href: '/dss/roleplay', icon: 'PlayCircle', label: 'AI Roleplay' },
-            { href: '/dss/certificates', icon: 'ShieldCheck', label: 'Certificates' },
-            { href: '/dashboard', icon: 'ArrowLeft', label: 'Back to CloseCraft' },
-          ],
-        },
-      ];
-    }
+    // DSS trainee navigation is NOT defined here (audit Finding 14,
+    // 2026-12-06): this shell only mounts under the (saas) layout, which
+    // never serves /dss paths, so the divergent DSS branch that used to
+    // live here was unreachable dead code. TraineeNavClient
+    // (src/app/dss/(trainee)/TraineeNavClient.tsx) is the single source
+    // of truth for trainee navigation.
 
     // Master CloseCraft navigation (Platform Upgrade Phase 4 — one nav
     // model): the five primary destinations come from the shared

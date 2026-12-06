@@ -37,8 +37,8 @@ export default function SalesOutsourcingClient() {
     },
     {
       icon: Target,
-      title: 'Proven Enterprise Playbooks',
-      desc: 'We construct custom battle-tested objection trees, qualifying scripts, and follow-up cadences tailored directly to your high-ticket offer.',
+      title: 'Custom Sales Playbooks',
+      desc: 'We construct custom objection trees, qualifying scripts, and follow-up cadences tailored directly to your high-ticket offer.',
     },
     {
       icon: BarChart3,

@@ -3,6 +3,13 @@
 // plain customer language instead of internal product names, keeps every
 // href unchanged, and carries live counts for waiting work.
 //
+// Re-pinned 2026-12-06 (simplicity audit Finding 14): "Back to
+// CloseCraft" was removed from the expected sidebar labels — it existed
+// only inside the Sidebar's unreachable DSS branch (this shell mounts
+// only under the (saas) layout, which never serves /dss paths), and
+// that dead branch was deleted. TraineeNavClient is the single
+// trainee-nav truth.
+//
 // Re-pinned 2026-12-04 (Platform Upgrade Phase 4 — one nav model): the
 // five primary destinations moved into the shared list
 // src/components/layout/primaryNav.ts, which the sidebar AND the mobile
@@ -37,7 +44,6 @@ describe('Sidebar plain-language navigation', () => {
       "label: 'Team'",
       "label: 'Settings'",
       "label: 'Billing'",
-      "label: 'Back to CloseCraft'",
     ]) {
       assert.ok(src.includes(label), `sidebar is missing ${label}`);
     }

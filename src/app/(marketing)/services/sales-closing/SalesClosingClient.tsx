@@ -54,7 +54,7 @@ export default function SalesClosingClient() {
     },
     {
       q: 'Do you promise or guarantee closed revenue figures?',
-      a: 'No. As a matter of strict company policy, CloseCraft provides vetted high-calibre sales talent, battle-tested playbooks, and revenue infrastructure. Deal closing velocity depends on genuine market fit and joint operational alignment.',
+      a: 'No. As a matter of strict company policy, CloseCraft provides sales closers, structured playbooks, and revenue infrastructure. Deal closing velocity depends on genuine market fit and joint operational alignment.',
     },
     {
       q: 'Can we listen to recordings of the sales calls?',

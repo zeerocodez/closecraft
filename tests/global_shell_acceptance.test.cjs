@@ -20,12 +20,20 @@ describe('CloseCraft Phase 3: Global Application Shell Acceptance Tests', () => 
     assert.ok(content.includes('signOut'), 'User profile menu must support sign out');
   });
 
-  test('2. Sidebar evaluates active product and renders dedicated product navigation', () => {
+  test('2. Sidebar renders the shared CloseCraft navigation; trainee nav lives only in TraineeNavClient', () => {
     const sidebarPath = path.join(layoutDir, 'Sidebar.tsx');
     assert.ok(fs.existsSync(sidebarPath), 'Sidebar.tsx must exist');
     const content = fs.readFileSync(sidebarPath, 'utf-8');
 
-    assert.ok(content.includes('getActiveProduct(pathname)'), 'Sidebar must determine active product');
+    // RE-PINNED 2026-12-06 (simplicity audit Finding 14): the Sidebar's
+    // DSS branch was unreachable dead code (this shell mounts only under
+    // the (saas) layout, which never serves /dss paths) carrying a
+    // divergent label set. It was deleted; TraineeNavClient is the
+    // single trainee-nav truth. The old assertions on
+    // getActiveProduct(pathname) and '/dss/courses' in Sidebar pinned
+    // that dead branch and are replaced by absence assertions.
+    assert.ok(!content.includes('Courses & Syllabus'), 'Sidebar must not carry the dead DSS nav branch');
+    assert.ok(!content.includes('My Learning'), 'Sidebar must not carry the dead DSS nav labels');
     assert.ok(content.includes('/growth/projects'), 'CloseCraft projects link must exist');
     assert.ok(content.includes('/services'), 'CloseCraft services catalogue link must exist');
     // Phase 4 (2026-12-04): the Enquiries and Pipeline destinations moved
@@ -34,8 +42,12 @@ describe('CloseCraft Phase 3: Global Application Shell Acceptance Tests', () => 
     assert.ok(primaryNav.includes('/leads'), 'Revenue Engine enquiries link must exist');
     assert.ok(primaryNav.includes('/pipeline'), 'Revenue Engine pipeline link must exist');
     assert.ok(content.includes('PRIMARY_NAV_ITEMS'), 'Sidebar must render the shared primary list');
-    assert.ok(content.includes('/dss/dashboard'), 'DSS My Learning link must exist');
-    assert.ok(content.includes('/dss/courses'), 'DSS Courses link must exist');
+    assert.ok(content.includes('/dss/dashboard'), 'DSS link must exist in the Grow section');
+    const traineeNav = fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'app', 'dss', '(trainee)', 'TraineeNavClient.tsx'),
+      'utf-8'
+    );
+    assert.ok(traineeNav.includes('/dss/courses'), 'TraineeNavClient must own the trainee courses link');
     assert.ok(content.includes('isOperator'), 'Sidebar must guard Operator Queue with isOperator');
     assert.ok(content.includes('EXTERNAL_PROFESSIONAL'), 'Sidebar must provide dedicated Partner hub');
   });
@@ -45,7 +57,12 @@ describe('CloseCraft Phase 3: Global Application Shell Acceptance Tests', () => 
     assert.ok(fs.existsSync(shellPath), 'AppShell.tsx must exist');
     const content = fs.readFileSync(shellPath, 'utf-8');
 
-    assert.ok(content.includes('getActiveProduct'), 'AppShell must derive active product for mobile');
+    // RE-PINNED 2026-12-06 (simplicity audit Finding 14): AppShell's DSS
+    // bottom-nav branch was unreachable dead code with a third,
+    // divergent label set; it was deleted. The old assertion on
+    // getActiveProduct pinned that branch and is replaced by an
+    // absence assertion.
+    assert.ok(!content.includes("label: 'Certs'"), 'AppShell must not carry the dead DSS bottom-nav branch');
     assert.ok(content.includes('md:hidden fixed bottom-0'), 'Mobile bottom navigation must be present');
     assert.ok(content.includes('isMobile && isSidebarOpen'), 'Mobile backdrop overlay must exist');
     assert.ok(content.includes('pb-safe'), 'Mobile nav must handle iOS safe area');

@@ -244,9 +244,11 @@ export function LiveLeadSimulatorModal() {
                         {result.lead.phone} • {result.lead.source}
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-xl bg-primary/10 border border-primary/20 text-primary font-mono font-bold text-xs">
-                      Priority Score: {result.lead.buyingIntent ?? 80}/100
-                    </span>
+                    {typeof result.lead.buyingIntent === 'number' && (
+                      <span className="px-2.5 py-1 rounded-xl bg-primary/10 border border-primary/20 text-primary font-mono font-bold text-xs">
+                        Priority Score: {result.lead.buyingIntent}/100
+                      </span>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-outline-variant/20 text-xs">

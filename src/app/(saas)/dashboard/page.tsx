@@ -458,7 +458,7 @@ export default async function CommandCentrePage({
             </span>
           </div>
           <p className="text-2xl sm:text-3xl font-mono font-extrabold text-on-surface tracking-tight">
-            {recoveredCount > 0 ? recoveredCount : metrics.newLeads}
+            {recoveredCount}
           </p>
           <div className="flex items-center justify-between text-[11px] text-on-surface-variant pt-1 border-t border-outline-variant/20">
             <span>Revived dormant leads</span>

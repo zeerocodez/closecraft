@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     canonical: 'https://www.closecrafthq.com/services/sales-training',
   },
   title: 'Sales Team Training — Digital Sales School',
-  description: 'Empower your internal sales representatives with battle-tested playbooks, AI roleplay simulations, objection handling drills, and DSS sales certification.',
+  description: 'Empower your internal sales representatives with structured sales playbooks, AI roleplay simulations, objection handling drills, and DSS sales certification.',
   openGraph: {
     title: 'Sales Team Training — Digital Sales School',
     description: 'Transform your internal sales team through systematic qualification frameworks, AI buyer roleplay practice, and DSS certification.',
