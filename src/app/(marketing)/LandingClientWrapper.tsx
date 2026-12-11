@@ -238,8 +238,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
 
         {/* 01 — CAPTURE */}
         <section id="how-it-works" className="py-20 sm:py-24 bg-mk-surface border-y border-mk-line scroll-mt-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-5">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-5 min-w-0">
               <p className="flex items-baseline gap-3">
                 <span className="font-mono text-sm font-bold text-mk-accent">01</span>
                 <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Capture</span>
@@ -258,8 +258,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Every enquiry arrives with its source, so you can see which ads earn their spend.</span></li>
               </ul>
             </div>
-            <div>
-              <div className="rounded-3xl bg-mk-canvas border border-mk-line p-5 sm:p-6 space-y-3 shadow-sm">
+            <div className="min-w-0">
+              <div className="rounded-3xl bg-mk-canvas border border-mk-line p-5 sm:p-6 space-y-3 shadow-sm min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">One inbox — every source</p>
                 {[
                   { icon: Megaphone, source: 'Meta Lead Ads', detail: 'Lekki duplex campaign', time: '2m ago' },
@@ -287,7 +287,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
 
         {/* 02 — FOLLOW-UP (Lead Recovery Agent) */}
         <section className="py-20 sm:py-24">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-5 lg:order-2">
               <p className="flex items-baseline gap-3">
                 <span className="font-mono text-sm font-bold text-mk-accent">02</span>
@@ -343,7 +343,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
 
         {/* 03 — CLOSE */}
         <section className="py-20 sm:py-24 bg-mk-surface border-y border-mk-line">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-5">
               <p className="flex items-baseline gap-3">
                 <span className="font-mono text-sm font-bold text-mk-accent">03</span>
@@ -396,7 +396,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 Built for businesses that sell through conversation.
               </h2>
             </div>
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
                 <span className="w-11 h-11 rounded-2xl bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center">
                   <Building2 size={20} />

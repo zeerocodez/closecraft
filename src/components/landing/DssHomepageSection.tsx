@@ -76,7 +76,7 @@ export default function DssHomepageSection() {
   return (
     <section id="digital-sales-school" className="scroll-mt-20 border-b border-mk-line">
       {/* ── Opening beat: the whole offer in one screen ─────────────── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-16 sm:pb-20 grid lg:grid-cols-2 gap-12 items-center">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-16 sm:pb-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div className="space-y-6">
           <p
             className="text-xs font-bold uppercase tracking-[0.18em]"
@@ -143,7 +143,7 @@ export default function DssHomepageSection() {
       </div>
 
       {/* ── The path: four beats, one line each ─────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 grid lg:grid-cols-[1fr_1.4fr] gap-12 items-center">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-12 items-center">
         <Image
           src="/images/dss/practice-notebook.webp"
           alt="A trainee wearing a headset, taking notes during practice"
@@ -189,7 +189,7 @@ export default function DssHomepageSection() {
 
       {/* ── Two ways in ─────────────────────────────────────────────── */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
-        <div className="grid md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {WAYS_IN.map((way) => (
             <div
               key={way.name}
