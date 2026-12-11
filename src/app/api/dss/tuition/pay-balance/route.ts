@@ -4,6 +4,8 @@ import { auth } from '@/lib/auth';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import {
   attachBalanceReference,
+  instalmentCountForPlan,
+  nextInstalmentForPlan,
   normalizeLearnerEmail,
   reconcileTuitionPlan,
   verifyPaystackTransaction,
@@ -13,8 +15,8 @@ import {
 /**
  * POST /api/dss/tuition/pay-balance { planId }
  *
- * Initializes a Paystack payment for the exact outstanding balance
- * (instalment 2) of the signed-in learner's own tuition plan. The plan
+ * Initializes a Paystack payment for the exact next unpaid instalment
+ * of the signed-in learner's own tuition plan. The plan
  * is reconciled against Paystack first, so a balance already paid is
  * never charged twice from this endpoint. The new order reference is
  * recorded on the plan BEFORE payment is initialized, so the payment
@@ -73,6 +75,13 @@ export async function POST(req: Request) {
       );
     }
 
+    const next = nextInstalmentForPlan(plan);
+    if (!next || next.number < 2) {
+      return NextResponse.json(
+        { error: 'This plan has no outstanding balance ready to pay.' },
+        { status: 409 }
+      );
+    }
     const balanceReference = `DSS-ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
     await attachBalanceReference(db as any, plan.id, balanceReference);
 
@@ -91,7 +100,7 @@ export async function POST(req: Request) {
           },
           body: JSON.stringify({
             email: plan.learnerEmail,
-            amount: plan.instalment2Kobo, // Paystack requires integer kobo
+            amount: next.amountKobo, // Paystack requires integer kobo
             currency: 'NGN',
             reference: balanceReference,
             callback_url: callbackUrl,
@@ -101,9 +110,10 @@ export async function POST(req: Request) {
               programmeName: plan.programmeTitle,
               learnerName: plan.learnerName || '',
               learnerEmail: plan.learnerEmail,
-              paymentPlan: 'INSTALMENTS_2',
-              instalmentNumber: 2,
-              instalmentAmountKobo: plan.instalment2Kobo,
+              paymentPlan: `INSTALMENTS_${instalmentCountForPlan(plan)}`,
+              instalmentNumber: next.number,
+              instalmentCount: instalmentCountForPlan(plan),
+              instalmentAmountKobo: next.amountKobo,
               totalPayableKobo: plan.totalPayableKobo,
               tuitionPlanId: plan.id,
               firstOrderReference: plan.orderReference,

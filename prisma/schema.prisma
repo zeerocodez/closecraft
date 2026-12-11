@@ -2433,16 +2433,18 @@ model VerifiableCredential {
 }
 
 // -------------------------------------------------------------
-// DSS EARLY BIRD CAMPAIGN & DISCOUNT RESERVATION ENGINE
+// LEGACY discount campaign tables (retired 11 Dec 2026 — pricing
+// ladder replaced discount codes; kept for historical records only,
+// no code reads or writes them).
 // -------------------------------------------------------------
 
 model EarlyBirdCampaign {
   id                    String                @id @default(cuid())
-  code                  String                @unique // normalized lowercase "cohort001"
-  name                  String                @default("DSS Early Bird Offer")
+  code                  String                @unique
+  name                  String                @default("Retired DSS discount campaign")
   discountPercent       Int                   @default(50)
   currency              String                @default("NGN")
-  isActive              Boolean               @default(true)
+  isActive              Boolean               @default(false)
   maxRedemptions        Int?
   currentRedemptions    Int                   @default(0)
   startsAt              DateTime?
@@ -2503,6 +2505,10 @@ model DssTuitionPlan {
   totalPayableKobo Int
   instalment1Kobo  Int
   instalment2Kobo  Int
+  // Pricing ladder (11 Dec 2026): bundle may split into 3 instalments.
+  instalmentCount  Int       @default(2)
+  instalment3Kobo  Int?
+  secondPaidAt     DateTime?
   discountCode     String?
   // AWAITING_FIRST_PAYMENT, ACTIVE_BALANCE_OUTSTANDING, SETTLED, SUPERSEDED
   status           String    @default("AWAITING_FIRST_PAYMENT")
@@ -2513,6 +2519,26 @@ model DssTuitionPlan {
 
   @@index([learnerEmail, status])
   @@index([orderReference])
+}
+
+// Starter credit (pricing ladder, 11 Dec 2026): paying the ₦20,000 DSS
+// Starter fee earns a full credit toward Sprint/Flagship. Granted only
+// on verified payment (webhook), reserved at upgrade checkout, applied
+// on verified upgrade payment, released on terminal failure.
+model DssStarterCredit {
+  id                    String    @id @default(cuid())
+  learnerEmail          String
+  amountKobo            Int
+  // AVAILABLE, RESERVED, APPLIED, RELEASED
+  status                String    @default("AVAILABLE")
+  sourceOrderReference  String    @unique
+  reservedOrderReference String?  @unique
+  appliedProductSlug    String?
+  appliedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([learnerEmail, status])
 }
 
 // -------------------------------------------------------------

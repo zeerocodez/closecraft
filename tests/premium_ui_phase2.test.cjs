@@ -29,7 +29,11 @@ test('DSS palette is tokenized and the landing client uses the tokens', () => {
   for (const hex of ['[#0066FF]', '[#38BDF8]', '[#071126]', '[#0B1733]', '[#0052CC]', '[#94A3B8]', '[#CBD5E1]']) {
     assert.ok(!dss.includes(hex), `DSSLandingClient still hardcodes ${hex}`);
   }
-  assert.match(dss, /dss-blue/);
+  // Re-pinned 11 Dec 2026: lean landing on the DSS logo palette
+  // (deep navy #0A2E6E, electric #036DFF, near-white #F7FAFF).
+  assert.match(dss, /#0A2E6E/);
+  assert.match(dss, /#036DFF/);
+  assert.match(dss, /#F7FAFF/);
 });
 
 test('the DSS clinic uses the product emerald, not the off-brand green', () => {
