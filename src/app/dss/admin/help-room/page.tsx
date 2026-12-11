@@ -31,7 +31,7 @@ export default async function DSSAdminHelpRoomPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
       <p className="text-xs font-extrabold uppercase tracking-widest text-[#036DFF]">Help room · Moderation</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0A2E6E] sm:text-4xl">
         Keep the class help room safe
       </h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-on-surface-variant">
@@ -52,12 +52,12 @@ export default async function DSSAdminHelpRoomPage() {
       {admin && !loadError && (
         <>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl bg-[#F7FAFF] p-5 text-[#0A2E6E]">
-              <p className="text-3xl font-extrabold">{stats.openReports}</p>
+            <div className="rounded-3xl bg-gradient-to-br from-[#92400E] to-[#B45309] p-5 text-white shadow-lg shadow-amber-900/20">
+              <p className="text-4xl font-extrabold">{stats.openReports}</p>
               <p className="text-sm font-semibold">Reports waiting for your decision</p>
             </div>
-            <div className="rounded-2xl bg-[#F7FAFF] p-5 text-[#0A2E6E]">
-              <p className="text-3xl font-extrabold">{stats.postsThisWeek}</p>
+            <div className="rounded-3xl bg-gradient-to-br from-[#0A2E6E] to-[#036DFF] p-5 text-white shadow-lg shadow-blue-900/20">
+              <p className="text-4xl font-extrabold">{stats.postsThisWeek}</p>
               <p className="text-sm font-semibold">Student questions posted in the last 7 days</p>
             </div>
           </div>

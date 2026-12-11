@@ -14,7 +14,7 @@ export default async function DSSAdminStudentsPage() {
   const organizationId = orgId || (await db.organization.findFirst())?.id;
 
   if (!organizationId) {
-    return <div className="p-8 text-white">Error: No organization found to manage LMS.</div>;
+    return <div className="p-8 text-student-navy">Error: No organization found to manage LMS.</div>;
   }
 
   // Fetch all students and their progress
@@ -67,7 +67,7 @@ export default async function DSSAdminStudentsPage() {
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent-deep/20 bg-accent-deep/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-teal">
           <Users size={14} /> Cohort Management
         </div>
-        <h1 className="text-3xl font-bold text-white">Student Progress &amp; Grades</h1>
+        <h1 className="text-3xl font-bold text-student-navy">Student Progress &amp; Grades</h1>
         <p className="mt-1 text-sm text-on-surface-variant">
           Monitor completions and review AI roleplay grades.
         </p>

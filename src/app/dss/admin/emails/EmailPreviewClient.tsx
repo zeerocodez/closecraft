@@ -126,7 +126,7 @@ export default function EmailPreviewClient({
       {/* Left Col: Template Selector */}
       <div className="lg:col-span-4 space-y-6">
         {/* System Readiness Box */}
-        <div className="bg-dss-deep border border-white/10 rounded-2xl p-5">
+        <div className="bg-dss-deep border border-student-line rounded-2xl p-5">
           <div className="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-3 flex items-center gap-2">
             <Shield className="w-3.5 h-3.5 text-dss-sky" />
             <span>Delivery System Status</span>
@@ -134,7 +134,7 @@ export default function EmailPreviewClient({
           <div className="space-y-2 text-xs">
             <div className="flex justify-between items-center">
               <span className="text-on-surface-variant">Sender Address:</span>
-              <span className="font-mono text-white text-[11px]">{senderConfig.fromAddress}</span>
+              <span className="font-mono text-student-navy text-[11px]">{senderConfig.fromAddress}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-on-surface-variant">Resend API:</span>
@@ -152,7 +152,7 @@ export default function EmailPreviewClient({
         </div>
 
         {/* Template List */}
-        <div className="bg-dss-deep border border-white/10 rounded-2xl p-5">
+        <div className="bg-dss-deep border border-student-line rounded-2xl p-5">
           <div className="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-3">
             Transactional Templates (21)
           </div>
@@ -173,20 +173,20 @@ export default function EmailPreviewClient({
                   className={`w-full text-left p-3 rounded-xl transition-all flex items-start justify-between gap-2 text-xs ${
                     isSelected
                       ? 'bg-dss-blue text-white shadow-md'
-                      : 'hover:bg-white/5 text-slate-300'
+                      : 'hover:bg-student-raised text-slate-600'
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10px] ${
-                        isSelected ? 'bg-black/30 text-white' : 'bg-white/10 text-dss-sky'
+                        isSelected ? 'bg-student-navy text-white' : 'bg-student-blue-soft text-dss-sky'
                       }`}>
                         {tmpl.id}
                       </span>
                       <span className="font-semibold">{tmpl.name}</span>
                     </div>
                     <div className={`text-[11px] mt-1 line-clamp-1 ${
-                      isSelected ? 'text-white/80' : 'text-on-surface-variant'
+                      isSelected ? 'text-on-surface-variant' : 'text-on-surface-variant'
                     }`}>
                       {tmpl.trigger}
                     </div>
@@ -194,10 +194,10 @@ export default function EmailPreviewClient({
 
                   <span className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-bold shrink-0 ${
                     isSelected
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-student-blue-soft text-student-navy'
                       : isDSS
                       ? 'bg-dss-blue/20 text-info'
-                      : 'bg-white/5 text-on-surface-variant'
+                      : 'bg-student-raised text-on-surface-variant'
                   }`}>
                     {isDSS ? 'DSS' : 'CC'}
                   </span>
@@ -211,30 +211,30 @@ export default function EmailPreviewClient({
       {/* Right Col: Interactive Preview & Test Dispatcher */}
       <div className="lg:col-span-8 space-y-6">
         {/* Active Template Meta & View Switcher */}
-        <div className="bg-dss-deep border border-white/10 rounded-2xl p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10 mb-4">
+        <div className="bg-dss-deep border border-student-line rounded-2xl p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-student-line mb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-dss-blue text-white">
                   {activeMeta.id}
                 </span>
-                <h2 className="text-lg font-bold text-white">{activeMeta.name}</h2>
+                <h2 className="text-lg font-bold text-student-navy">{activeMeta.name}</h2>
                 <span className="text-xs text-on-surface-variant">({activeMeta.brand})</span>
               </div>
               <div className="text-xs text-on-surface-variant">
-                Trigger: <span className="text-slate-300">{activeMeta.trigger}</span>
+                Trigger: <span className="text-slate-600">{activeMeta.trigger}</span>
               </div>
             </div>
 
             {/* Switch HTML vs Plain-Text */}
-            <div className="flex bg-dss-navy p-1 rounded-xl border border-white/10 shrink-0">
+            <div className="flex bg-dss-navy p-1 rounded-xl border border-student-line shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('html')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
                   viewMode === 'html'
                     ? 'bg-dss-blue text-white'
-                    : 'text-on-surface-variant hover:text-white'
+                    : 'text-on-surface-variant hover:text-student-navy'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -246,7 +246,7 @@ export default function EmailPreviewClient({
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
                   viewMode === 'text'
                     ? 'bg-dss-blue text-white'
-                    : 'text-on-surface-variant hover:text-white'
+                    : 'text-on-surface-variant hover:text-student-navy'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -256,20 +256,20 @@ export default function EmailPreviewClient({
           </div>
 
           {/* Subject & Preheader */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-dss-navy p-4 rounded-xl border border-white/5 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-dss-navy p-4 rounded-xl border border-student-line mb-6">
             <div>
               <span className="text-on-surface-variant block mb-0.5 font-semibold">Subject:</span>
-              <span className="font-medium text-white select-all">{activePreview.subject}</span>
+              <span className="font-medium text-student-navy select-all">{activePreview.subject}</span>
             </div>
             <div>
               <span className="text-on-surface-variant block mb-0.5 font-semibold">Preheader:</span>
-              <span className="font-medium text-slate-300 select-all">{activePreview.preheader}</span>
+              <span className="font-medium text-slate-600 select-all">{activePreview.preheader}</span>
             </div>
           </div>
 
           {/* Test Dispatch Bar */}
-          <div className="p-4 rounded-xl bg-dss-panel-blue border border-white/10 mb-6">
-            <div className="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
+          <div className="p-4 rounded-xl bg-dss-panel-blue border border-student-line mb-6">
+            <div className="text-xs font-bold text-student-navy mb-2 flex items-center gap-1.5">
               <Send className="w-3.5 h-3.5 text-dss-sky" />
               <span>Send Controlled Test Dispatch</span>
             </div>
@@ -279,7 +279,7 @@ export default function EmailPreviewClient({
                 value={testEmail}
                 onChange={(e) => setTestEmail(e.target.value)}
                 placeholder="test-recipient@domain.com"
-                className="flex-1 h-10 px-3 rounded-xl bg-dss-navy border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:border-dss-blue"
+                className="flex-1 h-10 px-3 rounded-xl bg-dss-navy border border-student-line text-student-navy placeholder:text-slate-400 text-xs focus:outline-none focus:border-dss-blue"
               />
               <button
                 type="button"
@@ -310,7 +310,7 @@ export default function EmailPreviewClient({
           </div>
 
           {/* Preview Container */}
-          <div className="rounded-2xl overflow-hidden border border-white/15 bg-white shadow-xl">
+          <div className="rounded-2xl overflow-hidden border border-student-line bg-white shadow-xl">
             {viewMode === 'html' ? (
               <div className="p-2 sm:p-6 bg-dss-preview-paper">
                 <iframe
@@ -328,15 +328,15 @@ export default function EmailPreviewClient({
         </div>
 
         {/* Audit Delivery Logs */}
-        <div className="bg-dss-deep border border-white/10 rounded-2xl p-6">
-          <h3 className="text-sm font-bold text-white mb-3">Recent Delivery Audit Trail</h3>
+        <div className="bg-dss-deep border border-student-line rounded-2xl p-6">
+          <h3 className="text-sm font-bold text-student-navy mb-3">Recent Delivery Audit Trail</h3>
           {emailLogs.length === 0 ? (
             <p className="text-xs text-on-surface-variant">No transactional sends recorded yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-on-surface-variant">
+                  <tr className="border-b border-student-line text-on-surface-variant">
                     <th className="pb-2 font-semibold">Template</th>
                     <th className="pb-2 font-semibold">Recipient</th>
                     <th className="pb-2 font-semibold">Status</th>
@@ -344,14 +344,14 @@ export default function EmailPreviewClient({
                     <th className="pb-2 font-semibold">Timestamp</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-student-raised">
                   {emailLogs.slice(0, 10).map((log) => (
-                    <tr key={log.id} className="text-white hover:bg-white/[0.02]">
+                    <tr key={log.id} className="text-student-navy hover:bg-student-canvas">
                       <td className="py-2.5 font-mono text-dss-sky">{log.templateId}</td>
                       <td className="py-2.5 font-mono">{log.recipientEmail}</td>
                       <td className="py-2.5">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          log.status === 'SENT' ? 'bg-primary/20 text-primary' : 'bg-red-900/30 text-red-300'
+                          log.status === 'SENT' ? 'bg-primary/20 text-primary' : 'bg-red-900/30 text-red-700'
                         }`}>
                           {log.status}
                         </span>

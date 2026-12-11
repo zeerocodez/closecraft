@@ -94,6 +94,17 @@
   --color-dss-blue: #0066FF;
   --color-dss-royal: #0052CC;
   --color-dss-sky: #38BDF8;
+  /* DSS admin colour-card families (11 Dec 2026): People blue uses the
+     student navy/blue tokens; Money green, Learning violet, Completion
+     teal and Outcomes amber live here so admin surfaces stay token-only. */
+  --color-admin-money: #065F46;
+  --color-admin-money-bright: #059669;
+  --color-admin-learning: #4C1D95;
+  --color-admin-learning-bright: #7C3AED;
+  --color-admin-completion: #155E75;
+  --color-admin-completion-bright: #0E7490;
+  --color-admin-outcomes: #92400E;
+  --color-admin-outcomes-bright: #B45309;
   --color-dss-navy: #071126;
   --color-dss-deep: #0B1733;
 
@@ -273,6 +284,81 @@ html[data-mkt-theme="dark"] .mkt-scope {
   color-scheme: light;
 }
 .dss-student ::selection { background: #CFE2FF; }
+
+/* DSS admin (11 Dec 2026, Emmanuel: "this admin is boring. add colour
+   cards" + "make the admin dashboard mobile first"): almost-clear light
+   shell, colour as the highlight. This scope also fixes the contrast
+   bug where overview cards used student-* tokens outside .dss-student,
+   so the variables were undefined and numbers inherited near-white on
+   white. Dark-surface tokens are remapped to light values inside the
+   admin only; the SaaS app and marketing themes are untouched. */
+.dss-admin {
+  --student-canvas: #F7FAFC;
+  --student-surface: #FFFFFF;
+  --student-raised: #EEF4FB;
+  --student-ink: #0A2E6E;
+  --student-body: #24344D;
+  --student-muted: #5B6B82;
+  --student-line: #DCE6F2;
+  --student-navy: #0A2E6E;
+  --student-blue: #036DFF;
+  --student-blue-soft: #E8F1FF;
+  --student-success: #177245;
+  --student-success-soft: #E6F4EC;
+  --student-warn: #8A5A00;
+  --student-warn-soft: #FFF4E0;
+  --student-danger: #B3261E;
+  --student-danger-soft: #FDECEA;
+
+  --color-canvas: #F7FAFC;
+  --color-surface: #FFFFFF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container: #FFFFFF;
+  --color-surface-container-high: #EEF4FB;
+  --color-surface-container-highest: #DCE6F2;
+  --color-outline-variant: #DCE6F2;
+  --color-outline: #94A3B8;
+  --color-on-surface: #0A2E6E;
+  --color-on-background: #0A2E6E;
+  --color-on-surface-variant: #475569;
+  --color-on-surface-muted: #64748B;
+  --color-inverse-surface: #0A2E6E;
+  --color-inverse-on-surface: #FFFFFF;
+
+  --color-brand-ink: #0A2E6E;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-gray: rgba(10, 46, 110, 0.12);
+  --color-brand-muted: #475569;
+  --color-brand-faint: #64748B;
+  --color-brand-line: rgba(10, 46, 110, 0.12);
+  --color-brand-paper: #F7FAFC;
+  --color-brand-section: #FFFFFF;
+  --color-brand-track: #DCE6F2;
+  --color-brand-surface-hover: #EEF4FB;
+  --color-brand-teal: #0F766E;
+  --color-teal: #0F766E;
+
+  --color-dss-canvas: #F7FAFC;
+  --color-dss-panel: #FFFFFF;
+  --color-dss-card: #FFFFFF;
+  --color-dss-inset: #EEF4FB;
+  --color-dss-field: #FFFFFF;
+  --color-dss-raised: #EEF4FB;
+  --color-dss-navy: #F7FAFC;
+  --color-dss-deep: #FFFFFF;
+  --color-dss-product-canvas: #F7FAFC;
+  --color-dss-product-panel: #FFFFFF;
+  --color-dss-product-deep: #EEF4FB;
+  --color-dss-panel-blue: #E8F1FF;
+  --color-dss-sky: #036DFF;
+  --color-dss-amber: #B45309;
+  --color-primary: #047857;
+
+  background: #F7FAFC;
+  color: #24344D;
+  color-scheme: light;
+}
+.dss-admin ::selection { background: #CFE2FF; }
 
 /* Logo swap for the marketing chrome: the dark-text logo shows in the
    light theme, the white-text logo in the dark theme. Pure CSS off the

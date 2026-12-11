@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { formatLoaderSummary } from '@/lib/dss/loader-message';
 import { BookOpen, CheckCircle2, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 
 type LoadStatus = { loaded: boolean; courseId: string | null; modules: number; lessons: number };
@@ -68,10 +69,7 @@ export default function SprintLoaderPanel() {
         return;
       }
       const s = data.summary;
-      setMessage(
-        `Sprint curriculum published: ${s.totals.modules} modules, ${s.totals.lessons} lessons. ` +
-          `Created ${s.created.modules} modules / ${s.created.lessons} lessons, refreshed ${s.updated.modules} / ${s.updated.lessons}.`,
-      );
+      setMessage(formatLoaderSummary('Sprint', s));
       await fetchStatus();
       router.refresh();
     } catch {
@@ -95,7 +93,7 @@ export default function SprintLoaderPanel() {
           </p>
           <p className="mt-3 text-sm font-semibold text-on-surface" role="status">
             {statusError ? (
-              <span className="inline-flex items-center gap-2 text-red-400">
+              <span className="inline-flex items-center gap-2 text-red-700">
                 <AlertCircle size={16} /> {statusError}
               </span>
             ) : status === null ? (
@@ -107,7 +105,7 @@ export default function SprintLoaderPanel() {
                 <CheckCircle2 size={16} /> Published — {status.modules} modules · {status.lessons} lessons
               </span>
             ) : (
-              <span className="inline-flex items-center gap-2 text-amber-400">
+              <span className="inline-flex items-center gap-2 text-amber-700">
                 <AlertCircle size={16} /> Not published yet
                 {status.modules > 0 ? ` (${status.modules} modules found — re-run to complete)` : ''}
               </span>
@@ -119,7 +117,7 @@ export default function SprintLoaderPanel() {
             </p>
           )}
           {error && (
-            <p className="mt-2 text-sm text-red-400" role="alert">
+            <p className="mt-2 text-sm text-red-700" role="alert">
               {error}
             </p>
           )}

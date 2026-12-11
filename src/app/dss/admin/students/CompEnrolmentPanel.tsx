@@ -126,7 +126,7 @@ export default function CompEnrolmentPanel() {
         </p>
       )}
       {error && (
-        <p className="mt-4 inline-flex items-start gap-2 text-sm text-red-400" role="alert">
+        <p className="mt-4 inline-flex items-start gap-2 text-sm text-red-700" role="alert">
           <AlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
         </p>
       )}

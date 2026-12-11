@@ -38,6 +38,7 @@ export type SprintLoadSummary = {
   courseSlug: string;
   created: { courses: number; modules: number; lessons: number; prerequisites: number };
   updated: { courses: number; modules: number; lessons: number };
+  unchanged: { modules: number; lessons: number };
   totals: { modules: number; lessons: number; prerequisites: number };
 };
 
@@ -199,6 +200,10 @@ export async function loadSprintCourse(
     courseSlug: plan.slug,
     created,
     updated,
+    unchanged: {
+      modules: plan.modules.length - created.modules - updated.modules,
+      lessons: totalLessons - created.lessons - updated.lessons,
+    },
     totals: {
       modules: plan.modules.length,
       lessons: totalLessons,
