@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import SprintLoaderPanel from './SprintLoaderPanel';
+import FlagshipLoaderPanel from './FlagshipLoaderPanel';
 
 // Phase 5 nit fix: the price chip rendered the raw stored number behind a "$"
 // ("$150000"). Prices are stored per course with their own currency (the DSS
@@ -75,8 +76,9 @@ export default async function DSSAdminPage() {
         </p>
       </div>
 
-      <div className="mb-8">
+      <div className="mb-8 space-y-6">
         <SprintLoaderPanel />
+        <FlagshipLoaderPanel />
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">

@@ -23,19 +23,16 @@
  */
 
 import { DSS_SPRINT_FACTS, SPRINT_WORKSHOPS, type SprintWorkshop } from './sprint-curriculum';
-import { getDSSProduct } from './products';
 
 export const SPRINT_COURSE_SLUG = 'dss-remote-sales-sprint';
 
 /**
- * The LMS course carries the full programme (all 24 topics), so its
- * display price mirrors the canonical Both Routes Bundle figure from
- * src/lib/dss/products.ts (₦150,000). This is display metadata only:
- * checkout and coupon flows price from products.ts and never read
- * Course.price. The Sprint's own cohort fee remains unconfigured in
- * DSS_FLAGSHIP_SPRINT_CONFIG and is not published anywhere by this plan.
+ * Display price for the Sprint LMS course: ₦100,000, the Career Sprint
+ * fee Emmanuel set on 11 Dec 2026 (premium per week vs the flagship
+ * bundle, below the bundle total). Display metadata only: checkout and
+ * coupon flows price from products.ts and never read Course.price.
  */
-export const SPRINT_COURSE_PRICE_NGN = getDSSProduct('dss-both-routes')?.priceNGN ?? 150000;
+export const SPRINT_COURSE_PRICE_NGN = 100000;
 
 export type SprintLessonPlan = {
   /** Global topic number, 1–24, matching the curriculum's topic ranges. */

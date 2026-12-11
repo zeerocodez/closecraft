@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import { grantCompEnrolment, CompEnrolmentError } from '@/lib/dss/comp-enrolment';
+import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { FLAGSHIP_COURSE_SLUG } from '@/lib/dss/flagship-content';
 
 /**
  * DSS admin comp (₦0) enrolment (Platform Upgrade Phase 1).
@@ -43,21 +45,33 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await grantCompEnrolment(db as any, {
-      organizationId: admin.organizationId,
-      actorUserId: admin.userId,
-      actorRole: admin.role,
-      studentEmail: body?.email,
-      reason: body?.reason,
-      courseSlug: body?.courseSlug || undefined,
-    });
+    // 'both' grants bundle-level demo access: Sprint + Flagship.
+    const slugs =
+      body?.courseSlug === 'both'
+        ? [SPRINT_COURSE_SLUG, FLAGSHIP_COURSE_SLUG]
+        : [body?.courseSlug || undefined];
+    const results = [];
+    for (const courseSlug of slugs) {
+      results.push(
+        await grantCompEnrolment(db as any, {
+          organizationId: admin.organizationId,
+          actorUserId: admin.userId,
+          actorRole: admin.role,
+          studentEmail: body?.email,
+          reason: body?.reason,
+          courseSlug,
+        }),
+      );
+    }
+    const [first] = results;
     return NextResponse.json({
       success: true,
-      created: result.created,
-      enrollmentId: result.enrollment.id,
-      studentProfileId: result.studentProfileId,
-      cohortId: result.cohortId,
-      courseId: result.courseId,
+      created: results.some((r) => r.created),
+      enrollmentId: first.enrollment.id,
+      enrollmentIds: results.map((r) => r.enrollment.id),
+      studentProfileId: first.studentProfileId,
+      cohortId: first.cohortId,
+      courseId: first.courseId,
       source: 'COMP',
     });
   } catch (error) {

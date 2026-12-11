@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import crypto from 'crypto';
 import { timingSafeEqualString } from '@/lib/apiSecurity';
 import { confirmDiscountRedemption, releaseDiscountReservation } from '@/lib/dss/early-bird';
+import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 
 export async function POST(request: Request) {
@@ -56,6 +57,34 @@ export async function POST(request: Request) {
           } catch (resErr) {
             console.error('[Discount Confirmation Error]', resErr);
           }
+        }
+
+        // Activate the paid enrolment (DSS LMS readiness build): a
+        // verified DSS charge must create the student's course access,
+        // not just emails. Idempotent, so webhook retries and
+        // instalment 2 are safe. A refusal that retrying cannot fix
+        // (unknown product, amount mismatch, no account for the paying
+        // email) is logged for admissions and still acknowledged; an
+        // unexpected failure returns 500 so Paystack retries.
+        try {
+          const activation = await activatePaidEnrolment(db as any, {
+            email: email || '',
+            productSlug: metadata.productSlug,
+            reference,
+            amountKobo: event.data.amount || 0,
+            metadata,
+          });
+          if (!activation.activated) {
+            console.warn(
+              `[Paystack Webhook] DSS enrolment not activated for ${email} (${reference}): ${activation.reason}`,
+            );
+          }
+        } catch (activationErr) {
+          console.error('[DSS Paid Enrolment Activation Failed]', activationErr);
+          return NextResponse.json(
+            { error: 'Enrolment activation failed; retry requested' },
+            { status: 500 },
+          );
         }
 
         // Send DSS-03: Payment Received Receipt

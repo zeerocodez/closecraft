@@ -47,8 +47,7 @@ export default async function DSSDashboardPage() {
     include: {
       enrollments: {
         include: { cohort: true },
-        orderBy: { enrolledAt: 'desc' },
-        take: 1
+        orderBy: { enrolledAt: 'desc' }
       },
       assessmentScores: true
     }
@@ -65,8 +64,7 @@ export default async function DSSDashboardPage() {
       include: {
         enrollments: {
           include: { cohort: true },
-          orderBy: { enrolledAt: 'desc' },
-          take: 1
+          orderBy: { enrolledAt: 'desc' }
         },
         assessmentScores: true
       }
@@ -93,13 +91,26 @@ export default async function DSSDashboardPage() {
   }
   const visibleTuitionPlans = tuitionPlans.filter((p) => p.status !== 'SUPERSEDED');
 
-  // 2. Fetch Modules & Lessons
+  // 2. Fetch Modules & Lessons. When the student holds enrolments tied
+  // to courses, scope to those courses so Sprint and Flagship modules
+  // never mix into one list; otherwise fall back to the organisation's
+  // published modules (pre-enrolment preview behaviour).
+  const enrolledCourseIds = Array.from(
+    new Set(
+      (studentProfile.enrollments || [])
+        .filter((e: any) => e.status === 'ACTIVE' && e.courseId)
+        .map((e: any) => e.courseId as string),
+    ),
+  );
   const modules = await db.module.findMany({
-    where: { organizationId },
+    where:
+      enrolledCourseIds.length > 0
+        ? { organizationId, courseId: { in: enrolledCourseIds } }
+        : { organizationId },
     include: {
       lessons: { orderBy: { orderIndex: 'asc' } }
     },
-    orderBy: { orderIndex: 'asc' }
+    orderBy: [{ courseId: 'asc' }, { orderIndex: 'asc' }]
   });
 
   // 3. Fetch Student's Lesson & Module Progress
@@ -178,7 +189,7 @@ export default async function DSSDashboardPage() {
               <span className="text-xs text-gray-400 font-medium">{todayStr}</span>
               <span className="text-gray-600">•</span>
               <span className="px-2 py-0.5 rounded-full bg-accent-deep/15 text-brand-teal text-[11px] font-bold border border-accent-deep/30">
-                {activeCohort?.name || 'Sprint Cohort Active'}
+                {activeCohort?.name || 'Not enrolled yet'}
               </span>
             </div>
             <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
@@ -233,7 +244,23 @@ export default async function DSSDashboardPage() {
                   <span>•</span>
                   <span>Sequential Locking Enabled (N &rarr; N+1)</span>
                 </div>
+                <p className="text-xs text-gray-500 pt-1">
+                  You have completed {completedLessonsCount} of {totalLessons} lessons. Finish this
+                  lesson to move to the next one; complete every module to unlock your final AI
+                  Certification Examination.
+                </p>
               </>
+            ) : totalLessons === 0 ? (
+              <div>
+                <h2 className="text-2xl font-bold text-white">
+                  Your lessons are being prepared
+                </h2>
+                <p className="text-gray-400 text-sm mt-1">
+                  No curriculum has been published to your workspace yet, so there is no lesson to
+                  start. Your next step: practise with the AI Buyer while admissions finishes
+                  setting up your cohort — or contact admissions if you have already paid.
+                </p>
+              </div>
             ) : (
               <div>
                 <h2 className="text-2xl font-bold text-white">

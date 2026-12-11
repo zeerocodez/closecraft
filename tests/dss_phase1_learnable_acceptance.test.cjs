@@ -150,8 +150,9 @@ test('sprint plan: lesson text is composed from the workshop fields only', () =>
       assert.ok(lesson.transcript.includes('12 of 16'), 'rubric threshold from DSS_SPRINT_FACTS');
     }
   }
-  // Display price mirrors the canonical Both Routes Bundle in products.ts.
-  assert.equal(plan.priceNGN, 150000);
+  // Display price is the Career Sprint fee Emmanuel set 11 Dec 2026
+  // (₦100,000; supersedes the earlier bundle-mirroring ₦150,000 pin).
+  assert.equal(plan.priceNGN, 100000);
   assert.equal(plan.currency, 'NGN');
 });
 

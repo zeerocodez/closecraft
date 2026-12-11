@@ -31,6 +31,8 @@
 
 import { DSS_SPRINT_FACTS } from './sprint-curriculum';
 import { SPRINT_COURSE_SLUG } from './sprint-content';
+import { FLAGSHIP_COURSE_SLUG } from './flagship-content';
+import { PAID_FLAGSHIP_COHORT_NAME } from './paid-enrolment';
 
 export class CompEnrolmentError extends Error {
   code: string;
@@ -42,6 +44,16 @@ export class CompEnrolmentError extends Error {
 }
 
 export const COMP_COHORT_NAME = `${DSS_SPRINT_FACTS.programmeName} — Open Cohort`;
+
+/**
+ * Open cohort per course. Enrollment is unique per (student, cohort),
+ * so Sprint and Flagship comp grants must land in different cohorts
+ * for one student to hold both (the bundle-level demo access).
+ */
+export const COMP_COHORT_NAMES: Record<string, string> = {
+  [SPRINT_COURSE_SLUG]: COMP_COHORT_NAME,
+  [FLAGSHIP_COURSE_SLUG]: PAID_FLAGSHIP_COHORT_NAME,
+};
 
 export type CompEnrolmentDb = {
   course: { findUnique: (args: any) => Promise<any> };
@@ -101,7 +113,7 @@ export async function grantCompEnrolment(
   if (!course) {
     throw new CompEnrolmentError(
       'COURSE_NOT_FOUND',
-      `Course "${courseSlug}" has not been published yet. Run the Sprint content loader first.`,
+      `Course "${courseSlug}" has not been published yet. Run its content loader in DSS Admin first.`,
     );
   }
   if (course.organizationId !== organizationId) {
@@ -130,13 +142,14 @@ export async function grantCompEnrolment(
     });
   }
 
-  // Cohort: find-or-create the org's open Sprint cohort.
+  // Cohort: find-or-create the org's open cohort for this course.
+  const cohortName = COMP_COHORT_NAMES[courseSlug] || COMP_COHORT_NAME;
   let cohort = await db.cohort.findFirst({
-    where: { organizationId, name: COMP_COHORT_NAME },
+    where: { organizationId, name: cohortName },
   });
   if (!cohort) {
     cohort = await db.cohort.create({
-      data: { name: COMP_COHORT_NAME, organizationId, startDate: new Date() },
+      data: { name: cohortName, organizationId, startDate: new Date() },
     });
   }
 
