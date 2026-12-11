@@ -260,3 +260,50 @@ export async function autoIssueCertificateIfEarned(input: {
     return { issued: false, reason: 'error' };
   }
 }
+
+/**
+ * Course-completion trigger (11 Dec 2026): student passed the
+ * capstone earlier and has now finished the last lesson — issue
+ * automatically. Also requires every lesson in an enrolled course
+ * complete, so certificate = course finished + standard met.
+ */
+export async function autoIssueCertificateForCompletedCourse(userId: string) {
+  try {
+    const profile = await prisma.studentProfile.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        enrollments: { select: { courseId: true }, orderBy: { enrolledAt: 'desc' } },
+      },
+    }).catch(() => null);
+    if (!profile) return { issued: false, reason: 'no-profile' };
+    let courseComplete = false;
+    for (const enr of profile.enrollments) {
+      if (!enr.courseId) continue;
+      const total = await prisma.lesson.count({ where: { module: { courseId: enr.courseId } } }).catch(() => 0);
+      const done = await prisma.lessonProgress.count({
+        where: { studentId: profile.id, status: 'COMPLETED', lesson: { module: { courseId: enr.courseId } } },
+      }).catch(() => 0);
+      if (total > 0 && done >= total) { courseComplete = true; break; }
+    }
+    if (!courseComplete) return { issued: false, reason: 'lessons-incomplete' };
+    const evaluations = await prisma.practiceEvaluation.findMany({
+      where: { session: { userId } },
+      include: { session: { include: { scenario: true } } },
+      orderBy: { totalScore: 'desc' }, take: 50,
+    }).catch(() => []);
+    const capstone = evaluations.find((e: any) =>
+      e.session?.scenario?.isCapstone
+      && (e.state || 'COMPLETED') === 'COMPLETED'
+      && e.totalScore >= 12
+      && !e.hasUnresolvedCriticalFlag);
+    if (!capstone) return { issued: false, reason: 'capstone-not-passed' };
+    return autoIssueCertificateIfEarned({
+      userId, evaluationId: capstone.id, isCapstone: true,
+      totalScore: capstone.totalScore, hasUnresolvedCriticalFlag: false,
+    });
+  } catch (err) {
+    console.error('[DSS auto-certificate course-complete]', err);
+    return { issued: false, reason: 'error' };
+  }
+}

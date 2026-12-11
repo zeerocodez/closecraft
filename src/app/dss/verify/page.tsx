@@ -18,14 +18,14 @@ export const metadata = {
  */
 export default function CertificateVerificationPage() {
   return (
-    <div className="dss-public flex min-h-screen flex-col bg-[#F7FAFC] font-sans text-[#10233F]">
+    <div className="dss-public dss-student flex min-h-screen flex-col bg-student-canvas font-sans text-student-body">
       <DSSPublicHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-10">
-        <p className="text-sm font-bold uppercase tracking-wide text-[#036DFF]">For employers</p>
-        <h1 className="mt-2 text-3xl font-bold leading-tight text-[#0A2E6E] sm:text-4xl">
+        <p className="text-sm font-bold uppercase tracking-wide text-student-blue">For employers</p>
+        <h1 className="mt-2 text-3xl font-bold leading-tight text-student-navy sm:text-4xl">
           Verify a DSS certificate in seconds.
         </h1>
-        <p className="mt-3 text-lg text-[#42566E]">
+        <p className="mt-3 text-lg text-student-muted">
           Every Digital Sales School certificate carries a unique ID. Enter it — or scan the
           code on the certificate — and we check it against the live register. You see the
           graduate, the programme, the issue date and whether the certificate is valid or
@@ -35,28 +35,28 @@ export default function CertificateVerificationPage() {
         <div className="mt-8">
           <VerifyClient />
         </div>
-        <p className="mt-4 text-center text-sm text-[#42566E]">
+        <p className="mt-4 text-center text-sm text-student-muted">
           This verification checks the certificate record held by Zeerocodes Automation Limited,
           operator of Digital Sales School.
         </p>
 
-        <h2 className="mt-12 text-2xl font-bold text-[#0A2E6E]">What this certificate means</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-[#42566E]">
+        <h2 className="mt-12 text-2xl font-bold text-student-navy">What this certificate means</h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-student-muted">
           {CERTIFICATE_MEANING.map((line) => <li key={line}>{line}</li>)}
         </ul>
 
-        <h3 className="mt-8 text-xl font-bold text-[#0A2E6E]">The 8 assessed criteria</h3>
+        <h3 className="mt-8 text-xl font-bold text-student-navy">The 8 assessed criteria</h3>
         <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {CERTIFICATE_RUBRIC_LABELS.map((label, i) => (
-            <li key={label} className="rounded-xl border border-[#BFE0FF] bg-white px-4 py-3 font-semibold">
+            <li key={label} className="rounded-xl border border-student-blue-soft bg-white px-4 py-3 font-semibold">
               {i + 1}. {label}
             </li>
           ))}
         </ol>
 
-        <div className="mt-10 rounded-2xl bg-[#0A2E6E] p-6 text-white">
+        <div className="mt-10 rounded-2xl bg-student-navy p-6 text-white">
           <h2 className="text-2xl font-bold">Hiring setters or closers?</h2>
-          <p className="mt-2 text-[#BFE0FF]">
+          <p className="mt-2 text-student-blue-soft">
             Certified DSS graduates enter a talent pool for Stage 5 live practice and placement.
             Tell us the role and we will introduce graduates who opted in — assessed, verified,
             ready for real client work.

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
-import { normalizeCertificateCode } from '@/lib/dss/certificate';
+import { generateCertificateCode, normalizeCertificateCode } from '@/lib/dss/certificate';
 
 const plain = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status });
 
@@ -42,8 +42,8 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return plain('Send the certificate code and action.'); }
   const code = normalizeCertificateCode(body?.code);
   const action = body?.action;
-  if (!code || !['revoke', 'reinstate'].includes(action)) {
-    return plain('Send a certificate code and action "revoke" or "reinstate".');
+  if (!code || !['revoke', 'reinstate', 'reissue'].includes(action)) {
+    return plain('Send a certificate code and action "revoke", "reinstate" or "reissue".');
   }
   if (action === 'revoke' && !String(body?.reason || '').trim()) {
     return plain('A revocation needs a recorded reason.');
@@ -51,6 +51,41 @@ export async function POST(req: Request) {
   const d = db as any;
   const credential = await d.verifiableCredential.findUnique({ where: { uniqueCode: code } }).catch(() => null);
   if (!credential) return plain('No certificate with that code.', 404);
+  if (action === 'reissue') {
+    // Name correction / lost certificate: revoke old ID, issue fresh
+    // code against the same capstone record, audit both.
+    if (credential.status === 'ACTIVE') {
+      await d.verifiableCredential.update({
+        where: { id: credential.id },
+        data: { status: 'REVOKED', revocationReason: 'Reissued' },
+      });
+    }
+    const fresh = await d.verifiableCredential.create({
+      data: {
+        uniqueCode: generateCertificateCode(),
+        userId: credential.userId,
+        organizationId: credential.organizationId,
+        trackTitle: credential.trackTitle,
+        capstoneEvaluationId: credential.capstoneEvaluationId,
+        reviewerUserId: (admin as any).userId || credential.reviewerUserId,
+        criterionVersion: credential.criterionVersion,
+        verifiedScore: credential.verifiedScore,
+        status: 'ACTIVE', isPublicOptIn: true,
+      },
+    });
+    if (credential.organizationId) {
+      await d.auditLog.create({
+        data: {
+          actorId: (admin as any).userId || null, actorType: 'USER',
+          action: 'DSS_CERTIFICATE_REISSUED',
+          resourceType: 'VerifiableCredential', resourceId: fresh.id,
+          organizationId: credential.organizationId,
+          metadata: JSON.stringify({ from: credential.uniqueCode, to: fresh.uniqueCode }),
+        },
+      }).catch(() => null);
+    }
+    return NextResponse.json({ code: fresh.uniqueCode, status: fresh.status, reissuedFrom: credential.uniqueCode });
+  }
   const updated = await d.verifiableCredential.update({
     where: { id: credential.id },
     data: action === 'revoke'

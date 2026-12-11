@@ -60,6 +60,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/dss/admin/courses', label: 'Courses', hint: 'Course builder', icon: BookOpen },
   { href: '/dss/admin/assessments', label: 'Assessments', hint: 'Grades waiting for your decision', icon: ClipboardCheck },
   { href: '/dss/admin/placement', label: 'Placement', hint: 'Graduates into paid practice', icon: Briefcase },
+  { href: '/dss/admin/certificates', label: 'Certificates', hint: 'Issued, revoke, reissue', icon: Award },
   {
     href: '/dss/admin/help-room',
     label: 'Help Room',
