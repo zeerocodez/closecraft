@@ -3,7 +3,7 @@
  *
  * Publishes the 8-week flagship curriculum (see flagship-content.ts) as
  * real LMS database content for ONE organisation: 1 Course, 8 Modules,
- * 26 Lessons and the ModulePrerequisite chain (module N requires N−1).
+ * 32 Lessons and the ModulePrerequisite chain (module N requires N−1).
  * Mirrors the Sprint loader's properties:
  *
  * - Idempotent: the course is matched by slug; modules and lessons are
@@ -23,6 +23,23 @@
  */
 
 import { buildFlagshipCoursePlan, FLAGSHIP_COURSE_SLUG } from './flagship-content';
+
+/**
+ * Pre-11-Dec-2026-redo titles → current titles. Renamed modules/lessons
+ * are adopted in place (progress preserved, no orphan rows) instead of
+ * being recreated under the new title.
+ */
+export const LEGACY_FLAGSHIP_MODULE_TITLES: Record<string, string> = {
+  'Week 2: Buyer research, decision styles and the law': 'Week 2: Buyer research and qualification',
+};
+export const LEGACY_FLAGSHIP_LESSON_TITLES: Record<string, string> = {
+  'Ethics, Consent and the Law — Nigeria, US, UK/EU': 'Ethics, Consent and the Law',
+  'Channel Craft: Cold Call, Email, LinkedIn and WhatsApp': 'Prospecting and Outreach',
+  'Getting Them on the Call: Show Rate and No-Show Recovery': 'Getting Them on the Call',
+  'Follow-Up Systems and CRM Discipline: The Named-CRM Lab': 'Follow-Up Systems and CRM Discipline',
+  'Reviving Dead Leads, Sequences and Referrals': 'Reviving Dead Leads and Referrals',
+  'Metrics, KPIs and Self Call Review': 'Metrics and Self Call Review',
+};
 import { DssContentError, type SprintLoaderDb } from './sprint-loader';
 
 export type FlagshipLoadSummary = {
@@ -94,9 +111,14 @@ export async function loadFlagshipCourse(
   // --- Modules + lessons (stable key: parent + title) ----------------------
   const moduleIdsByOrder: string[] = [];
   for (const modulePlan of plan.modules) {
-    const existingModule = await db.module.findFirst({
+    let existingModule = await db.module.findFirst({
       where: { courseId: course.id, title: modulePlan.title },
     });
+    if (!existingModule && LEGACY_FLAGSHIP_MODULE_TITLES[modulePlan.title]) {
+      existingModule = await db.module.findFirst({
+        where: { courseId: course.id, title: LEGACY_FLAGSHIP_MODULE_TITLES[modulePlan.title] },
+      });
+    }
     let mod = existingModule;
     if (!mod) {
       mod = await db.module.create({
@@ -110,21 +132,31 @@ export async function loadFlagshipCourse(
       });
       created.modules += 1;
     } else if (
+      mod.title !== modulePlan.title ||
       mod.description !== modulePlan.description ||
       mod.orderIndex !== modulePlan.orderIndex
     ) {
       mod = await db.module.update({
         where: { id: mod.id },
-        data: { description: modulePlan.description, orderIndex: modulePlan.orderIndex },
+        data: {
+          title: modulePlan.title,
+          description: modulePlan.description,
+          orderIndex: modulePlan.orderIndex,
+        },
       });
       updated.modules += 1;
     }
     moduleIdsByOrder[modulePlan.orderIndex] = mod.id;
 
     for (const lessonPlan of modulePlan.lessons) {
-      const existingLesson = await db.lesson.findFirst({
+      let existingLesson = await db.lesson.findFirst({
         where: { moduleId: mod.id, title: lessonPlan.title },
       });
+      if (!existingLesson && LEGACY_FLAGSHIP_LESSON_TITLES[lessonPlan.title]) {
+        existingLesson = await db.lesson.findFirst({
+          where: { moduleId: mod.id, title: LEGACY_FLAGSHIP_LESSON_TITLES[lessonPlan.title] },
+        });
+      }
       if (!existingLesson) {
         await db.lesson.create({
           data: {
@@ -136,12 +168,17 @@ export async function loadFlagshipCourse(
         });
         created.lessons += 1;
       } else if (
+        existingLesson.title !== lessonPlan.title ||
         existingLesson.transcript !== lessonPlan.transcript ||
         existingLesson.orderIndex !== lessonPlan.orderIndex
       ) {
         await db.lesson.update({
           where: { id: existingLesson.id },
-          data: { transcript: lessonPlan.transcript, orderIndex: lessonPlan.orderIndex },
+          data: {
+            title: lessonPlan.title,
+            transcript: lessonPlan.transcript,
+            orderIndex: lessonPlan.orderIndex,
+          },
         });
         updated.lessons += 1;
       }

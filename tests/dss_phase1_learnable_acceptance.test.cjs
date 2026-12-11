@@ -108,7 +108,7 @@ async function seedAdminOrg(db, tables) {
 // ---------------------------------------------------------------------------
 // 1. Content plan structure
 // ---------------------------------------------------------------------------
-test('sprint plan: one course, 12 modules in workshop order, 24 lessons', () => {
+test('sprint plan: one course, 12 modules in workshop order, 28 lessons', () => {
   const plan = buildSprintCoursePlan();
   assert.equal(plan.slug, SPRINT_COURSE_SLUG);
   assert.equal(plan.title, 'DSS Four-Week Remote Sales Sprint');
@@ -123,14 +123,17 @@ test('sprint plan: one course, 12 modules in workshop order, 24 lessons', () => 
   }
   assert.deepEqual(
     plan.modules.map((m) => m.lessons.length),
-    [3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    [3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 2, 1],
   );
   const allLessons = plan.modules.flatMap((m) => m.lessons);
-  assert.equal(allLessons.length, 24);
+  assert.equal(allLessons.length, 28);
+  // Explicit topic→body mapping (redo 11 Dec 2026): WS3 runs 7,25,8
+  // (compliance before openings); 26/28/27 close WS9/WS10/WS11.
   assert.deepEqual(
     allLessons.map((l) => l.topicNumber),
-    Array.from({ length: 24 }, (_, i) => i + 1),
+    [1, 2, 3, 4, 5, 6, 7, 25, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 26, 21, 22, 28, 23, 27, 24],
   );
+  assert.equal(new Set(allLessons.map((l) => l.topicNumber)).size, 28, 'body keys unique');
   for (const m of plan.modules) {
     assert.deepEqual(
       m.lessons.map((l) => l.orderIndex),
@@ -174,17 +177,17 @@ test('sprint plan: every lesson has a full beginner lesson body', () => {
 // ---------------------------------------------------------------------------
 // 2. Loader behaviour
 // ---------------------------------------------------------------------------
-test('loader publishes 1 course / 12 modules / 24 lessons / 11 prerequisites, in order', async () => {
+test('loader publishes 1 course / 12 modules / 28 lessons / 11 prerequisites, in order', async () => {
   const { db, tables } = makeFakeDb();
   const admin = await seedAdminOrg(db, tables);
   const summary = await loadSprintCourse(db, { organizationId: 'org_1', actorUserId: admin.id });
 
   assert.equal(tables.courses.length, 1);
   assert.equal(tables.modules.length, 12);
-  assert.equal(tables.lessons.length, 24);
+  assert.equal(tables.lessons.length, 28);
   assert.equal(tables.prerequisites.length, 11);
-  assert.deepEqual(summary.created, { courses: 1, modules: 12, lessons: 24, prerequisites: 11 });
-  assert.deepEqual(summary.totals, { modules: 12, lessons: 24, prerequisites: 11 });
+  assert.deepEqual(summary.created, { courses: 1, modules: 12, lessons: 28, prerequisites: 11 });
+  assert.deepEqual(summary.totals, { modules: 12, lessons: 28, prerequisites: 11 });
 
   const course = tables.courses[0];
   assert.equal(course.organizationId, 'org_1');
@@ -212,7 +215,7 @@ test('loader publishes 1 course / 12 modules / 24 lessons / 11 prerequisites, in
   const status = await getSprintLoadStatus(db, 'org_1');
   assert.equal(status.loaded, true);
   assert.equal(status.modules, 12);
-  assert.equal(status.lessons, 24);
+  assert.equal(status.lessons, 28);
 });
 
 test('loader is idempotent: a second run creates nothing and duplicates nothing', async () => {
@@ -224,7 +227,7 @@ test('loader is idempotent: a second run creates nothing and duplicates nothing'
   assert.deepEqual(second.updated, { courses: 0, modules: 0, lessons: 0 });
   assert.equal(tables.courses.length, 1);
   assert.equal(tables.modules.length, 12);
-  assert.equal(tables.lessons.length, 24);
+  assert.equal(tables.lessons.length, 28);
   assert.equal(tables.prerequisites.length, 11);
 });
 

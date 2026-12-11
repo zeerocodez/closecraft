@@ -88,7 +88,7 @@ export default function FlagshipLoaderPanel() {
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
             Publish the DSS 8-Week Flagship (Foundations, Setter, Closer Core, Closer Professional) into the LMS for your organisation —
-            1 course, 8 modules, 26 lessons, in week order. Safe to re-run: it refreshes
+            1 course, 8 modules, 32 lessons, in week order. Safe to re-run: it refreshes
             content in place and never deletes anything.
           </p>
           <p className="mt-3 text-sm font-semibold text-on-surface" role="status">

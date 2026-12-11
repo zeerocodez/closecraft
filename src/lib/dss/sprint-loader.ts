@@ -3,11 +3,14 @@
  *
  * Publishes the Sprint curriculum (see sprint-content.ts) as real LMS
  * database content for ONE organisation: 1 Course, 12 Modules,
- * 24 Lessons and the ModulePrerequisite chain (module N requires N−1).
+ * 28 Lessons and the ModulePrerequisite chain (module N requires N−1).
  *
  * Properties:
  * - Idempotent: records are matched by stable keys (course slug; module
- *   and lesson by parent + orderIndex; prerequisite by its unique pair),
+ *   by parent + orderIndex; lesson by parent + title, adopting pre-redo
+ *   titles via LEGACY_LESSON_TITLES so inserted lessons (WS3 compliance
+ *   between CRM and openings) never steal another lesson's progress;
+ *   prerequisite by its unique pair),
  *   so running the loader any number of times creates no duplicates and
  *   refreshes titles/text in place. It never deletes anything.
  * - Org-scoped: the course is created under the caller's organisation
@@ -23,6 +26,14 @@
  */
 
 import { buildSprintCoursePlan, SPRINT_COURSE_SLUG } from './sprint-content';
+
+/** Pre-11-Dec-2026-redo lesson titles → current titles (progress adoption). */
+export const LEGACY_SPRINT_LESSON_TITLES: Record<string, string> = {
+  'Work inside a real CRM: GoHighLevel and HubSpot': 'Build your prospect pipeline',
+  'Relevant openings on call, email, LinkedIn and WhatsApp': 'Relevant openings that earn replies',
+  'Assemble your proof pack: portfolio, CV, LinkedIn and recorded practice':
+    'Assemble your route-specific portfolio',
+};
 
 export class DssContentError extends Error {
   code: string;
@@ -149,10 +160,29 @@ export async function loadSprintCourse(
     }
     moduleIdsByOrder[modulePlan.orderIndex] = mod.id;
 
+    const knownTitles = new Set(
+      plan.modules.flatMap((m) =>
+        m.lessons.flatMap((l) => [l.title, LEGACY_SPRINT_LESSON_TITLES[l.title]].filter(Boolean)),
+      ),
+    );
     for (const lessonPlan of modulePlan.lessons) {
-      const existingLesson = await db.lesson.findFirst({
-        where: { moduleId: mod.id, orderIndex: lessonPlan.orderIndex },
+      let existingLesson = await db.lesson.findFirst({
+        where: { moduleId: mod.id, title: lessonPlan.title },
       });
+      const legacyTitle = LEGACY_SPRINT_LESSON_TITLES[lessonPlan.title];
+      if (!existingLesson && legacyTitle) {
+        existingLesson = await db.lesson.findFirst({
+          where: { moduleId: mod.id, title: legacyTitle },
+        });
+      }
+      if (!existingLesson) {
+        // Adopt an unrecognised row at this position (e.g. admin-renamed)
+        // only when it cannot be another planned lesson's row.
+        const atPosition = await db.lesson.findFirst({
+          where: { moduleId: mod.id, orderIndex: lessonPlan.orderIndex },
+        });
+        if (atPosition && !knownTitles.has(atPosition.title)) existingLesson = atPosition;
+      }
       if (!existingLesson) {
         await db.lesson.create({
           data: {
@@ -165,11 +195,16 @@ export async function loadSprintCourse(
         created.lessons += 1;
       } else if (
         existingLesson.title !== lessonPlan.title ||
-        existingLesson.transcript !== lessonPlan.transcript
+        existingLesson.transcript !== lessonPlan.transcript ||
+        existingLesson.orderIndex !== lessonPlan.orderIndex
       ) {
         await db.lesson.update({
           where: { id: existingLesson.id },
-          data: { title: lessonPlan.title, transcript: lessonPlan.transcript },
+          data: {
+            title: lessonPlan.title,
+            transcript: lessonPlan.transcript,
+            orderIndex: lessonPlan.orderIndex,
+          },
         });
         updated.lessons += 1;
       }
@@ -237,7 +272,7 @@ export async function getSprintLoadStatus(
       ? 0
       : await db.lesson.count({ where: { moduleId: { in: modules.map((m: any) => m.id) } } });
   return {
-    loaded: modules.length === 12 && lessons === 24,
+    loaded: modules.length === 12 && lessons === 28,
     courseId: course.id,
     modules: modules.length,
     lessons,

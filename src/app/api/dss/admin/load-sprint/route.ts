@@ -8,7 +8,7 @@ import { loadSprintCourse, getSprintLoadStatus, DssContentError } from '@/lib/ds
  *
  * GET  → read-only load status for the caller's organisation.
  * POST → publish/refresh the Sprint curriculum (1 course / 12 modules /
- *        24 lessons + prerequisite chain) for the caller's organisation.
+ *        28 lessons + prerequisite chain) for the caller's organisation.
  *        Idempotent: safe to run repeatedly; never deletes content.
  *
  * Guard: session + OWNER/ADMIN membership of the session's own

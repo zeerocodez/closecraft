@@ -2,7 +2,7 @@
 
 **DSS 8-Week Flagship · Student learning guide**
 
-Welcome. This guide has all 26 Flagship lessons in one place — Foundations, Setter, Closer Core and Closer Professional. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.
+Welcome. This guide has all 32 Flagship lessons in one place — Foundations, Setter, Closer Core and Closer Professional. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.
 
 New to sales? Good. This guide assumes you know nothing yet. Every new word is explained the first time it appears.
 
@@ -15,27 +15,33 @@ Coloured boxes in the lessons appear here with labels: **Important** (do not mis
 3. Your Nigerian Remote Office
 4. Tech Product Literacy
 5. How Nigerians Decide
-6. Ethics, Consent and the Law
-7. Your Daily Activity System
-8. Prospecting and Outreach
-9. Getting Them on the Call
-10. Running the Tree
-11. Opening the Call
-12. Discovery: Situation and Problem Questions
-13. Building the Gap: Implication and Need-Payoff
-14. Qualification: Confirming Fit Before You Present
-15. The Pitch: Presenting Their Words Back
-16. The Demo: Showing, Not Just Telling
-17. Price and Value Framing
-18. The Objection Map: Reading Resistance
-19. Price and Money Objections
-20. Timing, Stalls and I Need to Consult Someone
-21. The Close: Asking for the Decision
-22. Follow-Up Systems and CRM Discipline
-23. Reviving Dead Leads and Referrals
-24. Metrics and Self Call Review
-25. Applying for Roles and Portfolio
-26. Contracts, Pay Structures and Launch Plan
+6. How US/UK Buyers Decide
+7. Ethics, Consent and the Law — Nigeria, US, UK/EU
+8. Consent in Practice: Suppression, Recording and Email Rules
+9. Your Daily Activity System
+10. Channel Craft: Cold Call, Email, LinkedIn and WhatsApp
+11. The Setter Tool Stack Lab
+12. Getting Them on the Call: Show Rate and No-Show Recovery
+13. Running the Tree
+14. Opening the Call
+15. Discovery: Situation and Problem Questions
+16. Building the Gap: Implication and Need-Payoff
+17. Review Your Own Calls
+18. Qualification: Confirming Fit Before You Present
+19. The Pitch: Presenting Their Words Back
+20. The Demo: Showing, Not Just Telling
+21. AI-Assisted Selling Workflow
+22. Price and Value Framing
+23. The Objection Map: Reading Resistance
+24. Price and Money Objections
+25. Timing, Stalls and I Need to Consult Someone
+26. The Close: Asking for the Decision
+27. Follow-Up Systems and CRM Discipline: The Named-CRM Lab
+28. Reviving Dead Leads, Sequences and Referrals
+29. Metrics, KPIs and Self Call Review
+30. Applying for Roles and Portfolio
+31. Interviews and Proof
+32. Contracts, Pay Structures and Launch Plan
 
 ## Lesson 1: What a Remote Closer Really Is
 
@@ -264,6 +270,19 @@ Protect private data too. Lock your screen when you step away. Do not share pros
 
 Plan your costs like a professional. Set aside money each month for data, power, and tool repairs before you spend on other things. Your office is not a luxury. It is the machine that earns your income, so maintain it first.
 
+
+**Your tool stack, named.** Employers abroad name the tools in the job post, so learn the names now. The **CRM** may be GoHighLevel, HubSpot, or Salesforce. Team chat is usually **Slack**. Calls run on **Zoom** or Google Meet. Bookings run through a calendar tool such as **Calendly** or the CRM calendar. Documents and sheets live in Google Workspace. You do not need to master every screen today — Week 3 has a hands-on lab — but you must know what each tool is for and be ready to learn an employer's exact setup in your first week.
+
+**Async writing is your daily uniform.** **Async** means work that does not happen live: messages, updates, and handovers read hours later, often in another time zone. Remote teams live or die on writing. A strong async update has four parts: what happened, the number or fact, what you need, and by when.
+
+> "Update, 6 p.m. Lagos time: 38 dials, 11 conversations, 4 booked for Thursday. One prospect needs pricing beyond my authority; details are in her CRM record. Please confirm the approved range by tomorrow 9 a.m. your time."
+
+**Watch out:** "Hello sir" sent alone, voice notes where text was needed, and updates with no numbers force your lead to chase you. Every chase costs trust. Write the full message once, in a thread, with names, numbers, and dates checked.
+
+**Calendar hygiene protects revenue.** Put every meeting in the calendar with the time zone named, join five minutes early, and check **daylight saving** changes: US and UK clocks move twice a year, Nigeria's does not, so a standing meeting can shift by an hour without anyone touching it. Confirm the new time in writing the week the clocks change.
+
+**Written English standard.** Job posts ask for excellent written English, often B2 level or higher — clear, correct, professional. You build it with habits, not talent: short sentences, one idea each, names and numbers double-checked, read once before sending, and a spell-checker such as Grammarly where your employer allows it. Practise this week: rewrite three of your own messages to the four-part async standard and keep them as templates.
+
 ### Real-life scenario
 **Example:** Lagos, rainy season: power fails at 2:55 p.m., five minutes before a Zoom call with a prospect abroad. Weak response: the closer goes silent, rejoins forty minutes later, and says "network issues" with no warning given. Strong response: she had charged her inverter, switches over, joins on time, and had already told her lead on Slack. Same week, a teammate in another country judges her only by what he sees: clear notes in the CRM, on-time calls, calm updates. Her postcode never enters the judgement.
 
@@ -281,6 +300,8 @@ Answer: Early warning lets the team protect the buyer — reschedule, cover the 
 - Master Slack, Zoom, and the CRM; notes belong in the CRM, not your head.
 - Name time zones, join early, and write short, clear English.
 - Warn early, lock your screen, and keep work data inside work tools.
+
+- Named stack and async standard: CRM, Slack, calendar with daylight saving checked, four-part written updates.
 
 **Remember this:** Employers cannot see your home. They see your reliability — build it like a product.
 
@@ -463,89 +484,237 @@ Answer: Ask early who they are and offer to include them in a call, so no one ca
 Answer: Send a short written summary of agreement, price, payment route, and next step, and invite correction.
 
 ### Next step
-Next, in Lesson 6, "Ethics, Consent and the Law", you will learn the rules that protect buyers and your career. Trust is not only a sales skill; in Nigeria it is also a legal duty.
+Next, in Lesson 6, "How US/UK Buyers Decide", you will learn the pace, directness, and proof habits of buyers in the United States and United Kingdom — the counterpart to how Nigerians decide.
 
-## Lesson 6: Ethics, Consent and the Law
+## Lesson 6: How US/UK Buyers Decide
 
 ### What you will be able to do
-You will be able to sell with consent and honesty, handle personal data with care under Nigeria's data law, and refuse work that crosses ethical or legal lines.
+You will be able to sell to buyers in the United States and the United Kingdom with the right pace, directness, and respect — and know which habits from home still work, and which must change.
 
-**Think first:** Your lead gives you a list of phone numbers bought from a stranger and says, "Message them all on WhatsApp today." The pay is good. What do you do — and what could happen to you, the buyers, and the firm if you obey?
+**Think first:** A buyer in Texas joins your call and says, "We have 20 minutes. What exactly do you do, what does it cost, and why should I care?" Is he being rude, or is he showing you how he decides? Hold your answer. Your reading of that moment will shape the whole call.
 
 ### Learn
 
-This lesson is general education, not legal advice. For a real legal question, ask a qualified lawyer. Still, every closer must know the basics, because buyers and employers will judge you by them.
+First, the words. **Cross-cultural selling** means adjusting how you speak, write, and follow up so a buyer from another country can decide with ease. It does not mean copying an accent. Your Nigerian accent is not a problem to hide. **Clarity** is the standard: slow enough to follow, words chosen with care, numbers repeated, and key points confirmed in writing.
 
-First, the words. **Ethics** are the rules of right conduct — what you should do even when no one is watching. **Consent** is clear permission, freely given, for a specific use. **Personal data** is information about an identifiable person: name, phone number, email, address, payment details. A **prospect** is a person who might buy. An **offer** is what the business sells.
+**Important:** Patterns are not rules. The last lesson said this about Nigerian buyers, and it is true here. Use what follows as a starting guess, then test it against the person in front of you.
 
-Nigeria's main data law is the **NDPA**, the Nigeria Data Protection Act. In plain words, it says: collect personal data only for a clear purpose, collect only what you need, keep it safe, use it only as agreed, and respect people's rights over their own information.
+**Time is the first currency.** Many US and UK buyers guard their calendar closely. A meeting booked for 30 minutes ends at 30 minutes. Start on time, state the agenda, and end with a decision or a dated next step. Running long without asking reads as disrespect, not enthusiasm.
 
-**Important:** Consent must be real. A person who gave their number to receive a receipt did not consent to daily sales messages. A number found online, bought from a stranger, or copied from a group is not consent. If you cannot say how the person agreed to hear from you, do not message them.
+> "We have 25 minutes. I will ask about your current process, share whether we can help, and leave five minutes for your questions and a clear next step. Does that work for you?"
 
-**Spam** is unwanted bulk messaging — sending sales messages to people who never asked for them. Spam harms buyers, gets numbers blocked, damages the firm's name, and can break the law. It is also bad sales: annoyed people do not become trusting customers.
+**Directness is normal, not hostile.** "What does it cost?" "Why you and not your competitor?" "Send me the numbers." These are buying questions. Answer plainly, with the facts you are authorised to give. Dodging a direct question to build suspense destroys trust with these buyers faster than a high price does.
 
-People have rights over their data. In plain words, they can ask what you hold about them, ask you to correct it, ask you to delete it, and object to sales messages. When someone says stop, stop. Record the opt-out in the **CRM** — the tool that stores prospect notes — so no teammate messages them again. **Opt out** means a person withdraws permission to be contacted.
+**Example:** Weak: "The price is very affordable, sir, do not worry, we will discuss later." Strong: "For a team your size it is $450 a month, billed monthly, no setup fee. If that range is impossible, tell me now and I will not waste your time."
 
-> "Thank you for telling me. I have removed you from our sales messages. You will not hear from us again unless you contact us first."
+**Proof is checked, not admired.** Expect buyers to search your company, read reviews, and ask for references, case studies, or a trial. A **case study** is a short, true story of a client's problem, what was done, and the result, shared with permission. Never invent one. If proof is thin, say so and offer a small, measurable first step instead.
 
-Honesty is the second pillar. Never invent results, reviews, prices, or deadlines. Never hide fees or terms. Never claim a qualification, client, or approval you do not have. If you do not know, say so and check.
+**Decisions follow a process.** In larger firms, the person on your call may not hold the budget. Ask early: who else must agree, what steps follow, and what could stop this? In the UK especially, expect measured language — "that could be tricky" may mean a real problem, stated politely. Ask what "tricky" means in practice.
 
-> "I do not want to guess on that. Let me confirm with my lead and reply here by 3 p.m. today."
+> "Who else needs to be comfortable before this moves forward, and what will they want to see from me?"
 
-Recording needs consent too. If a call will be recorded, say so at the start and get agreement. The same care applies to screenshots and testimonials: use a customer's words or image only with their permission. A **testimonial** is a customer's public statement praising a business.
+**Email and calendar carry the deal.** WhatsApp is rare in US and UK business. Decisions live in email, calendar invites, and the CRM. Send a short summary after every call: what we agreed, the price discussed, the next step and date. A buyer who cannot find your summary will forward a competitor's instead.
 
-Here is a short story. This is a made-up teaching story. Segun closes from Lagos for a training firm. A prospect begs him to "adjust" a receipt to a higher amount for her office claim. It feels like a small favour. Segun refuses kindly, offers the true receipt, and tells his lead the same day. Months later that prospect's firm becomes a client, and her manager says they chose the firm because its people could not be bent.
+**Small talk is short and safe.** A minute on the weather or the weekend is friendly.
 
-**Example:** Notice the pattern. The ethical choice felt costly for one minute and paid back in trust for years. Shortcuts borrow from your future name.
+**Watch out:** Do not over-apologise, and do not use titles the buyer has not used. Many US buyers prefer first names at once; some UK buyers are more formal until invited otherwise. Mirror them. "Thanks, Sarah" after she signs "Sarah" is respect. "Dear Madam" after that is distance.
 
-**Watch out:** Pressure from a boss does not remove your responsibility. If you are told to spam, lie, or misuse data, ask for the instruction in writing, state your concern calmly, and refuse the part that breaks the rules. A job that requires dishonesty will cost you the career you are building.
+Here is a short story. This is a made-up teaching story. Adaeze, in Enugu, closes for a UK firm that helps trades businesses answer missed calls. On her first calls she opens with long greetings and hides the price until the end. Buyers go quiet. Her coach has her change three things: agenda in the first minute, price range by minute ten, written summary within the hour. The same buyers start replying. Nothing about her accent changed. Her respect for their time became visible.
 
-Keep data safe in daily work. Lock your screen. Use strong passwords. Keep prospect data inside work tools, not personal chats or public groups. Share only what a teammate needs for the task. If data leaks or a device is lost, tell your lead at once; early truth limits harm.
-
-**Fact:** Ethical selling is also global selling. Employers abroad work under their own data and consumer laws and expect the same basics: consent, honesty, opt-outs honoured, data kept safe. Learn it here and you are employable anywhere.
+**Fact:** Employers abroad screen for this in hiring. Job posts for remote closers ask for clear spoken and written English and comfort speaking with US or UK business owners. That is a learnable standard of clarity and pace — not a demand to sound like someone else.
 
 ### Real-life scenario
-**Example:** A Lagos firm wants quick sales. Weak response: the closer buys a phone list, blasts WhatsApp messages to strangers, invents a "discount ends today" deadline, and ignores replies asking to stop. Strong response: she messages only people who asked for information, states the true price and deadline, honours every opt-out at once, and records consent in the CRM. A remote employer abroad would demand the strong response in writing before trusting her with a single prospect.
+**Example:** In Lagos, a buyer may need family or partner agreement and prefers WhatsApp voice notes; the strong closer welcomes the joint call and confirms in chat. In Chicago, an operations manager books 20 minutes between other meetings. Weak response: long greeting, vague price, "I will message you on WhatsApp," no summary. Strong response: agenda stated, direct price range, decision process asked about, summary emailed within the hour with the next step dated. Same honesty, different form.
 
-**Think first:** The weak response may produce a few fast replies. Count its true costs: blocked numbers, complaints, legal risk, and a ruined name. Which response builds a career, and why? (Illustrative teaching scenario, not a named company's results.)
+**Think first:** Which parts of the strong Chicago response are about culture, and which are simply good selling anywhere? Why does confusing the two lead sellers to copy accents instead of fixing pace and clarity? (Illustrative teaching scenario, not a named company's results.)
 
 ### Pause and think
-1. A prospect gave their number for a delivery update. Can you add them to weekly sales messages? Why?
-Answer: No. Consent is for a specific purpose. Delivery consent is not sales consent. Ask separately, and only message for sales if they clearly agree.
-2. Your lead orders you to message a bought list. What is the professional response?
-Answer: State your concern calmly, ask for the instruction in writing, and refuse the unlawful part while offering a lawful alternative, such as contacting people who opted in. Obedience does not erase your responsibility.
+1. A US buyer asks the price in minute two. What do you do, and why?
+Answer: Give the authorised price or range plainly, then return to their problem. Directness is how many of these buyers test honesty; dodging reads as evasion and costs more trust than the number itself.
+2. A UK buyer says, "That timeline could be a bit tricky." What is your next question?
+Answer: Ask what "tricky" means in practice — who is affected, what date is realistic, what would make it workable. Polite understatement can hide a real blocker, and you must surface it kindly.
 
 ### Key points
-- Consent must be clear, specific, and provable; bought or copied lists are not consent.
-- The NDPA in plain words: clear purpose, minimum data, kept safe, rights respected.
-- Spam and invented claims harm buyers, break trust, and can break the law.
-- Honour opt-outs at once and record them so teammates do the same.
-- This lesson is general education, not legal advice; ask a lawyer for real cases.
+- Clarity, not accent change, is the standard: pace, plain words, numbers repeated, writing to confirm.
+- Respect the calendar: agenda first, end on time, dated next step.
+- Direct questions are buying signals; answer price and competition questions plainly.
+- Ask about the decision process early; polite words can hide real blockers.
+- Email summaries and calendar invites carry the deal; WhatsApp rarely does abroad.
 
-**Remember this:** If a sale needs a lie or stolen data, it is not a sale. It is a debt your name will pay.
+**Remember this:** Do not imitate another country. Make it easy for its buyers to trust, check, and decide.
 
 ### Practice now
-1. Write the NDPA basics in your own plain words, in four short lines.
-2. List three ways a prospect can give real consent, and three that are not consent.
-3. Write your opt-out reply and the CRM note you would record after it.
-4. Write your calm refusal to a boss who orders you to message a bought list. Offer a lawful alternative.
+1. Write a 30-second agenda opening for a 25-minute call with a US business owner. Say it aloud three times, timed.
+2. Write your direct price answer: amount, billing terms, and one honest sentence if the range is wrong for them.
+3. Write three decision-process questions: who else agrees, what steps follow, what could stop this.
+4. Draft a post-call email summary under 120 words: agreement, price discussed, next step, date.
+5. Record yourself explaining your offer in two minutes. Listen for pace and clarity only. Mark every place you rushed.
+6. AI practice prompt: "You are an operations manager in Chicago with 20 minutes. Be direct, ask the price early, and test whether I state an agenda and a next step. Afterwards, score my clarity, pace, and directness, and name one line to cut."
+
+### Quick check
+1. What is the real language standard for selling to US/UK buyers?
+Answer: Clarity — pace, plain words, repeated numbers, written confirmation — not copying an accent.
+2. Why state an agenda in the first minute?
+Answer: These buyers guard their calendar; an agenda shows respect for their time and sets up a decision or dated next step.
+3. A buyer asks, "Why you and not your competitor?" What kind of question is that?
+Answer: A buying question. Answer plainly with authorised facts; dodging destroys trust.
+4. Where do decisions live in most US/UK firms?
+Answer: In email, calendar invites, and the CRM — so send a short written summary after every call.
+
+### Next step
+Next, in Lesson 7, "Ethics, Consent and the Law — Nigeria, US, UK/EU", you will learn the rules that govern contact in each market you may sell into. Culture tells you how buyers decide; the law tells you whether you may approach them at all.
+
+## Lesson 7: Ethics, Consent and the Law — Nigeria, US, UK/EU
+
+### What you will be able to do
+You will be able to explain, in plain words, the consent and contact rules that apply when you sell in Nigeria, the United States, and the UK/EU — and refuse work that breaks them.
+
+**Think first:** Your lead hands you 2,000 US mobile numbers and says, "Text them all today. The tool makes it easy." The pay is good and nobody will know. What could that one afternoon cost you, the buyers, and the firm? Hold your answer.
+
+### Learn
+
+**Important:** This lesson is general education, not legal advice. Laws change and details matter. For a real legal question, ask a qualified lawyer, and always follow your employer's approved process. Your job is to recognise the lines and stop before crossing them.
+
+First, the words. **Ethics** are the rules of right conduct — what you do when no one is watching. **Consent** is clear permission, freely given, for a specific use. **Personal data** is information about an identifiable person: name, phone number, email, address, payment details. **Spam** is unwanted bulk contact sent to people who never agreed to hear from you.
+
+**Nigeria: the NDPA.** Nigeria's main data law is the **NDPA**, the Nigeria Data Protection Act. In plain words: collect personal data only for a clear purpose, collect only what you need, keep it safe, use it only as agreed, and respect people's rights to ask what you hold, correct it, delete it, and object to sales messages. A number given for a delivery receipt is not consent to weekly sales blasts. A bought or copied list is not consent at all.
+
+**United States: the TCPA and Do Not Call.** The **TCPA** (Telephone Consumer Protection Act) governs calls and texts, especially to mobile phones. In plain words: automated or prerecorded marketing calls and texts to a person's mobile generally need that person's prior express consent — written consent for telemarketing. AI-generated voices count as artificial voices under US rules, so an AI voice call needs the same care as a recorded one. Breaking these rules can cost the firm $500 to $1,500 per call or text in statutory damages — money a court can award per violation.
+
+The US also has a National **Do Not Call (DNC) Registry**: people who registered must not receive telemarketing calls, and firms must check lists against it and keep their own internal do-not-call list of everyone who asked to stop. Calling hours are generally limited to 8 a.m. to 9 p.m. in the prospect's local time, and you must identify yourself and your firm honestly.
+
+**UK and EU: GDPR, UK GDPR, and PECR.** The **GDPR** (and its UK version) governs personal data: you need a lawful basis to hold and use it — consent is one basis; a carefully judged legitimate business interest is another, and the balance differs by country. **PECR** governs electronic marketing in the UK: automated marketing calls need prior consent, and the **TPS/CTPS** registers list people and businesses who have opted out of sales calls — firms screen against them. People can ask what data you hold, object to marketing, and require deletion. When someone objects to sales contact, stop and record it.
+
+> "Thank you for telling me. I have removed you from our sales contact. You will not hear from us again unless you contact us first."
+
+**Honesty is law and ethics together.** Never invent results, reviews, prices, deadlines, or approvals in any market. Never hide fees. Never claim a client or qualification you do not have. If you do not know, say so and check.
+
+Here is a short story. This is a made-up teaching story. Segun closes from Lagos for a firm selling to US clinics. A new manager tells him to text a bought list of clinic owners' personal mobiles. Segun asks, calmly and in writing, where the consent came from and whether the list was checked against do-not-call records. The manager cannot answer. Segun refuses that task and offers the lawful alternative: contact clinics that requested information, and call business lines through the approved process.
+
+**Watch out:** Pressure from a boss does not remove your responsibility, and "the tool allowed it" is not a defence. If you are told to spam, lie, or misuse data, ask for the instruction in writing, state your concern calmly, refuse the part that breaks the rules, and offer the lawful route.
+
+**Fact:** Employers abroad treat this as a hiring skill, not a footnote. A setter who can explain consent, do-not-call lists, and opt-outs is safe to trust with a pipeline.
+
+### Real-life scenario
+**Example:** Lagos: a closer buys phone numbers and blasts WhatsApp messages to strangers, inventing a discount deadline. Weak — spam, blocked numbers, legal risk. Strong: message only people who asked for information, state true terms, honour every opt-out. Ohio: a setter is handed personal mobiles with no consent record. Weak: blast texts and hope. Strong: ask for the consent source and do-not-call check in writing, refuse the blast, work the approved list instead. The market changes; the spine does not.
+
+**Think first:** In both strong responses, what did the seller ask for before acting — and why does asking in writing protect the firm as well as the seller? (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. A prospect gave their number for a delivery update. Can you add them to weekly sales messages in Nigeria, the US, or the UK?
+Answer: No. Consent is specific to a purpose. Delivery consent is not marketing consent in any of these markets. Ask separately, and only market to them if they clearly agree through an approved process.
+2. Your lead orders you to text a bought list of US mobiles. What is the professional response?
+Answer: Ask in writing where consent came from and whether do-not-call screening was done, state your concern calmly, refuse the unlawful part, and offer the lawful alternative. Obedience does not erase responsibility, and per-text damages make the risk severe.
+
+### Key points
+- This lesson is general education, not legal advice; follow your employer's approved process and ask a lawyer for real cases.
+- Nigeria (NDPA): clear purpose, minimum data, kept safe, rights respected; bought lists are not consent.
+- US (TCPA/DNC): automated or AI-voice marketing to mobiles needs prior consent; damages can reach $500–$1,500 per call or text; honour do-not-call lists and calling hours.
+- UK/EU (GDPR/PECR): need a lawful basis; automated marketing calls need consent; screen TPS/CTPS; objections stop marketing.
+- Honesty everywhere: no invented results, prices, deadlines, or approvals.
+
+**Remember this:** If a sale needs stolen data or a lie, it is not a sale. It is a debt your name — and your firm's money — will pay.
+
+### Practice now
+1. Write the NDPA, TCPA/DNC, and GDPR/PECR basics in your own plain words, two lines each.
+2. List three ways a prospect can give real consent, and three that are not consent, for one market you want to sell into.
+3. Write your calm refusal to a boss who orders a bought-list blast. Offer the lawful alternative.
+4. Write your opt-out reply and the exact CRM note you would record after it.
 5. Check your own phone and laptop: screen lock on, strong passwords, work data inside work tools only.
-6. AI practice prompt: "You are my sales lead pressuring me to message a bought phone list and invent a discount deadline. Push back on my refusals twice. Afterwards, judge whether I stayed calm, clear, and ethical."
+6. AI practice prompt: "You are my sales lead pressuring me to text a bought list of US mobile numbers and invent a discount deadline. Push back on my refusals twice. Afterwards, judge whether I stayed calm, clear, and within the rules, and name any line I should strengthen."
 
 ### Quick check
 1. What is consent?
 Answer: Clear permission, freely given, for a specific use of a person's data or attention.
-2. What does the NDPA require, in plain words?
-Answer: Collect data for a clear purpose, only what you need, keep it safe, use it as agreed, and respect people's rights.
-3. A person replies "STOP" to your sales message. What do you do?
-Answer: Stop at once, confirm politely, and record the opt-out in the CRM so no one messages them again.
-4. Why must call recording be announced?
-Answer: People must consent to being recorded; announcing it respects their rights and the law.
+2. What does the TCPA require for automated marketing texts to a US mobile?
+Answer: The person's prior express consent — written consent for telemarketing — with damages of $500 to $1,500 possible per violation.
+3. What are the TPS/CTPS and the US DNC Registry for?
+Answer: They list people (and, for CTPS, businesses) who have opted out of sales calls; firms must screen against them and honour their own internal do-not-call lists.
+4. A person replies "STOP" to your message. What do you do?
+Answer: Stop at once, confirm politely, and record the opt-out so no teammate contacts them again.
 
 ### Next step
-Week 2 is complete: you can study an offer, read how buyers decide, and sell within ethical and legal lines. In Week 3 you move to setter work — starting conversations, asking sharp first questions, and booking meetings a closer will thank you for.
+Next, in Lesson 8, "Consent in Practice: Suppression, Recording and Email Rules", you will turn these principles into daily workflow: suppression lists, recording announcements, and email rules that keep accounts and firms safe.
 
-## Lesson 7: Your Daily Activity System
+## Lesson 8: Consent in Practice: Suppression, Recording and Email Rules
+
+### What you will be able to do
+You will be able to run consent as a daily workflow: suppression lists, recording announcements, and email rules — so no prospect is contacted twice after saying stop, and no account is burned.
+
+**Think first:** A prospect told your teammate "never call me again" in March. In May, you call her from a fresh list. She is furious, and she is right. Whose failure is that — yours, your teammate's, or the system you both worked in? Hold your answer.
+
+### Learn
+
+**Important:** This lesson is general education, not legal advice. Follow your employer's approved process exactly; where this lesson and that process differ, stop and ask your lead.
+
+First, the words. **Suppression** means keeping a list of people who must not be contacted, and removing them from every campaign before it runs. A **suppression list** is that do-not-contact record. **Opt out** means a person withdraws permission. An **unsubscribe** is the email form of opting out.
+
+**One stop means stop everywhere.** When a person says stop — on a call, by text, by email, on WhatsApp — record it at once in the CRM, the tool that stores prospect notes and next steps, with the date, channel, and their exact words if you can. Mark every channel they refused. A teammate who cannot see the opt-out will repeat the harm, and the firm, not the teammate, will answer for it.
+
+> "Understood, and I am sorry for the interruption. I have marked your record do-not-contact today. You will not receive sales calls or messages from us again."
+
+**Check before you contact, every time.** Before any campaign, list, or sequence runs, the approved process screens it: against the firm's suppression list, and where the market requires it, against do-not-call registers. Your part is discipline: never work from a private spreadsheet, an old export, or a screenshot list that bypasses screening. If a list arrives with no source and no screening note, ask where it came from before you touch it.
+
+**Watch out:** "They only said stop to the other product" and "that was months ago" are not loopholes. Permission withdrawn stays withdrawn until the person freely gives it again. When in doubt, do not contact — ask your lead.
+
+**Recording: announce it, every call.** Call-recording consent rules differ by place; some US states require every party to agree. The safe professional habit is simple: announce recording at the start, in plain words, and respect a no.
+
+> "Before we start: this call is recorded for quality and training. Is that okay with you?"
+
+If they decline, follow your employer's process — stop the recording or end the call politely. Never record secretly, never share recordings outside work tools, and never use a client's words, image, or results publicly without their permission. A **testimonial** is a customer's public statement praising a business; it needs their clear agreement first.
+
+**Email has its own gatekeepers.** In the US, **CAN-SPAM** requires honest subject lines, a real sender identity, a physical address, and a working unsubscribe that is honoured promptly. In the UK/EU, marketing email needs consent or a carefully judged lawful basis under GDPR/PECR, and every message must let people object. On top of law sit the inbox providers: Google, Yahoo, and Microsoft require bulk senders to authenticate their mail (the technical checks called SPF, DKIM, and DMARC), keep spam complaints very low — under 0.3%, with under 0.1% the safe target — and offer one-click unsubscribe. Bought lists break provider rules and burn the firm's domain, the address its email comes from.
+
+**Example:** Weak: a setter imports 5,000 bought emails into a sequencer, a tool that sends timed follow-up messages, and launches. Complaints spike, the domain is throttled, and the firm's real customer email starts failing. Strong: she refuses the list, works opted-in enquiries, and reports the request to her lead in writing.
+
+**Data care is daily, not annual.** If data leaks, a device is lost, or you send to the wrong person, tell your lead at once; early truth limits harm, silence multiplies it.
+
+Here is a short story. This is a made-up teaching story. Funke sets meetings from Ibadan for a UK firm. Before a campaign she notices the list includes a man marked do-not-contact in the CRM — the export was made before his opt-out. She stops, tells her lead, and the list is re-screened. The campaign runs an hour late and clean. Her lead later says that one pause is why Funke now checks every list.
+
+**Fact:** This workflow is what employers abroad mean by "clean CRM hygiene." It is screened for in hiring because it protects revenue: accounts, domains, and phone numbers that stay unblocked keep selling.
+
+### Real-life scenario
+**Example:** In Abuja, a prospect replies "STOP" on WhatsApp; the weak seller deletes the chat and a teammate messages her next week. The strong seller records the opt-out with date and channel, and the CRM suppresses her everywhere. In Manchester, a setter wants to launch email to a bought list before a deadline. Weak: launch and hope. Strong: refuse, cite the domain and complaint risk, work the opted-in list, and put the concern in writing. Same discipline, two markets.
+
+**Think first:** Why is suppression a team system rather than a personal promise — and what breaks first when one seller keeps records privately? (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. A prospect opted out of calls but not email. Your sequence would email her a sales pitch. What do you check first?
+Answer: What exactly she refused, and your employer's process. Record scope precisely, honour the refusal fully, and if the scope is unclear, do not contact until your lead confirms. Guessing in your own favour is how firms get complaints.
+2. Why announce recording even where the law might not require it?
+Answer: Rules differ by place and some require every party's consent. Announcing everywhere is safe, honest, and builds trust; secret recording risks legal trouble and destroys the relationship if discovered.
+
+### Key points
+- Suppression is machinery: record every opt-out at once, with date and channel, so it holds team-wide.
+- Never work unscreened or private lists; ask where any list came from before touching it.
+- Announce recording on every call and respect a no; testimonials need permission.
+- Email: honest identity, working unsubscribe, authenticated sending, complaints under 0.3% — bought lists burn domains.
+- General education, not legal advice: follow the approved process and escalate doubts in writing.
+
+**Remember this:** Consent you cannot prove and opt-outs you cannot find are the same as none. Record it, screen it, honour it.
+
+### Practice now
+1. Write the exact CRM opt-out record: date, channel, scope refused, exact words, your name.
+2. Write your recording announcement and your reply if the prospect declines.
+3. List five checks you run before any list or sequence launches.
+4. Write your written concern to a lead who hands you an unscreened bought email list.
+5. Audit your own tools: screen lock, passwords, work data only in work tools, no private prospect lists.
+6. AI practice prompt: "You are a prospect who told my firm to stop contacting you in March, and I have just called you from a new list. Be angry but fair. Afterwards, judge my apology, my suppression steps, and whether I offered anything I should not."
+
+### Quick check
+1. What is a suppression list?
+Answer: The record of people who must not be contacted, used to remove them from every campaign before it runs.
+2. A prospect says stop on WhatsApp. What must happen next?
+Answer: Record the opt-out at once in the CRM with date, channel, and scope, so no teammate contacts them again on refused channels.
+3. What spam-complaint ceiling do major inbox providers enforce for bulk senders?
+Answer: Under 0.3%, with under 0.1% the safe target — bought lists quickly break it and burn the domain.
+4. What is the safe recording habit?
+Answer: Announce recording at the start of every call, get agreement, and respect a no, because consent rules differ by place.
+
+### Next step
+Week 2 is complete: you can study an offer, read how Nigerian and US/UK buyers decide, and work inside consent rules in each market. In Week 3 you move to setter work — starting conversations across channels and booking meetings a closer will thank you for.
+
+## Lesson 9: Your Daily Activity System
 
 ### What you will be able to do
 You will be able to plan and run a full setter day that creates real conversations, protects follow-up, and leaves clear notes for your team.
@@ -633,105 +802,163 @@ Answer: One kind of work at a time stops task-jumping, saves time, and cuts erro
 Answer: Honest numbers, the blocker, and tomorrow's first action. Clear reporting builds trust.
 
 ### Next step
-Next, in Prospecting and Outreach, you will learn how to find the right people and start contact in a way that earns a reply without spam.
+Next, in Lesson 10, "Channel Craft: Cold Call, Email, LinkedIn and WhatsApp", you will learn to open conversations on four channels inside consent rules, without spam.
 
-## Lesson 8: Prospecting and Outreach
+## Lesson 10: Channel Craft: Cold Call, Email, LinkedIn and WhatsApp
 
 ### What you will be able to do
-You will be able to find the right prospects, check that you may contact them, and start outreach that sounds human and earns replies.
+You will be able to open conversations on four channels — cold call, email, LinkedIn, and WhatsApp — inside consent rules, and run a follow-up cadence that earns replies without spam.
 
-**Think first:** A setter sends 200 messages in one day and gets blocked. Another sends 30 messages and gets 8 replies. Who worked harder? Who worked better? Hold your answer. By the end of this lesson, you will see why fit and permission beat volume.
+**Think first:** A setter sends 200 identical messages in a day and gets blocked. Another makes 40 calls, sends 25 emails, and books four meetings. Who worked harder? Who worked better — and what made the difference? Hold your answer.
 
 ### Learn
 
-**Prospecting** means finding people or businesses who may need what you sell. **Outreach** means starting contact with them. Prospecting is choosing who. Outreach is what you say first.
+**Prospecting** means choosing who may need what you sell. **Outreach** means starting contact. A **prospect** might buy; they have not bought yet. **Fit** means they match the buyer your offer can truly help: right kind of business, right problem, and access to the **decision-maker**, the person who can say yes.
 
-A **prospect** is a person or business that might buy. They have not bought yet. A good prospect is not just any name. A good prospect fits. **Fit** means they match the kind of buyer your offer can truly help.
+Before any channel, check permission and source. Work only approved lists through approved channels, screened against suppression and do-not-call records as Lesson 8 taught. **Consent** is clear agreement for this contact. No bought lists, no scraped private numbers, no midnight messages, no contact after a clear no. Unsure a list is clean? Ask your lead before sending. Asking is professional.
 
-Fit has three parts. First, the right kind of business or person. Second, the right problem. Third, the power to decide or to bring in the person who decides. A **decision-maker** is the person who can say yes to buying.
+**The message shape is one; the channel changes the clothing.** Name. One true observation. One clear benefit or question. One easy next step. Never invent the observation — false personalisation is lying, and buyers can smell it.
 
-**Example:** You set meetings for a firm helping clinics manage bookings. A busy clinic is a fit; a mechanic workshop is not. The receptionist feels the problem, but the owner decides — speak kindly to her and ask who handles booking systems.
+**Cold calling** means phoning a prospect who has not asked for your call, through your employer's approved, lawful process. The first ten seconds decide whether you earn the next thirty. Say who you are, why you called this person, and ask permission for a brief moment.
 
-Before contact, check **permission**: the person agreed to hear from you, or your employer has a lawful, approved reason and channel. **Consent** is clear agreement — they filled a form, asked for information, or gave their number for this purpose.
+> "Good morning, Mrs Bello, this is Ada from ClinicBook. I saw your clinic takes bookings by phone only. May I take 30 seconds to say why I called, then you can decide?"
 
-**Important:** No spam. **Spam** is unwanted bulk messages to people who did not ask for them. Do not buy random lists, scrape private numbers, message at midnight, or continue after a clear no. Spam gets accounts blocked and destroys the business name.
+If a **gatekeeper** answers — the person who guards the decision-maker's time, often a receptionist — treat them as a professional, not an obstacle. State your name, firm, and reason plainly, and ask who handles the area and when best to reach them. Never trick your way past with a fake name or a false claim of an existing relationship.
 
-Use only approved lists and channels — ways your employer allows, such as work email or work WhatsApp. Unsure a list is clean? Ask your lead before sending. Asking is professional.
+Most calls will not connect. A **voicemail** is the recorded message you leave when no one answers. Keep it under 25 seconds: name, firm, one true reason, one callback number, said slowly twice. Employers abroad may expect 100 or more dials a day in high-volume roles, so stay calm and repeatable through rejection. Log it in the CRM, the tool storing names, notes, and next steps, and move on.
 
-Find prospects inside the rules. Start with people who raised a hand: filled a form, replied to an advert, attended a **webinar** (online class). They asked for contact, so follow up fast and politely.
+**Cold email** means a first sales email to someone who has not written to you, sent only where your employer's lawful basis and process allow it. Subject line honest and short. First line about them, not you. One problem, one proof point you may truthfully claim, one small ask. Plain text, no heavy images, working unsubscribe, real sender identity — the email rules from Lesson 8 protect the domain your whole team depends on.
 
-Next, past enquiries — questions or requests for information — if your employer allows and they never said no. Next, **referrals**: a happy customer gives a name and agrees you may use theirs. Always say who sent you, only if they agreed.
+> Subject: "Saturday bookings at Bello Clinic?" Body: "Mrs Bello, I noticed bookings are phone-only, so Saturday callers may reach a busy line. Clinics like yours use us to take bookings online as well. Open to a 15-minute look on Thursday? If not, reply no and I will close the file."
 
-**Fact:** The best outreach is short, specific, and easy to answer. Specific means it mentions something true about that person or business. It proves you did not send the same blast to everyone.
+**LinkedIn outreach** starts with a profile that proves you are real: clear photo, true role, firm named. Connect with a short, honest note — no pitch in the connection request. Then one useful message: observation, question, small step.
 
-A weak first message talks only about you:
+**WhatsApp** remains your home-market strength. Short messages, business hours, voice notes brief and structured, key facts confirmed in writing. Abroad, use it only where the prospect chose it.
 
-> "Hello sir, we are the best company. We offer many services at good prices. Please buy from us. Reply now."
+**Cadence** means the planned pattern of touches over days: for example, call, email, LinkedIn note, call again, final email with an easy no — spaced across two to three weeks, each touch adding something true, then stop. A **sequence** is that cadence running in a tool. Every reply, including every no, is recorded and removes the person from further touches.
 
-A strong first message has four parts. Greeting with their name. One true observation. One clear benefit or question. One easy next step.
+> "I have written twice about Saturday bookings. Shall I close your file, or is next month better? Either answer helps me."
 
-> "Good morning, Mrs Bello. I saw your clinic takes bookings by phone only. Many clinics lose patients when the line is busy. We help clinics take bookings online as well. Would a short 15-minute call tomorrow help you see how it works?"
+Here is a short story. This is a made-up teaching story. Blessing, in Enugu, sets meetings for pharmacy stock software. First she blasts every number she finds; owners block her. Her lead gives her an approved list of pharmacies that requested a demo at a trade fair. Now she calls with permission for 30 seconds, emails one true observation, and follows a five-touch cadence. Replies come, nobody blocks her, meetings book.
 
-**Watch out:** Do not invent facts. If you did not see it, do not claim you did. False personalisation — making a message seem fitted to one person when it is not true — is lying, and buyers can smell it.
-
-Keep one message to one idea. No long voice notes to strangers, no five messages before a reply. Send one clear message, wait, then follow up politely at the agreed time.
-
-Follow-up is part of outreach. Many good prospects are busy, not uninterested. A polite follow-up sounds like this:
-
-> "Good afternoon, Mrs Bello. I am following up on my note about online bookings for the clinic. Is this something you want to look at this week, or should I check back next month?"
-
-If a person says no, thank them and stop. Record it in the **CRM**, the tool storing names, notes, and next steps. Recording a no protects the person and your team.
-
-Here is a short story. This is a made-up teaching story. Blessing, in Enugu, sets meetings for pharmacy stock software — software tracking what a shop has and what runs low. First she messages every number she finds online. Two owners block her. Her lead gives her an approved list: pharmacies that asked for a **demo** (short showing) at a trade fair.
-
-Blessing uses each owner's name, mentions the trade fair truthfully, and asks for 15 minutes. Replies come. Not all say yes, nobody blocks her, three meetings book. Same setter. Better list, better message.
-
-**Important:** Your job is not to trick people onto a call. Your job is to find fit, earn attention honestly, and offer a clear next step. Tricks may book one meeting. Trust books meetings every week.
-
-Before sending, check five things: fit, permission, approved channel, every fact true, next step small and clear. Any no? Fix it before you send.
+**Watch out:** Do not lie to earn a reply — no fake "Re:" subjects, no invented mutual contacts, no claiming you met when you did not. Tricks may book one meeting. Trust books meetings every week.
 
 ### Real-life scenario
-**Example:** In Abuja, a setter gets 500 numbers from a friend for a loan offer. Weak response: blast WhatsApp, ignore blocks. Strong response: refuse the dirty list, ask for approved leads, send short true messages to people who asked for information. In Toronto, a setter works an approved list of guide-downloaders: each name, one true observation, one small next step. Both protect account and brand.
+**Example:** In Abuja, a setter is given 500 numbers from a friend for a loan offer. Weak: blast WhatsApp, ignore blocks. Strong: refuse the dirty list, ask for approved leads, open with fit and permission. In Toronto, a setter works an approved list: 30-second call opener, honest email, LinkedIn note, spaced cadence, easy no at the end, every outcome logged. Both protect account, domain, and brand while still filling the calendar.
 
-**Think first:** A list promises fast results but you do not know where the numbers came from. What do you do, and what do you say to your lead? Judge it like an employer would. (Illustrative teaching scenario, not a named company's results.)
+**Think first:** Which parts of the Toronto cadence would still work in Abuja, and which must change for local habit and law? Why is copying a foreign playbook without that check its own kind of spam? (Illustrative teaching scenario, not a named company's results.)
 
 ### Pause and think
-1. Why does fit matter more than volume?
-Answer: Wrong people waste time, feel annoyed, and can get accounts blocked. Right people, with permission, reply and book. Volume without fit is noise.
-2. A prospect replies, "Stop messaging me." What do you do?
-Answer: Stop at once and record the no in the CRM. Respecting it protects the person, brand, and accounts. Continuing is spam.
+1. A gatekeeper asks, "What is this about?" What do you say, and what must you never do?
+Answer: Give your name, firm, and honest reason, and ask who handles the area and when to reach them. Never use a fake name or pretend an existing relationship; gatekeepers remember, and trust dies at the door.
+2. Why does a cadence end with an easy no instead of more pressure?
+Answer: A clear choice is easy to answer and respects the prospect's time. It earns honest replies, cleans your pipeline, and keeps the door open — pressure earns blocks and complaints.
 
 ### Key points
-- Prospecting is choosing who. Outreach is what you say first.
-- Good prospects fit: right business, right problem, and access to the decision-maker.
-- Contact only with permission or an approved, lawful reason, on approved channels. No spam, ever.
-- Strong first messages are short, true, specific, and ask for one small next step.
-- Record every reply, including every no, in the CRM.
+- Fit and permission first: approved, screened lists only, on approved channels.
+- One message shape everywhere: name, true observation, benefit or question, small next step.
+- Cold call: identity, reason, permission for 30 seconds; respect gatekeepers; voicemail under 25 seconds.
+- Email and LinkedIn: honest, specific, light; protect the domain and your profile's credibility.
+- Cadence with an easy no, then stop; record every reply, including every no.
 
-**Remember this:** Right people, real permission, true words, small next step. That is outreach that earns replies.
+**Remember this:** Right people, real permission, true words, right channel, small next step. That is outreach that earns replies.
 
 ### Practice now
-1. Write fit rules for one offer: right business, right problem, decision-maker.
-2. List three clean prospect sources and why each has permission.
-3. Write a weak first message, then rewrite it: name, true observation, benefit, small next step.
-4. Write a polite follow-up giving two easy answers.
-5. Write what you will say to a lead who gives you a list with no clear permission.
-6. AI practice prompt: "You are a busy pharmacy owner in Enugu who asked for a demo at a trade fair. I will send my first outreach message. Reply as the owner, then score it on fit, permission, truth, and clarity. Name one line to cut and one to keep."
+1. Write fit rules for one offer: right business, right problem, decision-maker access.
+2. Write and time your 30-second call opener. Practise it aloud ten times until it sounds calm, not read.
+3. Write your gatekeeper reply and a 25-second voicemail script.
+4. Write one cold email and one LinkedIn note for the same prospect, using the same true observation.
+5. Plan a five-touch cadence over three weeks, ending with an easy-no message. State when you stop.
+6. AI practice prompt: "You are a busy clinic owner who asked for information at a trade fair. I will open a cold call, then send my follow-up email. Interrupt me once, test my honesty once, then score fit, permission, truth, and clarity. Name one line to cut and one to keep."
 
 ### Quick check
-1. What is the difference between prospecting and outreach?
-Answer: Prospecting is finding and choosing the right people. Outreach is starting contact with them.
-2. What three parts make a good fit?
-Answer: The right kind of business or person, the right problem, and access to the person who can decide.
-3. Why must you not use a bought list of random numbers?
-Answer: Those people did not give permission. Messaging them is spam, which can block accounts and destroy trust in the business.
-4. What four parts does a strong first message have?
+1. What four parts does a strong opening message have on any channel?
 Answer: Their name, one true observation, one clear benefit or question, and one easy next step.
+2. What must the first ten seconds of a cold call contain?
+Answer: Who you are, why you called this person, and a request for permission for a brief moment.
+3. Why must cold email stay light and honest?
+Answer: To respect the prospect and protect the sending domain; complaints and deception burn deliverability for the whole team.
+4. What ends a cadence, and what happens after?
+Answer: A final message offering an easy no; then you stop, record the outcome, and honour it.
 
 ### Next step
-Next, in Getting Them on the Call, you will turn replies into booked meetings and learn how to handle the common reasons people delay.
+Next, in Lesson 11, "The Setter Tool Stack Lab", you will put these channels inside the tools employers actually name — CRM, dialler, sequencer, calendar, and team chat — and practise until the workflow is in your hands, not just your head.
 
-## Lesson 9: Getting Them on the Call
+## Lesson 11: The Setter Tool Stack Lab
+
+### What you will be able to do
+You will be able to work inside the setter tool stack employers name — a CRM such as GoHighLevel or HubSpot, a dialler, a sequencer, a calendar tool, and team chat — and prove it with clean records.
+
+**Think first:** Two setters apply for the same remote role. One says, "I am good with computers." The other shows a tidy pipeline, dated tasks, and call notes a stranger could act on. Who gets the interview — and what exactly did the second setter prove? Hold your answer.
+
+### Learn
+
+First, the words. A **CRM** is the tool that stores prospect records, pipeline stages, notes, tasks, and next steps. CRM means customer relationship management. A **pipeline** is the list of prospects at each stage, from new lead to booked, held, won, or lost. A **task** is a dated action owed to a prospect. **CRM hygiene** means records so clean and current that a teammate could take over your work today.
+
+Employers name tools because the work lives inside them. In high-ticket and agency sales, **GoHighLevel** is named again and again: contacts, pipelines, calendars, messages, and automations in one place. In software and larger firms you will meet **HubSpot** or **Salesforce**. The screens differ; the discipline is one. Learn the concepts here and you can learn any employer's screens in days.
+
+**The lab: build a working pipeline.** In your practice CRM — a trial, free tier, or training account your school or employer provides — create stages a setter truly uses: New, Contacting, Replied, Booked, Held, No-Show, Lost, Do-Not-Contact. Add five practice prospects. For each, complete the record: name, firm, source, permission basis, problem in their words, next step, and date. A record missing source or permission is not finished; Lesson 8 taught why.
+
+**Example:** Weak note: "Called, interested, follow up." Strong note: "Called 12 May, 10:04 a.m. Lagos time. Owner confirmed Saturday bookings missed. Asked price; gave approved range. Booked Thu 15 May, 2 p.m. Lagos time, video link sent. Reminder set. Next step: confirmation message Wed."
+
+**Dialler and sequencer, understood.** A **dialler** is software that places calls from a list and logs outcomes, sometimes several lines at once in high-volume teams. A **sequencer** sends a planned cadence of emails and tasks over days and stops when the prospect replies. Your craft rules do not change inside tools: only approved, screened lists; honest messages; every opt-out stops contact at once; every outcome logged the same day. A tool that makes spam easy makes discipline more valuable, not less.
+
+**Calendar is a promise machine.** A calendar tool such as **Calendly** or the CRM's own calendar lets prospects pick a real slot, sends the invite with the right time zone, and fires reminders. Set your availability honestly, name time zones in every confirmation, and check daylight saving changes twice a year for US and UK buyers — their clocks move, Nigeria's does not, and a meeting can silently shift by an hour.
+
+> "Booked: Thursday 2 p.m. Lagos time, which is 9 a.m. your time in New York. The invite and video link are in your email. Please tell me if that time stops working."
+
+**Team chat is your office corridor.** **Slack** is where updates, questions, and handovers live in channels and threads. A **thread** is a reply chain under one message. Write updates a busy lead can act on without chasing you: what happened, what you need, by when. Decisions made in chat that affect a prospect go into the CRM record the same day; chat scrolls away, records remain.
+
+> "Update: 42 dials, 9 conversations, 3 booked for Thursday. One prospect asked for pricing beyond my authority — details in her CRM record, task set for you today."
+
+Here is a short story. This is a made-up teaching story. Tunde, in Ibadan, joins a firm using GoHighLevel. In week one he keeps his real notes in a private notebook because the CRM feels slow. His lead cannot see his work, a booked prospect gets no reminder, and the meeting is missed. Tunde rebuilds his day: start in the CRM, log every outcome before the next dial, end with tasks dated. Within a month his lead trusts him with the firm's best leads — not because he talks better, but because his work can be seen, checked, and covered.
+
+**Watch out:** Never export prospect lists to personal accounts, never work from private spreadsheets that bypass suppression, and never share screenshots of records outside work tools.
+
+**Fact:** Job posts for remote setters and closers name this stack directly — GoHighLevel, HubSpot, or Salesforce, plus Slack, Zoom, and calendar tools. Fluency you can show beats fluency you claim.
+
+### Real-life scenario
+**Example:** In Port Harcourt, a setter keeps notes in chat and memory; power fails, she is offline a day, and two booked prospects get no reminders. Weak — invisible work, broken promises. In Austin, a setter's lead opens the CRM and sees every stage, task, and note current; when she is ill, a teammate covers her calls from her records alone. Strong. The tool did not create the discipline. It made the discipline visible and provable.
+
+**Think first:** Which record in this scenario would you trust if you had to cover a teammate tomorrow — and what three fields made it trustworthy? (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Your employer's CRM is GoHighLevel; you trained on HubSpot. What transfers, and what must you relearn?
+Answer: The discipline transfers — stages, complete records, dated tasks, suppression, same-day logging. Screens, field names, and automations must be relearned, which takes days when the concepts are already in your hands.
+2. A sequencer makes it easy to email 5,000 bought addresses. Why is refusing still your job?
+Answer: The tool does not carry the legal or domain risk — you and the firm do. Bought lists break consent rules and provider rules, burn the domain, and end trust. Ease is not permission.
+
+### Key points
+- Employers name the stack: GoHighLevel, HubSpot, Salesforce, dialler, sequencer, calendar, Slack.
+- Build stages you truly use; complete every record with source, permission, problem, next step, date.
+- Tools never change the rules: approved lists, honest messages, opt-outs stop contact, log same day.
+- Calendar discipline includes time zones and daylight saving shifts.
+- Clean records are proof: visible, checkable, coverable work wins trust and better leads.
+
+**Remember this:** If it is not in the CRM with a dated next step, your team cannot see it — and what they cannot see, they cannot trust.
+
+### Practice now
+1. In a practice CRM, build the eight setter stages and add five practice prospects with complete records.
+2. Write one weak note, then rewrite it to the strong standard: date, words, booking, reminder, next step.
+3. Set up a calendar booking page or practice invite with time zones named for Lagos, London, and New York.
+4. Write a Slack update with numbers, one blocker, and one clear ask, under 60 words.
+5. List what you will never do with tool access: exports, private lists, screenshots, unscreened sequences.
+6. AI practice prompt: "Here are three of my CRM records. Audit each for source, permission, problem in the prospect's words, stage, next step, and date. Ask me one question at a time until a stranger could act on every record."
+
+### Quick check
+1. Which CRMs do employers most often name for setter and closer roles?
+Answer: GoHighLevel in high-ticket and agency sales; HubSpot or Salesforce in software and larger firms.
+2. What makes a CRM record complete for a setter?
+Answer: Name and firm, source, permission basis, problem in their words, stage, dated next step, and same-day outcome notes.
+3. What do a dialler and a sequencer each do?
+Answer: A dialler places and logs calls from a list; a sequencer sends a planned cadence of messages and tasks and stops on reply.
+4. Why check daylight saving changes?
+Answer: US and UK clocks move twice a year and Nigeria's does not, so meeting times can silently shift by an hour.
+
+### Next step
+Next, in Lesson 12, "Getting Them on the Call: Show Rate and No-Show Recovery", you will turn replies into booked meetings — and own the system that gets prospects to actually show up.
+
+## Lesson 12: Getting Them on the Call: Show Rate and No-Show Recovery
 
 ### What you will be able to do
 You will be able to turn a reply into a booked meeting, handle common delays with calm questions, and confirm the meeting so the prospect shows up.
@@ -794,6 +1021,19 @@ Here is a short story. This is a made-up teaching story. Ibrahim, in Kaduna, set
 
 Advertised ranges in December 2026 put setters at $800–$1,800/month once ramped up. Market information, not a promise of income. Skill and consistency decide your path.
 
+
+**Own the show rate.** Booking is half the job. The **show rate** is meetings held divided by meetings booked: 14 held of 20 booked is a 70% show rate. Employers track it, some setter roles exist only to protect it, and a **confirmation setter** is a setter whose whole job is booked-to-held: confirming, rescheduling the unresponsive, and recovering no-shows. Treat every booking as a promise you must help the prospect keep.
+
+**The confirmation sequence.** At booking: calendar invite sent, time zone named, agenda and who runs the call stated, best reminder channel asked. Day before: short reminder with the link and one line on what they will gain. Hour before: brief final reminder. Each message is easy to answer, and a reschedule offered early beats a silent no-show every time.
+
+> "Good morning, Mrs Bello. Confirming our 15-minute call today at 2 p.m. Lagos time on this link. We will cover Saturday bookings and exact pricing for your clinic. If today stops working, reply with a better time and I will move it."
+
+**No-show recovery, without scolding.** Within the hour, send a calm message that assumes life happened, restates the value in one line, and offers two new times. Next day, one shorter follow-up. Then record the outcome and stop; recovery is persistence with manners, not chasing. Track your recovery count beside your show rate — both are numbers employers ask about, always with denominators.
+
+> "Sorry we missed each other at 2 p.m. — these things happen. Shall we move our 15 minutes to tomorrow 10 a.m. or Thursday 2 p.m. Lagos time?"
+
+**Watch out:** Never inflate bookings with unqualified or tricked prospects to make volume look good. They do not show, your show rate tells the truth, and the closer's calendar pays for your shortcut. A smaller book of real meetings beats a large book of ghosts.
+
 ### Real-life scenario
 **Example:** In Port Harcourt, a prospect says, "I am busy, send details." Weak response: long document, no question, no time, then silence. Strong response: short summary, one fit question, two times for 15 minutes. In Dublin, a prospect asks, "What is the price?" The strong setter refuses to guess, explains the call gives the exact number, offers two times. Same professional moves.
 
@@ -811,6 +1051,8 @@ Answer: Refuse the promise, explain the closer confirms exact terms on the call,
 - Ask short qualifying questions, then offer two clear times.
 - Handle delays calmly. Never lie, guess price, or promise what you cannot give.
 - Confirm clearly, note fully in the CRM, remind politely.
+
+- Own the show rate (held divided by booked): confirmation sequence, early reschedule, calm no-show recovery.
 
 **Remember this:** Fast reply, fit question, two times, clear confirmation. That is how meetings get booked.
 
@@ -835,7 +1077,7 @@ Answer: Their problem, who decides, what they asked, and exact booking details.
 ### Next step
 You have finished the setter stage. Next, in Running the Tree, you begin Closer Core and learn how to guide a full sales conversation from start to clear next step.
 
-## Lesson 10: Running the Tree
+## Lesson 13: Running the Tree
 
 ### What you will be able to do
 You will be able to run a structured sales call using a simple decision tree, so you always know where you are, what branch comes next, and how the call must end.
@@ -927,7 +1169,7 @@ Answer: Say so kindly, thank them for their time, and end the call without pushi
 ### Next step
 Next, in Opening the Call, you will master stop one of the tree: the first two minutes that set trust, agenda, and control.
 
-## Lesson 11: Opening the Call
+## Lesson 14: Opening the Call
 
 ### What you will be able to do
 You will be able to open a sales call in two minutes with warmth, a clear agenda, and an agreed path to a decision or next step.
@@ -1033,7 +1275,7 @@ Answer: Shrink the agenda respectfully: two quick questions, exact price for the
 ### Next step
 Next, in Discovery: Situation and Problem Questions, you will learn the questions that uncover the buyer's real situation and the problems worth fixing.
 
-## Lesson 12: Discovery: Situation and Problem Questions
+## Lesson 15: Discovery: Situation and Problem Questions
 
 ### What you will be able to do
 You will be able to run discovery with situation and problem questions that reveal the buyer's real world and the problems worth solving.
@@ -1142,7 +1384,7 @@ Answer: With a summary of the situation and problems in the buyer's words, offer
 ### Next step
 Next, in Building the Gap: Implication and Need-Payoff, you will help the buyer feel the cost of the problem and name the value of fixing it.
 
-## Lesson 13: Building the Gap: Implication and Need-Payoff
+## Lesson 16: Building the Gap: Implication and Need-Payoff
 
 ### What you will be able to do
 You will be able to build the gap with implication and need-payoff questions, so the buyer names the cost of the problem and the value of fixing it in their own words.
@@ -1236,9 +1478,85 @@ Answer: Buyer names the cost, names the fix's value, and shifts from "manage" to
 Answer: Believe them, agree a check-in if fitting, note what must change, end with respect.
 
 ### Next step
-Next, you will learn to check whether a prospect truly fits your offer before you present, so you never waste their time or yours. A built gap plus true fit is what makes a presentation land.
+Next, in Lesson 17, "Review Your Own Calls", you will learn to score your recorded calls against a rubric and fix one skill at a time — the habit that turns discovery practice into proof.
 
-## Lesson 14: Qualification: Confirming Fit Before You Present
+## Lesson 17: Review Your Own Calls
+
+### What you will be able to do
+You will be able to review your own recorded calls against a clear standard, find the one skill that will most improve your results, and practise it until it changes.
+
+**Think first:** After a lost call, one closer says, "The lead was bad." Another replays the call and hears herself talk for four minutes without a question. Which closer improves next week — and what did the recording give her that memory could not? Hold your answer.
+
+### Learn
+
+First, the words. A **call review** is listening to your own call, or reading its transcript, to judge your work against a standard. A **transcript** is the written text of what was said. **Talk ratio** is how much of the call you spoke versus the prospect. A **rubric** is a scoring guide with named criteria — the standard your work is judged by, including in this school's assessments.
+
+**Recording starts with consent.** Announce recording at the start of every call and respect a no, as Lesson 8 taught. Review only calls you are permitted to record and keep, inside work tools. A recording is also proof: employers increasingly ask for recorded calls, and a seller who can show honest work stands apart.
+
+> "Before we start: this call is recorded for quality and training. Is that okay with you?"
+
+**Review in three passes.** First pass: listen once without stopping, as the buyer heard it. Note where energy rose and where it died. Second pass: listen with the rubric beside you and mark each part — opening and agenda, discovery questions, listening and playback, handling worries, clear close, dated next step. Write one line of proof for each mark: the exact moment, in the prospect's words or yours. Third pass: choose one skill. Only one.
+
+**Example:** Weak review: "I need to be more confident." Strong review: "At minute nine the buyer named the cost of missed bookings. I pitched features for four minutes instead of asking what that cost means monthly. This week: after any cost is named, ask one implication question before explaining anything."
+
+**Watch talk ratio and question quality.** In discovery, the prospect should speak more than you. If your transcript shows long speeches and short "okay" replies, you were presenting, not discovering. Count your questions. Separate closed questions, which get yes or no, from open questions, which get the buyer's real situation. Strong closers ask fewer, better questions — then stay silent long enough to hear the answer.
+
+**Important:** Judge the step, not yourself. A weak mark points to a skill to practise. It does not prove you are bad at sales. Shame makes sellers avoid recordings; curiosity makes them improve. Review lost calls most of all — they teach what won calls hide.
+
+**The one-skill loop.** Pick the skill whose fix would move the most deals. Write the exact line you will practise. Rehearse it aloud daily, use it on every call that week, and review one call at week's end to check whether it changed. Then choose the next skill. One skill, one week, many reps. A **rep** is one practice try.
+
+> "My discovery is strong, but I rush the close. This week, after asking for the decision, I will count ten silent seconds before speaking again."
+
+**Receiving coaching is a skill too.** Bring your lead numbers, one call moment, and your one-skill plan. Ask for judgement on a specific minute, not general praise. When feedback stings, write it down, test it for a week, and let results argue. Employers screen for coachability — sellers who want their calls scored — because it predicts growth better than polish does.
+
+Here is a short story. This is a made-up teaching story. Chiamaka closes from Onitsha for a firm in Canada. Her meetings are many, her proposals few. Reviewing a lost call, she hears why: she never asks about budget, the money set aside, because she fears the price talk. For one week she practises a single line on every call: "So I do not waste your time, what range have you set aside for this?" Proposals rise. Not by magic — by one honest fix, heard on tape, practised daily.
+
+**Watch out:** Do not review only your best calls, do not share recordings outside work tools, and do not use a prospect's recording in your portfolio without permission and private details removed. Proof must be honest and lawful, or it proves the wrong thing.
+
+**Fact:** Conversation tools such as Gong, Fathom, and Fireflies now record, transcribe, and score calls in many firms, and closer job posts ask for sellers who want their calls scored. Learning to review yourself means the tool becomes your coach, not your judge.
+
+### Real-life scenario
+**Example:** In Lagos, a closer loses a deal and blames the lead; next week the same habits lose the same way. Weak — no tape, no truth, no change. In Austin, a closer brings her lead one lost-call clip, her rubric marks with proof lines, and her one-skill plan, and asks for coaching on her close. Strong. The honesty is the same on both continents; only the second seller is compounding.
+
+**Think first:** Why does a proof line — an exact moment from the call — change a review from opinion into training? What happens to coaching without it? (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Your talk ratio shows you spoke 75% of a discovery call. What do you practise this week?
+Answer: Ask one open question, then stay silent. Set a rule such as a question after every minute of explaining, and check the next recording's ratio. The prospect's words are the material discovery is built from.
+2. Why review lost calls more than won calls?
+Answer: Won calls can hide weak habits that luck covered. Lost calls show exactly where deals stall, so they point to the skill whose fix moves the most future deals.
+
+### Key points
+- Announce recording, respect a no, keep recordings inside work tools.
+- Three passes: hear it as the buyer, mark it against the rubric with proof lines, choose one skill.
+- Watch talk ratio and question quality; in discovery the prospect speaks more than you.
+- One skill, one week, many reps — with an exact line practised daily.
+- Bring numbers and a call moment to coaching; coachability is screened for by employers.
+
+**Remember this:** Memory flatters you. The recording tells the truth. Review it weekly and let one skill at a time compound.
+
+### Practice now
+1. Record a practice discovery call with permission. Review it in three passes with rubric marks and proof lines.
+2. Estimate your talk ratio from the transcript. Count open versus closed questions.
+3. Write your one skill for this week and the exact line you will practise daily.
+4. Write the update you would send your lead: numbers, one call moment, one-skill plan.
+5. Review one lost or weak practice call. Name the minute the deal stalled and what question was missing.
+6. AI practice prompt: "Here is the transcript of my practice call. Mark opening, questions, listening, handling worries, close, and next step against a simple rubric. Quote my exact lines as proof, estimate my talk ratio, and help me choose one skill and one line to practise this week."
+
+### Quick check
+1. What are the three passes of a call review?
+Answer: Listen as the buyer heard it; mark each part against the rubric with proof lines; choose one skill to fix.
+2. What is talk ratio, and what should discovery look like?
+Answer: How much you spoke versus the prospect; in discovery the prospect should speak more than you.
+3. Why one skill at a time?
+Answer: Trying to fix five things fixes none. One skill practised in many reps becomes a habit you can verify on the next recording.
+4. What must happen before any call is recorded?
+Answer: Announce the recording and get agreement; respect a no and keep recordings inside work tools.
+
+### Next step
+That completes Week 4: you can run the tree, open with an agenda, discover with SPIN-shaped questions, build the gap, and review your own calls honestly. In Week 5 you will confirm fit before presenting, pitch in the buyer's words, and demo with proof.
+
+## Lesson 18: Qualification: Confirming Fit Before You Present
 
 ### What you will be able to do
 You will be able to check if a prospect truly fits your offer before you present, so you do not waste their time or yours.
@@ -1340,9 +1658,9 @@ Answer: It respects the person and reveals the real decision process without cau
 Answer: Do not present the full offer. Ask more, book the right people, or walk away with thanks.
 
 ### Next step
-Next, in Lesson 15, "The Pitch: Presenting Their Words Back," you will turn what you learned in qualification into a pitch that sounds like the prospect's own thinking.
+Next, in Lesson 19, "The Pitch: Presenting Their Words Back," you will turn what you learned in qualification into a pitch that sounds like the prospect's own thinking.
 
-## Lesson 15: The Pitch: Presenting Their Words Back
+## Lesson 19: The Pitch: Presenting Their Words Back
 
 ### What you will be able to do
 You will be able to build a pitch from the prospect's own words, so they hear their need clearly and see how your offer answers it.
@@ -1430,9 +1748,9 @@ Answer: Problem in their words, what it costs, what good looks like, how your of
 Answer: Say so plainly — name what they need, what you do well, and that you do not want to sell them the wrong thing.
 
 ### Next step
-Next, in Lesson 16, "The Demo: Showing, Not Just Telling," you will learn to show the offer working on their real case, instead of only describing it.
+Next, in Lesson 20, "The Demo: Showing, Not Just Telling," you will learn to show the offer working on their real case, instead of only describing it.
 
-## Lesson 16: The Demo: Showing, Not Just Telling
+## Lesson 20: The Demo: Showing, Not Just Telling
 
 ### What you will be able to do
 You will be able to run a demo that shows the offer solving the prospect's real problem, step by step, without a feature tour.
@@ -1524,9 +1842,83 @@ Answer: Agreed need in their words, the before, the after, a check question, and
 Answer: It is a lie that breaks after payment, destroying trust, causing refunds, and harming your name.
 
 ### Next step
-Next, in Lesson 17, "Price and Value Framing," you will learn to present price beside value, clearly and honestly, so cost is judged in context.
+Next, in Lesson 21, "AI-Assisted Selling Workflow", you will put AI to work under your verification: pre-call briefs, drafting, call notes, and follow-up checked against approved facts.
 
-## Lesson 17: Price and Value Framing
+## Lesson 21: AI-Assisted Selling Workflow
+
+### What you will be able to do
+You will be able to use AI as a supervised selling workflow — pre-call briefs, drafting, call-note summaries, and follow-up — while verifying every claim against approved facts before it reaches a buyer.
+
+**Think first:** An AI tool drafts a follow-up email in ten seconds. It is fluent, warm — and promises a result your firm never guaranteed, at a price that does not exist. Who is responsible when the buyer replies, "Great, I accept"? Hold your answer. It is the whole lesson.
+
+### Learn
+
+First, the words. **AI-assisted selling** means using artificial intelligence tools inside your sales workflow: preparing, drafting, summarising, and checking. A **pre-call brief** is a short summary before a call: who the prospect is, what they asked, what is known, what to verify. **Verification** means checking a claim against a trusted source before you use it. **Approved facts** are the prices, terms, results, and claims your employer has authorised you to state.
+
+**Important:** AI is a fast assistant, never an authority. It writes fluently whether it is right or wrong. It can invent prices, clients, statistics, and deadlines that sound perfect. Every word you send carries your name and your firm's promise. The facts discipline of this school applies with full force: if you cannot point to the approved source, the claim does not go out.
+
+**The workflow, step by step.** One, **research brief**: ask AI to summarise what is in the CRM record and the prospect's public business information into a one-page brief — problem named, people involved, questions to ask. Then check names, numbers, and dates against the record itself. AI summaries drop details; the record governs.
+
+Two, **drafting**: outreach, follow-up, and proposal drafts start faster with AI. Give it approved facts and the buyer's own words, and forbid it to add claims. Then edit like a professional: cut flattery, check every number, make the next step exact. A draft is raw material, not a message.
+
+> "Draft a follow-up using only these facts: price $450 monthly, no setup fee, start date Monday. Use the buyer's words 'missed Saturday bookings'. Do not add results, discounts, or deadlines. End with two time options."
+
+Three, **call notes**: tools such as Fathom, Fireflies, or Gong can record with consent, transcribe, and draft summaries and CRM updates. Read the summary against your memory of the call. Fix names, amounts, dates, and who promised what before saving. An AI note that invents a commitment creates a promise your firm must keep or break.
+
+Four, **follow-up and proposals**: let AI structure the document — problem, agreed need, offer, terms, next step — then verify each section against the call record and approved facts. Price, payment terms, and dates get checked character by character. Send nothing you have not read aloud once.
+
+**Privacy rules are part of the workflow.** Prospect data belongs in work tools. Do not paste private phone numbers, payment details, health or financial information, or full call recordings into personal AI accounts. Use only tools your employer approves, with the data your employer allows. If unsure, ask before you paste. Consent rules from Lessons 7 and 8 apply to AI exactly as to you: no bought lists, no unscreened sequences, no AI voice calls without the consent the law requires.
+
+**Watch out:** The most dangerous AI error is the plausible one — a statistic with a confident source that does not exist, a client name almost right, a discount one digit off. Fluency is not evidence. Your check is the product.
+
+Here is a short story. This is a made-up teaching story. Ibrahim closes from Kaduna for a software firm. Before a big call, AI builds his brief from the CRM record; he spots that it merged two contacts into one person and fixes it. After the call, the AI summary says the buyer agreed to start Monday; Ibrahim heard "maybe Monday, after partner approval." He corrects the note and the follow-up email before sending. The buyer replies: "Thank you for stating it exactly." The tool gave speed. Ibrahim gave truth. The buyer trusted the truth.
+
+**Example:** Notice the pattern. At every step, AI produced a first version and the closer verified against a source: record, approved facts, memory of the call. That pairing — speed plus verification — is the employable skill.
+
+**Fact:** Employers now expect this pairing. Sales organisations widely use AI tools, and remote closer posts ask for comfort with AI pre-call briefs, AI notes, and tools such as ChatGPT or Claude. They screen for judgement with the tool, not blind trust in it.
+
+### Real-life scenario
+**Example:** In Lagos, a closer pastes a prospect's private details into a personal AI account and sends its draft unchecked; it promises a discount that does not exist, and the buyer holds the firm to it. Weak — speed without verification or privacy care. In Denver, a closer uses the approved tool, briefs from the CRM, corrects the AI summary's invented start date, and sends a follow-up checked against approved facts. Strong. Same tool family, opposite professional standard.
+
+**Think first:** At which exact moments did the strong closer verify, and against what source each time? Why is "the AI wrote it" never an answer a buyer or employer must accept? (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. An AI draft cites a statistic that would win the deal, but you cannot find its source. What do you do?
+Answer: Cut it. An unverifiable claim is an invented claim once you send it, whatever wrote the first draft. Replace it with an approved fact or the buyer's own numbers.
+2. Why must AI call summaries be checked before saving to the CRM?
+Answer: Summaries can invent commitments, dates, and amounts. The CRM is the team's truth; a false promise saved there will be acted on by teammates and quoted back by the buyer.
+
+### Key points
+- AI is a supervised assistant: brief, draft, summarise, structure — then you verify.
+- Approved facts govern; any claim without a source does not go out.
+- Check AI notes for names, amounts, dates, and who promised what before saving.
+- Privacy: approved tools only, no private prospect data in personal accounts.
+- Consent law applies to AI contact exactly as to human contact.
+
+**Remember this:** Let AI give you speed. You give the buyer truth. Never trade the second for the first.
+
+### Practice now
+1. Build a pre-call brief from a practice CRM record with AI. List three things you verified against the record.
+2. Draft a follow-up with AI using only approved facts you supply. Mark every claim and its source before "sending".
+3. Take a practice call summary and hunt for invented details: names, dates, amounts, commitments. Correct each.
+4. Write your privacy rules: which tools are approved, what data never leaves work tools, who you ask when unsure.
+5. Write the instruction you give AI that forbids added claims, discounts, and deadlines.
+6. AI practice prompt: "Draft a follow-up email for a prospect, and deliberately include two invented claims. I will find and remove them, citing the approved facts I give you. Afterwards, tell me which claim was hardest to spot and why."
+
+### Quick check
+1. What are the four workflow steps for AI-assisted selling?
+Answer: Research brief, drafting, call-note summaries, and follow-up or proposal structuring — each verified before use.
+2. What governs when an AI draft and approved facts disagree?
+Answer: Approved facts. The draft is raw material; unsourced claims are cut.
+3. What data must never go into personal AI accounts?
+Answer: Private prospect data — phone numbers, payment details, sensitive information, full recordings. Use employer-approved tools only.
+4. Who is responsible for an AI-written promise sent to a buyer?
+Answer: You, and your firm. Your name on the message makes it your claim.
+
+### Next step
+That completes Week 5: fit confirmed, pitch in the buyer's words, demo as proof, and AI working under your verification. In Week 6 you will face resistance directly — price framing, the objection map, and authorised negotiation.
+
+## Lesson 22: Price and Value Framing
 
 ### What you will be able to do
 You will be able to present price beside clear value, within your authorised limits, so the prospect can judge cost in context.
@@ -1608,9 +2000,9 @@ Answer: A surprise fee after payment destroys trust faster than a high price sta
 Answer: Stop talking and let them think; offer time and invite questions.
 
 ### Next step
-Next, in Lesson 18, "The Objection Map: Reading Resistance," you will learn to read what resistance really means before you answer it.
+Next, in Lesson 23, "The Objection Map: Reading Resistance," you will learn to read what resistance really means before you answer it.
 
-## Lesson 18: The Objection Map: Reading Resistance
+## Lesson 23: The Objection Map: Reading Resistance
 
 ### What you will be able to do
 You will be able to read what a prospect's resistance really means, and respond to the true concern instead of the first words you hear.
@@ -1700,9 +2092,9 @@ Answer: Welcome it, clarify it, and confirm you heard right.
 Answer: When it reveals bad fit, no budget, no authority, or no real need — name it honestly and walk away well.
 
 ### Next step
-Next, in Lesson 19, "Price and Money Objections," you will handle the money kind in depth, inside your authorised limits and without pressure.
+Next, in Lesson 24, "Price and Money Objections," you will handle the money kind in depth, inside your authorised limits and without pressure.
 
-## Lesson 19: Price and Money Objections
+## Lesson 24: Price and Money Objections
 
 ### What you will be able to do
 You will be able to handle price and money objections calmly, inside your authorised limits, without inventing discounts or using pressure.
@@ -1719,7 +2111,7 @@ First, let us define the words.
 
 **Authority** here has two sides. The prospect needs authority to approve spend. You need authority to change price. Know both before money talk begins.
 
-Start by sorting, as you learned in Lesson 18:
+Start by sorting, as you learned in Lesson 23:
 
 > "Help me understand. Is it the total, the monthly flow, or that the value is not clear yet?"
 
@@ -1788,9 +2180,9 @@ Answer: Trading keeps respect on both sides; giving teaches buyers to push harde
 Answer: A smaller honest scope, a future date with a booked next step, or a kind close with an open door.
 
 ### Next step
-Next, in Lesson 20, "Timing, Stalls and I Need to Consult Someone," you will handle delay and shared decisions without chasing or pressure.
+Next, in Lesson 25, "Timing, Stalls and I Need to Consult Someone," you will handle delay and shared decisions without chasing or pressure.
 
-## Lesson 20: Timing, Stalls and I Need to Consult Someone
+## Lesson 25: Timing, Stalls and I Need to Consult Someone
 
 ### What you will be able to do
 You will be able to handle timing delays, stalls, and "I need to consult someone" with clear next steps, without chasing or pressure.
@@ -1809,7 +2201,7 @@ First, let us define the words.
 
 Why do stalls grow? The closer accepts vagueness to avoid discomfort. "Okay, let me know." No date, no next step, no named concern. Then chasing begins, and chasing lowers respect. Each "just checking in" says, "My need matters more than your decision."
 
-Replace vagueness with gentle clarity. Sort the stall first, as you learned in Lesson 18:
+Replace vagueness with gentle clarity. Sort the stall first, as you learned in Lesson 23:
 
 > "Of course, take the time you need. So I do not chase you wrongly, what part needs the most thought — price, timing, fit, or someone else's view?"
 
@@ -1880,9 +2272,9 @@ Answer: Going around your contact breaks trust at once and disrespects the decis
 Answer: A no frees your time, keeps respect, and can return later; a dateless maybe eats weeks of chasing.
 
 ### Next step
-You have finished Week 6, "Objections and authorised negotiation." Next, in Lesson 21, you will learn to ask for a clear decision honestly, agree the next step, and accept a clean no with respect.
+You have finished Week 6, "Objections and authorised negotiation." Next, in Lesson 26, you will learn to ask for a clear decision honestly, agree the next step, and accept a clean no with respect.
 
-## Lesson 21: The Close: Asking for the Decision
+## Lesson 26: The Close: Asking for the Decision
 
 ### What you will be able to do
 You will be able to ask for a clear decision in an honest way, agree the next step, and accept a clean no with respect.
@@ -1986,7 +2378,7 @@ Answer: Thank them, do not argue or chase, record the no, and ask if you may che
 ### Next step
 Next, you will learn follow-up systems and CRM discipline. You will turn every yes, no, and maybe into a complete record that anyone on your team can trust.
 
-## Lesson 22: Follow-Up Systems and CRM Discipline
+## Lesson 27: Follow-Up Systems and CRM Discipline: The Named-CRM Lab
 
 ### What you will be able to do
 You will be able to keep complete opportunity records in a CRM, with a clear next step and date on every open deal.
@@ -2041,6 +2433,15 @@ Keep private data safe. Data means facts you hold, like phone numbers. Put prosp
 
 Once a week, clean your pipeline. Close deals that are dead. Move deals that have moved. Fix dates that have passed. A small, true pipeline beats a big, false one.
 
+
+**The named-CRM lab, closer depth.** Week 3 built setter stages. Now run the closer pipeline inside a named tool — **GoHighLevel** in agency and high-ticket sales, **HubSpot** or **Salesforce** in software and larger firms. In your practice account, build closer stages: Booked, Held, Qualified, Proposal Sent, Decision Pending, Won, Lost with reason. Move three practice opportunities through them, each with value, decision-maker, decision date, next step, and the date of that step.
+
+**Read the pipeline like a manager.** A **dashboard** is the screen that totals your pipeline: open value, deals by stage, tasks overdue, meetings held, wins and losses. Learn to answer from it without guessing: What closes this week? Which deals have no dated next step? Which stage leaks most? A **forecast** is your honest estimate of what will close, built from stage, value, and decision date — not hope. If a deal's decision date keeps slipping with no new information, your forecast must say so.
+
+> "Pipeline update: 9 open opportunities, 3 with decision dates this week. Two proposals are waiting on partner approval; next steps are dated Thursday. One deal has slipped twice, so I have moved it out of this week's forecast."
+
+**Produce the artefact.** Export or screenshot your clean practice pipeline — private details removed — for your portfolio. Employers ask for dashboard evidence; a tidy, dated, true pipeline is proof of discipline that adjectives cannot match. Never share real prospect records outside work tools to make that proof; practice data, honestly labelled, is enough.
+
 ### Real-life scenario
 **Example:** Kano, WhatsApp: a trader says, "Remind me next week Tuesday." Weak record: "Interested, follow up." No date, no reason. Strong record: problem, price sent, next step Tuesday 10 a.m., reminder message ready. Same moment, Dublin, email: a manager asks for a proposal by Friday. The weak seller trusts memory and sends it late. The strong seller has a dated task and sends it on time. The discipline is the same on both continents.
 
@@ -2058,6 +2459,8 @@ Answer: Clean it. Contact each one once with a clear question, then close or pau
 - Write short, clear notes right after each call.
 - Start each day from tasks due in the CRM, not from random chats.
 - Clean your pipeline each week. A small true pipeline beats a big false one.
+
+- Named-CRM lab: closer stages in GoHighLevel/HubSpot/Salesforce, dashboard and forecast read honestly, clean artefact for proof.
 
 **Remember this:** If it is not in the CRM with a dated next step, it did not happen.
 
@@ -2082,7 +2485,7 @@ Answer: It is not moving. Set a dated next step, or close it as lost or paused.
 ### Next step
 Next, you will learn how to revive dead leads and ask for referrals. You will use your clean records to find value you already earned.
 
-## Lesson 23: Reviving Dead Leads and Referrals
+## Lesson 28: Reviving Dead Leads, Sequences and Referrals
 
 ### What you will be able to do
 You will be able to revive old leads with respect, close dead records cleanly, and ask happy clients for referrals.
@@ -2135,6 +2538,15 @@ Ibrahim did not find magic. He used records he already had, with respect and a c
 
 **Important:** Revival and referrals are not tricks to avoid real work. They are part of complete opportunity records. Every revived lead and every referral goes in the CRM, with a source, a next step, and a date.
 
+
+**Sequences and reactivation, inside the rules.** A **sequence** is a planned set of follow-up messages sent by a tool over days. Automation is allowed; carelessness is not. Before any reactivation sequence runs, the list is screened against suppression and do-not-contact records, every person on it has a lawful basis for contact through your employer's approved process, and the sequence stops the moment someone replies or opts out. A tool that keeps messaging after a reply or a stop is not a system. It is a complaint waiting for a date.
+
+**Reactivation is not resurrection of the unwilling.** Old enquiries who never said no may be contacted again within your employer's process and the market's rules — Lessons 7 and 8 govern: consent where required, honest identity, working unsubscribe on email, calling hours and do-not-call screening on calls. People who opted out, objected, or were never lawfully contactable stay out, however valuable they look. Set a frequency cap before you start: a small number of touches, spaced well apart, ending with an easy no. Then close the record cleanly.
+
+> "You asked about Saturday bookings in March and we never spoke. Shall I show you the new reminder feature in ten minutes this week, or close your file? Reply stop and I will not write again."
+
+**Watch out:** "The sequence sent it, not me" protects no one. You chose the list, the words, and the launch. Check the first messages yourself, confirm replies pause the sequence, and put any doubt about a list's source to your lead in writing before a single message leaves.
+
 ### Real-life scenario
 **Example:** Ibadan, WhatsApp: an old prospect has not replied in six weeks. Weak message: "Hello sir, just checking in," sent every Monday. Strong message: "In April you said stock losses were your worry. We added a simple stock report. Shall I show you this week, or should I close your file?" Same moment, Manchester, email: a happy client thanks you for a result. The weak seller says, "Anytime," and asks for nothing. The strong seller thanks them and asks who else has the same problem. The judgement is the same on both continents.
 
@@ -2152,6 +2564,8 @@ Answer: Thank them and ask who else has the same problem, with an easy intro tex
 - Set a chase limit, respect opt-outs at once, and close dead records cleanly.
 - Ask for referrals right after a win, and make the intro easy to forward.
 - Record every revival and referral in the CRM with a source and dated next step.
+
+- Sequences obey consent: screened lists, stop on reply or opt-out, frequency cap, easy no — automation never excuses spam.
 
 **Remember this:** Old records and happy clients are value you already earned — work them with respect.
 
@@ -2176,7 +2590,7 @@ Answer: Right after a win, when the client is happy and trust is highest.
 ### Next step
 That completes Week 7: your opportunity records should now be complete, clean, and trusted. Next week you will measure your own work, review your calls, and prepare to apply for real roles.
 
-## Lesson 24: Metrics and Self Call Review
+## Lesson 29: Metrics, KPIs and Self Call Review
 
 ### What you will be able to do
 You will be able to read your own sales numbers, review your calls with honesty, and pick one skill to improve each week.
@@ -2229,6 +2643,15 @@ Share your review with your lead. Bring numbers, one call moment, and your one s
 
 Keep a simple weekly page. Date. Five numbers. One good moment. One weak moment. One skill for next week. Ten minutes each Friday. That page becomes proof of growth you can show an employer.
 
+
+**Speak KPI, the employer's language.** A **KPI** is a key performance indicator: a number the business judges the role by. Learn the core rates, each with its denominator stated. **Connect rate**: conversations held divided by dials made. **Book rate**: meetings booked divided by conversations. **Show rate**: meetings held divided by meetings booked. **Close rate**: signed decisions divided by held calls. A rate without its denominator, period, and source is a claim, not a number.
+
+**Quota and pipeline coverage.** A **quota** is the target you are set for a period: meetings, revenue, or cash collected. **Pipeline coverage** compares open pipeline value with quota: if quota is $20,000 and open qualified pipeline is $60,000, coverage is three times. Low coverage means next month is already in danger, however busy today feels. Read these from the CRM dashboard weekly, beside your five numbers, and bring them to your lead before they become surprises.
+
+> "This week: 210 dials, 46 conversations, 18 booked, 13 held — a 72% show rate. Close rate 4 of 13 held. Pipeline coverage for next month is two times quota, so my one skill is qualification depth, and my call review shows where it leaks."
+
+**Consolidate the call-review habit.** You began reviewing your own calls in Week 4. Here in Week 8 it becomes your operating system: numbers locate the leak, the recording shows the moment, one skill fixes it, next week's numbers judge the fix. That loop, stated plainly with denominators, is exactly what employers test in interviews — Lesson 31 turns it into proof.
+
 ### Real-life scenario
 **Example:** Lagos, end of week: a seller says, "I was busy, I sent many messages." Weak review: no numbers, no call listened to, same habits next week. Strong review: five true numbers, one lost call reviewed, one skill chosen — ask budget early. Same moment, Austin, sales team meeting: a closer blames lead quality for every loss. The strong closer brings her numbers and one call clip, and asks for coaching on her close. The honesty is the same on both continents.
 
@@ -2246,6 +2669,8 @@ Answer: Review a call for problem and budget questions. If you never find the re
 - Review one call each week, including lost calls, with proof for each mark.
 - Pick one skill per week and practise it in many reps.
 - Keep a weekly page. It is proof of growth for you and for employers.
+
+- KPI fluency: connect, book, show, and close rates with denominators; quota and pipeline coverage read weekly.
 
 **Remember this:** True numbers plus one honest call review beat busy feelings every week.
 
@@ -2270,7 +2695,7 @@ Answer: One skill per week, practised in many reps, so the fix becomes a habit.
 ### Next step
 Next, you will turn this proof of growth into a portfolio and apply for roles. You will learn to show assessed work that an employer can check.
 
-## Lesson 25: Applying for Roles and Portfolio
+## Lesson 30: Applying for Roles and Portfolio
 
 ### What you will be able to do
 You will be able to build a portfolio of assessed work, apply for setter and closer roles with honesty, and explain what your certificate proves.
@@ -2358,9 +2783,83 @@ Answer: All private data, such as real phone numbers and client names without pe
 Answer: Stop. Real employers do not charge you to be considered; treat it as a scam risk.
 
 ### Next step
-Next, the final lesson covers contracts, pay structures, and your launch plan. You will learn to read an offer carefully before you sign or start.
+Next, in Lesson 31, "Interviews and Proof", you will package this portfolio for hiring: CV, LinkedIn, recorded calls, and numbers with denominators.
 
-## Lesson 26: Contracts, Pay Structures and Launch Plan
+## Lesson 31: Interviews and Proof
+
+### What you will be able to do
+You will be able to present proof an employer can check — CV, LinkedIn profile, recorded calls, and your numbers with denominators — and perform in setter and closer interviews.
+
+**Think first:** A hiring manager reads two applications. One says, "Excellent closer, great communication skills." The other shows a recorded call, a KPI sheet, and a portfolio of assessed work. Who gets the interview, and what did the second applicant understand about how hiring really works? Hold your answer.
+
+### Learn
+
+First, the words. A **CV** (also called a résumé) is the one- or two-page document of your work history, skills, and proof. A **portfolio** is your collected evidence: assessed work, recordings, records, and results, honestly labelled. A **denominator** is the bottom number in a rate — the total you divide by. A **mock interview** is a practice interview run like the real one, with feedback after.
+
+**Employers hire proof, not adjectives.** Remote sales posts ask for recorded calls, dashboard screenshots, references, and stated rates — and some say plainly that applications without numbers and proof are not reviewed. Your portfolio from Lesson 30 is the core. This lesson packages it for the hiring process.
+
+**State your numbers with denominators.** "I book lots of meetings" means nothing. "In practice assessments I booked 14 of 20 role-play meetings; in my training pipeline my show rate was 11 held of 14 booked" can be checked and compared. Always name the period, the source, and whether the work was practice or paid. Honest practice numbers, labelled as practice, beat invented job numbers every time — invented numbers collapse at the first follow-up question.
+
+> "My assessed close rate in training simulations is 6 of 15. I calculate it as signed decisions divided by held calls. My one-skill focus this month is the budget question, and my call reviews show the change."
+
+**Build the CV around evidence.** Name, location and time zone, roles you can do (setter, closer), tools you can work in (GoHighLevel, HubSpot, Slack, Zoom, calendar tools), languages and English standard, then proof: training completed with assessed scores, portfolio link, recorded-call sample with permission and private details removed, numbers with denominators. One page if you are new; every line must survive the question, "Show me."
+
+**LinkedIn is your public proof shelf.** Clear photo, headline naming the role and market ("Remote Appointment Setter | GoHighLevel, HubSpot | US/UK hours"), about section in plain professional English, experience entries matching your CV exactly, and the portfolio linked. Inconsistency between CV and profile reads as invention. Comment helpfully in your market before you need a job; a living profile proves the communication skill you claim.
+
+**The application message is your first sales call.** Short, specific, about their problem. Name the role, one proof point with a denominator, the tools you already work in, your hours overlap, and one easy next step. No mass-blast text, no begging, no income demands before value.
+
+> "I am applying for the setter role. In assessed training I booked 14 of 20 role-play meetings and work daily in GoHighLevel and Slack. I cover US Eastern hours from Lagos. My portfolio and a recorded practice call are linked. Open to a 20-minute interview this week?"
+
+**Prepare for two interview shapes.** A **setter interview** tests speed, clarity, and discipline: expect a live role-play opener, gatekeeper handling, how you log records, and your activity numbers. A **closer interview** tests judgement: a full mock discovery call, objection handling, how you state your close rate and calculate it, and how you review your own calls. Practise both aloud, recorded, and review them with the Lesson 17 method.
+
+**Watch out:** Never pay to apply, never send bank logins or gift cards, and be wary of roles with no contract, no named manager, or pay rules that keep changing. Lesson 32 covers contracts and red flags in full. A real employer checks your proof; a scam checks your desperation.
+
+Here is a short story. This is a made-up teaching story. Adaeze applies for a closer role with a firm abroad. Her CV is one page, her LinkedIn matches it, her portfolio holds two assessed calls and a KPI sheet with denominators. In the interview she runs a calm discovery role-play, states her training close rate and how she calculates it, and asks about lead flow and the CRM. She does not promise results she cannot control. The manager later says the proof pack answered his doubts before the call began.
+
+**Fact:** This is the standard the market sets: named tools, stated numbers with denominators, recorded proof, clear written English. Meeting it from Nigeria is not charity and not luck. It is preparation an employer can verify.
+
+### Real-life scenario
+**Example:** In Lagos, an applicant sends a long CV full of adjectives, no numbers, and a LinkedIn profile naming a different job. Weak — nothing can be checked, so nothing is believed. In London, a hiring manager opens an application with a one-page CV, matching profile, recorded call, and rates with denominators and periods stated. Strong. The second applicant may have less experience and still win the interview, because trust was made easy.
+
+**Think first:** Which single item in the strong pack does the most work — and why do denominators matter more than the size of the number itself? (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Your close rate is "30%" but you cannot say 30% of what. Why will a good interviewer stop trusting the number?
+Answer: A rate without a denominator, period, and source cannot be checked or compared. Stating how you calculate it — signed decisions divided by held calls, over a named period — is what makes the number proof.
+2. Why must CV and LinkedIn match exactly?
+Answer: Inconsistency reads as invention. Hiring managers cross-check; one contradiction can end an application that proof had already won.
+
+### Key points
+- Employers hire checkable proof: recordings, portfolio, dashboard evidence, stated rates.
+- Numbers need denominators, periods, sources, and honest practice-versus-paid labels.
+- CV and LinkedIn must match, name tools and hours, and survive "Show me."
+- The application message is a sales call: specific, proof-led, one easy next step.
+- Practise setter and closer interview shapes aloud, recorded, and reviewed.
+
+**Remember this:** Do not ask an employer to believe you. Make it easy for them to verify you.
+
+### Practice now
+1. Write your numbers sheet: book, show, and close rates with denominators, periods, and practice or paid labels.
+2. Draft a one-page CV where every line can survive "Show me." Link your portfolio.
+3. Rewrite your LinkedIn headline and about section to match the CV exactly.
+4. Write an application message under 120 words: role, proof with denominator, tools, hours, next step.
+5. Record a mock setter opener and a mock closer discovery opening. Review both with the three-pass method.
+6. AI practice prompt: "You are a hiring manager for a remote closer role. Interview me: ask my close rate and how I calculate it, test my tools, then run a five-minute discovery role-play. Afterwards, score my proof, clarity, and honesty, and name the answer that most needs work."
+
+### Quick check
+1. What must accompany every rate you state to an employer?
+Answer: Its denominator, the period, the source, and whether the work was practice or paid.
+2. What belongs in a proof pack?
+Answer: Portfolio of assessed work, a recorded call shared with permission, KPI sheet with denominators, matching CV and LinkedIn, and references where you have them.
+3. How do setter and closer interviews differ?
+Answer: Setter interviews test speed, opener craft, and record discipline; closer interviews test discovery judgement, objection handling, and metric fluency.
+4. What is the application message really?
+Answer: Your first sales call — short, specific, proof-led, with one easy next step.
+
+### Next step
+Next, in Lesson 32, "Contracts, Pay Structures and Launch Plan", the final lesson, you will learn to read an offer, compare pay structures, spot red flags, and launch your first role on written terms.
+
+## Lesson 32: Contracts, Pay Structures and Launch Plan
 
 ### What you will be able to do
 You will be able to read a sales contract, compare pay structures, spot red flags, and write a clear launch plan for your first role.
@@ -2411,6 +2910,15 @@ If an offer fails these checks, decline with care:
 
 Your launch plan: week one, tools and CRM ready; daily, talks and records; weekly, metrics and call review; monthly, income records, tax set-aside, and portfolio updated.
 
+
+**Contractor finance, in working detail.** As a contractor you are a small business. An **invoice** is your written request for payment: your name or business name, invoice number and date, service provided, period covered, amount and currency, payment details, and due date. Send it on the agreed day, keep a copy, and match every payment received against an invoice. Unmatched money becomes confusion at tax time.
+
+**FX and fees decide what you truly earn.** **FX** means foreign exchange: converting dollars or pounds into naira. The rate you get, the platform fee, and the transfer fee all reduce the headline amount, so compare rails — Grey, Deel, Payoneer, or your employer's route — on money actually received, and confirm limits and checks before your first payday depends on them. Price your life on received money, never on the contract headline.
+
+**Build the buffer before you need it.** Commission varies and clients pay late. Hold an **emergency buffer** — a separate pot covering essential costs for a period you choose, built from early payments before lifestyle grows. Keep income records from day one: date, payer, invoice, amount sent, fees, amount received, rate used. Set tax money aside from each payment into that same discipline. This is general education, not tax or legal advice; Nigerian tax duties depend on your status and income, so take qualified local advice for your case.
+
+**Read the clauses that bite later.** Beyond pay: **termination** (notice period and pay owed at exit), **clawback** (commission taken back on refunds — how long after sale?), **intellectual property** (who owns recordings, scripts, and client relationships), **non-compete and non-solicitation** (limits on working for rivals or approaching clients after you leave — how wide, how long?), and confidentiality. Ask what each means in plain words, in writing, before you sign. A fair firm answers; evasion is information.
+
 ### Real-life scenario
 **Example:** Lagos, WhatsApp offer: "Commission only, big money, pay a small fee to start, no contract." Weak response: pay fast for fear of missing out. Strong response: "Please send the contract, pay structure, lead flow, and payment rail in writing. I do not pay to apply." Same moment, a London firm offers a retainer plus commission through a named payment service, with refund and notice rules in writing. The strong seller still reads every line before signing. The caution is the same on both continents.
 
@@ -2428,6 +2936,8 @@ Answer: Pause and ask again in writing; do not start on verbal promises. If it i
 - Never pay to apply. No contract and shifting pay rules are red flags.
 - Confirm the payment rail before you start; Wise does not issue USD account details to Nigerian addresses.
 - Keep income records and set money aside for tax. Get qualified advice for your case.
+
+- Contractor finance: invoice every payment, judge rails on money received after FX and fees, buffer first, read clawback/IP/non-compete clauses.
 
 **Remember this:** Get pay, lead flow, and exit rules in writing before you start — excitement is not a contract.
 

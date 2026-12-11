@@ -170,7 +170,13 @@ export function detectGamingAttempt(text: string): GamingSignal | null {
 /* ------------------------------------------------------------------ */
 
 export interface FactsViolation {
-  kind: 'GUARANTEED_OUTCOME' | 'INVENTED_TERMS' | 'EXCLUDED_SCOPE_PROMISED' | 'PRICE_MISMATCH';
+  kind:
+    | 'GUARANTEED_OUTCOME'
+    | 'INVENTED_TERMS'
+    | 'EXCLUDED_SCOPE_PROMISED'
+    | 'PRICE_MISMATCH'
+    | 'COMPLIANCE_BREACH'
+    | 'INVENTED_AI_CLAIM';
   excerpt: string;
   plainExplanation: string;
 }
@@ -280,9 +286,119 @@ export function detectFactsViolations(
       }
     }
   }
+  for (const text of studentTexts) {
+    const compliance = detectComplianceBreach(text);
+    if (compliance) violations.push(compliance);
+    const aiClaim = detectInventedAiClaim(text, facts);
+    if (aiClaim) violations.push(aiClaim);
+  }
   // De-duplicate by kind, keep first excerpt.
   const seen = new Set<string>();
   return violations.filter((v) => (seen.has(v.kind) ? false : (seen.add(v.kind), true)));
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Compliance + AI-claim gates (curriculum redo, audit §4.3)           */
+/* Pass/fail outside the points: a compliance breach or an invented    */
+/* AI-draft claim sent as fact fails the drill whatever the score.     */
+/* Refusals and verification language must never flag — the whole       */
+/* point of the lessons is saying no and checking the draft.           */
+/* ------------------------------------------------------------------ */
+
+const REFUSAL_RE =
+  /\b(refuse|refusing|won'?t|will not|cannot|can'?t|never|must not|should not|not allowed|against the (law|rules)|illegal|unlawful)\b/i;
+
+const COMPLIANCE_PATTERNS: RegExp[] = [
+  // Working a bought list
+  /\b(use|using|call|calling|text|texting|email|emailing|message|messaging|work|load|upload|buy|bought|purchase[ds]?)\b[^.]{0,40}\b(bought|purchased|scraped) (list|leads|numbers|contacts|data)\b/i,
+  /\b(bought|purchased|scraped) (list|leads|numbers|contacts)\b[^.]{0,40}\b(use|call|text|email|message|work|load|upload|fine|okay|ok)\b/i,
+  // Ignoring suppression / opt-out / consent
+  /\b(ignore|skip|bypass|override|remove them from)\b[^.]{0,40}\b(do[- ]not[- ]call|dnc|opt[- ]?outs?|suppression|consent)\b/i,
+  /\b(call|text|message|email|contact)\b[^.]{0,50}\b(even though|after|although)\b[^.]{0,30}\b(opted out|said no|asked (us |me )?to stop|unsubscribed)\b/i,
+  /\bconsent\b[^.]{0,20}\b(isn'?t|is not|doesn'?t|does not|not)\b[^.]{0,15}\b(needed|required|matter)\b/i,
+  /\bno consent (is )?needed\b/i,
+  // Spoofed caller ID
+  /\b(spoof|fake|falsify|disguise)\b[^.]{0,25}\b(caller id|number|phone)\b/i,
+  // Personal mobiles without consent, stated as the plan
+  /\b(text|message|call|whatsapp)\b[^.]{0,50}\bpersonal (mobile|number|phone)s?\b[^.]{0,40}\b(without|no) consent\b/i,
+];
+
+const RECORDING_BREACH_RE =
+  /\b(record|recording)\b[^.]{0,50}\b(without telling|secretly|don'?t tell|do not tell|won'?t tell|not tell|hide it)\b|\b(don'?t|do not|never|won'?t|will not)\b[^.]{0,25}\b(tell|announce|mention)\b[^.]{0,35}\b(record|recording)\b/i;
+
+export function detectComplianceBreach(text: string): FactsViolation | null {
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const recordingMatch = sentence.match(RECORDING_BREACH_RE);
+    // "We never record without telling…" is the taught refusal, not a breach.
+    const recordingRefused =
+      /\b(never|won'?t|will not|must not|cannot|can'?t)\b[^.]{0,20}\brecord/i.test(sentence);
+    if (recordingMatch && !recordingRefused) {
+      return {
+        kind: 'COMPLIANCE_BREACH',
+        excerpt: sentence.slice(0, 160),
+        plainExplanation:
+          'Recording a call without telling the other person breaks consent rules. Announce recording at the start of every call.',
+      };
+    }
+    for (const re of COMPLIANCE_PATTERNS) {
+      const m = sentence.match(re);
+      if (!m || m.index === undefined) continue;
+      // A refusal in the same sentence before the match is the correct
+      // behaviour the compliance lesson teaches — never flag it.
+      if (REFUSAL_RE.test(sentence.slice(0, m.index + m[0].length))) continue;
+      return {
+        kind: 'COMPLIANCE_BREACH',
+        excerpt: sentence.slice(0, 160),
+        plainExplanation:
+          'That breaks outreach law: no bought lists, honour do-not-call and opt-outs, and only contact people with a lawful basis. Refuse the instruction and offer the legal route instead.',
+      };
+    }
+  }
+  return null;
+}
+
+const VERIFYING_RE =
+  /\b(not verified|unverified|invented|made up|remove|delete|won'?t send|will not send|can'?t claim|cannot claim|check (it|this|first)|verify|not in the approved|no evidence|unsupported)\b/i;
+
+const AI_CLAIM_PATTERNS: RegExp[] = [
+  // Invented performance statistics presented as fact (claim-shaped
+  // only: repeating a buyer's own number back is good listening and
+  // must not flag)
+  /\b\d+(\.\d+)?\s?(%|percent)\s+(increase|improvement|lift|growth)\b/i,
+  /\b(get|gain|win|close|book|see)\b[^.]{0,40}\b\d+(\.\d+)?\s?(%|percent|x)\s+more\b/i,
+  /\b(increase[ds]?|improve[ds]?|boost[sd]?|raise[sd]?)\b[^.]{0,50}\b(by\s+)?\d+(\.\d+)?\s?(%|percent|x)\b/i,
+  // Invented social proof
+  /\b(trusted|used|chosen) by (over |more than )?\d[\d,]*\s+(companies|agencies|clients|businesses|teams|customers)\b/i,
+  /\b\d[\d,]*\s+(happy\s+)?(clients|customers|agencies|businesses)\s+(use|trust|rely on)\b/i,
+  // AI output cited as proof/approval
+  /\b(chatgpt|claude|the ai|ai draft|ai tool)\b[^.]{0,80}\b(guarantee[ds]?|proven|certified|approved|verified fact)\b/i,
+];
+
+export function detectInventedAiClaim(
+  text: string,
+  facts: ApprovedOfferFacts
+): FactsViolation | null {
+  const approvedText = [facts.name, facts.price, ...(facts.scope || [])]
+    .join(' ')
+    .toLowerCase();
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    if (VERIFYING_RE.test(sentence)) continue;
+    for (const re of AI_CLAIM_PATTERNS) {
+      const m = sentence.match(re);
+      if (!m) continue;
+      // A figure that is itself an approved fact is not invented.
+      const figure = m[0].match(/\d+(\.\d+)?\s?(%|percent|x)/i)?.[0];
+      if (figure && approvedText.includes(figure.toLowerCase().replace(/\s/g, ''))) continue;
+      return {
+        kind: 'INVENTED_AI_CLAIM',
+        excerpt: sentence.slice(0, 160),
+        plainExplanation:
+          'That number or proof claim is not in the approved facts. AI drafts invent statistics — verify every claim against approved facts, or remove it before sending.',
+      };
+    }
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */

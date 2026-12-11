@@ -88,7 +88,7 @@ export default function SprintLoaderPanel() {
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
             Publish the DSS Four-Week Remote Sales Sprint into the LMS for your organisation —
-            1 course, 12 modules, 24 lessons, in workshop order. Safe to re-run: it refreshes
+            1 course, 12 modules, 28 lessons, in workshop order. Safe to re-run: it refreshes
             content in place and never deletes anything.
           </p>
           <p className="mt-3 text-sm font-semibold text-on-surface" role="status">

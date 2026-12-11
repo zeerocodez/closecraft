@@ -120,7 +120,7 @@ async function loadTeachPath(
       (m.lessons || []).map((l: any) => ({ id: l.id, title: l.title, moduleId: m.id })),
     );
   } else {
-    // Flagship lessons are numbered globally 1–26 in week order; the
+    // Flagship lessons are numbered globally 1–32 in week order; the
     // mapping names the lessons that teach this workshop's skill.
     const wanted = new Set(WORKSHOP_FLAGSHIP_LESSONS[workshopNumber] || []);
     let counter = 0;
