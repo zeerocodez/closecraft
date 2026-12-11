@@ -6,6 +6,7 @@ import { createBachsCheckoutSession } from '@/lib/payments/bachs';
 import { rateLimit } from '@/lib/rateLimit';
 import { resolveServerPlanPrice, USAGE_CREDIT_PACKS } from '@/lib/billing/catalog';
 import { validatePromotionalCode } from '@/lib/billing/documents';
+import { paymentTagMetadata, classifyBachsInvoice } from '@/lib/payments/payment-tags';
 
 export async function POST(req: Request) {
   try {
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
             { description: pack.name, quantity: 1, unitPrice: amount, total: amount },
           ]),
           metadata: JSON.stringify({
+            ...paymentTagMetadata('CLOSECRAFT_SAAS', 'CloseCraft usage credits'),
             description: pack.name,
             creditPackId: pack.id,
             creditType: pack.creditType,
@@ -127,6 +129,7 @@ export async function POST(req: Request) {
             ...(campaign.dataCleaningFee > 0 ? [{ description: 'Additional Data Cleaning & Formatting', quantity: 1, unitPrice: campaign.dataCleaningFee, total: campaign.dataCleaningFee }] : []),
           ]),
           metadata: JSON.stringify({
+            ...paymentTagMetadata('CLOSECRAFT_SAAS', 'CloseCraft lead recovery service'),
             description: `Lead Recovery Service: ${campaign.name}`,
             recoveryCampaignId: campaign.id,
             packageTier: campaign.packageTier,
@@ -186,6 +189,7 @@ export async function POST(req: Request) {
             { description: desc, quantity: 1, unitPrice: resolved.unitAmount, total: resolved.unitAmount },
           ]),
           metadata: JSON.stringify({
+            ...paymentTagMetadata('CLOSECRAFT_SAAS', 'CloseCraft SaaS subscription'),
             description: desc,
             plan: resolved.plan.code,
             billingInterval,
@@ -228,6 +232,7 @@ export async function POST(req: Request) {
               { description: 'CloseCraft HQ Starter Plan (Monthly)', quantity: 1, unitPrice: resolved.unitAmount, total: resolved.unitAmount },
             ]),
             metadata: JSON.stringify({
+              ...paymentTagMetadata('CLOSECRAFT_SAAS', 'CloseCraft SaaS subscription'),
               description: 'CloseCraft HQ Starter Plan (Monthly)',
               plan: 'STARTER',
               billingInterval: 'MONTHLY',
@@ -278,6 +283,7 @@ export async function POST(req: Request) {
       cancelUrl,
       metadata: {
         ...parsedMeta,
+        ...(() => { const tag = classifyBachsInvoice(invoice); return tag.product === 'UNCLASSIFIED' ? {} : paymentTagMetadata(tag.product, tag.purpose); })(),
         invoiceId: invoice.id,
         organizationId,
         invoiceNumber: invoice.invoiceNumber,

@@ -17,6 +17,7 @@ import {
   Menu,
   Tag,
   Users,
+  Wallet,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -69,6 +70,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: '/dss/admin/resources', label: 'Resources', hint: 'Files for students', icon: FolderOpen },
   { href: '/dss/admin/roleplays', label: 'AI Scenarios', hint: 'Practice buyer scenarios', icon: Award },
+  { href: '/dss/admin/money', label: 'Money', hint: 'Tagged split: DSS vs CloseCraft', icon: Wallet },
   { href: '/dss/admin/campaigns', label: 'Pricing', hint: 'What checkout charges', icon: Tag },
   { href: '/dss/admin/emails', label: 'Email Previews', hint: 'Every email the school sends', icon: Mail },
 ];

@@ -1,6 +1,9 @@
 import crypto from 'crypto';
 import { db, withTenantContext } from '@/lib/db';
 import { ensureDeliveryTasksForClientService } from '@/lib/services/deliveryTasks';
+import {
+  classifyBachsInvoice, parseMetadata, paymentTagMetadata, purposeForInvoiceType,
+} from '@/lib/payments/payment-tags';
 
 export function getBachsApiBase(): string {
   if (process.env.BACHS_API_BASE) {
@@ -89,7 +92,11 @@ export async function createBachsCheckoutSession(params: BachsCheckoutParams): P
     // Derive amount and currency server-side
     const baseAmount = params.amount ?? 15000.0;
     const currency = params.currency || 'NGN';
-    const invoiceNumber = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    // Payment tagging (11 Dec 2026): product reference prefix on
+    // every invoice — DSS-… for DSS tuition, CC-… for CloseCraft.
+    const invoiceNumber = params.type === 'DSS_TUITION'
+      ? `DSS-${currency}-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`
+      : `CC-INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     invoice = await db.bachsInvoice.create({
       data: {
@@ -102,9 +109,35 @@ export async function createBachsCheckoutSession(params: BachsCheckoutParams): P
         status: 'APPROVED',
         customerEmail: params.customerEmail || null,
         customerName: params.customerName || null,
-        metadata: JSON.stringify(params.metadata || {}),
+        metadata: JSON.stringify({
+          ...(params.metadata || {}),
+          ...paymentTagMetadata(
+            params.type === 'DSS_TUITION' ? 'DSS' : 'CLOSECRAFT_SAAS',
+            purposeForInvoiceType((params.metadata as any)?.type || params.type) || 'CloseCraft payment',
+          ),
+        }),
       }
     });
+  }
+
+  // Payment tag for this checkout: stored tags win, else provable
+  // classification from invoice type/reference. Persisted back onto
+  // the invoice so the webhook and admin split read the same tags.
+  const paymentTag = classifyBachsInvoice({
+    type: invoice.type,
+    invoiceNumber: invoice.invoiceNumber,
+    metadata: { ...parseMetadata(invoice.metadata), ...(params.metadata || {}) },
+  });
+  if (paymentTag.product !== 'UNCLASSIFIED' && !parseMetadata(invoice.metadata).product) {
+    const mergedMetadata = JSON.stringify({
+      ...parseMetadata(invoice.metadata),
+      ...paymentTagMetadata(paymentTag.product, paymentTag.purpose),
+    });
+    await db.bachsInvoice.update({
+      where: { id: invoice.id },
+      data: { metadata: mergedMetadata },
+    }).catch(() => {});
+    invoice = { ...invoice, metadata: mergedMetadata };
   }
 
   // Derive amount and currency strictly server-side from invoice record
@@ -191,6 +224,10 @@ export async function createBachsCheckoutSession(params: BachsCheckoutParams): P
       type: invoice.type,
       plan: params.plan || (params.metadata as any)?.plan || 'STARTER',
       ...(params.metadata || {}),
+      ...(paymentTag.product === 'UNCLASSIFIED'
+        ? {}
+        : paymentTagMetadata(paymentTag.product, paymentTag.purpose)),
+      reference: invoice.invoiceNumber,
     }
   };
 
@@ -417,6 +454,20 @@ export function verifyBachsWebhookSignature(
  * 2. Invoice-level: does not re-process already fulfilled invoices
  * Entitlement is granted strictly via invoice-to-workspace relationship (never merely payer email).
  */
+
+/** Merge the provable payment tag into stored invoice metadata (webhook persistence). */
+function taggedInvoiceMetadata(invoice: any, eventMetadata: Record<string, any> = {}): string {
+  const existing = parseMetadata(invoice?.metadata);
+  if (existing.product) return JSON.stringify(existing);
+  const tag = classifyBachsInvoice({
+    type: invoice?.type,
+    invoiceNumber: invoice?.invoiceNumber,
+    metadata: { ...existing, ...eventMetadata },
+  });
+  if (tag.product === 'UNCLASSIFIED') return JSON.stringify(existing);
+  return JSON.stringify({ ...existing, ...paymentTagMetadata(tag.product, tag.purpose) });
+}
+
 export async function processBachsWebhookEvent(event: any): Promise<{
   handled: boolean;
   duplicate?: boolean;
@@ -522,6 +573,7 @@ export async function processBachsWebhookEvent(event: any): Promise<{
           bachsChargeId: chargeId || invoice.bachsChargeId,
           paidAt: now,
           fundsAvailableAt: now,
+          metadata: taggedInvoiceMetadata(invoice, metadata),
         }
       });
     });
@@ -1064,7 +1116,7 @@ export async function processBachsWebhookEvent(event: any): Promise<{
             await releaseScholarship(db as any, { orderReference: meta.orderReference }).catch(() => {});
             await releaseStarterCredit(db as any, { orderReference: meta.orderReference }).catch(() => {});
           }
-          await db.bachsInvoice.update({ where: { id: invoice.id }, data: { status: 'CANCELLED' } }).catch(() => {});
+          await db.bachsInvoice.update({ where: { id: invoice.id }, data: { status: 'CANCELLED', metadata: taggedInvoiceMetadata(invoice, metadata) } }).catch(() => {});
         } catch (relErr) {
           console.warn('[Bachs Webhook] DSS reservation release notice:', relErr);
         }
@@ -1122,6 +1174,7 @@ export async function processBachsWebhookEvent(event: any): Promise<{
         data: {
           status: 'REFUNDED',
           updatedAt: now,
+          metadata: taggedInvoiceMetadata(invoice, metadata),
         },
       });
 
