@@ -35,10 +35,30 @@ export default function DSSProductClient() {
     ctaLink: string;
   }[] = [
     {
-      // Career Sprint price intentionally unpublished (Emmanuel, 2 Dec 2026) —
-      // the card renders without a price until a rate is set deliberately.
+      title: 'DSS 8-Week Flagship',
+      badge: 'The Flagship',
+      price: '₦100,000',
+      frequency: '/route · ₦150,000 for both routes',
+      slug: 'dss-flagship',
+      summary: 'The complete journey, from beginner to professional closer',
+      highlights: [
+        'Foundations → Setter (DSS-SDR) → Closer Core → Closer Professional (DSS-CHTC)',
+        'Stage 5 Live Practice & Placement after the 8 weeks',
+        'Verifiable Closecraft Certificate of Competence — 12 out of 16 pass mark',
+        'Instalments: 2 × ₦50,000 per route · 2 × ₦75,000 for both routes',
+        'Next cohort January 2027',
+      ],
+      ctaText: 'Explore the Flagship &rarr;',
+      ctaLink: '/dss',
+    },
+    {
+      // Career Sprint priced at ₦100,000 for the 4 weeks (Emmanuel,
+      // 11 Dec 2026) — premium per week against the flagship bundle,
+      // below the bundle total. Supersedes the 2 Dec unpublished position.
       title: 'DSS 4-Week Career Sprint',
       badge: 'Individual Capability',
+      price: '₦100,000',
+      frequency: 'for the 4 weeks',
       slug: 'dss-individual-sprint',
       summary: 'For ambitious individual reps & sales professionals',
       highlights: [
@@ -48,6 +68,7 @@ export default function DSSProductClient() {
         'Standardized 8-criterion competency scoring',
         'Verifiable Closecraft Certificate of Competence',
         'Eligibility to be considered for the Closecraft remote talent pool',
+        'Instalments: 2 × ₦50,000',
       ],
       ctaText: 'Apply for Career Sprint &rarr;',
       ctaLink: '/dss/apply',
@@ -58,7 +79,7 @@ export default function DSSProductClient() {
       price: '₦160,000',
       frequency: '/month',
       slug: 'dss-team-enablement',
-      summary: 'Custom playbooks & roleplay drills for 5 company reps',
+      summary: 'Ongoing monthly retainer — custom playbooks & roleplay drills for 5 reps',
       highlights: [
         'Custom company Sales Playbook & objection battlecards',
         '5 team seats on AI Buyer Roleplay Practice Studio',
@@ -95,6 +116,10 @@ export default function DSSProductClient() {
       a: 'Digital Sales School (DSS) is CloseCraft’s flagship sales enablement and training product suite. It provides both individual career sprints and corporate team enablement retainers, integrated directly with CloseCraft’s CRM and AI Practice Studio.',
     },
     {
+      q: 'Sprint or the 8-week flagship — which should I choose?',
+      a: 'Choose the 4-Week Career Sprint (₦100,000, or 2 × ₦50,000 in instalments) if you already sell and want the core, compressed — 12 intensive workshops and eligibility to be considered for the Closecraft remote talent pool. Choose the 8-Week Flagship (₦100,000 per route, ₦150,000 for both routes, instalments available) if you want the complete journey — Foundations, Setter, Closer Core and Closer Professional, then Stage 5 Live Practice & Placement. The flagship is the best value per week; the Sprint buys you speed. Both are certified to the same verifiable standard: 12 out of 16 on the 8-criterion rubric.',
+    },
+    {
       q: 'How does the AI Buyer Role-play Studio work?',
       a: 'Our AI engine simulates authentic prospective buyers with skeptical objections, budget constraints, and industry-specific context. Reps practice live spoken or written dialogue and receive objective rubric scoring.',
     },
@@ -105,6 +130,40 @@ export default function DSSProductClient() {
     {
       q: 'Can we purchase DSS corporate seats directly through the client marketplace?',
       a: 'Yes. Existing CloseCraft workspaces can add DSS enablement directly from their Services dashboard (/services) with instant one-click activation.',
+    },
+  ];
+
+  const comparison: { label: string; sprint: string; flagship: string }[] = [
+    {
+      label: 'Duration',
+      sprint: '4 weeks, intensive',
+      flagship: '8 weeks — the complete journey',
+    },
+    {
+      label: 'Who it is for',
+      sprint: 'Working reps & sales professionals buying speed',
+      flagship: 'Beginners building a full professional sales career',
+    },
+    {
+      label: 'Depth',
+      sprint: '12 workshops — the core, compressed',
+      flagship:
+        'Foundations → Setter (DSS-SDR) → Closer Core → Closer Professional (DSS-CHTC), then Stage 5 Live Practice & Placement',
+    },
+    {
+      label: 'Certificate',
+      sprint: 'Same verifiable standard: Certificate of Competence, 12 out of 16 pass mark',
+      flagship: 'Same verifiable standard: Certificate of Competence, 12 out of 16 pass mark',
+    },
+    {
+      label: 'After you finish',
+      sprint: 'Eligibility to be considered for the Closecraft remote talent pool',
+      flagship: 'Stage 5 Live Practice & Placement path',
+    },
+    {
+      label: 'Price',
+      sprint: '₦100,000 for the 4 weeks · instalments 2 × ₦50,000',
+      flagship: '₦100,000 per route · ₦150,000 both routes · instalments available',
     },
   ];
 
@@ -166,36 +225,16 @@ export default function DSSProductClient() {
         </div>
       </section>
 
-      {/* Flagship pointer — the individual DSS flagship lives at /dss */}
-      <section className="py-10 px-4 sm:px-6 lg:px-8 bg-dss-product-canvas border-b border-slate-800">
-        <div className="max-w-6xl mx-auto p-6 rounded-3xl bg-dss-product-panel border border-teal-700/40 flex flex-col md:flex-row md:items-center gap-4 justify-between">
-          <div className="space-y-1">
-            <p className="text-base sm:text-lg font-extrabold text-white">
-              Certified, not just trained.
-            </p>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              The individual flagship: the complete 8-week Digital Sales School journey &mdash; ₦100,000 per route,
-              or both routes together for ₦150,000. Next cohort January 2027.
-            </p>
-          </div>
-          <Link
-            href="/dss"
-            className="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-center text-xs font-bold transition-colors shrink-0 shadow-md"
-          >
-            Explore the Flagship &rarr;
-          </Link>
-        </div>
-      </section>
-
       {/* Product Packages Grid */}
       <section className="py-16 bg-dss-product-deep border-y border-slate-800 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-xs font-bold text-teal-400 uppercase tracking-widest mb-2">Service Catalogue</h2>
             <p className="text-3xl font-extrabold text-white">Choose your DSS product or service</p>
+            <p className="text-sm text-slate-400 mt-3">Certified, not just trained.</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 items-stretch">
+          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
             {packages.map((pkg, i) => (
               <div
                 key={i}
@@ -239,6 +278,44 @@ export default function DSSProductClient() {
         </div>
       </section>
 
+      {/* Sprint vs Flagship — the two individual routes, side by side */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-dss-product-canvas border-b border-slate-800">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-xs font-bold text-teal-400 uppercase tracking-widest mb-2">For Individuals</h2>
+            <p className="text-3xl font-extrabold text-white mb-3">Sprint or flagship?</p>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              The Sprint is faster and intensive &mdash; premium per week. The flagship is the complete journey and
+              the best value per week. Same certificate standard either way.
+            </p>
+          </div>
+
+          <div className="rounded-3xl bg-dss-product-panel border border-slate-800 overflow-hidden">
+            <div className="grid sm:grid-cols-3 gap-2 sm:gap-4 p-5 sm:p-6 border-b border-slate-800">
+              <span className="hidden sm:block" />
+              <p className="text-sm font-extrabold text-white">DSS 4-Week Career Sprint</p>
+              <p className="text-sm font-extrabold text-teal-300">DSS 8-Week Flagship</p>
+            </div>
+            {comparison.map((row) => (
+              <div
+                key={row.label}
+                className="grid sm:grid-cols-3 gap-2 sm:gap-4 p-5 sm:p-6 border-b border-slate-800/60 last:border-b-0"
+              >
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{row.label}</p>
+                <p className="text-sm text-slate-200 leading-relaxed">
+                  <span className="sm:hidden font-bold text-white">Sprint: </span>
+                  {row.sprint}
+                </p>
+                <p className="text-sm text-slate-200 leading-relaxed">
+                  <span className="sm:hidden font-bold text-teal-300">Flagship: </span>
+                  {row.flagship}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Offer B5: The Team Sprint — presented without a per-seat price */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-dss-product-deep border-b border-slate-800">
         <div className="max-w-5xl mx-auto">
@@ -255,7 +332,8 @@ export default function DSSProductClient() {
             calls, AI buyers and real pipeline work, and you get them back with a pipeline discipline installed and a
             written assessment of every rep against the same published standard our own closers are held to: the
             8-criterion DSS rubric, pass mark 12 out of 16. Know exactly who can sell, who can learn, and what it has
-            been costing you not to know.
+            been costing you not to know. This is a one-off intensive for your team &mdash; Corporate Team Enablement
+            above is the ongoing monthly retainer.
           </p>
 
           <div className="grid sm:grid-cols-3 gap-4 mb-10">
