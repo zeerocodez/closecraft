@@ -1,9 +1,10 @@
 /**
- * DSS tuition instalment plans (approved schedule: Emmanuel, 4 Dec 2026 —
- * every DSS programme fee may be split into 2 equal instalments).
+ * DSS tuition instalment plans (Emmanuel, 4 Dec 2026: fees may split
+ * into 2 instalments; pricing ladder 11 Dec 2026: the Both Routes
+ * bundle may also split into 3, computed from the actual payable).
  *
- * This is DSS enrolment-layer state, in the same family as the early-bird
- * DiscountReservation: the DSS checkout creates a plan when a learner
+ * This is DSS enrolment-layer state: the DSS checkout creates a plan
+ * when a learner
  * chooses instalments, and this service reconciles the plan against
  * Paystack's own transaction records via server-side verification
  * (GET /transaction/verify/:reference with the platform secret key).
@@ -24,8 +25,8 @@
  * - AWAITING_FIRST_PAYMENT: plan created at checkout; instalment 1 not
  *   yet provider-verified.
  * - ACTIVE_BALANCE_OUTSTANDING: instalment 1 verified — the enrolment is
- *   active and the instalment 2 balance is outstanding.
- * - SETTLED: instalment 2 verified — the fee is paid in full.
+ *   active and a balance remains (instalment 2, then 3 on 3-split plans).
+ * - SETTLED: final instalment verified — the fee is paid in full.
  * - SUPERSEDED: a newer checkout for the same learner + programme
  *   replaced this still-unpaid plan before any payment landed.
  */
@@ -103,6 +104,7 @@ export async function createTuitionPlan(
     totalPayableKobo: number;
     instalment1Kobo: number;
     instalment2Kobo: number;
+    instalment3Kobo?: number | null;
     discountCode?: string | null;
   },
 ) {
@@ -114,14 +116,16 @@ export async function createTuitionPlan(
     throw new TuitionPlanError('VALIDATION', 'An order reference is required for an instalment plan.');
   }
   const { totalPayableKobo, instalment1Kobo, instalment2Kobo } = input;
+  const instalment3Kobo = input.instalment3Kobo ?? null;
   if (
     !Number.isInteger(totalPayableKobo) ||
     !Number.isInteger(instalment1Kobo) ||
     !Number.isInteger(instalment2Kobo) ||
+    (instalment3Kobo !== null && (!Number.isInteger(instalment3Kobo) || instalment3Kobo <= 0)) ||
     totalPayableKobo <= 0 ||
     instalment1Kobo <= 0 ||
     instalment2Kobo <= 0 ||
-    instalment1Kobo + instalment2Kobo !== totalPayableKobo
+    instalment1Kobo + instalment2Kobo + (instalment3Kobo || 0) !== totalPayableKobo
   ) {
     throw new TuitionPlanError(
       'VALIDATION',
@@ -148,6 +152,8 @@ export async function createTuitionPlan(
       totalPayableKobo,
       instalment1Kobo,
       instalment2Kobo,
+      instalmentCount: instalment3Kobo ? 3 : 2,
+      instalment3Kobo,
       discountCode: input.discountCode || null,
       status: 'AWAITING_FIRST_PAYMENT',
     },
@@ -188,16 +194,22 @@ export async function reconcileTuitionPlan(
   }
 
   if (current.status === 'ACTIVE_BALANCE_OUTSTANDING' && current.balanceReference) {
-    const verification = await verifier(current.balanceReference);
-    if (
-      verification &&
-      verification.status === 'success' &&
-      verification.amountKobo === current.instalment2Kobo
-    ) {
-      current = await db.dssTuitionPlan.update({
-        where: { id: current.id },
-        data: { status: 'SETTLED', settledAt: now },
-      });
+    const next = nextInstalmentForPlan(current);
+    if (next) {
+      const verification = await verifier(current.balanceReference);
+      if (
+        verification &&
+        verification.status === 'success' &&
+        verification.amountKobo === next.amountKobo
+      ) {
+        const isFinal = next.number >= instalmentCountForPlan(current);
+        current = await db.dssTuitionPlan.update({
+          where: { id: current.id },
+          data: isFinal
+            ? { status: 'SETTLED', settledAt: now, balanceReference: null }
+            : { secondPaidAt: now, balanceReference: null },
+        });
+      }
     }
   }
 
@@ -228,9 +240,9 @@ export async function listTuitionPlansForLearner(
 }
 
 /**
- * Records the order reference of an initialized balance (instalment 2)
- * payment so reconciliation can verify it. Only a plan whose first
- * instalment is verified may take a balance payment.
+ * Records the order reference of an initialized balance payment (the
+ * next unpaid instalment) so reconciliation can verify it. Only a plan
+ * whose first instalment is verified may take a balance payment.
  */
 export async function attachBalanceReference(
   db: TuitionPlanDb,
@@ -254,10 +266,32 @@ export async function attachBalanceReference(
 }
 
 /** Amount the learner has verifiably paid so far, in kobo. */
+export function instalmentCountForPlan(plan: any): number {
+  if (!plan) return 2;
+  if (plan.instalmentCount === 3 || plan.instalment3Kobo) return 3;
+  return 2;
+}
+
+/** The next unpaid instalment (number + amount), or null when settled. */
+export function nextInstalmentForPlan(
+  plan: any,
+): { number: number; amountKobo: number } | null {
+  if (!plan || plan.status === 'SETTLED' || plan.status === 'SUPERSEDED') return null;
+  if (plan.status === 'AWAITING_FIRST_PAYMENT') {
+    return { number: 1, amountKobo: plan.instalment1Kobo };
+  }
+  if (instalmentCountForPlan(plan) === 3 && plan.secondPaidAt) {
+    return { number: 3, amountKobo: plan.instalment3Kobo };
+  }
+  return { number: 2, amountKobo: plan.instalment2Kobo };
+}
+
 export function paidKoboForPlan(plan: any): number {
   if (!plan) return 0;
   if (plan.status === 'SETTLED') return plan.totalPayableKobo;
-  if (plan.status === 'ACTIVE_BALANCE_OUTSTANDING') return plan.instalment1Kobo;
+  if (plan.status === 'ACTIVE_BALANCE_OUTSTANDING') {
+    return plan.instalment1Kobo + (plan.secondPaidAt ? plan.instalment2Kobo : 0);
+  }
   return 0;
 }
 

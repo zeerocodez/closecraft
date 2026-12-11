@@ -3,16 +3,16 @@ import type { Metadata } from 'next';
 import DSSLandingClient from './DSSLandingClient';
 
 export const metadata: Metadata = {
-  title: 'Digital Sales School | Four-Week Remote Sales Sprint',
+  title: 'Digital Sales School | Remote Sales Training, From Free to Flagship',
   description:
-    'Build practical appointment-setting and closing skills through 12 live workshops. Explore the four-week DSS sprint and apply for the next confirmed cohort.',
+    'Learn remote appointment-setting and closing from zero: free masterclass, ₦20,000 Starter credited on upgrade, 4-week Career Sprint with 30-day money-back guarantee, and Flagship routes. Published prices, instalments available.',
   alternates: {
     canonical: 'https://www.closecrafthq.com/dss',
   },
   openGraph: {
-    title: 'Digital Sales School | Four-Week Remote Sales Sprint',
+    title: 'Digital Sales School | Remote Sales Training, From Free to Flagship',
     description:
-      'Build practical appointment-setting and closing skills through 12 live workshops. Explore the four-week DSS sprint and apply for the next confirmed cohort.',
+      'Learn remote appointment-setting and closing from zero: free masterclass, ₦20,000 Starter credited on upgrade, 4-week Career Sprint with 30-day money-back guarantee, and Flagship routes. Published prices, instalments available.',
     url: 'https://www.closecrafthq.com/dss',
     siteName: 'Digital Sales School',
     locale: 'en_US',
@@ -22,16 +22,16 @@ export const metadata: Metadata = {
         url: '/images/dss-og.png',
         width: 1200,
         height: 630,
-        alt: 'Digital Sales School — Four-Week Remote Sales Sprint',
+        alt: 'Digital Sales School — Remote Sales Training',
         type: 'image/png',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Digital Sales School | Four-Week Remote Sales Sprint',
+    title: 'Digital Sales School | Remote Sales Training, From Free to Flagship',
     description:
-      'Build practical appointment-setting and closing skills through 12 live workshops.',
+      'Remote sales training from zero: free masterclass, ₦20,000 Starter, 4-week Sprint with 30-day guarantee, Flagship routes.',
     images: ['/images/dss-og.png'],
     creator: '@closecrafthq',
   },

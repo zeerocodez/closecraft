@@ -85,7 +85,7 @@ test('Closecraft & DSS Newsletter Embed Acceptance Tests', async (t) => {
     );
 
     // Placement: Before DSS footer
-    const dssCtaIndex = dssContent.indexOf('Give yourself practical work to show.');
+    const dssCtaIndex = dssContent.indexOf('Start free. Or start for ₦20,000'); // lean landing closing band, 11 Dec 2026
     const dssNewsletterIndex = dssContent.indexOf('Start building your remote sales skills.');
     const dssFooterIndex = dssContent.indexOf('<footer');
 
