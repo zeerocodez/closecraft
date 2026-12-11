@@ -168,6 +168,20 @@ export async function POST(req: Request) {
       console.warn('Affiliate store record notice:', err);
     }
 
+    // Automatic admissions: no readiness on this path yet, so the
+    // pipeline sends the readiness invite automatically (DSS-29).
+    if (org?.id) {
+      try {
+        const { processApplicant } = await import('@/lib/dss/auto-admissions');
+        await processApplicant(db as any, {
+          lead: { id: lead.id, name: fullName.trim(), email: cleanEmail },
+          organizationId: org.id,
+          programme: 'SPRINT',
+          readinessResult: null,
+        });
+      } catch (err) { console.warn('[DSS auto-admissions invite]', err); }
+    }
+
     // Trigger DSS-01 Application Received transactional email (non-blocking)
     try {
       const { sendTransactionalEmailEvent } = await import('@/lib/email/service');

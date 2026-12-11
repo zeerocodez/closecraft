@@ -8,6 +8,8 @@ import { getScholarshipSeats } from '@/lib/dss/admin-accept';
 import { safeAdminQuery } from '@/lib/dss/admin-safe';
 import AdminNotAvailable from '../AdminNotAvailable';
 import ApplicationsClient from './ApplicationsClient';
+import AutoAdmissionsPanel from './AutoAdmissionsPanel';
+import { getAutoAdmissionsAdmin } from '@/lib/dss/auto-admissions';
 
 /**
  * Applications (11 Dec 2026). Emmanuel: "I can't find the new student."
@@ -29,6 +31,12 @@ export default async function DSSAdminApplicationsPage() {
     ? await listDssApplications(db as unknown as ApplicationsDb, organizationId)
     : { applications: [], newCount: 0, unavailable: true };
 
+  const autoAdmissions = organizationId
+    ? await safeAdminQuery('automatic admissions', null as any, () =>
+        getAutoAdmissionsAdmin(db as any, organizationId),
+      )
+    : { value: null };
+
   const seats = organizationId
     ? {
         SPRINT: await getScholarshipSeats(db as any, organizationId, 'SPRINT'),
@@ -46,11 +54,11 @@ export default async function DSSAdminApplicationsPage() {
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
           {result.unavailable
             ? 'New students appear here the moment they apply.'
-            : result.newCount > 0
-              ? `${result.newCount} ${result.newCount === 1 ? 'person is' : 'people are'} waiting for you. Start with the newest — contact them, then approve and enrol.`
-              : 'Nobody is waiting right now. New students appear here the moment they apply.'}
+            : 'Admissions run automatically — ready applicants are accepted instantly. You only decide the exceptions.'}
         </p>
       </div>
+
+      {autoAdmissions.value ? <AutoAdmissionsPanel data={autoAdmissions.value} /> : null}
 
       {result.unavailable ? (
         <AdminNotAvailable what="Applications list" />

@@ -40,7 +40,11 @@ export type DSSTemplateId =
   | 'DSS-22'
   | 'DSS-23'
   | 'DSS-24'
-  | 'DSS-25';
+  | 'DSS-25'
+  | 'DSS-26'
+  | 'DSS-27'
+  | 'DSS-28'
+  | 'DSS-29';
 
 export type TemplateId = ClosecraftTemplateId | DSSTemplateId;
 
@@ -269,3 +273,18 @@ export type DSS22Data = DSSScholarshipData;
 export type DSS23Data = DSSScholarshipData;
 export type DSS24Data = DSSScholarshipData;
 export type DSS25Data = DSSScholarshipData;
+
+// Automatic admissions (11 Dec 2026)
+export type DSSAdmissionData = BaseEmailData & {
+  programme_name: string;
+  cohort_name: string;
+  /** Full/scholarship/saved line — never the discounted price alone. */
+  price_line: string;
+  full_tuition?: string;
+  claim_line: string;
+  cta_url: string;
+};
+export type DSS26Data = DSSAdmissionData;
+export type DSS27Data = DSSAdmissionData;
+export type DSS28Data = BaseEmailData & { cta_url: string; apply_url: string };
+export type DSS29Data = BaseEmailData & { apply_url: string };

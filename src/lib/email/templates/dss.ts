@@ -25,6 +25,10 @@ import {
   DSS23Data,
   DSS24Data,
   DSS25Data,
+  DSS26Data,
+  DSS27Data,
+  DSS28Data,
+  DSS29Data,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -844,6 +848,54 @@ export function renderDSS25(data: DSS25Data): RenderedEmail {
     'Apply for the Scholarship', data.apply_url, scholarshipFooter(data));
 }
 
+/* ---- Automatic admissions (11 Dec 2026) ----
+ * The system accepts; Emmanuel handles exceptions. Every price
+ * shows full tuition AND amount payable AND saving. */
+export function renderDSS26(data: DSS26Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-26', 'You are accepted — with a 50% scholarship',
+    'Your place is reserved. Here is your next step.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Good news: you are <strong>accepted into ${escapeHtml(data.programme_name)}</strong> (${escapeHtml(data.cohort_name)}) — and you have been awarded a <strong>50% scholarship</strong> for the first cohort.`,
+     `<strong>${escapeHtml(data.price_line)}</strong> Instalments split your half further, and the 30-day money-back guarantee still covers the Sprint.`,
+     escapeHtml(data.claim_line),
+     `You will learn in a small pod with a coach, practise against AI buyers, and meet your cohort live online each weekend. Your dashboard always shows your next step.`],
+    'Set Up My Account', data.cta_url);
+}
+
+export function renderDSS27(data: DSS27Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-27', 'You are accepted into Digital Sales School',
+    'Your place is reserved. Here is your next step.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Good news: you are <strong>accepted into ${escapeHtml(data.programme_name)}</strong> (${escapeHtml(data.cohort_name)}).`,
+     `Honest word on the scholarship: the 50% seats for this cohort are currently full or closed, so your place is at the published tuition${data.full_tuition ? ` of <strong>${escapeHtml(data.full_tuition)}</strong>` : ''}, payable in instalments. <strong>You are on the scholarship waitlist</strong> — if a seat opens before you complete payment, we will apply it and tell you. No fake promises.`,
+     escapeHtml(data.claim_line),
+     `You will learn in a small pod with a coach, practise against AI buyers, and meet your cohort live online each weekend.`],
+    'Set Up My Account', data.cta_url);
+}
+
+export function renderDSS28(data: DSS28Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-28', 'Your readiness check — and the best next step for you',
+    'Not a rejection. A better starting point.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Thank you for applying and completing the readiness check. Honestly: right now the full programme would be hard to get value from — and we would rather tell you that than take your money and watch you struggle. <strong>This is not a rejection.</strong>`,
+     `Here is the path that works: start with the <strong>free masterclass</strong> to see the work, or the <strong>₦20,000 Starter programme</strong> — every naira of it is credited toward the Sprint or Flagship when you continue. Fix the basics the check flagged (device, internet, power plan, weekly hours), then re-take the readiness check and apply again — your place in line is remembered.`,
+     `Plenty of strong students started exactly here. Build the foundation, then come and compete globally with us.`],
+    'Start With the Free Masterclass', data.cta_url);
+}
+
+export function renderDSS29(data: DSS29Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-29', 'One short step left: your DSS readiness check',
+    'Five minutes, then your decision is automatic.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Your DSS application is in. One short step remains: the <strong>readiness check</strong> — device, internet, power plan, weekly hours and your goal. It takes a few minutes and it never rejects you by itself; it matches you with the right support.`,
+     `Complete it on the application page with this same email, and your acceptance — including the 50% scholarship while seats remain — is processed automatically. No waiting for a human to review a queue.`],
+    'Complete My Readiness Check', data.apply_url);
+}
+
 export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'DSS-01': return renderDSS01(data);
@@ -871,6 +923,10 @@ export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
     case 'DSS-23': return renderDSS23(data);
     case 'DSS-24': return renderDSS24(data);
     case 'DSS-25': return renderDSS25(data);
+    case 'DSS-26': return renderDSS26(data);
+    case 'DSS-27': return renderDSS27(data);
+    case 'DSS-28': return renderDSS28(data);
+    case 'DSS-29': return renderDSS29(data);
     default:
       throw new Error(`Unsupported DSS email template: ${templateId}`);
   }

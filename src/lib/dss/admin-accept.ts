@@ -132,6 +132,8 @@ export async function acceptApplication(
     actorRole: string;
     programme: AcceptProgramme;
     mode: AcceptMode;
+    actorType?: string;
+    reason?: string;
   },
 ): Promise<AcceptResult> {
   const email = input.lead.email.trim().toLowerCase();
@@ -141,8 +143,12 @@ export async function acceptApplication(
       ? 'SPONSORED_FULL'
       : input.mode === 'scholarship-partial'
         ? 'SPONSORED_PARTIAL'
-        : 'SELF';
-  const scholarship = input.mode !== 'standard';
+        : input.mode === 'scholarship-50'
+          ? 'SCHOLARSHIP_50'
+          : 'SELF';
+  // Sponsored-seat modes only; the 50% scholarship seat is governed
+  // by the award record (scholarship.ts), not sponsoredSeats.
+  const scholarship = input.mode === 'scholarship-full' || input.mode === 'scholarship-partial';
 
   // Account: link the existing one, or create through the claim flow
   // (unusable password; the claim link is the key and verifies inbox).
@@ -234,9 +240,9 @@ export async function acceptApplication(
     });
   }
 
-  const reason = scholarship
+  const reason = input.reason || (scholarship
     ? `Application accepted with ${input.mode === 'scholarship-full' ? 'full' : 'partial'} scholarship by admin`
-    : 'Application accepted by admin';
+    : 'Application accepted by admin');
   let enrollment: any;
   try {
     enrollment = await db.enrollment.create({
@@ -315,7 +321,7 @@ export async function acceptApplication(
       data: {
         organizationId: input.organizationId,
         actorId: input.actorUserId,
-        actorType: 'USER',
+        actorType: input.actorType || 'USER',
         actorRole: input.actorRole,
         action: scholarship ? 'DSS_APPLICATION_ACCEPTED_SCHOLARSHIP' : 'DSS_APPLICATION_ACCEPTED',
         resourceType: 'Enrollment',
@@ -354,6 +360,6 @@ export async function acceptApplication(
     seatsRemaining,
     message: scholarship
       ? `${input.lead.name} accepted with a ${input.mode === 'scholarship-full' ? 'full' : 'partial'} scholarship into ${cohortName}. ${seatsRemaining} sponsored seat${seatsRemaining === 1 ? '' : 's'} remaining.`
-      : `${input.lead.name} accepted into ${PROGRAMME_LABELS[input.programme]} (${cohortName})${waitlisted ? ' — waitlisted until a seat opens' : ''}.`,
+      : `${input.lead.name} accepted into ${PROGRAMME_LABELS[input.programme]} (${cohortName})${input.mode === 'scholarship-50' ? ' with a 50% scholarship' : ''}${waitlisted ? ' — waitlisted until a seat opens' : ''}.`,
   };
 }
