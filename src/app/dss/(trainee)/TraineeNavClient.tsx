@@ -13,7 +13,8 @@ import {
   FileText, 
   MessageSquare, 
   Settings, 
-  Building2, 
+  Building2,
+  Briefcase,
   ExternalLink,
   Menu,
   X,
@@ -68,6 +69,7 @@ export default function TraineeNavClient({
   const secondaryLinks = [
     { href: '/dss/assignments', label: 'Assignments', icon: CheckSquare },
     { href: '/dss/certificates', label: 'Certificates', icon: Award },
+    { href: '/dss/placement', label: 'Work Placement', icon: Briefcase },
     { href: '/dss/resources', label: 'Playbooks & Guides', icon: FileText },
     { href: '/dss/messages', label: 'Messages', icon: MessageSquare },
     { href: '/dss/settings', label: 'Settings', icon: Settings },
