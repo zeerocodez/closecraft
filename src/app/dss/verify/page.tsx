@@ -35,6 +35,10 @@ export default function CertificateVerificationPage() {
         <div className="mt-8">
           <VerifyClient />
         </div>
+        <p className="mt-4 text-center text-sm text-[#42566E]">
+          This verification checks the certificate record held by Zeerocodes Automation Limited,
+          operator of Digital Sales School.
+        </p>
 
         <h2 className="mt-12 text-2xl font-bold text-[#0A2E6E]">What this certificate means</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-[#42566E]">
