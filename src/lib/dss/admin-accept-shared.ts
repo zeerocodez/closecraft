@@ -3,7 +3,7 @@
  * bundle; the server service lives in admin-accept.ts.
  */
 export type AcceptProgramme = 'SPRINT' | 'FLAGSHIP';
-export type AcceptMode = 'standard' | 'scholarship-full' | 'scholarship-partial';
+export type AcceptMode = 'standard' | 'scholarship-full' | 'scholarship-partial' | 'scholarship-50';
 
 export const PROGRAMME_LABELS: Record<AcceptProgramme, string> = {
   SPRINT: '4-Week Career Sprint',
