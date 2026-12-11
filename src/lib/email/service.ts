@@ -124,8 +124,10 @@ export async function sendTransactionalEmailEvent(options: SendEmailOptions): Pr
 
     // 4. Sender Resolution based on Brand Context
     const senderDisplay = isDSS ? 'DSS by Closecraft' : 'Closecraft';
-    const gmailFallback = process.env.GMAIL_USER || process.env.GMAIL_ADDRESS;
-    const senderAddress = process.env.EMAIL_FROM_ADDRESS || (process.env.GMAIL_USER ? gmailFallback : undefined) || 'info@closecrafthq.com';
+    // Send from the authenticated domain (Resend DKIM on closecrafthq.com),
+    // never from a Gmail address: domain-aligned From is what keeps claim,
+    // welcome and reminder mail out of spam. EMAIL_FROM_ADDRESS overrides.
+    const senderAddress = process.env.EMAIL_FROM_ADDRESS || (isDSS ? 'dss@closecrafthq.com' : 'info@closecrafthq.com');
     const from = `${senderDisplay} <${senderAddress}>`;
     const replyTo = process.env.EMAIL_REPLY_TO || (isDSS ? 'dss@closecrafthq.com' : 'info@closecrafthq.com');
 
