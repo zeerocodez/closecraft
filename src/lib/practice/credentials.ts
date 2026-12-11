@@ -1,4 +1,6 @@
 import prisma from '@/lib/prisma';
+import { recordFunnelEvent } from '@/lib/dss/cohort-service';
+import { sendCertificateEmail } from '@/lib/dss/emails';
 import crypto from 'crypto';
 
 export interface IssueCredentialInput {
@@ -69,6 +71,26 @@ export async function issueVerifiableCredential(input: IssueCredentialInput) {
       reviewer: { select: { id: true, name: true, email: true } },
     },
   });
+
+  // Funnel CERTIFY + certificate email (best-effort, fresh issue only).
+  try {
+    if (organizationId) {
+      await recordFunnelEvent(prisma as any, {
+        organizationId, event: 'DSS_FUNNEL_CERTIFY',
+        resourceId: credential.id, metadata: { score: credential.verifiedScore },
+      });
+    }
+    if ((credential as any).user?.email) {
+      await sendCertificateEmail({
+        email: (credential as any).user.email,
+        name: (credential as any).user.name,
+        programmeName: trackTitle,
+        credentialId: credential.id,
+      });
+    }
+  } catch (err) {
+    console.error('[DSS certificate email/funnel]', err);
+  }
 
   return credential;
 }

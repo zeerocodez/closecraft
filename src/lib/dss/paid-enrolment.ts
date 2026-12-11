@@ -24,11 +24,14 @@
  * - writes an AuditLog row (DSS_PAID_ENROLMENT_ACTIVATED) carrying the
  *   payment reference.
  *
- * It never invents a user account: if no account exists for the paying
- * email, it reports USER_NOT_FOUND and enrols nobody — the student
- * registers with that email first, then admissions can comp-grant or
- * the payment can be reconciled manually. Amounts are never recorded
- * as paid here beyond the audit metadata; Paystack remains the record.
+ * Self-serve checkout (11 Dec 2026): if no account exists for the
+ * paying email, one is created for that email with no usable
+ * password, enrolment activates immediately, and a one-time claim
+ * token is returned so the caller can email the set-password link
+ * (Pay → check your email → set password → start Lesson 1). An
+ * existing account with the same email is enrolled into — never a
+ * duplicate. Amounts are never recorded as paid here beyond the
+ * audit metadata; Paystack remains the record.
  */
 
 import { FLAGSHIP_COURSE_SLUG } from './flagship-content';
@@ -38,6 +41,8 @@ import { loadSprintCourse } from './sprint-loader';
 import { resolveDssOrganizationId } from './home-org';
 import { dssTrackForProductSlug } from './student-account';
 import { placeEnrollment, recordFunnelEvent } from './cohort-service';
+import { createClaimToken } from './account-claim';
+import crypto from 'crypto';
 
 /** DSS checkout product → LMS course that delivers it. */
 export const DSS_PRODUCT_COURSE_SLUGS: Record<string, string> = {
@@ -77,7 +82,8 @@ export type PaidEnrolmentDb = {
     create: (args: any) => Promise<any>;
   };
   organization: { findFirst: (args: any) => Promise<any> };
-  user: { findUnique: (args: any) => Promise<any> };
+  user: { findUnique: (args: any) => Promise<any>; create?: (args: any) => Promise<any> };
+  dssClaimToken?: { create: (args: any) => Promise<any> };
   studentProfile: {
     findUnique: (args: any) => Promise<any>;
     create: (args: any) => Promise<any>;
@@ -102,6 +108,11 @@ export type PaidActivationResult =
       enrollmentId: string;
       courseId: string;
       studentProfileId: string;
+      /** True when checkout created the account (claim email needed). */
+      accountCreated?: boolean;
+      /** One-time set-password token, only when accountCreated. */
+      claimToken?: string | null;
+      placement?: { placed: boolean; status: string; cohortId?: string; podId?: string; message: string } | null;
     }
   | {
       activated: false;
@@ -162,10 +173,30 @@ export async function activatePaidEnrolment(
     return { activated: false, reason: 'AMOUNT_MISMATCH' };
   }
 
-  const user = email ? await db.user.findUnique({ where: { email } }) : null;
+  let user = email ? await db.user.findUnique({ where: { email } }) : null;
+  let accountCreated = false;
   if (!user) {
-    return { activated: false, reason: 'USER_NOT_FOUND' };
+    if (!email || !db.user.create) {
+      return { activated: false, reason: 'USER_NOT_FOUND' };
+    }
+    // Self-serve: create the account for the paying email. Random
+    // unusable password hash — access comes from the claim link,
+    // which also verifies the inbox. Typo guard: the claim email is
+    // the only key, and it goes to the address that paid.
+    const learnerName = typeof meta.learnerName === 'string' && meta.learnerName.trim()
+      ? meta.learnerName.trim()
+      : email.split('@')[0];
+    user = await db.user.create({
+      data: {
+        email,
+        name: learnerName,
+        passwordHash: `claim-pending:${crypto.randomBytes(24).toString('hex')}`,
+        emailVerified: null,
+      },
+    });
+    accountCreated = true;
   }
+  const claimToken = accountCreated ? await createClaimToken(db as any, user.id) : null;
 
   // Organisation: the course owner when published; otherwise the DSS
   // home organisation resolution used by the trainee area.
@@ -208,6 +239,8 @@ export async function activatePaidEnrolment(
       enrollmentId: existing.id,
       courseId,
       studentProfileId: profile.id,
+      accountCreated,
+      claimToken,
     };
   }
 
@@ -253,8 +286,9 @@ export async function activatePaidEnrolment(
   // Digital product: self-serve cohort/pod placement on payment
   // (cap/waitlist automatic). Failure never blocks access — it lands
   // in the admin exception queue instead.
+  let placement: any = null;
   try {
-    await placeEnrollment(db as any, {
+    placement = await placeEnrollment(db as any, {
       enrollmentId: enrollment.id, organizationId,
       programme: builderCourse ? courseSlug : courseSlug === SPRINT_COURSE_SLUG ? 'SPRINT' : 'FLAGSHIP',
     });
@@ -295,5 +329,8 @@ export async function activatePaidEnrolment(
     enrollmentId: enrollment.id,
     courseId,
     studentProfileId: profile.id,
+    accountCreated,
+    claimToken,
+    placement,
   };
 }

@@ -10,6 +10,7 @@ import {
 import { DSS_STARTER_SLUG } from '@/lib/dss/products';
 import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
+import { sendClaimWelcomeEmail, sendPlacementEmail } from '@/lib/dss/emails';
 
 export async function POST(request: Request) {
   try {
@@ -89,6 +90,24 @@ export async function POST(request: Request) {
             console.warn(
               `[Paystack Webhook] DSS enrolment not activated for ${email} (${reference}): ${activation.reason}`,
             );
+          } else {
+            // Self-serve checkout: account created for the paying
+            // email → claim link email; cohort/pod placement → intro
+            // email. Both best-effort, deduplicated by reference.
+            if (activation.accountCreated && activation.claimToken && email) {
+              await sendClaimWelcomeEmail({
+                email, name: metadata.learnerName || '',
+                programmeName: metadata.programmeName || 'Digital Sales School',
+                claimToken: activation.claimToken, reference,
+              });
+            }
+            if (email) {
+              await sendPlacementEmail(db as any, {
+                email, name: metadata.learnerName || '',
+                programmeName: metadata.programmeName || 'Digital Sales School',
+                placement: activation.placement, reference,
+              });
+            }
           }
         } catch (activationErr) {
           console.error('[DSS Paid Enrolment Activation Failed]', activationErr);

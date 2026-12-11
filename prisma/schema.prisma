@@ -27,6 +27,7 @@ model User {
   // Relations
   memberships               OrganizationMember[]
   studentProfile            StudentProfile?
+  dssClaimTokens            DssClaimToken[]
   professionalProfile       ProfessionalProfile?
   assignedLeads             Lead[]                    @relation("LeadAssignee")
   closedDeals               Deal[]                    @relation("DealCloser")
@@ -3791,4 +3792,26 @@ model HelpRoomReport {
   reporter StudentProfile @relation("HelpRoomReporter", fields: [reporterStudentId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
+}
+
+// DSS productization (11 Dec 2026): self-serve checkout account claim
+// tokens + non-transactional email opt-outs. Additive only.
+model DssClaimToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  purpose   String    @default("CHECKOUT_CLAIM")
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model DssEmailOptOut {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
 }

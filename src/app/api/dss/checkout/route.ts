@@ -10,6 +10,7 @@ import { resolveDssProduct } from '@/lib/dss/course-builder';
 import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { reserveStarterCredit } from '@/lib/dss/starter-credit';
 import { createTuitionPlan } from '@/lib/dss/tuition-plan';
+import { sendClaimWelcomeEmail } from '@/lib/dss/emails';
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -131,9 +132,16 @@ export async function POST(req: Request) {
       });
       if (!activation.activated) {
         return NextResponse.json(
-          { error: 'This course is free. Register with this email first, then enrol again and your place opens immediately.' },
+          { error: 'We could not open your place just now. Please try again in a few minutes.' },
           { status: 400 },
         );
+      }
+      if (activation.accountCreated && activation.claimToken) {
+        await sendClaimWelcomeEmail({
+          email: cleanEmail, name: learnerName || '',
+          programmeName: product.title,
+          claimToken: activation.claimToken, reference: orderReference,
+        });
       }
       return NextResponse.json({
         success: true,

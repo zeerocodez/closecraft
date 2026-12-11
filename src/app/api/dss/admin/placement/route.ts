@@ -10,6 +10,8 @@ import {
   updatePlacementStatus,
   type PlacementDb,
 } from '@/lib/dss/placement';
+import { sendPlacementMatchEmail } from '@/lib/dss/emails';
+import { recordFunnelEvent } from '@/lib/dss/cohort-service';
 
 /**
  * DSS Stage 5 placement board API (11 Dec 2026).
@@ -75,6 +77,26 @@ export async function POST(request: Request) {
       }
       case 'create-placement': {
         const placement = await createPlacement(placementDb, { ...base, ...body });
+        // Funnel PLACE + match email (best-effort, never blocks).
+        try {
+          await recordFunnelEvent(db as any, {
+            organizationId: admin.organizationId, event: 'DSS_FUNNEL_PLACE',
+            resourceId: placement.id, metadata: { role: placement.role },
+          });
+          const profile = await (db as any).studentProfile.findUnique({
+            where: { id: placement.studentId },
+            include: { user: { select: { name: true, email: true } } },
+          });
+          const employer = await (db as any).placementEmployer.findUnique({ where: { id: placement.employerId } });
+          if (profile?.user?.email && employer) {
+            await sendPlacementMatchEmail({
+              email: profile.user.email, name: profile.user.name,
+              employerName: employer.name,
+              roleTitle: placement.role === 'CLOSER' ? 'Closer' : 'Setter',
+              placementId: placement.id,
+            });
+          }
+        } catch (err) { console.error('[DSS placement email/funnel]', err); }
         return NextResponse.json({ success: true, placement });
       }
       case 'update-placement-status': {

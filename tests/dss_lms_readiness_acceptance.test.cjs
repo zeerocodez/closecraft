@@ -213,7 +213,7 @@ test('instalment 1 charge activates at the instalment amount', async () => {
   assert.equal(tables.enrollments[0].source, 'PAID');
 });
 
-test('amount mismatch, unknown product and missing account refuse', async () => {
+test('amount mismatch and unknown product refuse; missing account is created self-serve', async () => {
   const { db, tables } = makeFakeDb();
   await seedStudent(tables);
   const mismatch = await activatePaidEnrolment(db, {
@@ -234,15 +234,20 @@ test('amount mismatch, unknown product and missing account refuse', async () => 
   });
   assert.deepEqual(unknown, { activated: false, reason: 'UNKNOWN_PRODUCT' });
 
+  assert.equal(tables.enrollments.length, 0, 'no enrolment on refusal');
+  // Self-serve checkout (11 Dec 2026): paying before registering
+  // creates the account for the paying email and enrols immediately.
   const noUser = await activatePaidEnrolment(db, {
     email: 'ghost@example.com',
     productSlug: 'dss-both-routes',
     reference: 'DSS-ORD-5',
     amountKobo: 15000000,
-    metadata: { payableNGN: 150000 },
+    metadata: { payableNGN: 150000, learnerName: 'Ghost Buyer' },
   });
-  assert.deepEqual(noUser, { activated: false, reason: 'USER_NOT_FOUND' });
-  assert.equal(tables.enrollments.length, 0, 'no enrolment on any refusal');
+  assert.equal(noUser.activated, true);
+  assert.equal(noUser.accountCreated, true);
+  assert.equal(tables.users.filter((u) => u.email === 'ghost@example.com').length, 1);
+  assert.equal(tables.enrollments.length, 1);
 });
 
 // ---------------------------------------------------------------------------

@@ -5,6 +5,7 @@ import {
   clampCohortCap, outcomesFunnel, sponsoredAvailability, feedbackSlaState, atRiskReasons,
 } from '@/lib/dss/cohort-system';
 import { placeEnrollment, giveCoachFeedback } from '@/lib/dss/cohort-service';
+import { sendFeedbackReadyEmail } from '@/lib/dss/emails';
 
 const plain = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status });
 
@@ -185,10 +186,14 @@ export async function POST(req: Request) {
       }
       case 'coach-feedback': {
         if (!body.sessionId || !(body.notes || '').trim()) return plain('Write the feedback first — one clear strength, one thing to improve.');
-        await giveCoachFeedback(d, {
+        const feedback = await giveCoachFeedback(d, {
           organizationId: orgId, sessionId: body.sessionId, coachUserId: userId,
           coachName: body.coachName || 'Head coach', notes: String(body.notes).slice(0, 4000),
         });
+        const student = await d.user.findUnique({ where: { id: feedback.studentUserId } }).catch(() => null);
+        if (student?.email) {
+          await sendFeedbackReadyEmail({ email: student.email, name: student.name, sessionId: body.sessionId });
+        }
         return NextResponse.json({ ok: true, message: 'Feedback saved. The student can see it on their score page.' });
       }
       case 'create-live-session': {

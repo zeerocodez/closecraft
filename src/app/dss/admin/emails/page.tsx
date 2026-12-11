@@ -191,6 +191,11 @@ export default async function DSSAdminEmailsPage() {
       refund_details_url: `${baseUrl}/dss/dashboard`,
       support_url: `${baseUrl}/dss/support`,
     },
+    'DSS-12': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', claim_url: `${baseUrl}/dss/claim?token=sample` },
+    'DSS-13': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', cohort_name: 'January 2027 cohort', pod_name: 'Pod A', coach_name: 'Emmanuel (head coach)', dashboard_url: `${baseUrl}/dss/dashboard` },
+    'DSS-14': { first_name: 'Adeola', next_lesson_title: 'Opening a conversation', dashboard_url: `${baseUrl}/dss/dashboard`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-15': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', balance_amount: '₦50,000', pay_url: `${baseUrl}/dss/dashboard` },
+    'DSS-16': { first_name: 'Adeola', employer_name: 'Example Agency', role_title: 'Setter', placement_url: `${baseUrl}/dss/placement` },
   };
   // Render previews for all 21 templates
   const previews: Record<string, { subject: string; preheader: string; html: string; text: string }> = {};
@@ -240,7 +245,7 @@ export default async function DSSAdminEmailsPage() {
             Email Template Gallery & Test Console
           </h1>
           <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-            21 responsive HTML templates with plain-text parity, deduplication key enforcement, and test allowlisting.
+            26 responsive HTML templates with plain-text parity, deduplication key enforcement, and test allowlisting.
           </p>
         </div>
 

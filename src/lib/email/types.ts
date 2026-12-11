@@ -26,7 +26,12 @@ export type DSSTemplateId =
   | 'DSS-08'
   | 'DSS-09'
   | 'DSS-10'
-  | 'DSS-11';
+  | 'DSS-11'
+  | 'DSS-12'
+  | 'DSS-13'
+  | 'DSS-14'
+  | 'DSS-15'
+  | 'DSS-16';
 
 export type TemplateId = ClosecraftTemplateId | DSSTemplateId;
 
@@ -219,3 +224,10 @@ export type DSS11Data = BaseEmailData & {
   refund_details_url: string;
   approved_access_change_message?: string;
 };
+
+// Productization templates (11 Dec 2026)
+export type DSS12Data = BaseEmailData & { programme_name: string; claim_url: string };
+export type DSS13Data = BaseEmailData & { programme_name: string; cohort_name: string; pod_name?: string; coach_name?: string; dashboard_url: string };
+export type DSS14Data = BaseEmailData & { next_lesson_title?: string; dashboard_url: string; unsubscribe_url: string };
+export type DSS15Data = BaseEmailData & { programme_name: string; balance_amount: string; pay_url: string };
+export type DSS16Data = BaseEmailData & { employer_name: string; role_title?: string; placement_url: string };

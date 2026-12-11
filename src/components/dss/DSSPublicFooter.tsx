@@ -25,6 +25,9 @@ export default function DSSPublicFooter() {
             <Link href="/dss/affiliate" className="font-medium text-dss-sky transition-colors hover:text-white">
               Affiliate Programme
             </Link>
+            <Link href="/dss/help" className="transition-colors hover:text-white">
+              Help Centre
+            </Link>
             <a href="mailto:dss@closecrafthq.com" className="transition-colors hover:text-white">
               Contact
             </a>

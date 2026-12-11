@@ -11,6 +11,11 @@ import {
   DSS09Data,
   DSS10Data,
   DSS11Data,
+  DSS12Data,
+  DSS13Data,
+  DSS14Data,
+  DSS15Data,
+  DSS16Data,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -633,6 +638,70 @@ ${EMAIL_CONFIG.dss.brandName} · ${EMAIL_CONFIG.dss.legalEntityName}`;
   return { templateId: 'DSS-11', context: 'DSS', subject, preheader, html, text };
 }
 
+
+function simpleDssEmail(templateId: string, subject: string, preheader: string, lines: string[], buttonText: string, buttonUrl: string, extraHtml = ''): RenderedEmail {
+  const contentHtml = lines.map((l) => `<p style="margin: 0 0 16px 0;">${l}</p>`).join('') + extraHtml;
+  const html = wrapEmailHtml({ context: 'DSS', subject, preheader, contentHtml, buttonText, buttonUrl });
+  const text = lines.map((l) => l.replace(/<[^>]+>/g, '')).join('\n\n') + `\n\n${buttonText}: ${buttonUrl}\n\nDSS by Closecraft\n${EMAIL_CONFIG.dss.brandName} · ${EMAIL_CONFIG.dss.legalEntityName}`;
+  return { templateId: templateId as any, context: 'DSS', subject, preheader, html, text };
+}
+
+export function renderDSS12(data: DSS12Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-12', 'Welcome to DSS — set your password and start Lesson 1',
+    'Your place is ready. One step left.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Payment received — you are enrolled in <strong>${escapeHtml(data.programme_name)}</strong>. Your student account is ready; it just needs your password.`,
+     `<strong>Pay → check your email → set password → start Lesson 1.</strong> You are on step 3.`,
+     `This link works once and expires in 7 days. If it expires, contact us and we will send a fresh one. Never share it — it is the key to your account.`],
+    'Set My Password', data.claim_url);
+}
+
+export function renderDSS13(data: DSS13Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const podLine = data.pod_name ? `Your study pod is <strong>${escapeHtml(data.pod_name)}</strong> — a small group of classmates learning alongside you.` : 'Your study pod will be confirmed in your dashboard.';
+  const coachLine = data.coach_name ? `Your coach is <strong>${escapeHtml(data.coach_name)}</strong>. Expect feedback on your practice chats within 24 hours.` : 'Your coach will be confirmed in your dashboard. Expect feedback on your practice chats within 24 hours.';
+  return simpleDssEmail('DSS-13', 'Your DSS cohort and pod are set',
+    'Meet your classmates and your coach.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `You are placed in <strong>${escapeHtml(data.cohort_name)}</strong> for ${escapeHtml(data.programme_name)}.`,
+     podLine, coachLine,
+     `Each weekend your cohort meets live online with faculty — bring your questions. Your dashboard always shows your next step.`],
+    'Open My Dashboard', data.dashboard_url);
+}
+
+export function renderDSS14(data: DSS14Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const next = data.next_lesson_title ? `Your next lesson is <strong>${escapeHtml(data.next_lesson_title)}</strong> — about 15 focused minutes.` : 'One short lesson today keeps you on track.';
+  return simpleDssEmail('DSS-14', 'Your next DSS lesson is waiting',
+    'Fifteen minutes today keeps the streak of progress alive.',
+    [`Hi ${escapeHtml(firstName)},`, `No pressure and no falling behind for good — every professional was once exactly where you are.`,
+     next, `Pick it up where you stopped; your progress is saved.`],
+    'Continue Where I Stopped', data.dashboard_url,
+    `<p style="margin: 20px 0 12px 0; font-size: 13px; color: #64748B;">Don't want these nudges? <a href="${data.unsubscribe_url}" style="color: #0066FF;">Turn them off</a>. Receipts and account emails still arrive.</p>`);
+}
+
+export function renderDSS15(data: DSS15Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-15', 'Your next DSS instalment',
+    'A friendly reminder about your balance.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Your ${escapeHtml(data.programme_name)} balance of <strong>${escapeHtml(data.balance_amount)}</strong> is coming due. Paying on time keeps your place, pod and coach feedback running without interruption.`,
+     `If money is tight this month, talk to us before the due date — we would rather agree a plan than lose a student who is progressing.`],
+    'Pay My Balance', data.pay_url);
+}
+
+export function renderDSS16(data: DSS16Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const role = data.role_title ? ` for <strong>${escapeHtml(data.role_title)}</strong>` : '';
+  return simpleDssEmail('DSS-16', 'You have a DSS work placement match',
+    'An employer wants to meet you.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Your certification earned this: <strong>${escapeHtml(data.employer_name)}</strong> has a placement match for you${role}.`,
+     `Open your placement page for the details and next step. The employer pays you directly for live work — DSS never touches your pay.`],
+    'See My Placement', data.placement_url);
+}
+
 export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'DSS-01': return renderDSS01(data);
@@ -646,6 +715,11 @@ export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
     case 'DSS-09': return renderDSS09(data);
     case 'DSS-10': return renderDSS10(data);
     case 'DSS-11': return renderDSS11(data);
+    case 'DSS-12': return renderDSS12(data);
+    case 'DSS-13': return renderDSS13(data);
+    case 'DSS-14': return renderDSS14(data);
+    case 'DSS-15': return renderDSS15(data);
+    case 'DSS-16': return renderDSS16(data);
     default:
       throw new Error(`Unsupported DSS email template: ${templateId}`);
   }

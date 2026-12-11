@@ -267,6 +267,19 @@ export default function DSSLandingClient({
   const emailId = `dss-email-${uid}`;
 
   useEffect(() => {
+    // Funnel VIEW — once per browser session, anonymous.
+    try {
+      if (!sessionStorage.getItem('dss-funnel-view')) {
+        sessionStorage.setItem('dss-funnel-view', '1');
+        fetch('/api/dss/funnel', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ page: '/dss' }), keepalive: true,
+        }).catch(() => {});
+      }
+    } catch { /* private mode */ }
+  }, []);
+
+  useEffect(() => {
     if (!checkoutProduct) return;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -976,6 +989,9 @@ export default function DSSLandingClient({
             <Link href="/refund-policy" className="hover:underline">
               Refund policy
             </Link>
+            <Link href="/dss/help" className="hover:underline">
+              Help Centre
+            </Link>
           </nav>
         </div>
       </footer>
@@ -1046,6 +1062,10 @@ export default function DSSLandingClient({
                 <p className="mt-1 text-[12px]" style={{ color: MUTED }}>
                   Use your Starter email and your {formatPrice(DSS_STARTER_CREDIT_NGN)}{' '}
                   credit is applied automatically, if eligible.
+                </p>
+                <p className="mt-2 rounded-xl px-3 py-2 text-[13px] font-semibold" style={{ background: TINT, color: NAVY }}>
+                  Pay → check your email → set your password → start Lesson 1.
+                  No account yet? We create it for this email automatically.
                 </p>
               </div>
 

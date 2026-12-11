@@ -143,6 +143,29 @@ export default async function ModulePage({
         create: { studentId: profile.id, moduleId, status: 'COMPLETED', completedAt: new Date() },
       });
     }
+    // Funnel COMPLETE: every lesson in the course done (once —
+    // dedup by checking the audit log first).
+    try {
+      const mod = await db.module.findUnique({ where: { id: moduleId }, select: { courseId: true, organizationId: true } });
+      if (mod?.courseId) {
+        const total = await db.lesson.count({ where: { module: { courseId: mod.courseId } } });
+        const done = await db.lessonProgress.count({
+          where: { studentId: profile.id, status: 'COMPLETED', lesson: { module: { courseId: mod.courseId } } },
+        });
+        if (total > 0 && done >= total) {
+          const { recordFunnelEvent } = await import('@/lib/dss/cohort-service');
+          const already = await db.auditLog.findFirst({
+            where: { action: 'DSS_FUNNEL_COMPLETE', resourceId: `${profile.id}:${mod.courseId}` },
+          }).catch(() => null);
+          if (!already) {
+            await recordFunnelEvent(db as any, {
+              organizationId: mod.organizationId, event: 'DSS_FUNNEL_COMPLETE',
+              resourceId: `${profile.id}:${mod.courseId}`, metadata: { lessons: total },
+            });
+          }
+        }
+      }
+    } catch { /* analytics never breaks learning */ }
     revalidatePath(`/dss/module/${moduleId}`);
     revalidatePath('/dss/dashboard');
   }

@@ -356,6 +356,7 @@ export default async function DSSDashboardPage() {
             { href: '/dss/resources', label: 'Guides & scripts', hint: 'Words you can use, ready to copy', icon: FileText },
             { href: '/dss/help-room', label: 'Help room', hint: 'Ask your classmates, study together', icon: HeartHandshake },
             { href: '/dss/ask', label: 'Ask for help', hint: 'Stuck? Ask us anything', icon: LifeBuoy },
+            { href: '/dss/help', label: 'Help Centre', hint: 'Plain answers: prices, cohorts, certificates', icon: LifeBuoy },
           ].map((item) => (
             <Link
               key={item.href}

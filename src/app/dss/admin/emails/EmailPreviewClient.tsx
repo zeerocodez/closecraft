@@ -51,6 +51,11 @@ export const ALL_TEMPLATES: TemplateMeta[] = [
   { id: 'DSS-09', name: 'Completion confirmed & certificate issued', brand: 'DSS by Closecraft', trigger: 'Trainer confirms graduation requirements and certificate issued' },
   { id: 'DSS-10', name: 'Tuition payment not completed', brand: 'DSS by Closecraft', trigger: 'Conclusively failed tuition payment attempt' },
   { id: 'DSS-11', name: 'Refund processed', brand: 'DSS by Closecraft', trigger: 'Verified tuition refund processed by provider' },
+  { id: 'DSS-12', name: 'Welcome — set your password', brand: 'DSS by Closecraft', trigger: 'Checkout created the account; claim link sent' },
+  { id: 'DSS-13', name: 'Cohort and pod placed', brand: 'DSS by Closecraft', trigger: 'Paid enrolment placed into cohort/pod' },
+  { id: 'DSS-14', name: 'Lesson nudge', brand: 'DSS by Closecraft', trigger: 'Daily cron: inactive 3+ days, opt-out respected' },
+  { id: 'DSS-15', name: 'Instalment balance reminder', brand: 'DSS by Closecraft', trigger: 'Daily cron: balance outstanding 25+ days' },
+  { id: 'DSS-16', name: 'Placement match', brand: 'DSS by Closecraft', trigger: 'Stage 5 placement created for certified student' },
 ];
 
 export default function EmailPreviewClient({
