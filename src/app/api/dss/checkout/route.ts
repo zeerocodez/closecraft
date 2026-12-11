@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
-import { getDSSProduct, splitIntoTwoInstalments } from '@/lib/dss/products';
-import { reserveDiscount, releaseDiscountReservation, validateEarlyBirdCode } from '@/lib/dss/early-bird';
+import {
+  getDSSProduct,
+  payableNGNForProduct,
+  splitIntoInstalments,
+  DSS_STARTER_SLUG,
+} from '@/lib/dss/products';
+import { reserveStarterCredit } from '@/lib/dss/starter-credit';
 import { createTuitionPlan } from '@/lib/dss/tuition-plan';
 
 export async function POST(req: Request) {
@@ -21,9 +26,9 @@ export async function POST(req: Request) {
       productSlug,
       learnerEmail,
       learnerName,
-      couponCode,
       currency = 'NGN',
       paymentPlan,
+      instalmentCount,
     } = body;
 
     // Validate email
@@ -43,55 +48,54 @@ export async function POST(req: Request) {
     }
 
     const originalFeeNGN = product.priceNGN;
-    const originalFeeKobo = product.priceKobo; // integer minor units
-    let discountNGN = 0;
-    let discountKobo = 0;
-    let reservationId: string | null = null;
-    let appliedCode: string | null = null;
     const orderReference = `DSS-ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    // Handle early bird coupon if provided
-    if (couponCode && typeof couponCode === 'string' && couponCode.trim()) {
+    // Published pricing (11 Dec 2026): founding-cohort price where it
+    // applies, no discount codes. A paid Starter fee is credited in
+    // full toward Sprint/Flagship — reserved against this order so it
+    // cannot be spent twice, applied when payment verifies (webhook).
+    const foundingApplied = payableNGNForProduct(product) < originalFeeNGN;
+    let payableNGN = payableNGNForProduct(product);
+    let starterCreditNGN = 0;
+    let starterCreditId: string | null = null;
+    if (productSlug !== DSS_STARTER_SLUG) {
       try {
-        const result = await reserveDiscount({
-          code: couponCode,
-          productSlug,
+        const credit = await reserveStarterCredit(db as any, {
           learnerEmail: cleanEmail,
+          productSlug,
           orderReference,
         });
-
-        discountNGN = result.validation.discountAmountNGN;
-        discountKobo = result.validation.discountAmountKobo;
-        reservationId = result.reservation.id;
-        appliedCode = result.validation.campaignCode;
-      } catch (err: any) {
-        return NextResponse.json(
-          {
-            error: err.message || 'We couldn’t apply that code. Check it and try again.',
-            currentTotalNGN: originalFeeNGN,
-          },
-          { status: 400 }
-        );
+        if (credit) {
+          starterCreditNGN = Math.min(credit.amountKobo / 100, payableNGN);
+          starterCreditId = credit.id;
+          payableNGN -= starterCreditNGN;
+        }
+      } catch (creditErr) {
+        // Credit lookup must never block a purchase at full price.
+        console.error('[DSS Starter Credit Reserve Failed]', creditErr);
       }
     }
+    const discountNGN = originalFeeNGN - payableNGN;
+    const payableKobo = payableNGN * 100;
 
-    const payableNGN = originalFeeNGN - discountNGN;
-    const payableKobo = originalFeeKobo - discountKobo;
-
-    // Approved instalment schedule (Emmanuel, 4 Dec 2026): the payable
-    // amount may be split into 2 equal instalments. Instalment 1 is
-    // charged now; instalment 2 becomes the recorded balance on the
-    // learner's tuition plan, payable from the student dashboard.
+    // Instalments: 2 for every programme; the bundle may also split
+    // into 3, computed from the actual payable (founding ₦130,000 →
+    // ₦43,334/₦43,333/₦43,333). Instalment 1 is charged now; the rest
+    // is the recorded balance on the learner's tuition plan.
     const wantsInstalments =
       typeof paymentPlan === 'string' && paymentPlan.trim().toLowerCase() === 'instalments';
-    const instalmentSplit = wantsInstalments ? splitIntoTwoInstalments(payableKobo) : null;
-    const chargeKobo = instalmentSplit ? instalmentSplit.firstKobo : payableKobo;
+    const requestedCount = instalmentCount === 3 ? 3 : 2;
+    const splitCount: 2 | 3 =
+      requestedCount === 3 && product.instalmentOptions.includes(3) ? 3 : 2;
+    const instalmentsKobo = wantsInstalments
+      ? splitIntoInstalments(payableKobo, splitCount)
+      : null;
+    const chargeKobo = instalmentsKobo ? instalmentsKobo[0] : payableKobo;
 
-    if (instalmentSplit) {
+    if (instalmentsKobo) {
       // The plan record is created BEFORE payment is initialized: a
       // learner must never be charged a first instalment the platform
-      // cannot account for. If the record cannot be created, the
-      // checkout fails honestly instead of taking a partial payment.
+      // cannot account for.
       try {
         await createTuitionPlan(db as any, {
           learnerEmail: cleanEmail,
@@ -100,9 +104,9 @@ export async function POST(req: Request) {
           programmeTitle: product.title,
           orderReference,
           totalPayableKobo: payableKobo,
-          instalment1Kobo: instalmentSplit.firstKobo,
-          instalment2Kobo: instalmentSplit.secondKobo,
-          discountCode: appliedCode,
+          instalment1Kobo: instalmentsKobo[0],
+          instalment2Kobo: instalmentsKobo[1],
+          instalment3Kobo: instalmentsKobo[2] ?? null,
         });
       } catch (planErr) {
         console.error('[DSS Tuition Plan Creation Failed]', planErr);
@@ -141,22 +145,24 @@ export async function POST(req: Request) {
             callback_url: callbackUrl,
             metadata: {
               orderReference,
-              reservationId,
+              starterCreditId,
+              starterCreditNGN,
+              foundingApplied,
               productSlug,
               programmeName: product.title,
               originalFeeNGN,
               discountNGN,
               payableNGN,
-              appliedCode,
               learnerName: learnerName || '',
               learnerEmail: cleanEmail,
               affiliateCommissionNGN,
-              paymentPlan: instalmentSplit ? 'INSTALMENTS_2' : 'FULL',
-              ...(instalmentSplit
+              paymentPlan: instalmentsKobo ? `INSTALMENTS_${splitCount}` : 'FULL',
+              ...(instalmentsKobo
                 ? {
                     instalmentNumber: 1,
-                    instalmentAmountKobo: instalmentSplit.firstKobo,
-                    balanceAmountKobo: instalmentSplit.secondKobo,
+                    instalmentCount: splitCount,
+                    instalmentAmountKobo: instalmentsKobo[0],
+                    balanceAmountKobo: payableKobo - instalmentsKobo[0],
                     totalPayableKobo: payableKobo,
                   }
                 : {}),
@@ -186,25 +192,32 @@ export async function POST(req: Request) {
         programmeFee: `₦${originalFeeNGN.toLocaleString()}`,
         originalFeeNGN,
         discountApplied: discountNGN > 0,
-        discountCode: appliedCode,
-        discountLabel: appliedCode ? `Early bird discount — ${appliedCode}` : null,
+        foundingApplied,
+        starterCreditNGN,
+        discountLabel: foundingApplied
+          ? 'Founding-cohort price (January 2027)'
+          : starterCreditNGN > 0
+            ? 'Starter credit applied'
+            : null,
         discountAmount: discountNGN > 0 ? `₦${discountNGN.toLocaleString()}` : null,
         discountNGN,
         applicableTaxesOrFees: null, // No unapproved fees
         totalPayable: `₦${payableNGN.toLocaleString()}`,
         payableNGN,
         payableKobo,
-        reservationId,
-        paymentPlan: instalmentSplit ? 'INSTALMENTS_2' : 'FULL',
-        ...(instalmentSplit
+        starterCreditId,
+        paymentPlan: instalmentsKobo ? `INSTALMENTS_${splitCount}` : 'FULL',
+        ...(instalmentsKobo
           ? {
               instalmentNumber: 1,
-              dueTodayNGN: instalmentSplit.firstKobo / 100,
-              dueTodayKobo: instalmentSplit.firstKobo,
-              dueToday: `₦${(instalmentSplit.firstKobo / 100).toLocaleString()}`,
-              balanceNGN: instalmentSplit.secondKobo / 100,
-              balanceKobo: instalmentSplit.secondKobo,
-              balance: `₦${(instalmentSplit.secondKobo / 100).toLocaleString()}`,
+              instalmentCount: splitCount,
+              instalmentsNGN: instalmentsKobo.map((k) => k / 100),
+              dueTodayNGN: instalmentsKobo[0] / 100,
+              dueTodayKobo: instalmentsKobo[0],
+              dueToday: `₦${(instalmentsKobo[0] / 100).toLocaleString()}`,
+              balanceNGN: (payableKobo - instalmentsKobo[0]) / 100,
+              balanceKobo: payableKobo - instalmentsKobo[0],
+              balance: `₦${((payableKobo - instalmentsKobo[0]) / 100).toLocaleString()}`,
             }
           : {}),
       },

@@ -117,7 +117,7 @@ export default async function DSSAdminEmailsPage() {
       first_name: 'Adeola',
       programme_name: 'Setters Route',
       cohort_name: 'Cohort 001',
-      offer_url: `${baseUrl}/dss/checkout?code=cohort001`,
+      offer_url: `${baseUrl}/dss/masterclass`,
       offer_expiry_datetime: '5 November 2026 at 18:00 WAT',
       support_url: `${baseUrl}/dss/support`,
     },
