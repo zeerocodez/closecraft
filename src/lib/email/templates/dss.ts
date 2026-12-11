@@ -16,6 +16,11 @@ import {
   DSS14Data,
   DSS15Data,
   DSS16Data,
+  DSS17Data,
+  DSS18Data,
+  DSS19Data,
+  DSS20Data,
+  DSS21Data,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -702,6 +707,83 @@ export function renderDSS16(data: DSS16Data): RenderedEmail {
     'See My Placement', data.placement_url);
 }
 
+/* ------------------------------------------------------------------ */
+/* Follow-up sequence (DSS-17..21, 11 Dec 2026): every new enquiry /  */
+/* signup is followed up until they enrol, opt out, or the sequence   */
+/* ends. One CTA per email, honest figures only, unsubscribe on all.  */
+/* ------------------------------------------------------------------ */
+
+function followupFooter(data: { unsubscribe_url: string }): string {
+  return `<p style="margin: 20px 0 12px 0; font-size: 13px; color: #64748B;">You are getting this because you asked about Digital Sales School. Not interested? <a href="${data.unsubscribe_url}" style="color: #0066FF;">Stop these emails</a> — no hard feelings.</p>`;
+}
+
+export function renderDSS17(data: DSS17Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const route = data.route_name ? ` about <strong>${escapeHtml(data.route_name)}</strong>` : '';
+  return simpleDssEmail('DSS-17', 'We received your DSS enquiry — here is your next step',
+    'One clear step, then we walk with you.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Thank you for asking${route}. Your enquiry is with our admissions team — a real person will review it, not just a machine.`,
+     `<strong>What happens next:</strong> we check fit and readiness, then email you the enrolment steps for the January 2027 cohort. No payment is due until you decide to enrol.`,
+     `While you wait, see exactly what you would learn and what it costs — prices are published, nothing hidden.`],
+    'See Programmes & Prices', data.cta_url, followupFooter(data));
+}
+
+export function renderDSS18(data: DSS18Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-18', 'What DSS actually teaches you (and how you prove it)',
+    'Taught first. Then guided practice. Then scored.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Most courses send you videos and wish you luck. DSS works differently: <strong>we teach you first</strong>, then you practise with guidance, then you are scored against a published standard — 12 out of 16 to certify. Nobody throws you at an exam you were never taught for.`,
+     `Your practice partners are AI buyers who push back like real prospects — price questions, "send me details", silence. You make your mistakes with them, not with a real employer's customers. A coach reviews your practice and replies within 24 hours.`,
+     `What do remote setters typically earn once ramped? Advertised ranges in December 2026 run about <strong>$800–$1,800 a month</strong> for setters, and closers commonly earn <strong>10–15% of cash collected</strong>. That is what employers advertise, not a promise — your result depends on your skill and effort, which is exactly what we train.`,
+     `Africa is not disadvantaged. With real skill and proof of work, you compete for the same remote roles as anybody, anywhere.`],
+    'Start With the Free Masterclass', data.cta_url, followupFooter(data));
+}
+
+export function renderDSS19(data: DSS19Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const readiness = data.readiness_label
+    ? `Your readiness check said: <strong>${escapeHtml(data.readiness_label)}</strong> — we place you with support that matches, in a small pod of classmates with a coach.`
+    : `No experience? That is who DSS is built for. A short readiness check matches you with the right support, a small pod of classmates, and a coach.`;
+  return simpleDssEmail('DSS-19', 'The honest answers: price, time, and "I have no experience"',
+    'No hidden fees. No pressure. Just the numbers.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `<strong>Price:</strong> start small with the ₦20,000 Starter programme — every naira of it is credited toward the Sprint or Flagship when you continue. The 4-week Career Sprint is ₦100,000, payable in 2 instalments of ₦50,000, with a 30-day money-back guarantee. The January founding bundle is ₦130,000.`,
+     `<strong>Time:</strong> the Sprint runs 4 weeks, lessons are phone-friendly and short, and each weekend your cohort meets live online with faculty to ask questions and bond. About a few focused hours a day keeps you on track.`,
+     `<strong>Experience:</strong> ${readiness}`,
+     `If money is the only thing holding you back, start with the Starter. It counts toward the full programme — you lose nothing by starting.`],
+    'Start With the ₦20,000 Starter', data.cta_url, followupFooter(data));
+}
+
+export function renderDSS20(data: DSS20Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const seats = data.seats_line ? `<strong>${escapeHtml(data.seats_line)}</strong>` : `The January cohort is capped at 45 students so every pod stays small and every student gets coach feedback.`;
+  const deadline = data.deadline_line ? ` ${escapeHtml(data.deadline_line)}` : '';
+  return simpleDssEmail('DSS-20', 'January cohort: small pods, real placement pipeline',
+    'Capped at 45 so nobody gets lost.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `${seats}${deadline} When it fills, enrolment closes — that is a real cap, not a countdown trick.`,
+     `After certification, Stage 5 puts you in front of real employer work through our placement pipeline. We do not guarantee anyone a job — anybody who does is selling you a story. What we guarantee is the standard: published rubric, assessed practice, verifiable certificate, and outcomes we publish with real numbers.`,
+     `Employers do not hire certificates. They hire proof. DSS is built to give you proof.`],
+    'Claim My January Place', data.cta_url, followupFooter(data));
+}
+
+export function renderDSS21(data: DSS21Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const wa = data.whatsapp_url
+    ? ` Prefer to talk it through? <a href="${data.whatsapp_url}" style="color: #0066FF;">Message us on WhatsApp</a> — a human replies.`
+    : ` Prefer to talk it through? Just reply to this email — a human replies.`;
+  return simpleDssEmail('DSS-21', 'Last note from us — the door stays open',
+    'No pressure. One honest question.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `This is our last follow-up, so one honest question: what is holding you back — money, time, or not being sure sales is for you? Reply and tell us. If DSS is not right for you, we will say so plainly.`,
+     `If it is money, the ₦20,000 Starter is fully credited toward the Sprint. If it is time, the Sprint is 4 weeks on your phone. If it is doubt, the free masterclass shows you the work before you pay anything.${wa}`,
+     `You asked because you want a fighting chance against unemployment. That chance is built, lesson by lesson, rep by rep. We would be proud to build it with you.`],
+    'Take the Next Step', data.cta_url, followupFooter(data));
+}
+
+
 export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'DSS-01': return renderDSS01(data);
@@ -720,6 +802,11 @@ export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
     case 'DSS-14': return renderDSS14(data);
     case 'DSS-15': return renderDSS15(data);
     case 'DSS-16': return renderDSS16(data);
+    case 'DSS-17': return renderDSS17(data);
+    case 'DSS-18': return renderDSS18(data);
+    case 'DSS-19': return renderDSS19(data);
+    case 'DSS-20': return renderDSS20(data);
+    case 'DSS-21': return renderDSS21(data);
     default:
       throw new Error(`Unsupported DSS email template: ${templateId}`);
   }

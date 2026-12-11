@@ -31,7 +31,12 @@ export type DSSTemplateId =
   | 'DSS-13'
   | 'DSS-14'
   | 'DSS-15'
-  | 'DSS-16';
+  | 'DSS-16'
+  | 'DSS-17'
+  | 'DSS-18'
+  | 'DSS-19'
+  | 'DSS-20'
+  | 'DSS-21';
 
 export type TemplateId = ClosecraftTemplateId | DSSTemplateId;
 
@@ -231,3 +236,20 @@ export type DSS13Data = BaseEmailData & { programme_name: string; cohort_name: s
 export type DSS14Data = BaseEmailData & { next_lesson_title?: string; dashboard_url: string; unsubscribe_url: string };
 export type DSS15Data = BaseEmailData & { programme_name: string; balance_amount: string; pay_url: string };
 export type DSS16Data = BaseEmailData & { employer_name: string; role_title?: string; placement_url: string };
+
+export type DSSFollowupData = BaseEmailData & {
+  programme_name: string;
+  route_name?: string;
+  readiness_label?: string;
+  cohort_name?: string;
+  seats_line?: string;
+  deadline_line?: string;
+  cta_url: string;
+  whatsapp_url?: string;
+  unsubscribe_url: string;
+};
+export type DSS17Data = DSSFollowupData;
+export type DSS18Data = DSSFollowupData;
+export type DSS19Data = DSSFollowupData;
+export type DSS20Data = DSSFollowupData;
+export type DSS21Data = DSSFollowupData;
