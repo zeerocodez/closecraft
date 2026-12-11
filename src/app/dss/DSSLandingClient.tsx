@@ -130,7 +130,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'I am outside Nigeria. Can I join?',
-    a: 'Yes — everything is online. The Sprint international price is $149. You can pay in US dollars at checkout — choose 'Outside Nigeria' when you enrol.',
+    a: 'Yes — everything is online. The Sprint international price is $149. You can pay in US dollars at checkout — choose "Outside Nigeria" when you enrol.',
   },
   {
     q: 'What is a cohort? What is the rubric?',
