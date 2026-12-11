@@ -194,6 +194,9 @@ function collectText(node, out = []) {
   }
   if (typeof node === 'object' && node.props) {
     if (typeof node.props.href === 'string') out.push(`href:${node.props.href}`);
+    // Lesson bodies render through the LessonBody component (11 Dec 2026);
+    // its text arrives as the `body` prop, not children.
+    if (typeof node.props.body === 'string') out.push(node.props.body);
     collectText(node.props.children, out);
     // Layout shells receive server-rendered slots as props (sidebar /
     // content) rather than children — walk those too (11 Dec 2026).
@@ -259,17 +262,22 @@ test('module player page resolves the module and honours the ?lesson= deep link'
   for (const l of mod.lessons) {
     assert.ok(texts.includes(l.title), `lesson listed: ${l.title}`);
   }
-  // The active lesson's transcript is rendered in the lesson body; the two
-  // Workshop 3 lessons carry distinct transcripts, so this pins that the
-  // awaited searchParams.lesson actually selected lesson 2.
+  // The active lesson's body is rendered structured (LessonBody splits it
+  // into headings/paragraphs/lists since 11 Dec 2026), so pin on a
+  // distinctive line from each lesson body rather than the whole string.
+  // The two Workshop 3 lessons carry distinct bodies, so this pins that
+  // the awaited searchParams.lesson actually selected lesson 2.
+  const distinctiveLine = (body) =>
+    body.split('\n').map((l) => l.trim()).find((l) => l.length > 60 && !l.startsWith('#'));
   if (mod.lessons[0].transcript !== mod.lessons[1].transcript) {
+    const joined = texts.join('\n');
     assert.ok(
-      texts.includes(mod.lessons[1].transcript),
+      joined.includes(distinctiveLine(mod.lessons[1].transcript)),
       'requested lesson (from awaited searchParams) is the active lesson'
     );
     assert.ok(
-      !texts.includes(mod.lessons[0].transcript),
-      'first lesson transcript not rendered as the active lesson'
+      !joined.includes(distinctiveLine(mod.lessons[0].transcript)),
+      'first lesson body not rendered as the active lesson'
     );
   }
 });

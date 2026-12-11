@@ -139,15 +139,28 @@ test('sprint plan: one course, 12 modules in workshop order, 24 lessons', () => 
   }
 });
 
-test('sprint plan: lesson text is composed from the workshop fields only', () => {
+// Re-pinned 11 Dec 2026: lesson bodies are now full written lessons for
+// complete beginners (sprint-lesson-bodies.ts) after Emmanuel opened
+// Lesson 1 as student zero and found no lesson text. The old pin
+// (composed overview text) is superseded by the structure below.
+test('sprint plan: every lesson has a full beginner lesson body', () => {
   const plan = buildSprintCoursePlan();
   for (const m of plan.modules) {
     for (const lesson of m.lessons) {
       assert.ok(lesson.title.length > 0);
-      assert.ok(lesson.transcript.includes(lesson.title), 'transcript opens with the topic');
-      assert.ok(lesson.transcript.includes('Workshop deliverable:'), 'deliverable evidence present');
-      assert.ok(lesson.transcript.includes('assessed on:'), 'assessed criteria present');
-      assert.ok(lesson.transcript.includes('12 of 16'), 'rubric threshold from DSS_SPRINT_FACTS');
+      for (const heading of [
+        '### What you will be able to do',
+        '### Learn',
+        '### Key points',
+        '### Practice now',
+        '### Quick check',
+        '### Next step',
+        '### Watch (optional, supplementary)',
+      ]) {
+        assert.ok(lesson.transcript.includes(heading), `${heading} present in lesson ${lesson.topicNumber}`);
+      }
+      assert.ok(lesson.transcript.split(/\s+/).length > 700, 'lesson body is substantial');
+      assert.equal((lesson.transcript.match(/^Answer:/gm) || []).length, 4, 'four self-check answers');
     }
   }
   // Display price is the Career Sprint fee Emmanuel set 11 Dec 2026
