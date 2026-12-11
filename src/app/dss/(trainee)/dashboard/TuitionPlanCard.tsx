@@ -1,7 +1,12 @@
 import React from 'react';
 import { Wallet, CheckCircle2, Clock } from 'lucide-react';
 import PayBalanceButton from './PayBalanceButton';
-import { paidKoboForPlan, outstandingKoboForPlan } from '@/lib/dss/tuition-plan';
+import {
+  instalmentCountForPlan,
+  nextInstalmentForPlan,
+  paidKoboForPlan,
+  outstandingKoboForPlan,
+} from '@/lib/dss/tuition-plan';
 
 function nairaFromKobo(kobo: number): string {
   return `₦${(kobo / 100).toLocaleString('en-NG')}`;
@@ -32,6 +37,9 @@ export default function TuitionPlanCard({ plan }: { plan: any }) {
   const paid = nairaFromKobo(paidKoboForPlan(plan));
   const balance = nairaFromKobo(outstandingKoboForPlan(plan));
   const firstPaidDate = formatDate(plan.firstPaidAt);
+  const instalmentCount = instalmentCountForPlan(plan);
+  const next = nextInstalmentForPlan(plan);
+  const nextLabel = next ? nairaFromKobo(next.amountKobo) : balance;
   const settledDate = formatDate(plan.settledAt);
 
   if (plan.status === 'SETTLED') {
@@ -46,7 +54,7 @@ export default function TuitionPlanCard({ plan }: { plan: any }) {
               <h3 className="font-bold text-white text-base">Tuition Paid in Full</h3>
               <p className="text-xs text-gray-400 mt-1 leading-relaxed">
                 {plan.programmeTitle} — {total} tuition settled
-                {settledDate ? ` on ${settledDate}` : ''}. Both instalments are confirmed.
+                {settledDate ? ` on ${settledDate}` : ''}. All instalments are confirmed.
               </p>
             </div>
           </div>
@@ -93,25 +101,26 @@ export default function TuitionPlanCard({ plan }: { plan: any }) {
             {plan.programmeTitle} — Balance Outstanding
           </h3>
           <p className="text-gray-400 text-sm leading-relaxed">
-            Your enrolment is active. You split your tuition into 2 instalments: the first is
-            confirmed, and the balance below remains on your account until you pay it. You can pay
-            it at any time from this dashboard.
+            Your enrolment is active. You split your tuition into {instalmentCount}{' '}
+            instalments. Your next payment is instalment {next?.number} of {instalmentCount} (
+            {nextLabel}). You can pay it at any time from this dashboard — no deadline, and
+            your access is never blocked while a balance remains.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-xs text-gray-400">
             <span>
               Total tuition: <span className="font-bold text-white">{total}</span>
             </span>
             <span>
-              Paid (instalment 1{firstPaidDate ? `, ${firstPaidDate}` : ''}):{' '}
+              Paid so far{firstPaidDate ? ` (from ${firstPaidDate})` : ''}:{' '}
               <span className="font-bold text-emerald-400">{paid}</span>
             </span>
             <span>
-              Balance (instalment 2): <span className="font-bold text-amber-400">{balance}</span>
+              Still to pay: <span className="font-bold text-amber-400">{balance}</span>
             </span>
           </div>
         </div>
         <div className="shrink-0">
-          <PayBalanceButton planId={plan.id} balanceLabel={balance} />
+          <PayBalanceButton planId={plan.id} balanceLabel={nextLabel} />
         </div>
       </div>
     </section>

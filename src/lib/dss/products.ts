@@ -1,6 +1,6 @@
 export type DSSInstalmentPlan = {
-  /** Number of instalments the full fee splits into. Approved schedule: 2. */
-  count: 2;
+  /** Number of instalments the full fee splits into. */
+  count: 2 | 3;
   /** Per-instalment amount against the full (undiscounted) fee. */
   perInstalmentNGN: number;
   perInstalmentKobo: number;
@@ -23,6 +23,12 @@ export type DSSProduct = {
    * discounted fee splits into two equal halves of the discounted total.
    */
   instalmentPlan: DSSInstalmentPlan;
+  /** Instalment counts checkout may offer for this product. */
+  instalmentOptions: Array<2 | 3>;
+  /** Founding-cohort payable (NGN) when it differs from list price. */
+  foundingPriceNGN?: number;
+  /** 30-day money-back guarantee applies (Career Sprint). */
+  moneyBackGuaranteeDays?: number;
   savingsNGN?: number;
   savingsUSD?: number;
   badge?: string;
@@ -52,6 +58,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceUSD: 100,
     priceKobo: 10000000, // ₦100,000 in kobo
     instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
+    instalmentOptions: [2],
     badge: 'Pipeline Starter',
     isPopular: false,
     duration: '3 Weeks • Live Coaching & Exercises',
@@ -87,6 +94,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceUSD: 100,
     priceKobo: 10000000,
     instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
+    instalmentOptions: [2],
     badge: 'High-Ticket Specialist',
     isPopular: true,
     duration: '4 Weeks • Intensive Deal Closing',
@@ -122,6 +130,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceUSD: 100,
     priceKobo: 10000000,
     instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
+    instalmentOptions: [2],
     badge: 'Closer Pool Eligibility',
     isPopular: false,
     duration: 'Intensive Practical Lab',
@@ -157,6 +166,8 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     priceUSD: 150,
     priceKobo: 15000000,
     instalmentPlan: { count: 2, perInstalmentNGN: 75000, perInstalmentKobo: 7500000 }, // 2 × ₦75,000
+    instalmentOptions: [2, 3],
+    foundingPriceNGN: 130000,
     savingsNGN: 50000,
     savingsUSD: 50,
     badge: 'Best Value • Full Academy',
@@ -183,7 +194,134 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     affiliateCommissionNGN: 52500, // 35% of ₦150,000
     affiliateCommissionUSD: 52.5,
   },
+  {
+    id: 'dss-starter',
+    slug: 'dss-starter',
+    title: 'DSS Starter',
+    shortTitle: 'Starter',
+    tagline: 'Your first step into remote sales, explained simply',
+    description:
+      'A gentle first step for complete beginners. Learn what a setter and a closer actually do, practise your first sales conversations, and decide your next step with confidence. Your full ₦20,000 fee is credited toward the Career Sprint or Flagship when you upgrade.',
+    priceNGN: 20000,
+    priceUSD: 20,
+    priceKobo: 2000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 10000, perInstalmentKobo: 1000000 },
+    instalmentOptions: [2],
+    badge: 'Start here',
+    duration: 'Self-paced starter lessons',
+    schedule: 'Learn at your own pace, on your phone',
+    targetAudience: 'Complete beginners who have never sold before and want a safe first step.',
+    modulesIncluded: [1],
+    features: [
+      'Plain-language lessons — every sales word explained',
+      'What setters and closers do, day to day',
+      'Your first practice conversations with AI buyers',
+      'Full ₦20,000 credited toward Sprint or Flagship on upgrade',
+    ],
+    deliverables: ['A clear next-step plan for your sales career'],
+    certificationName: 'DSS Starter Completion',
+    affiliateCommissionNGN: 7000,
+    affiliateCommissionUSD: 7,
+  },
+  {
+    id: 'dss-career-sprint',
+    slug: 'dss-career-sprint',
+    title: '4-Week Career Sprint',
+    shortTitle: 'Career Sprint',
+    tagline: 'Four intensive weeks to job-ready setter and closer skills',
+    description:
+      'Twelve live workshops and AI-buyer practice over four weeks. You build appointment-setting and closing skills, get scored against a published standard, and graduate with assessed work you can show employers. Covered by a 30-day money-back guarantee.',
+    priceNGN: 100000,
+    priceUSD: 149,
+    priceKobo: 10000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 },
+    instalmentOptions: [2],
+    moneyBackGuaranteeDays: 30,
+    badge: 'Most popular start',
+    isPopular: true,
+    duration: '4 Weeks • 12 Live Workshops',
+    schedule: 'Live online workshops + guided practice',
+    targetAudience: 'Beginners and working reps who want speed: job-ready skills in four weeks.',
+    modulesIncluded: [1, 2, 3, 4],
+    features: [
+      '12 live workshops over 4 weeks',
+      'AI role-play studio practice with feedback',
+      'Scored against the published 8-criterion rubric (pass mark 12 of 16)',
+      'Verifiable certificate when you pass',
+      'Placement eligibility for the CloseCraft talent pool',
+      '30-day money-back guarantee',
+    ],
+    deliverables: [
+      'Assessed portfolio of your sales work',
+      'Scored practice calls you can show employers',
+    ],
+    certificationName: 'DSS Career Sprint Certificate',
+    affiliateCommissionNGN: 35000,
+    affiliateCommissionUSD: 52,
+  },
 ];
+
+/** Founding-cohort bundle price (January 2027 cohort), NGN. */
+export const DSS_FOUNDING_BUNDLE_NGN = 130000;
+/** Starter fee credited in full toward Sprint/Flagship on upgrade. */
+export const DSS_STARTER_CREDIT_NGN = 20000;
+export const DSS_STARTER_SLUG = 'dss-starter';
+export const DSS_SPRINT_SLUG = 'dss-career-sprint';
+export const DSS_BUNDLE_SLUG = 'dss-both-routes';
+/** Products a starter credit can be applied to. */
+export const DSS_CREDIT_ELIGIBLE_SLUGS = [
+  'dss-career-sprint',
+  'dss-setters-route',
+  'dss-closers-route',
+  'dss-live-roleplay-internship',
+  'dss-both-routes',
+];
+/** Ladder order for presentation: free masterclass → starter → sprint → flagship. */
+export const DSS_LADDER_SLUGS = [
+  'dss-starter',
+  'dss-career-sprint',
+  'dss-setters-route',
+  'dss-closers-route',
+  'dss-both-routes',
+  'dss-live-roleplay-internship',
+];
+
+/**
+ * What a learner actually pays for a product before starter credit:
+ * the founding-cohort price where one applies (bundle ₦130,000 for the
+ * January 2027 cohort), otherwise list price. No discount codes —
+ * pricing is published and identical for everyone.
+ */
+export function payableNGNForProduct(product: DSSProduct): number {
+  return product.foundingPriceNGN ?? product.priceNGN;
+}
+
+export function payableKoboForProduct(product: DSSProduct): number {
+  return payableNGNForProduct(product) * 100;
+}
+
+/**
+ * Splits a payable amount (integer kobo) into `count` instalments that
+ * sum exactly to the payable. Remainder kobo go to the earliest
+ * instalments: founding bundle ₦130,000 in 3 → ₦43,334 / ₦43,333 /
+ * ₦43,333; standard bundle ₦150,000 in 3 → 3 × ₦50,000.
+ */
+export function splitIntoInstalments(payableKobo: number, count: 2 | 3): number[] {
+  // Whole-naira payables split in whole naira (founding bundle:
+  // ₦43,334 / ₦43,333 / ₦43,333 — never kobo fractions on a receipt).
+  if (payableKobo % 100 === 0) {
+    const payableNGN = payableKobo / 100;
+    const base = Math.floor(payableNGN / count);
+    const remainder = payableNGN - base * count;
+    return Array.from(
+      { length: count },
+      (_, i) => (base + (i < remainder ? 1 : 0)) * 100,
+    );
+  }
+  const base = Math.floor(payableKobo / count);
+  const remainder = payableKobo - base * count;
+  return Array.from({ length: count }, (_, i) => base + (i < remainder ? 1 : 0));
+}
 
 export function getDSSProduct(slug: string): DSSProduct | undefined {
   return DSS_PRODUCTS.find((p) => p.slug === slug || p.id === slug);
@@ -194,8 +332,7 @@ export function getDSSProduct(slug: string): DSSProduct | undefined {
  * approved 2 equal instalments. The first instalment absorbs any odd
  * kobo so the two always sum exactly to the payable amount. For every
  * current DSS fee the split is exact: ₦100,000 → ₦50,000 + ₦50,000;
- * ₦150,000 → ₦75,000 + ₦75,000; the ₦50,000 early-bird fee → ₦25,000 +
- * ₦25,000.
+ * ₦150,000 → ₦75,000 + ₦75,000.
  */
 export function splitIntoTwoInstalments(payableKobo: number): {
   firstKobo: number;

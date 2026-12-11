@@ -136,7 +136,7 @@ test('products data carries the approved 2-instalment schedule for every product
 test('splitIntoTwoInstalments splits payables into two equal halves that always sum exactly', () => {
   assert.deepEqual(splitIntoTwoInstalments(10000000), { firstKobo: 5000000, secondKobo: 5000000 });
   assert.deepEqual(splitIntoTwoInstalments(15000000), { firstKobo: 7500000, secondKobo: 7500000 });
-  // Early-bird discounted fees split the same way.
+  // Discounted payables split the same way.
   assert.deepEqual(splitIntoTwoInstalments(5000000), { firstKobo: 2500000, secondKobo: 2500000 });
   assert.deepEqual(splitIntoTwoInstalments(7500000), { firstKobo: 3750000, secondKobo: 3750000 });
   // Odd kobo: first absorbs the remainder, sum stays exact.
@@ -276,7 +276,7 @@ test('listTuitionPlansForLearner reconciles and returns only the learner’s pla
 test('checkout offers instalments, records the plan first, and charges instalment 1', () => {
   const src = read('src/app/api/dss/checkout/route.ts');
   assert.ok(src.includes("paymentPlan"), 'checkout reads the paymentPlan choice');
-  assert.ok(src.includes('splitIntoTwoInstalments(payableKobo)'), 'checkout splits the payable amount');
+  assert.ok(src.includes('splitIntoInstalments(payableKobo, splitCount)'), 'checkout splits the payable amount (2 or 3, pricing ladder 11 Dec 2026)');
   assert.ok(src.includes('createTuitionPlan'), 'checkout records a tuition plan');
   assert.ok(
     src.indexOf('createTuitionPlan') < src.indexOf('api.paystack.co/transaction/initialize'),
@@ -284,14 +284,14 @@ test('checkout offers instalments, records the plan first, and charges instalmen
   );
   assert.ok(src.includes('amount: chargeKobo'), 'Paystack is charged the computed charge amount');
   assert.ok(
-    src.includes('const chargeKobo = instalmentSplit ? instalmentSplit.firstKobo : payableKobo'),
+    src.includes('const chargeKobo = instalmentsKobo ? instalmentsKobo[0] : payableKobo'),
     'full payment still charges the whole payable; instalments charge instalment 1',
   );
-  assert.ok(src.includes("paymentPlan: instalmentSplit ? 'INSTALMENTS_2' : 'FULL'"));
+  assert.ok(src.includes('INSTALMENTS_${splitCount}'));
   assert.ok(src.includes('dueTodayKobo') && src.includes('balanceKobo'), 'summary exposes the split');
 });
 
-test('pay-balance route is session-owned, reconciles first, and charges exactly instalment 2', () => {
+test('pay-balance route is session-owned, reconciles first, and charges exactly the next instalment', () => {
   const src = read('src/app/api/dss/tuition/pay-balance/route.ts');
   assert.ok(src.includes("from '@/lib/auth'"), 'route uses the platform session');
   assert.ok(src.includes('plan.learnerEmail !== sessionEmail'), 'ownership is enforced from the session');
@@ -299,8 +299,8 @@ test('pay-balance route is session-owned, reconciles first, and charges exactly 
     src.indexOf('await reconcileTuitionPlan') < src.indexOf('await attachBalanceReference'),
     'an already-paid balance settles before any new charge is initialized',
   );
-  assert.ok(src.includes('amount: plan.instalment2Kobo'), 'charges exactly the recorded balance');
-  assert.ok(src.includes("instalmentNumber: 2"), 'metadata marks the balance instalment');
+  assert.ok(src.includes('amount: next.amountKobo'), 'charges exactly the next recorded instalment (2nd or 3rd)');
+  assert.ok(src.includes('instalmentNumber: next.number'), 'metadata marks the balance instalment');
 });
 
 test('student dashboard renders the reconciled tuition plan with the pay-balance action', () => {
@@ -317,23 +317,15 @@ test('student dashboard renders the reconciled tuition plan with the pay-balance
 });
 
 test('landing publishes instalments only in the exact form checkout honours', () => {
+  // Re-pinned 11 Dec 2026: lean landing, founding bundle, 3-split option.
   const src = read('src/app/dss/DSSLandingClient.tsx');
   assert.ok(src.includes('paymentPlan: paymentPlanChoice'), 'modal sends the chosen plan to checkout');
-  assert.ok(src.includes('2 instalments'), 'modal offers the 2-instalment choice');
-  assert.ok(src.includes('Due today — instalment 1 of 2'), 'modal shows the exact instalment split');
-  assert.ok(src.includes('Balance — instalment 2 of 2'));
-  assert.ok(
-    src.includes('prod.instalmentPlan.perInstalmentNGN'),
-    'programme cards render instalments from the products data',
-  );
-  assert.ok(src.includes('Instalments (regular fee):'), 'card instalments are labelled against the regular fee');
-  assert.ok(src.includes('Can I pay in instalments?'), 'FAQ explains the approved schedule');
-  assert.ok(src.includes('₦50,000 + ₦50,000'), 'FAQ states the route split exactly');
-  assert.ok(src.includes('₦75,000 + ₦75,000'), 'FAQ states the bundle split exactly');
-  assert.ok(
-    src.includes('Your enrolment activates when the first instalment is confirmed.'),
-    'modal states the activation rule honestly',
-  );
+  assert.ok(src.includes('instalmentCount'), 'modal sends the instalment count');
+  assert.ok(src.includes('splitIntoInstalments'), 'modal splits from the actual payable');
+  assert.ok(src.includes('Due today'), 'modal shows what is due today');
+  assert.ok(src.includes('How do instalments work?'), 'FAQ explains instalments');
+  assert.ok(src.includes('access is never blocked'), 'FAQ states the no-gating rule honestly');
+  assert.ok(!src.includes('cohort001'), 'retired discount code is gone');
 });
 
 test('billing boundary: the tuition layer never writes enrolments or touches billing truth', () => {

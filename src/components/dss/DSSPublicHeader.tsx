@@ -8,7 +8,7 @@ import DSSLogo from '@/components/ui/DSSLogo';
 const SECTION_LINKS = [
   { href: '/dss#curriculum', label: 'Curriculum' },
   { href: '/dss#sprint-facts', label: 'Sprint Facts' },
-  { href: '/dss#early-bird', label: 'Early Bird' },
+  { href: '/dss/masterclass', label: 'Free Masterclass' },
   { href: '/dss#faq', label: 'FAQ' },
 ];
 

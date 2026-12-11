@@ -133,10 +133,10 @@ export function renderDSS03(data: DSS03Data): RenderedEmail {
   const supportUrl = fallbackSupport(data.support_url);
 
   const discountHtml = data.discount_amount
-    ? `<tr><td><strong>Early bird discount — cohort001:</strong></td><td style="color: #00A86B;">−${escapeHtml(data.discount_amount)}</td></tr>`
+    ? `<tr><td><strong>Founding price / starter credit:</strong></td><td style="color: #00A86B;">−${escapeHtml(data.discount_amount)}</td></tr>`
     : '';
   const discountText = data.discount_amount
-    ? `Early bird discount — cohort001: −${data.discount_amount}\n`
+    ? `Founding price / starter credit: −${data.discount_amount}\n`
     : '';
 
   const taxFeeHtml =
