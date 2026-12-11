@@ -160,7 +160,9 @@ test('sprint plan: every lesson has a full beginner lesson body', () => {
         assert.ok(lesson.transcript.includes(heading), `${heading} present in lesson ${lesson.topicNumber}`);
       }
       assert.ok(lesson.transcript.split(/\s+/).length > 700, 'lesson body is substantial');
-      assert.equal((lesson.transcript.match(/^Answer:/gm) || []).length, 4, 'four self-check answers');
+      // Re-pinned 11 Dec 2026 (immersive lessons): 4 quick-check answers
+      // + 2 Pause-and-think micro-check answers = 6 per lesson.
+      assert.equal((lesson.transcript.match(/^Answer:/gm) || []).length, 6, 'four quick-check + two micro-check answers');
     }
   }
   // Display price is the Career Sprint fee Emmanuel set 11 Dec 2026

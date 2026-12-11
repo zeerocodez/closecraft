@@ -111,7 +111,7 @@ export default async function DSSAdminPage() {
     }),
   ]);
 
-  const { students, admissions, money, learning, drills, outcomes, curriculum, dominantAction } =
+  const { students, admissions, money, learning, drills, outcomes, curriculum, completion, dominantAction } =
     overview;
 
   return (
@@ -249,6 +249,38 @@ export default async function DSSAdminPage() {
                     .map((w) => `${w.label}: ${w.averageScore}/2 (${w.samples} scored)`)
                     .join(' · ')
             }
+          />
+        </div>
+
+        <SectionTitle>Completion — target 80%</SectionTitle>
+        <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          <Card
+            href="/dss/admin/students"
+            icon={<Target size={16} aria-hidden />}
+            label="Completion rate"
+            value={completion.completionRatePercent === null ? '—' : `${completion.completionRatePercent}%`}
+            meaning={`${completion.finishedLessons} of ${completion.enrolled} enrolled students finished every lesson. Target: ${completion.targetPercent}%.`}
+          />
+          <Card
+            href="/dss/admin/students"
+            icon={<BookOpen size={16} aria-hidden />}
+            label="Funnel"
+            value={`${completion.started} started`}
+            meaning={`25%: ${completion.reached25} · 50%: ${completion.reached50} · 75%: ${completion.reached75} · finished: ${completion.finishedLessons} · certified: ${completion.certified}.`}
+          />
+          <Card
+            href="/dss/admin/students"
+            icon={<GraduationCap size={16} aria-hidden />}
+            label="Needs a nudge"
+            value={String(completion.inactive3Days)}
+            meaning={`Inactive 3+ days with lessons unfinished. ${completion.neverStarted} enrolled but never started. Reminder triggers prepared here for follow-up.`}
+          />
+          <Card
+            href="/dss/admin/students"
+            icon={<Award size={16} aria-hidden />}
+            label="Certified"
+            value={String(completion.certified)}
+            meaning="Students who passed certification (12 of 16) — the end of the funnel."
           />
         </div>
 
