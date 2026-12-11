@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { BrainCircuit } from 'lucide-react';
 import { listAuthorisedScenarios } from '@/lib/practice/scenarios';
+import { getEngineHealthStats } from '@/lib/practice/analytics';
 import { safeAdminQuery } from '@/lib/dss/admin-safe';
 import AdminNotAvailable from '../AdminNotAvailable';
 
@@ -19,6 +20,10 @@ export default async function RoleplaysAdminPage() {
     listAuthorisedScenarios({ organizationId: null }),
   );
   const scenarios = scenariosResult.value;
+  const healthResult = await safeAdminQuery('AI engine health', null as any, () =>
+    getEngineHealthStats(30),
+  );
+  const health = healthResult.value;
 
   return (
     <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
@@ -33,6 +38,30 @@ export default async function RoleplaysAdminPage() {
           {scenarios.length === 1 ? 'scenario is' : 'scenarios are'} live.
         </p>
       </div>
+
+      <section aria-label="AI engine health" className="mb-8 rounded-2xl border border-student-line bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-bold text-student-navy">AI engine health — last 30 days</h2>
+        {healthResult.unavailable || !health ? (
+          <p className="mt-1 text-sm text-on-surface-variant">Engine health is not available right now.</p>
+        ) : (
+          <div className="mt-3 grid grid-cols-1 gap-3 text-sm text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
+            <p><strong className="text-student-navy">Buyer turns:</strong> {health.buyerTurnsRecorded}
+              {Object.entries(health.buyerModes || {}).map(([mode, count]: any) => (
+                <span key={mode} className="block">{mode}: {count}</span>
+              ))}
+              {health.buyerTurnsRecorded === 0 && <span className="block">No buyer telemetry recorded yet — turns record from now on.</span>}
+            </p>
+            <p><strong className="text-student-navy">Evaluations:</strong> {health.evaluationsCompleted} completed · {health.evaluationsFailed} failed
+              {Object.entries(health.engineModes || {}).map(([mode, count]: any) => (
+                <span key={mode} className="block">{mode}: {count}</span>
+              ))}
+            </p>
+            <p><strong className="text-student-navy">Sessions:</strong> {health.sessionsStarted} started · {health.sessionsCompleted} completed</p>
+            <p><strong className="text-student-navy">Buyer latency:</strong> {health.buyerAverageLatencyMs === null ? '—' : `${health.buyerAverageLatencyMs} ms average`}</p>
+          </div>
+        )}
+        <p className="mt-2 text-xs text-on-surface-muted">Model names mean the AI buyer/evaluator ran; deterministic means the built-in buyer answered (no key, anti-gaming, or provider fallback).</p>
+      </section>
 
       {scenariosResult.unavailable ? (
         <AdminNotAvailable what="AI scenario catalogue" />

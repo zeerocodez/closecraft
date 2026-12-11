@@ -58,7 +58,7 @@ export default function CertificateVerificationPage() {
  </form>
  
  <p className="text-center text-sm text-gray-500 mt-8">
- This verification portal accesses the live cryptographic ledger of Zeerocodes Automation Limited.
+ This verification checks the certificate record held by Zeerocodes Automation Limited, operator of Digital Sales School.
  </p>
  </div>
  </main>

@@ -439,6 +439,31 @@ async function generateAndPersistBuyerTurn(
     data: { currentTurnCount: buyerTurnNumber },
   });
 
+  // Persist buyer-engine telemetry (11 Dec 2026 audit: engineMode was
+  // computed but never stored, so model-vs-fallback was invisible).
+  // Best-effort audit row — never blocks the student's drill, never
+  // rendered to students.
+  if (session.organizationId) {
+    try {
+      await prisma.auditLog.create({
+        data: {
+          actorType: 'AI',
+          action: 'DSS_BUYER_TURN',
+          resourceType: 'PracticeSession',
+          resourceId: session.id,
+          organizationId: session.organizationId,
+          metadata: JSON.stringify({
+            engineMode: buyerResponse.engineMode,
+            usageTokens: buyerResponse.usageTokens,
+            estimatedCostUsd: buyerResponse.estimatedCostUsd,
+            latencyMs: buyerResponse.latencyMs,
+            turnNumber: buyerTurnNumber,
+          }),
+        },
+      });
+    } catch { /* telemetry is best-effort */ }
+  }
+
   const studentTurnCount = history.filter((h: any) => h.senderType === 'STUDENT').length + 1;
   const hint = isGuidedMode(session.mode)
     ? guidedHint({

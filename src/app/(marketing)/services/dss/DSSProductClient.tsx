@@ -38,14 +38,15 @@ export default function DSSProductClient() {
       title: 'DSS 8-Week Flagship',
       badge: 'The Flagship',
       price: '₦100,000',
-      frequency: '/route · ₦150,000 for both routes',
+      frequency: '/route · ₦130,000 for both routes (founding cohort; full tuition ₦150,000, you save ₦20,000)',
       slug: 'dss-flagship',
       summary: 'The complete journey, from beginner to professional closer',
       highlights: [
         'Foundations → Setter (DSS-SDR) → Closer Core → Closer Professional (DSS-CHTC)',
         'Stage 5 Live Practice & Placement after the 8 weeks',
         'Verifiable Closecraft Certificate of Competence — 12 out of 16 pass mark',
-        'Instalments: 2 × ₦50,000 per route · 2 × ₦75,000 for both routes',
+        'Instalments: 2 × ₦50,000 per route · 2 × ₦65,000 for both routes',
+        'First-cohort 50% scholarship: full tuition ₦150,000 · you pay ₦75,000 · you save ₦75,000 (Sprint: full ₦100,000 · pay ₦50,000 · save ₦50,000)',
         'Next cohort January 2027',
       ],
       ctaText: 'Explore the Flagship &rarr;',
@@ -117,7 +118,7 @@ export default function DSSProductClient() {
     },
     {
       q: 'Sprint or the 8-week flagship — which should I choose?',
-      a: 'Choose the 4-Week Career Sprint (₦100,000, or 2 × ₦50,000 in instalments) if you already sell and want the core, compressed — 12 intensive workshops and eligibility to be considered for the Closecraft remote talent pool. Choose the 8-Week Flagship (₦100,000 per route, ₦150,000 for both routes, instalments available) if you want the complete journey — Foundations, Setter, Closer Core and Closer Professional, then Stage 5 Live Practice & Placement. The flagship is the best value per week; the Sprint buys you speed. Both are certified to the same verifiable standard: 12 out of 16 on the 8-criterion rubric.',
+      a: 'Choose the 4-Week Career Sprint (₦100,000, or 2 × ₦50,000 in instalments) if you already sell and want the core, compressed — 12 intensive workshops and eligibility to be considered for the Closecraft remote talent pool. Choose the 8-Week Flagship (₦100,000 per route, ₦130,000 for both routes for the founding cohort — full tuition ₦150,000, you save ₦20,000 — instalments available; first-cohort 50% scholarship: full tuition ₦150,000, you pay ₦75,000, you save ₦75,000) if you want the complete journey — Foundations, Setter, Closer Core and Closer Professional, then Stage 5 Live Practice & Placement. The flagship is the best value per week; the Sprint buys you speed. Both are certified to the same verifiable standard: 12 out of 16 on the 8-criterion rubric.',
     },
     {
       q: 'How does the AI Buyer Role-play Studio work?',
@@ -163,7 +164,7 @@ export default function DSSProductClient() {
     {
       label: 'Price',
       sprint: '₦100,000 for the 4 weeks · instalments 2 × ₦50,000',
-      flagship: '₦100,000 per route · ₦150,000 both routes · instalments available',
+      flagship: '₦100,000 per route · ₦130,000 both routes founding cohort (full tuition ₦150,000 · you save ₦20,000) · instalments available',
     },
   ];
 
