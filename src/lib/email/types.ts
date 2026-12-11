@@ -40,7 +40,12 @@ export type DSSTemplateId =
   | 'DSS-22'
   | 'DSS-23'
   | 'DSS-24'
-  | 'DSS-25';
+  | 'DSS-25'
+  | 'DSS-26'
+  | 'DSS-27'
+  | 'DSS-28'
+  | 'DSS-29'
+  | 'DSS-30';
 
 export type TemplateId = ClosecraftTemplateId | DSSTemplateId;
 
@@ -269,3 +274,10 @@ export type DSS22Data = DSSScholarshipData;
 export type DSS23Data = DSSScholarshipData;
 export type DSS24Data = DSSScholarshipData;
 export type DSS25Data = DSSScholarshipData;
+
+// Automation templates (11 Dec 2026)
+export type DSS26Data = BaseEmailData & { programme_name: string; amount_line: string; step_line: string; pay_url: string; unsubscribe_url: string };
+export type DSS27Data = BaseEmailData & { price_line: string; apply_url: string };
+export type DSS28Data = BaseEmailData & { programme_name: string; balance_amount: string; pay_url: string };
+export type DSS29Data = BaseEmailData & { date_label: string; digest_lines: string[]; dashboard_url: string };
+export type DSS30Data = BaseEmailData & { dashboard_url: string; unsubscribe_url: string };

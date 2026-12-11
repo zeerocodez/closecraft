@@ -25,6 +25,11 @@ import {
   DSS23Data,
   DSS24Data,
   DSS25Data,
+  DSS26Data,
+  DSS27Data,
+  DSS28Data,
+  DSS29Data,
+  DSS30Data,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -844,6 +849,69 @@ export function renderDSS25(data: DSS25Data): RenderedEmail {
     'Apply for the Scholarship', data.apply_url, scholarshipFooter(data));
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Automation templates DSS-26..30 (11 Dec 2026): abandoned checkout, */
+/* scholarship expiry, instalment escalation, daily digest, at-risk. */
+/* ------------------------------------------------------------------ */
+
+function automationFooter(url: string): string {
+  return `<p style="margin: 20px 0 12px 0; font-size: 13px; color: #64748B;">Don't want these reminders? <a href="${url}" style="color: #0066FF;">Stop these emails</a>. Receipts and account emails still arrive.</p>`;
+}
+
+export function renderDSS26(data: DSS26Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-26', 'Your DSS checkout is saved — finish when you are ready',
+    'One payment starts your enrolment.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `You started enrolling in <strong>${escapeHtml(data.programme_name)}</strong> but did not finish paying. No wahala — it happens.`,
+     `<strong>${escapeHtml(data.amount_line)}.</strong>`,
+     escapeHtml(data.step_line),
+     `Questions about price, time or whether you are ready? Reply to this email — a human reads it.`,
+     `Don't want these reminders? Stop these emails: ${data.unsubscribe_url}`],
+    'Finish My Enrolment', data.pay_url, automationFooter(data.unsubscribe_url));
+}
+
+export function renderDSS27(data: DSS27Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-27', 'Your DSS scholarship seat has been released',
+    'The seat went back to the pool — here is how to reclaim one.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Your 50% scholarship award was held for 14 days without payment, so the seat has been released to another applicant. This is not a rejection.`,
+     `<strong>${escapeHtml(data.price_line)}.</strong>`,
+     `If seats remain, you can apply again and a new award can be made on acceptance. If money timing was the issue, talk to us — instalments exist for exactly that.`],
+    'Apply Again', data.apply_url);
+}
+
+export function renderDSS28(data: DSS28Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-28', 'Your DSS instalment balance needs attention',
+    'Please pay or talk to us this week.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Your ${escapeHtml(data.programme_name)} balance of <strong>${escapeHtml(data.balance_amount)}</strong> is now well past its due window.`,
+     `Paying keeps your place, pod and coach feedback running. If this month is genuinely tight, reply now and agree a plan with us — silence is the only option that puts your place at risk.`],
+    'Pay My Balance', data.pay_url);
+}
+
+export function renderDSS29(data: DSS29Data): RenderedEmail {
+  const lines = (data.digest_lines || []).map((l) => l);
+  return simpleDssEmail('DSS-29', `DSS daily digest — ${data.date_label}`,
+    'Exceptions first. Everything else ran itself.',
+    [`Hi Emmanuel,`, ...lines],
+    'Open DSS Admin', data.dashboard_url);
+}
+
+export function renderDSS30(data: DSS30Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-30', 'We miss you at DSS — your coach can help you restart',
+    'No shame. One small step today.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `It has been a week since your last lesson. Life happens — work, family, data, power. You have not failed anything.`,
+     `Your progress is saved exactly where you stopped. Do one short lesson today, and if something is blocking you, tell your coach in the Help Room or reply to this email. We would rather adjust your plan than lose you.`,
+     `Don't want these reminders? Stop these emails: ${data.unsubscribe_url}`],
+    'Restart Where I Stopped', data.dashboard_url, automationFooter(data.unsubscribe_url));
+}
+
 export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'DSS-01': return renderDSS01(data);
@@ -871,6 +939,11 @@ export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
     case 'DSS-23': return renderDSS23(data);
     case 'DSS-24': return renderDSS24(data);
     case 'DSS-25': return renderDSS25(data);
+    case 'DSS-26': return renderDSS26(data);
+    case 'DSS-27': return renderDSS27(data);
+    case 'DSS-28': return renderDSS28(data);
+    case 'DSS-29': return renderDSS29(data);
+    case 'DSS-30': return renderDSS30(data);
     default:
       throw new Error(`Unsupported DSS email template: ${templateId}`);
   }
