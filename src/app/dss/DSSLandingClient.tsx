@@ -388,7 +388,7 @@ export default function DSSLandingClient({
   const inputStyle = { borderColor: LINE, color: INK } as const;
 
   return (
-    <main style={{ background: TINT, color: INK }} className="overflow-x-hidden">
+    <main style={{ background: TINT, color: INK }} className="dss-public overflow-x-hidden">
       {/* Header */}
       <header
         className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur"
@@ -903,7 +903,8 @@ export default function DSSLandingClient({
               <button
                 type="submit"
                 disabled={applyState === 'sending'}
-                className="w-full rounded-full px-6 py-3.5 text-[15px] font-bold text-white disabled:opacity-60"
+                aria-busy={applyState === 'sending' || undefined}
+                className="dss-btn dss-btn--primary min-h-[52px] w-full rounded-full px-6 py-3.5 text-[15px]"
                 style={{ background: NAVY }}
               >
                 {applyState === 'sending' ? 'Sending…' : 'Send to admissions'}
@@ -1216,7 +1217,8 @@ export default function DSSLandingClient({
               <button
                 type="submit"
                 disabled={checkoutLoading}
-                className="w-full rounded-full px-6 py-3.5 text-[15px] font-bold text-white disabled:opacity-60"
+                aria-busy={checkoutLoading || undefined}
+                className="dss-btn dss-btn--accent min-h-[52px] w-full rounded-full px-6 py-3.5 text-[15px]"
                 style={{ background: ELECTRIC }}
               >
                 {checkoutLoading

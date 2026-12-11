@@ -20,7 +20,7 @@ export default function DSSPublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-dss-ink/85 backdrop-blur-xl">
+    <header className="dss-public sticky top-0 z-50 border-b border-white/5 bg-dss-ink/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/dss" aria-label="Digital Sales School — home" className="flex shrink-0 items-center">
           <span className="hidden sm:block">

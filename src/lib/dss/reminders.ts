@@ -17,10 +17,10 @@
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 import { dssBaseUrl, sendNudgeEmail } from './emails';
 import { runDssFollowupSequence } from './followup-sequence';
+import { formatLagosDateTime, lagosDayKey } from './lagos-time';
 
 const DAY = 24 * 60 * 60 * 1000;
-const lagosDay = (d: Date) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(d);
+const lagosDay = (d: Date) => lagosDayKey(d);
 
 export async function runDssReminders(db: any, now: Date = new Date()) {
   const counts = { masterclass: 0, nudges: 0, instalments: 0, followups: 0, errors: 0 };
@@ -41,10 +41,7 @@ export async function runDssReminders(db: any, now: Date = new Date()) {
         include: { student: { include: { user: { select: { name: true, email: true } } } } },
         take: 200,
       }).catch(() => []);
-      const whenText = new Intl.DateTimeFormat('en-NG', {
-        timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long',
-        hour: 'numeric', minute: '2-digit',
-      }).format(new Date(session.startsAt));
+      const whenText = formatLagosDateTime(session.startsAt);
       for (const e of enrollments) {
         const user = e.student?.user;
         if (!user?.email) continue;

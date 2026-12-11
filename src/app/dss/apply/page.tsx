@@ -15,7 +15,7 @@ export default function DSSApplyPage() {
 
   if (submitted) {
     return (
-      <div className="flex min-h-screen flex-col bg-canvas font-sans text-gray-300">
+      <div className="dss-public flex min-h-screen flex-col bg-canvas font-sans text-gray-300">
         <DSSPublicHeader />
         <main className="flex flex-1 flex-col items-center justify-center p-6">
           <div className="max-w-lg rounded-2xl border border-white/5 bg-dss-field p-12 text-center">
@@ -44,7 +44,7 @@ export default function DSSApplyPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas font-sans text-gray-300">
+    <div className="dss-public flex min-h-screen flex-col bg-canvas font-sans text-gray-300">
       <DSSPublicHeader />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-6 pb-24 pt-12">
           <div className="text-center mb-12">
@@ -270,7 +270,7 @@ export default function DSSApplyPage() {
 
             <button 
               type="submit" 
-              disabled={submitting}
+              disabled={submitting} aria-busy={submitting || undefined}
               className={`w-full h-14 ${submitting ? 'bg-gray-600 opacity-70 cursor-not-allowed' : 'bg-dss-green hover:bg-dss-green-hover'} text-white font-bold rounded-lg mt-8 flex items-center justify-center gap-2 transition-colors shadow-lg shadow-dss-green/20`}
             >
               {submitting ? "Submitting Application..." : "Submit Request for Fit Review"} <ArrowRight size={18} />
