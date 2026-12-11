@@ -193,8 +193,10 @@ test('sprint-structure template clones shape only, stays draft', async () => {
     ...base, title: 'Customer Support', priceNGN: 60000, template: 'sprint-structure',
   });
   assert.equal(catalogue.status, 'DRAFT');
-  assert.equal(db.store.modules.filter((m) => m.courseId === course.id).length, 12);
-  assert.equal(db.store.lessons.length, 24);
+  const { buildSprintCoursePlan } = require('../src/lib/dss/sprint-content.ts');
+  const plan = buildSprintCoursePlan();
+  assert.equal(db.store.modules.filter((m) => m.courseId === course.id).length, plan.modules.length);
+  assert.equal(db.store.lessons.length, plan.modules.reduce((n, m) => n + m.lessons.length, 0));
   assert.ok(db.store.lessons.every((l) => l.transcript.includes('Think first')));
 });
 

@@ -296,7 +296,7 @@ export default function DssAdminCoursesPage() {
               onChange={(e) => setForm({ ...form, template: e.target.value })}
             >
               <option value="blank">Blank — 1 module, 1 lesson</option>
-              <option value="sprint-structure">Sprint structure — 12 modules, 24 lessons to fill</option>
+              <option value="sprint-structure">Sprint structure — same shape as the Sprint, lessons to fill</option>
             </select>
             <p className={help}>Structure only. You write the real lessons before publishing.</p>
           </div>
