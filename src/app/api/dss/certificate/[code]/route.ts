@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'fs/promises';
 import path from 'path';
 import { db } from '@/lib/db';
+import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { certificatePdf, certificateSvg } from '@/lib/dss/certificate-render';
 import {
   classifyCertificateCode, normalizeCertificateCode, certificateVerifyUrl,
@@ -16,6 +17,11 @@ export const dynamic = 'force-dynamic';
  * ?format=pdf (default) | svg
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
+  // Enumeration / render-cost defence, matching the verify surfaces.
+  const limiter = await rateLimit(`cert-download:${clientIp(req)}`, 30, 10 * 60 * 1000);
+  if (!limiter.allowed) {
+    return NextResponse.json({ error: 'Too many downloads just now. Please wait a few minutes.' }, { status: 429 });
+  }
   const { code: raw } = await params;
   const code = normalizeCertificateCode(decodeURIComponent(raw));
   if (classifyCertificateCode(code) === 'invalid') {
