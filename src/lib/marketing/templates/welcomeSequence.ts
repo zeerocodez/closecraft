@@ -419,7 +419,7 @@ export function renderDSS05(data: WelcomeEmailData): RenderedWelcomeEmail {
     <div class="card">
       <h3 style="margin-top: 0; color: #FFFFFF; font-size: 16px;">Flagship Programme Facts:</h3>
       <ul style="margin: 0; padding-left: 20px;">
-        <li>4 intensive weeks: 24 topics across 12 live workshops</li>
+        <li>4 intensive weeks: 28 topics across 12 live workshops</li>
         <li>Unlimited role-play drills in the AI Practice Studio</li>
         <li>Portfolio development and certified competency credential</li>
         <li>Rigorous 12/16 passing threshold</li>

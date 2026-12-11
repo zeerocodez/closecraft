@@ -1,7 +1,7 @@
 /**
  * DSS Flagship lesson content + drill mapping (11 Dec 2026).
  * Emmanuel: "Use your recommendation to run this build" — adopting
- * DSS_WORLD_CLASS_PLAN.md. All 26 Flagship lessons written to the
+ * DSS_WORLD_CLASS_PLAN.md. All 32 Flagship lessons written to the
  * immersive Sprint standard; Flagship lessons map to workshop drills
  * BY SKILL so flagship-only students get teach → guided → assessed.
  */
@@ -30,8 +30,8 @@ const lessons = Object.entries(FLAGSHIP_LESSON_BODIES).map(([n, body]) => ({
   sections: parseLesson(body),
 }));
 
-test('all 26 Flagship lessons parse immersive, no raw markdown leaks', () => {
-  assert.equal(lessons.length, 26);
+test('all 32 Flagship lessons parse immersive, no raw markdown leaks', () => {
+  assert.equal(lessons.length, 32);
   for (const { n, body, sections } of lessons) {
     const kinds = sections.map((s) => s.kind);
     for (const required of ['outcome', 'learn', 'scenario', 'microcheck', 'keypoints', 'practice', 'quickcheck', 'nextstep']) {
@@ -39,7 +39,9 @@ test('all 26 Flagship lessons parse immersive, no raw markdown leaks', () => {
     }
     assert.ok(!JSON.stringify(sections).includes('###'), `lesson ${n} leaks raw ###`);
     const words = body.split(/\s+/).length;
-    assert.ok(words >= 1000 && words <= 1500, `lesson ${n} word count ${words}`);
+    // Re-pinned 11 Dec 2026 (curriculum redo): extended lessons run to
+    // ~1,760 words; cap 1,800 keeps lessons phone-readable.
+    assert.ok(words >= 1000 && words <= 1800, `lesson ${n} word count ${words}`);
     assert.match(body, /\*\*Think first:\*\*/, `lesson ${n} hook`);
     const callouts = sections.flatMap((s) => ('blocks' in s ? s.blocks.filter((b) => b.type === 'callout') : []));
     assert.ok(callouts.length >= 4, `lesson ${n} callouts ${callouts.length}`);
@@ -77,14 +79,14 @@ test('flagship plan carries bodies + verified watch section through loader plan'
   const plan = buildFlagshipCoursePlan();
   assert.equal(plan.modules.length, 8);
   const all = plan.modules.flatMap((m) => m.lessons);
-  assert.equal(all.length, 26);
-  assert.deepEqual(all.map((l) => l.lessonNumber), Array.from({ length: 26 }, (_, i) => i + 1));
+  assert.equal(all.length, 32);
+  assert.deepEqual(all.map((l) => l.lessonNumber), Array.from({ length: 32 }, (_, i) => i + 1));
   for (const lesson of all) {
     assert.ok(lesson.transcript.includes('### What you will be able to do'), `lesson ${lesson.lessonNumber} body`);
     assert.ok(lesson.transcript.length > 4000, `lesson ${lesson.lessonNumber} full body, not stub`);
   }
   const withVideos = all.filter((l) => l.transcript.includes('### Watch (optional, supplementary)'));
-  assert.ok(withVideos.length >= 20, `supplementary videos on ${withVideos.length}/26 lessons`);
+  assert.ok(withVideos.length >= 20, `supplementary videos on ${withVideos.length}/32 lessons`);
   for (const lesson of withVideos) {
     assert.match(lesson.transcript, /youtube\.com\/watch\?v=/, 'verified YouTube URL form');
   }
@@ -94,11 +96,11 @@ test('drill mapping by skill covers every workshop and lesson', () => {
   for (let ws = 1; ws <= 12; ws += 1) {
     assert.ok(WORKSHOP_FLAGSHIP_LESSONS[ws]?.length > 0, `workshop ${ws} mapped`);
     for (const n of WORKSHOP_FLAGSHIP_LESSONS[ws]) {
-      assert.ok(n >= 1 && n <= 26, `workshop ${ws} lesson ${n} in range`);
+      assert.ok(n >= 1 && n <= 32, `workshop ${ws} lesson ${n} in range`);
     }
   }
-  assert.equal(WORKSHOP_FLAGSHIP_LESSONS[12].length, 26, 'capstone taught by whole Flagship');
-  for (let n = 1; n <= 26; n += 1) {
+  assert.equal(WORKSHOP_FLAGSHIP_LESSONS[12].length, 32, 'capstone taught by whole Flagship');
+  for (let n = 1; n <= 32; n += 1) {
     assert.ok(FLAGSHIP_LESSON_WORKSHOP[n] >= 1 && FLAGSHIP_LESSON_WORKSHOP[n] <= 12, `lesson ${n} workshop`);
   }
   for (let week = 1; week <= 8; week += 1) {
@@ -114,8 +116,8 @@ function fakeDb({ enrolledSlugs, completedLessonIds }) {
       { id: `sl${i + 1}b`, title: `Sprint Lesson ${i + 1}B`, orderIndex: 1 },
     ],
   }));
-  // Flagship: 8 modules, lesson counts 3,3,3,4,3,4,3,3 = 26, ids f1..f26.
-  const counts = [3, 3, 3, 4, 3, 4, 3, 3];
+  // Flagship: 8 modules, lesson counts 3,5,4,5,4,4,3,4 = 32, ids f1..f32.
+  const counts = [3, 5, 4, 5, 4, 4, 3, 4];
   let counter = 0;
   const flagshipModules = counts.map((count, i) => ({
     id: `fmod${i + 1}`, title: `Week ${i + 1}`, orderIndex: i, courseId: 'flag1',
@@ -155,18 +157,18 @@ function fakeDb({ enrolledSlugs, completedLessonIds }) {
 }
 
 test('flagship-only student is taught by Flagship lessons, not Sprint', async () => {
-  // Workshop 5 (appointments/discovery) maps to Flagship lessons 9, 11, 12.
+  // Workshop 5 (appointments/discovery) maps to Flagship lessons 12, 14, 15.
   const locked = await getTeachStatus(
-    fakeDb({ enrolledSlugs: ['dss-founding-cohort'], completedLessonIds: ['f9'] }),
+    fakeDb({ enrolledSlugs: ['dss-founding-cohort'], completedLessonIds: ['f12'] }),
     'user1', 5,
   );
   assert.equal(locked.path, 'flagship');
   assert.equal(locked.lessonsComplete, false);
-  assert.equal(locked.nextLesson.title, 'Flagship Lesson 11');
+  assert.equal(locked.nextLesson.title, 'Flagship Lesson 14');
   assert.match(locked.lockReason, /Flagship lessons/);
 
   const open = await getTeachStatus(
-    fakeDb({ enrolledSlugs: ['dss-founding-cohort'], completedLessonIds: ['f9', 'f11', 'f12'] }),
+    fakeDb({ enrolledSlugs: ['dss-founding-cohort'], completedLessonIds: ['f12', 'f14', 'f15'] }),
     'user1', 5,
   );
   assert.equal(open.lessonsComplete, true, 'guided practice unlocks after Flagship teaching');
@@ -186,7 +188,7 @@ test('both-routes student unlocks via whichever path completes first', async () 
   const viaFlagship = await getTeachStatus(
     fakeDb({
       enrolledSlugs: ['dss-remote-sales-sprint', 'dss-founding-cohort'],
-      completedLessonIds: ['f1', 'f2', 'f6'],
+      completedLessonIds: ['f1', 'f2', 'f7', 'f8'],
     }),
     'user1', 1,
   );
@@ -198,7 +200,7 @@ test('flagship study guide generated single-source, md + html parity', () => {
   const md = read('public/dss-flagship-study-guide.md');
   const html = read('public/dss-flagship-study-guide.html');
   assert.match(md, /Flagship Study Guide/);
-  assert.match(md, /## Lesson 26:/);
+  assert.match(md, /## Lesson 32:/);
   assert.match(html, /Flagship Study Guide/);
   assert.match(html, /Tap to see the answer/);
   const script = read('scripts/generate-dss-study-guide.mjs');

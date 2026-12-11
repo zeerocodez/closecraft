@@ -5,8 +5,7 @@
  * The flagship curriculum (Foundations → Setter → Closer Core → Closer
  * Professional, 8 weeks) previously existed only inside the
  * non-idempotent scripts/seed_lms.ts, so it was never published as LMS
- * content. This module lifts that exact curriculum — week titles,
- * week outcomes and lesson titles, unchanged — into a pure content
+ * content. This module lifts that curriculum into a pure content
  * plan the flagship loader (flagship-loader.ts) publishes idempotently,
  * mirroring the Sprint plan/loader pair.
  *
@@ -33,7 +32,7 @@ export const FLAGSHIP_COURSE_PRICE_NGN =
   getDSSProduct('dss-both-routes')?.priceNGN ?? 150000;
 
 export type FlagshipLessonPlan = {
-  /** Global lesson number, 1–26 across the 8 weeks. */
+  /** Global lesson number, 1–32 across the 8 weeks. */
   lessonNumber: number;
   orderIndex: number;
   title: string;
@@ -59,8 +58,9 @@ export type FlagshipCoursePlan = {
 };
 
 /**
- * The 8-week flagship curriculum, verbatim from scripts/seed_lms.ts
- * (week titles, outcomes, lesson titles). Stages: Weeks 1–2
+ * The 8-week flagship curriculum (32 lessons after the 11 Dec 2026
+ * curriculum redo, DSS_CURRICULUM_AUDIT.md section 4.2; originally
+ * from scripts/seed_lms.ts). Stages: Weeks 1–2
  * Foundations, Week 3 Setter (DSS-SDR), Weeks 4–7 Closer Core,
  * Week 8 Closer Professional (DSS-CHTC).
  */
@@ -82,12 +82,14 @@ export const FLAGSHIP_WEEKS: {
   },
   {
     week: 2,
-    title: 'Week 2: Buyer research and qualification',
-    description: 'A justified buyer profile.',
+    title: 'Week 2: Buyer research, decision styles and the law',
+    description: 'A justified buyer profile, read across Nigerian and US/UK decision styles, inside consent law.',
     lessons: [
       'Tech Product Literacy',
       'How Nigerians Decide',
-      'Ethics, Consent and the Law',
+      'How US/UK Buyers Decide',
+      'Ethics, Consent and the Law — Nigeria, US, UK/EU',
+      'Consent in Practice: Suppression, Recording and Email Rules',
     ],
   },
   {
@@ -96,8 +98,9 @@ export const FLAGSHIP_WEEKS: {
     description: 'A scored meeting-booking role-play.',
     lessons: [
       'Your Daily Activity System',
-      'Prospecting and Outreach',
-      'Getting Them on the Call',
+      'Channel Craft: Cold Call, Email, LinkedIn and WhatsApp',
+      'The Setter Tool Stack Lab',
+      'Getting Them on the Call: Show Rate and No-Show Recovery',
     ],
   },
   {
@@ -109,6 +112,7 @@ export const FLAGSHIP_WEEKS: {
       'Opening the Call',
       'Discovery: Situation and Problem Questions',
       'Building the Gap: Implication and Need-Payoff',
+      'Review Your Own Calls',
     ],
   },
   {
@@ -119,6 +123,7 @@ export const FLAGSHIP_WEEKS: {
       'Qualification: Confirming Fit Before You Present',
       'The Pitch: Presenting Their Words Back',
       'The Demo: Showing, Not Just Telling',
+      'AI-Assisted Selling Workflow',
     ],
   },
   {
@@ -138,8 +143,8 @@ export const FLAGSHIP_WEEKS: {
     description: 'Complete opportunity records.',
     lessons: [
       'The Close: Asking for the Decision',
-      'Follow-Up Systems and CRM Discipline',
-      'Reviving Dead Leads and Referrals',
+      'Follow-Up Systems and CRM Discipline: The Named-CRM Lab',
+      'Reviving Dead Leads, Sequences and Referrals',
     ],
   },
   {
@@ -147,8 +152,9 @@ export const FLAGSHIP_WEEKS: {
     title: 'Week 8: Integrated selling practice',
     description: 'The final observed simulation.',
     lessons: [
-      'Metrics and Self Call Review',
+      'Metrics, KPIs and Self Call Review',
       'Applying for Roles and Portfolio',
+      'Interviews and Proof',
       'Contracts, Pay Structures and Launch Plan',
     ],
   },
@@ -163,25 +169,26 @@ export const FLAGSHIP_WEEKS: {
  * Workshop 12 (capstone) is taught by the whole Flagship.
  */
 export const WORKSHOP_FLAGSHIP_LESSONS: Record<number, number[]> = {
-  1: [1, 2, 6], // foundations, offer accuracy, ethics/boundaries
-  2: [4, 5], // buyer research, how buyers decide
-  3: [7, 8], // daily activity, prospecting and outreach
-  4: [14, 23], // qualification, follow-up/revival
-  5: [9, 11, 12], // appointments, opening, discovery
-  6: [13, 15, 16], // gap/diagnosis, pitch, demo
-  7: [18, 19, 20], // objection map, money, timing/consult
-  8: [17, 21], // price framing, asking for the decision
-  9: [22, 24], // CRM discipline, metrics/self-review
-  10: [3, 22], // remote office, records and handover discipline
-  11: [25, 26], // portfolio, contracts and launch
-  12: Array.from({ length: 26 }, (_, i) => i + 1), // capstone: all
+  1: [1, 2, 7, 8], // foundations, offer accuracy, ethics/consent law
+  2: [4, 5, 6], // buyer research, Nigerian and US/UK decision styles
+  3: [7, 8, 9, 10, 11], // consent law first, then activity, channel craft, tool stack (integration override: WS3 drills include compliance refusal + cold call)
+  4: [18, 28], // qualification, follow-up/sequences/revival
+  5: [12, 14, 15], // appointments/show rate, opening, discovery
+  6: [16, 19, 20], // gap/diagnosis, pitch, demo
+  7: [23, 24, 25], // objection map, money, timing/consult
+  8: [22, 26], // price framing, asking for the decision
+  9: [17, 27, 29], // call review, CRM lab, metrics/KPIs
+  10: [3, 6, 27], // remote office, US/UK buyers, records and handover discipline
+  11: [21, 30, 31, 32], // AI workflow, portfolio, interviews, contracts
+  12: Array.from({ length: 32 }, (_, i) => i + 1), // capstone: all
 };
 
 /** Primary workshop per Flagship lesson (videos + module practice link). */
 export const FLAGSHIP_LESSON_WORKSHOP: Record<number, number> = {
-  1: 1, 2: 1, 3: 10, 4: 2, 5: 2, 6: 1, 7: 3, 8: 3, 9: 5, 10: 5,
-  11: 5, 12: 5, 13: 6, 14: 4, 15: 6, 16: 6, 17: 8, 18: 7, 19: 7,
-  20: 7, 21: 8, 22: 9, 23: 4, 24: 9, 25: 11, 26: 11,
+  1: 1, 2: 1, 3: 10, 4: 2, 5: 2, 6: 2, 7: 1, 8: 1, 9: 3, 10: 3,
+  11: 3, 12: 5, 13: 5, 14: 5, 15: 5, 16: 6, 17: 9, 18: 4, 19: 6,
+  20: 6, 21: 11, 22: 8, 23: 7, 24: 7, 25: 7, 26: 8, 27: 9, 28: 4,
+  29: 9, 30: 11, 31: 11, 32: 11,
 };
 
 /** Workshops a Flagship week unlocks practice for (module page). */

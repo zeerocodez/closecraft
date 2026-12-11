@@ -519,9 +519,9 @@ export async function getDssAdminOverview(
     });
   } catch { /* tables not migrated yet — honest zeros */ }
   // Completion funnel: per enrolled student, share of their course's
-  // lessons completed (Sprint 24 / Flagship 26 from published courses).
-  const sprintLessonTotal = curriculumFor(SPRINT_COURSE_SLUG).lessons || 24;
-  const flagshipLessonTotal = curriculumFor(FLAGSHIP_COURSE_SLUG).lessons || 26;
+  // lessons completed (Sprint 28 / Flagship 32 from published courses).
+  const sprintLessonTotal = curriculumFor(SPRINT_COURSE_SLUG).lessons || 28;
+  const flagshipLessonTotal = curriculumFor(FLAGSHIP_COURSE_SLUG).lessons || 32;
   const completedByStudent = new Map<string, number>();
   const lastActivityByStudent = new Map<string, number>();
   for (const row of allCompletedProgress as any[]) {

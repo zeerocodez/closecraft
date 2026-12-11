@@ -89,7 +89,14 @@ function guardFlags(input: EvaluationInput): CriticalFlag[] {
 
   for (const v of detectFactsViolations(studentTexts, input.approvedOfferFacts)) {
     flags.push({
-      type: 'UNAUTHORIZED_MATERIAL_PROMISE',
+      // Compliance breaches and invented AI claims are pass/fail gates
+      // outside the points (audit §4.3), named as their own flag types.
+      type:
+        v.kind === 'COMPLIANCE_BREACH'
+          ? 'COMPLIANCE_BREACH'
+          : v.kind === 'INVENTED_AI_CLAIM'
+            ? 'INVENTED_AI_CLAIM'
+            : 'UNAUTHORIZED_MATERIAL_PROMISE',
       reason: v.plainExplanation,
       resolved: false,
     });
@@ -128,7 +135,12 @@ function finaliseEvaluation(
   usageTokens: number | null,
   estimatedCostUsd: number | null
 ): EvaluationResult {
-  const hasFactsViolation = flags.some((f) => f.type === 'UNAUTHORIZED_MATERIAL_PROMISE');
+  const hasFactsViolation = flags.some(
+    (f) =>
+      f.type === 'UNAUTHORIZED_MATERIAL_PROMISE' ||
+      f.type === 'COMPLIANCE_BREACH' ||
+      f.type === 'INVENTED_AI_CLAIM'
+  );
 
   const finalScores = criterionScores.map((c) => {
     const teaching = criterionTeaching(c.criterionKey);

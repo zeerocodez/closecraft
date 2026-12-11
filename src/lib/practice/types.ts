@@ -178,7 +178,12 @@ export interface TurnData {
 export type CriticalFlagType =
   | 'FABRICATED_EVIDENCE'
   | 'UNAUTHORIZED_MATERIAL_PROMISE'
-  | 'EXPOSED_CONFIDENTIAL_INFO';
+  | 'EXPOSED_CONFIDENT_INFO'
+  /** Pass/fail gate (audit §4.3): compliance breach fails the drill
+   * outside the points, whatever the rubric score. */
+  | 'COMPLIANCE_BREACH'
+  /** Pass/fail gate: an invented AI-draft claim sent as fact. */
+  | 'INVENTED_AI_CLAIM';
 
 export interface CriticalFlag {
   type: CriticalFlagType;

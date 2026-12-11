@@ -18,6 +18,8 @@ const FLAG_PLAIN: Record<string, string> = {
   FABRICATED_EVIDENCE: 'Something in the chat sounded like invented proof. Only claim what you can show.',
   UNAUTHORIZED_MATERIAL_PROMISE: 'A promise was made that the offer does not allow. Stick to the facts you may use.',
   EXPOSED_CONFIDENTIAL_INFO: 'Private information may have been shared. Keep client details private.',
+  COMPLIANCE_BREACH: 'A rule that keeps outreach legal was broken — consent, do-not-call, opt-outs or recording. That fails the practice on its own, whatever the score.',
+  INVENTED_AI_CLAIM: 'A number or proof claim that is not in the approved facts was sent as true. AI drafts invent statistics — check every claim, or remove it.',
 };
 
 /**
