@@ -6,6 +6,7 @@ import {
   APPLICATION_ACTION_STATUS,
   classifyDssLead,
   isApplicationAction,
+  type ApplicationAction,
 } from '@/lib/dss/admin-applications';
 import {
   acceptApplication,
@@ -137,7 +138,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const status = APPLICATION_ACTION_STATUS[action];
+    const status = APPLICATION_ACTION_STATUS[action as ApplicationAction];
     await db.lead.update({
       where: { id: lead.id },
       data: {
@@ -163,7 +164,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       status,
-      message: APPLICATION_ACTION_MESSAGES[action],
+      message: APPLICATION_ACTION_MESSAGES[action as ApplicationAction],
     });
   } catch (err) {
     console.error('[dss-admin-applications] action failed:', err);
