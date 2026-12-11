@@ -74,8 +74,8 @@ export default function DssAdminCohortsPage() {
         <p className="mt-3 text-sm">Sponsored seats: {data.sponsored.message}</p>
       </section>
 
-      <section className={card} aria-label="Create cohort">
-        <h2 className="text-xl font-bold text-[#0A2E6E]">Create the January cohort</h2>
+      <details className={card}>
+        <summary className="flex min-h-[48px] cursor-pointer items-center text-xl font-bold text-[#0A2E6E]">Create a cohort (form)</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold">Cohort name<input className={input} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <label className="text-sm font-semibold">Programme
@@ -88,7 +88,7 @@ export default function DssAdminCohortsPage() {
           <label className="text-sm font-semibold">Sponsored seats (0 = closed)<input type="number" min={0} className={input} value={form.sponsoredSeats} onChange={(e) => setForm({ ...form, sponsoredSeats: Number(e.target.value) })} /></label>
         </div>
         <button className={`${btn} mt-4 w-full sm:w-auto`} onClick={() => act({ action: 'create-cohort', ...form })}>Create cohort</button>
-      </section>
+      </details>
 
       {data.cohorts.map((c: any) => (
         <section key={c.id} className={card} aria-label={c.name}>
@@ -120,8 +120,8 @@ export default function DssAdminCohortsPage() {
         </section>
       ))}
 
-      <section className={card} aria-label="Weekend live masterclass">
-        <h2 className="text-xl font-bold text-[#0A2E6E]">Weekend live masterclass (Zoom / Google Meet)</h2>
+      <details className={card}>
+        <summary className="flex min-h-[48px] cursor-pointer items-center text-xl font-bold text-[#0A2E6E]">Weekend live masterclass — schedule & questions ({(data.liveSessions || []).length} scheduled)</summary>
         <p className="mt-1 text-sm text-[#42566E]">The human face of the class: live teaching, questions answered, issues handled, learners and faculty bonding. Video stays on Zoom/Meet — students get one plain join button, a question queue, attendance, and the replay after.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold">Title<input className={input} value={live.title} onChange={(e) => setLive({ ...live, title: e.target.value })} /></label>
@@ -143,10 +143,12 @@ export default function DssAdminCohortsPage() {
             }}>Post replay link</button>}
           </div>
         ))}
-      </section>
+      </details>
 
-      <section className={card} aria-label="Coach feedback queue">
-        <h2 className="text-xl font-bold text-[#0A2E6E]">Coach feedback queue — 24-hour promise</h2>
+      <details className={card} open={data.slaQueue.some((q: any) => q.sla === 'OVERDUE')}>
+        <summary className="flex min-h-[48px] cursor-pointer items-center text-xl font-bold text-[#0A2E6E]">
+          Coach feedback queue — {data.slaQueue.length} waiting{ex.slaOverdue > 0 ? `, ${ex.slaOverdue} overdue` : ''} (24-hour promise)
+        </summary>
         {data.slaQueue.length === 0 && <p className="mt-2">Nothing waiting. Every scored practice chat has coach feedback.</p>}
         {data.slaQueue.map((q: any) => (
           <div key={q.sessionId} className="mt-3 rounded-xl bg-[#F7FAFC] p-3">
@@ -157,14 +159,15 @@ export default function DssAdminCohortsPage() {
             <button className={`${btn} mt-2`} onClick={() => act({ action: 'coach-feedback', sessionId: q.sessionId, notes: feedback[q.sessionId] })}>Save feedback</button>
           </div>
         ))}
-      </section>
+      </details>
 
       <section className={card} aria-label="At risk and readiness">
         <h2 className="text-xl font-bold text-[#0A2E6E]">At-risk students & readiness</h2>
         {data.atRisk.length === 0 && <p className="mt-2">No at-risk students right now.</p>}
         {data.atRisk.map((r: any, i: number) => <p key={i} className="mt-1 text-sm"><strong>{r.name}:</strong> {r.reasons.join(' ')}</p>)}
         <h3 className="mt-4 font-bold">Latest readiness checks</h3>
-        {data.readiness.length === 0 && <p className="text-sm">None yet — they arrive with applications.</p>}
+        <p className="text-sm">Every applicant — with or without a readiness check — is listed by name in <a className="font-bold text-[#036DFF] underline" href="/dss/admin/applications">Applications</a>.</p>
+        {data.readiness.length === 0 && <p className="text-sm">No readiness checks taken yet. Applicants who applied without one still appear in Applications, marked “readiness check not taken”.</p>}
         {data.readiness.slice(0, 20).map((r: any) => (
           <p key={r.id} className="mt-1 text-sm">{r.name || r.email} — <strong>{r.result.replaceAll('_', ' ')}</strong>
             {r.sponsoredInterest ? ' · interested in sponsored seat' : ''}</p>

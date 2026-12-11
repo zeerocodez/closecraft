@@ -194,7 +194,7 @@ export async function POST(req: Request) {
       await dispatchNotificationAlert({
         category: 'DSS',
         subject: `New DSS Sprint application: ${fullName.trim()} (${route})`,
-        text: `New Digital Sales School Application Received!\n\nApplicant: ${fullName.trim()} (${cleanEmail})\nPhone: ${phone.trim()}\nRoute: ${route}\nExperience: ${salesExperience}\nTimezone: ${timezone}\nGoal: ${learningGoal.trim()}\nSponsorship: ${companySponsorship?.trim() || 'Self-funded'}\n\nReview Admissions: https://www.closecrafthq.com/dss/admin/students`,
+        text: `New Digital Sales School Application Received!\n\nApplicant: ${fullName.trim()} (${cleanEmail})\nPhone: ${phone.trim()}\nRoute: ${route}\nExperience: ${salesExperience}\nTimezone: ${timezone}\nGoal: ${learningGoal.trim()}\nSponsorship: ${companySponsorship?.trim() || 'Self-funded'}\n\nReview Admissions: https://www.closecrafthq.com/dss/admin/applications`,
         html: `<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #0A2E6E;">New DSS 4-Week Sprint application</h2>
           <div style="background: #f4f6f8; border-left: 4px solid #248277; padding: 12px 16px; margin: 16px 0;">
@@ -204,7 +204,7 @@ export async function POST(req: Request) {
             <p style="margin: 4px 0 0 0; font-size: 14px; color: #444;">Goal: <em>${learningGoal.trim()}</em></p>
             <p style="margin: 4px 0 0 0; font-size: 14px; color: #444;">Sponsorship: ${companySponsorship?.trim() || 'Self-funded'}</p>
           </div>
-          <p><a href="https://www.closecrafthq.com/dss/admin/students" style="background: #248277; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">Open Admissions Queue &rarr;</a></p>
+          <p><a href="https://www.closecrafthq.com/dss/admin/applications" style="background: #248277; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">Open Admissions Queue &rarr;</a></p>
         </div>`,
       });
     } catch (alertErr) {

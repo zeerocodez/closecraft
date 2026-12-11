@@ -290,10 +290,10 @@ export type ScholarshipEmailStep = 'ANNOUNCE' | 'VALUE' | 'OBJECTION' | 'SEATS' 
 export const SCHOLARSHIP_EMAIL_STEPS: Array<{
   step: ScholarshipEmailStep; templateId: string; afterDays: number;
 }> = [
-  { step: 'ANNOUNCE', templateId: 'DSS-17', afterDays: 0 },
-  { step: 'VALUE', templateId: 'DSS-18', afterDays: 2 },
-  { step: 'OBJECTION', templateId: 'DSS-19', afterDays: 5 },
-  { step: 'SEATS', templateId: 'DSS-20', afterDays: 9 },
+  { step: 'ANNOUNCE', templateId: 'DSS-22', afterDays: 0 },
+  { step: 'VALUE', templateId: 'DSS-23', afterDays: 2 },
+  { step: 'OBJECTION', templateId: 'DSS-24', afterDays: 5 },
+  { step: 'SEATS', templateId: 'DSS-25', afterDays: 9 },
 ];
 
 /** Which step is due for an enquiry of this age (latest due, one per run). */
@@ -307,6 +307,6 @@ export function scholarshipStepDue(enquiryCreatedAt: Date, now = new Date()): Sc
 }
 
 export function scholarshipTemplateFor(step: ScholarshipEmailStep): string {
-  if (step === 'LAST_CALL') return 'DSS-20';
+  if (step === 'LAST_CALL') return 'DSS-25';
   return SCHOLARSHIP_EMAIL_STEPS.find((s) => s.step === step)!.templateId;
 }

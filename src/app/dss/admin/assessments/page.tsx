@@ -9,6 +9,8 @@ import {
   type AssessmentProposal,
 } from '@/lib/dss/assessmentReview';
 import ReviewControls from './ReviewControls';
+import { safeAdminQuery } from '@/lib/dss/admin-safe';
+import AdminNotAvailable from '../AdminNotAvailable';
 
 /**
  * AG-4 — Assessment review queue. The AI assessor proposes grades; faculty
@@ -22,28 +24,45 @@ export default async function DSSAdminAssessmentsPage() {
   if (!session?.user) redirect('/login');
   const orgId = (session as any).organizationId;
 
-  const organizationId = orgId || (await db.organization.findFirst())?.id;
+  const org = await safeAdminQuery('organisation lookup', null as { id: string } | null, () =>
+    orgId ? Promise.resolve({ id: orgId }) : db.organization.findFirst({ select: { id: true } }),
+  );
+  const organizationId = org.value?.id;
 
   if (!organizationId) {
-    return <div className="p-8 text-[#0A2E6E]">Error: No organization found to manage LMS.</div>;
+    return (
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <AdminNotAvailable what="Assessment reviews" />
+      </main>
+    );
   }
 
-  const submissions = await db.submission.findMany({
-    where: {
-      status: PROPOSAL_STATUS,
-      assignment: { module: { organizationId } },
-    },
-    include: {
-      aiGrade: true,
-      assignment: { include: { module: { select: { title: true, orderIndex: true } } } },
-      student: { include: { user: { select: { name: true, email: true } } } },
-    },
-  });
+  // Failure isolation (11 Dec 2026): a failed queue query degrades
+  // this section to "not available yet", never a crashed page.
+  const submissionsResult = await safeAdminQuery('assessment review queue', [] as any[], () =>
+    db.submission.findMany({
+      where: {
+        status: PROPOSAL_STATUS,
+        assignment: { module: { organizationId } },
+      },
+      include: {
+        aiGrade: true,
+        assignment: { include: { module: { select: { title: true, orderIndex: true } } } },
+        student: { include: { user: { select: { name: true, email: true } } } },
+      },
+    }),
+  );
+  const submissions = submissionsResult.value;
 
   const queue: Array<{ submission: (typeof submissions)[number]; proposal: AssessmentProposal | null }> =
     [];
   for (const submission of submissions) {
-    queue.push({ submission, proposal: await loadAssessmentProposal(db as any, submission.id) });
+    const proposal = await safeAdminQuery(
+      'assessment proposal',
+      null as AssessmentProposal | null,
+      () => loadAssessmentProposal(db as any, submission.id),
+    );
+    queue.push({ submission, proposal: proposal.value });
   }
   queue.sort((a, b) => {
     const at = a.submission.aiGrade?.createdAt?.getTime() ?? 0;
@@ -66,7 +85,9 @@ export default async function DSSAdminAssessmentsPage() {
         </p>
       </div>
 
-      {queue.length === 0 ? (
+      {submissionsResult.unavailable ? (
+        <AdminNotAvailable what="Assessment review queue" />
+      ) : queue.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#DCE6F2] bg-dss-inset p-12 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#EEF4FB] text-gray-500">
             <ClipboardCheck size={28} />

@@ -16,13 +16,14 @@
  */
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 import { dssBaseUrl, sendNudgeEmail } from './emails';
+import { runDssFollowupSequence } from './followup-sequence';
 
 const DAY = 24 * 60 * 60 * 1000;
 const lagosDay = (d: Date) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(d);
 
 export async function runDssReminders(db: any, now: Date = new Date()) {
-  const counts = { masterclass: 0, nudges: 0, instalments: 0, errors: 0 };
+  const counts = { masterclass: 0, nudges: 0, instalments: 0, followups: 0, errors: 0 };
   const today = lagosDay(now);
 
   // --- Weekend live masterclass reminders ---
@@ -130,6 +131,13 @@ export async function runDssReminders(db: any, now: Date = new Date()) {
       if (res?.success && res.status === 'SENT') counts.instalments++;
     }
   } catch (err) { counts.errors++; console.error('[DSS reminders instalments]', err); }
+
+  // --- Enquiry/signup follow-up sequence (convert to students) ---
+  try {
+    const seq = await runDssFollowupSequence(db, now);
+    counts.followups = seq.sent;
+    counts.errors += seq.errors;
+  } catch (err) { counts.errors++; console.error('[DSS reminders followup]', err); }
 
   return counts;
 }

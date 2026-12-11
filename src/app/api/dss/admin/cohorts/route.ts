@@ -78,15 +78,29 @@ export async function GET() {
       };
     }).filter((x: any) => !x.hasFeedback);
 
-    const atRisk = funnelStudents.map((s: any) => {
+    // One entry per student (11 Dec 2026: Emmanuel appeared twice —
+    // both-routes enrolments produced one row per enrolment).
+    const atRiskByStudent = new Map<string, { name: string; reasons: string[] }>();
+    for (const s of funnelStudents) {
       const last = progress.filter((p: any) => p.studentId === s._e.studentId && p.completedAt)
         .sort((a: any, b: any) => +new Date(b.completedAt) - +new Date(a.completedAt))[0];
       const reasons = atRiskReasons({
         lastActiveAt: last ? new Date(last.completedAt) : null,
         completionPercent: s.completionPercent, expectedPercent: 50, recentAveragePercent: null,
       });
-      return { name: s._e.student?.user?.name || s._e.student?.user?.email || 'Student', reasons };
-    }).filter((x: any) => x.reasons.length > 0);
+      if (reasons.length === 0) continue;
+      const key = s._e.studentId || s._e.student?.user?.email || s._e.id;
+      const existing = atRiskByStudent.get(key);
+      if (existing) {
+        existing.reasons = [...new Set([...existing.reasons, ...reasons])];
+      } else {
+        atRiskByStudent.set(key, {
+          name: s._e.student?.user?.name || s._e.student?.user?.email || 'Student',
+          reasons,
+        });
+      }
+    }
+    const atRisk = [...atRiskByStudent.values()];
 
     const liveSessions = await d.dssLiveSession.findMany({
       where: { organizationId: orgId }, orderBy: { startsAt: 'asc' }, take: 30,

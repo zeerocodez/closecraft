@@ -3,6 +3,8 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { BrainCircuit } from 'lucide-react';
 import { listAuthorisedScenarios } from '@/lib/practice/scenarios';
+import { safeAdminQuery } from '@/lib/dss/admin-safe';
+import AdminNotAvailable from '../AdminNotAvailable';
 
 // Phase 5 honesty fix: this page previously rendered a hard-coded
 // "no scenarios configured" panel with a dead scenario-create button.
@@ -13,7 +15,10 @@ export default async function RoleplaysAdminPage() {
   const session = await auth();
   if (!session?.user) redirect('/login');
 
-  const scenarios = await listAuthorisedScenarios({ organizationId: null });
+  const scenariosResult = await safeAdminQuery('AI scenario catalogue', [] as any[], () =>
+    listAuthorisedScenarios({ organizationId: null }),
+  );
+  const scenarios = scenariosResult.value;
 
   return (
     <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
@@ -29,7 +34,9 @@ export default async function RoleplaysAdminPage() {
         </p>
       </div>
 
-      {scenarios.length === 0 ? (
+      {scenariosResult.unavailable ? (
+        <AdminNotAvailable what="AI scenario catalogue" />
+      ) : scenarios.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-accent-deep/30 bg-dss-card p-12 text-center shadow-xl">
           <h2 className="mb-2 text-xl font-bold text-student-navy">No scenarios available</h2>
           <p className="mx-auto max-w-sm text-sm text-on-surface-variant">

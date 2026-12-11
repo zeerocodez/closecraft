@@ -89,7 +89,7 @@ export async function POST(req: Request) {
       const price = allScholarshipPrices().find((p) => p.productSlug === award.productSlug);
       try {
         await sendTransactionalEmailEvent({
-          templateId: 'DSS-17',
+          templateId: 'DSS-22',
           recipientEmail: award.learnerEmail,
           recipientName: award.learnerName || '',
           data: {

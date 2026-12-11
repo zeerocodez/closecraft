@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
+import { db } from '@/lib/db';
 import DSSLogo from '@/components/ui/DSSLogo';
 import DSSAdminNav from './DSSAdminNav';
+import { getAdminNavBadges, type AdminNavBadges, type NavBadgesDb } from '@/lib/dss/admin-nav-badges';
 
 /**
  * DSS admin surfaces are operator-only. Keep them out of search indexes
@@ -21,6 +23,16 @@ export const metadata: Metadata = {
 // undefined and card numbers rendered near-white on white.
 export default async function DSSAdminLayout({ children }: { children: ReactNode }) {
   const session = await auth();
+  // Nav badges (new applications / reports / overdue feedback). Every
+  // count is failure-isolated in getAdminNavBadges — a missing table
+  // hides its badge, it never crashes the admin shell.
+  let badges: AdminNavBadges | undefined;
+  const organizationId = (session as any)?.organizationId as string | undefined;
+  if (session?.user && organizationId) {
+    badges = await getAdminNavBadges(db as unknown as NavBadgesDb, organizationId).catch(
+      () => undefined,
+    );
+  }
   const displayName = session?.user?.name || session?.user?.email || 'Admin';
   const initials =
     displayName
@@ -63,7 +75,7 @@ export default async function DSSAdminLayout({ children }: { children: ReactNode
               </div>
             </div>
           </div>
-          <DSSAdminNav />
+          <DSSAdminNav badges={badges} />
         </div>
       </header>
       <div className="min-w-0 flex-1">{children}</div>

@@ -121,8 +121,8 @@ export async function submitDSSApplication(formData: FormData) {
       await dispatchNotificationAlert({
         category: "DSS",
         subject: `New DSS application: ${name} (${preferredRoute})`,
-        text: `New Digital Sales School application received.\n\nApplicant: ${name} (${email})\nPhone: ${phone}\nRoute: ${preferredRoute}\nReadiness: ${readiness.result}\nGoal: ${handleBetter}\n\nReview in DSS Admin: https://www.closecrafthq.com/dss/admin`,
-        html: `<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;"><h2 style="color: #0A2E6E;">New DSS application</h2><p><strong>${esc(name)}</strong> (${esc(email)})</p><p>Phone: ${esc(phone)}<br>Route: ${esc(preferredRoute)}<br>Readiness: ${esc(readiness.result)}</p><p>Goal: <em>${esc(handleBetter)}</em></p><p><a href="https://www.closecrafthq.com/dss/admin">Open DSS Admin</a> — the application is waiting for review.</p></div>`,
+        text: `New Digital Sales School application received.\n\nApplicant: ${name} (${email})\nPhone: ${phone}\nRoute: ${preferredRoute}\nReadiness: ${readiness.result}\nGoal: ${handleBetter}\n\nReview in DSS Admin: https://www.closecrafthq.com/dss/admin/applications`,
+        html: `<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;"><h2 style="color: #0A2E6E;">New DSS application</h2><p><strong>${esc(name)}</strong> (${esc(email)})</p><p>Phone: ${esc(phone)}<br>Route: ${esc(preferredRoute)}<br>Readiness: ${esc(readiness.result)}</p><p>Goal: <em>${esc(handleBetter)}</em></p><p><a href="https://www.closecrafthq.com/dss/admin/applications">Open Admissions Queue</a> — the application is waiting for review.</p></div>`,
       });
     } catch (err) { console.warn("[DSS application alert]", err); }
     revalidatePath("/(saas)/leads");

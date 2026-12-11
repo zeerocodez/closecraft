@@ -31,7 +31,11 @@ test('admin shell is light, mobile-first, dark-text logo', () => {
   const nav = read('src/app/dss/admin/DSSAdminNav.tsx');
   assert.match(nav, /rounded-full/);
   assert.match(nav, /min-h-\[48px\]/);
-  assert.match(nav, /overflow-x-auto/);
+  // Superseded 11 Dec 2026 (Emmanuel: "Put the tabs in a hamburger"):
+  // phones get a hamburger menu naming the current section instead of
+  // the thumb-scroll chip row; desktop keeps the chips.
+  assert.match(nav, /aria-expanded/);
+  assert.doesNotMatch(nav, /overflow-x-auto/);
 });
 
 test('overview cards carry the five section colour tones', () => {

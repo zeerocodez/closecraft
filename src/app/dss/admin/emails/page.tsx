@@ -5,6 +5,9 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { renderEmail } from '@/lib/email/service';
 import EmailPreviewClient, { ALL_TEMPLATES } from './EmailPreviewClient';
+import { safeAdminQuery } from '@/lib/dss/admin-safe';
+import AdminNotAvailable from '../AdminNotAvailable';
+import { followupStateForLeads } from '@/lib/dss/followup-sequence';
 
 export default async function DSSAdminEmailsPage() {
   const session = await auth();
@@ -196,10 +199,15 @@ export default async function DSSAdminEmailsPage() {
     'DSS-14': { first_name: 'Adeola', next_lesson_title: 'Opening a conversation', dashboard_url: `${baseUrl}/dss/dashboard`, unsubscribe_url: `${baseUrl}/dss/help` },
     'DSS-15': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', balance_amount: '₦50,000', pay_url: `${baseUrl}/dss/dashboard` },
     'DSS-16': { first_name: 'Adeola', employer_name: 'Example Agency', role_title: 'Setter', placement_url: `${baseUrl}/dss/placement` },
-    'DSS-17': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort. Applying is free — scholarship is awarded on application, readiness and acceptance.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
-    'DSS-18': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
-    'DSS-19': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
-    'DSS-20': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort. Applying is free — scholarship is awarded on application, readiness and acceptance.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-17': { first_name: 'Adeola', programme_name: 'Digital Sales School', route_name: '4-Week Career Sprint', cta_url: `${baseUrl}/services/dss`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-18': { first_name: 'Adeola', programme_name: 'Digital Sales School', cta_url: `${baseUrl}/dss/masterclass`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-19': { first_name: 'Adeola', programme_name: 'Digital Sales School', readiness_label: 'Ready, with support', cta_url: `${baseUrl}/dss/apply`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-20': { first_name: 'Adeola', programme_name: 'Digital Sales School', seats_line: 'January 2027 cohort is capped at 45 students and 38 places remain at the time of writing.', cta_url: `${baseUrl}/dss/apply`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-21': { first_name: 'Adeola', programme_name: 'Digital Sales School', cta_url: `${baseUrl}/dss/apply`, whatsapp_url: 'https://wa.me/2349026365853', unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-22': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort. Applying is free — scholarship is awarded on application, readiness and acceptance.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-23': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-24': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-25': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort. Applying is free — scholarship is awarded on application, readiness and acceptance.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
   };
   // Render previews for all 21 templates
   const previews: Record<string, { subject: string; preheader: string; html: string; text: string }> = {};
@@ -215,20 +223,52 @@ export default async function DSSAdminEmailsPage() {
         text: rendered.text,
       };
     } catch (err: any) {
+      // One broken template degrades its own preview, never the page,
+      // and the raw error stays in the server log.
+      console.error(`[dss-admin-emails] template ${tmpl.id} render failed:`, err);
       previews[tmpl.id] = {
-        subject: `[Render Error] ${tmpl.id}`,
+        subject: `${tmpl.id} preview not available yet`,
         preheader: '',
-        html: `<p style="color:red;">Error rendering ${tmpl.id}: ${err.message}</p>`,
-        text: `Error rendering ${tmpl.id}: ${err.message}`,
+        html: `<p>This template preview is not available yet. The other templates below are live.</p>`,
+        text: 'This template preview is not available yet.',
       };
     }
   }
 
-  // Fetch recent transactional email logs
-  const emailLogs = await db.transactionalEmailLog.findMany({
-    orderBy: { createdAt: 'desc' },
-    take: 20,
-  });
+  // Recent transactional email logs — failure-isolated (11 Dec 2026).
+  // This unguarded query crashed the whole Email tab to the plain
+  // error page (ref 1167011925): TransactionalEmailLog has no
+  // migration in this repo, so production may not have the table.
+  // The template gallery must render regardless; the audit trail
+  // degrades to an honest "not available yet".
+  const logsResult = await safeAdminQuery('email delivery log', [] as any[], () =>
+    db.transactionalEmailLog.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    }),
+  );
+  const emailLogs = logsResult.value.map((log: any) => ({
+    ...log,
+    // The client reads recipientEmail; the stored field is recipient.
+    recipientEmail: log.recipientEmail ?? log.recipient ?? '',
+    createdAt: new Date(log.createdAt).toISOString(),
+  }));
+  // Follow-up sequence state per recent DSS lead (who is being
+  // followed up) — failure-isolated like the log above.
+  const followupResult = await safeAdminQuery('enquiry follow-up state', [] as any[], () =>
+    db.lead.findMany({
+      where: { source: { startsWith: 'DSS' } },
+      orderBy: { createdAt: 'desc' }, take: 25,
+      select: { id: true, name: true, email: true, status: true, source: true, createdAt: true, optedOutOfMarketing: true },
+    }),
+  );
+  const followupLeads = followupResult.value;
+  const followupStateResult = await safeAdminQuery(
+    'enquiry follow-up state',
+    new Map(),
+    () => followupStateForLeads(db as any, followupLeads.map((l: any) => l.id)),
+  );
+  const followupState = followupStateResult.value;
 
   const senderConfig = {
     fromAddress: process.env.EMAIL_FROM_ADDRESS || 'info@closecrafthq.com',
@@ -249,9 +289,37 @@ export default async function DSSAdminEmailsPage() {
             Email Template Gallery & Test Console
           </h1>
           <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-            26 responsive HTML templates with plain-text parity, deduplication key enforcement, and test allowlisting.
+            31 responsive HTML templates with plain-text parity, deduplication key enforcement, and test allowlisting.
           </p>
         </div>
+
+        {logsResult.unavailable && (
+          <div className="mb-6">
+            <AdminNotAvailable what="Email delivery log" />
+          </div>
+        )}
+
+        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <h2 className="text-lg font-extrabold text-student-navy">Enquiry follow-up sequence</h2>
+          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">Every new enquiry/signup gets: confirmation now, value on day 1, honest answers day 3, January places day 5, last note day 10. Stops on enrolment or unsubscribe.</p>
+          {followupLeads.length === 0 ? (
+            <p className="mt-4 text-sm">No DSS enquiries yet — the first one will appear here with its follow-up state.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {followupLeads.map((lead: any) => {
+                const st = followupState.get(lead.id);
+                const steps = st?.sentSteps?.length ? `steps sent: ${[...st.sentSteps].sort().join(', ')}` : 'no follow-up sent yet';
+                const state = lead.optedOutOfMarketing ? 'unsubscribed' : ['WON'].includes(lead.status) ? 'converted' : steps;
+                return (
+                  <li key={lead.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+                    <span className="font-semibold">{lead.name} <span className="font-normal text-slate-500">({lead.email})</span></span>
+                    <span className="text-xs sm:text-sm text-slate-600">{lead.source} · {state}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
         <EmailPreviewClient
           previews={previews}

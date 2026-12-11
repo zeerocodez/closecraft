@@ -236,9 +236,10 @@ export async function recordEnquiry(params: {
   writeStore(store);
 
   // Direct Revenue Engine Integration: Lead captured immediately enters Closecraft
+  let leadId: string | undefined;
   try {
     const org = await db.organization.findFirst();
-    await db.lead.create({
+    const lead = await db.lead.create({
       data: {
         name: params.name,
         email: params.email,
@@ -255,7 +256,7 @@ export async function recordEnquiry(params: {
     console.warn('Closecraft CRM lead creation for DSS enquiry:', e);
   }
 
-  return newEnquiry;
+  return { ...newEnquiry, leadId } as EnquiryRecord & { leadId?: string };
 }
 
 export async function getAffiliateDashboardData(codeOrEmail?: string): Promise<AffiliateData> {

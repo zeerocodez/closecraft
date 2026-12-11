@@ -17,6 +17,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import SprintLoaderPanel from './SprintLoaderPanel';
+import OverviewCharts from './OverviewCharts';
 import FlagshipLoaderPanel from './FlagshipLoaderPanel';
 import {
   getDssAdminOverview,
@@ -127,7 +128,12 @@ export default async function DSSAdminPage() {
   const session = await auth();
   if (!session?.user) redirect('/login');
   const orgId = (session as any).organizationId;
-  const organizationId = orgId || (await db.organization.findFirst())?.id;
+  const organizationId =
+    orgId ||
+    (await db.organization.findFirst({ select: { id: true } }).catch((err) => {
+      console.error('[dss-admin] organisation lookup unavailable:', err);
+      return null;
+    }))?.id;
 
   if (!organizationId) {
     return (
@@ -200,6 +206,56 @@ export default async function DSSAdminPage() {
           </Link>
         </section>
 
+        {/* People waiting, by name — first screen (11 Dec 2026,
+            Emmanuel: "The dashboard is not intuitive" / "I can't find
+            Mariam"). Names, not just counts; one tap to Applications. */}
+        <section aria-label="People waiting for you" className="mt-6 rounded-3xl border border-student-line bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-extrabold text-student-navy">
+              People waiting for you ({admissions.newApplications})
+            </h2>
+            <Link
+              href="/dss/admin/applications"
+              className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl px-2 text-sm font-bold text-student-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue"
+            >
+              Open Applications <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+          {admissions.waitingPeople.length === 0 ? (
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              Nobody is waiting. The moment someone applies, their name appears here — tap
+              Applications to contact, approve and enrol them.
+            </p>
+          ) : (
+            <ul className="mt-2 divide-y divide-student-raised">
+              {admissions.waitingPeople.map((person) => (
+                <li key={person.email}>
+                  <Link
+                    href="/dss/admin/applications"
+                    className="flex min-h-[56px] flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue hover:bg-student-blue-soft"
+                  >
+                    <span className="font-extrabold text-student-navy">{person.name}</span>
+                    <span className="text-sm text-slate-600">
+                      {person.programme} · {person.kindLabel}
+                    </span>
+                    <span className="text-sm text-slate-600">
+                      {person.phone || person.email}
+                    </span>
+                    <span className="text-xs font-bold uppercase tracking-wide text-admin-outcomes">
+                      {person.readinessLabel || 'Readiness check not taken'}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {admissions.newApplications > admissions.waitingPeople.length && (
+            <p className="mt-2 text-sm text-slate-600">
+              + {admissions.newApplications - admissions.waitingPeople.length} more in Applications.
+            </p>
+          )}
+        </section>
+
         <SectionTitle tone="people">People</SectionTitle>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
           <Card
@@ -212,29 +268,36 @@ export default async function DSSAdminPage() {
           />
           <Card
             tone="people"
-            href="/dss/admin/students"
-            icon={<CalendarCheck size={16} aria-hidden />}
-            label="New this week"
-            value={String(students.newThisWeek)}
-            meaning="Students who joined since Monday (Lagos time)."
+            href="/dss/admin/applications"
+            icon={<Inbox size={16} aria-hidden />}
+            label="New applications"
+            value={String(admissions.newApplications)}
+            meaning={
+              admissions.newApplications > 0
+                ? 'New students waiting for you — tap to review, contact and enrol them.'
+                : 'Nobody waiting. New applicants appear here the moment they apply.'
+            }
           />
           <Card
             tone="people"
-            href="/dss/admin/students"
-            icon={<Inbox size={16} aria-hidden />}
+            href="/dss/admin/applications"
+            icon={<CalendarCheck size={16} aria-hidden />}
             label="Awaiting follow-up"
             value={String(admissions.newMasterclass + admissions.newEnquiries)}
-            meaning={`${admissions.newMasterclass} masterclass registrations · ${admissions.newEnquiries} enquiries · ${admissions.pendingApplications} applications pending.`}
+            meaning={`${admissions.newMasterclass} masterclass registrations · ${admissions.newEnquiries} enquiries · ${students.newThisWeek} students joined this week.`}
           />
           <Card
             tone="people"
-            href="/dss/admin/students"
+            href="/dss/admin/applications"
             icon={<Inbox size={16} aria-hidden />}
             label="Enquiries this month"
             value={String(admissions.enquiriesThisMonth)}
-            meaning="Masterclass registrations and enquiries received this month."
+            meaning="Applications, masterclass registrations and enquiries received this month."
           />
         </div>
+
+        <SectionTitle tone="learning">The school in pictures</SectionTitle>
+        <OverviewCharts overview={overview} />
 
         <SectionTitle tone="money">Money</SectionTitle>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">

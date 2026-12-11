@@ -180,7 +180,7 @@ test('wiring: checkout, webhook, landing, templates carry full+scholarship+saved
   assert.match(landing, /You save/);
   assert.match(landing, /no school can guarantee/i);
   const templates = read('src/lib/email/templates/dss.ts');
-  for (const id of ['DSS-17', 'DSS-18', 'DSS-19', 'DSS-20']) {
+  for (const id of ['DSS-22', 'DSS-23', 'DSS-24', 'DSS-25']) {
     assert.match(templates, new RegExp(`'${id}'`));
   }
   const catalogue = read('src/app/dss/DSSLandingClient.tsx');

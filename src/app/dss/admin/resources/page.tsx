@@ -4,25 +4,37 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { FolderOpen } from 'lucide-react';
 import ResourcesTable, { type ResourceRow } from './ResourcesTable';
+import { safeAdminQuery } from '@/lib/dss/admin-safe';
+import AdminNotAvailable from '../AdminNotAvailable';
 
 export default async function DSSAdminResourcesPage() {
   const session = await auth();
   if (!session?.user) redirect('/login');
   const orgId = (session as any).organizationId;
 
-  const organizationId = orgId || (await db.organization.findFirst())?.id;
+  const org = await safeAdminQuery('organisation lookup', null as { id: string } | null, () =>
+    orgId ? Promise.resolve({ id: orgId }) : db.organization.findFirst({ select: { id: true } }),
+  );
+  const organizationId = org.value?.id;
 
   if (!organizationId) {
-    return <div className="p-8 text-student-navy">Error: No organization found to manage LMS.</div>;
+    return (
+      <main className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
+        <AdminNotAvailable what="Resource library" />
+      </main>
+    );
   }
 
-  const resources = await db.resource.findMany({
-    where: { organizationId },
-    include: { course: true },
-    orderBy: { createdAt: 'desc' },
-  });
+  const resourcesResult = await safeAdminQuery('resource library', [] as any[], () =>
+    db.resource.findMany({
+      where: { organizationId },
+      include: { course: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+  );
+  const resources = resourcesResult.value;
 
-  const rows: ResourceRow[] = resources.map((resource) => ({
+  const rows: ResourceRow[] = resources.map((resource: any) => ({
     id: resource.id,
     title: resource.title,
     type: resource.type,
@@ -41,7 +53,11 @@ export default async function DSSAdminResourcesPage() {
         </p>
       </div>
 
-      <ResourcesTable resources={rows} />
+      {resourcesResult.unavailable ? (
+        <AdminNotAvailable what="Resource library" />
+      ) : (
+        <ResourcesTable resources={rows} />
+      )}
     </main>
   );
 }
