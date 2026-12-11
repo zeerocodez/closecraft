@@ -15,9 +15,9 @@ const COURSE_OPTIONS = [
   { value: 'dss-founding-cohort', label: '8-Week Flagship' },
 ];
 
-export default function CompEnrolmentPanel() {
+export default function CompEnrolmentPanel({ initialEmail = '' }: { initialEmail?: string }) {
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [reason, setReason] = useState('');
   const [courseSlug, setCourseSlug] = useState('both');
   const [submitting, setSubmitting] = useState(false);

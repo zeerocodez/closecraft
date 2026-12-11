@@ -17,6 +17,15 @@
 
 import { SPRINT_COURSE_SLUG } from './sprint-content';
 import { FLAGSHIP_COURSE_SLUG } from './flagship-content';
+import { listDssApplications, type WaitingPerson } from './admin-applications';
+import {
+  funnelSteps,
+  scoreBuckets,
+  weeklyTrend,
+  type FunnelStep,
+  type ScoreBucket,
+  type WeeklyTrendPoint,
+} from './admin-charts';
 
 /* ------------------------------------------------------------------ */
 /* Africa/Lagos periods (UTC+1, no daylight saving)                    */
@@ -129,7 +138,7 @@ export function pickDominantAction(s: OverviewSignals): DominantAction {
     return {
       headline: `${s.newMasterclass} masterclass ${plural(s.newMasterclass, 'registration awaits', 'registrations await')} confirmation`,
       detail: 'Your move: confirm their session details by email. Speed here is what turns a free seat into an enrolment.',
-      href: '/dss/admin/students',
+      href: '/dss/admin/applications',
       cta: 'Review registrations',
     };
   }
@@ -137,7 +146,7 @@ export function pickDominantAction(s: OverviewSignals): DominantAction {
     return {
       headline: `${s.newEnquiries} new ${plural(s.newEnquiries, 'enquiry awaits', 'enquiries await')} follow-up`,
       detail: 'Your move: reply while the interest is fresh. Each enquiry is already in the admissions queue.',
-      href: '/dss/admin/students',
+      href: '/dss/admin/applications',
       cta: 'Follow up enquiries',
     };
   }
@@ -145,7 +154,7 @@ export function pickDominantAction(s: OverviewSignals): DominantAction {
     return {
       headline: `${s.pendingApplications} ${plural(s.pendingApplications, 'application is', 'applications are')} waiting for a decision`,
       detail: 'Your move: approve or decline, so nobody is left wondering.',
-      href: '/dss/admin/students',
+      href: '/dss/admin/applications',
       cta: 'Review applications',
     };
   }
@@ -198,13 +207,14 @@ export function pickDominantAction(s: OverviewSignals): DominantAction {
 export type DssAdminOverviewDb = {
   studentProfile: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
   enrollment: { findMany: (a: any) => Promise<any[]> };
-  lead: { count: (a: any) => Promise<number> };
+  lead: { count: (a: any) => Promise<number>; findMany?: (a: any) => Promise<any[]> };
   application: { count: (a: any) => Promise<number> };
   dssTuitionPlan: { findMany: (a: any) => Promise<any[]> };
   dssStarterCredit: { groupBy: (a: any) => Promise<any[]> };
   lessonProgress: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
   practiceSession: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
-  practiceEvaluation: { aggregate: (a: any) => Promise<any>; count: (a: any) => Promise<number> };
+  practiceEvaluation: { aggregate: (a: any) => Promise<any>; count: (a: any) => Promise<number>; findMany?: (a: any) => Promise<any[]> };
+  cohort?: { findMany: (a: any) => Promise<any[]> };
   practiceCriterionScore: { groupBy: (a: any) => Promise<any[]> };
   verifiableCredential: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
   certificationAttempt: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
@@ -224,7 +234,7 @@ export type DssAdminOverview = {
     comp: number;
     newThisWeek: number;
   };
-  admissions: { newEnquiries: number; newMasterclass: number; pendingApplications: number; enquiriesThisMonth: number };
+  admissions: { newEnquiries: number; newMasterclass: number; pendingApplications: number; enquiriesThisMonth: number; newApplications: number; waitingPeople: WaitingPerson[] };
   money: {
     collectedKobo: number;
     collectedThisMonthKobo: number;
@@ -272,6 +282,15 @@ export type DssAdminOverview = {
     flagship: { published: boolean; modules: number; lessons: number };
   };
   helpRoom: { openReports: number; postsThisWeek: number };
+  // Graphical home (11 Dec 2026): real-data chart series, each
+  // failure-isolated like every other aggregate.
+  charts: {
+    funnel: FunnelStep[];
+    weekly: WeeklyTrendPoint[];
+    programmeMix: { sprint: number; flagship: number; starter: number };
+    drillScores: ScoreBucket[];
+    cohorts: { name: string; active: number; cap: number; startsAt: string }[];
+  };
   dominantAction: DominantAction;
   // Sections whose aggregate query failed (e.g. a table/column whose
   // migration has not been applied to production yet). Those cards
@@ -320,6 +339,7 @@ export async function getDssAdminOverview(
     newMasterclass,
     enquiriesThisMonth,
     pendingApplications,
+    applicationsWaiting,
     plans,
     creditGroups,
     lessonsCompleted,
@@ -339,10 +359,14 @@ export async function getDssAdminOverview(
     courses,
     sessionsThisWeek,
     allCompletedProgress,
+    appliedTotal,
+    recentApplicationDates,
+    drillScoreRows,
+    cohortRows,
   ] = await Promise.all([
     safe('people', [] as any[], () => db.enrollment.findMany({
       where: { studentId: { in: studentIds }, status: 'ACTIVE' },
-      select: { studentId: true, source: true, course: { select: { slug: true } } },
+      select: { studentId: true, source: true, enrolledAt: true, course: { select: { slug: true } } },
     })),
     safe('admissions', 0, () => db.lead.count({
       where: { organizationId, status: 'NEW', source: { startsWith: 'DSS' } },
@@ -359,6 +383,26 @@ export async function getDssAdminOverview(
       where: { organizationId, source: { startsWith: 'DSS' }, createdAt: { gte: monthStart } },
     })),
     safe('admissions', 0, () => db.application.count({ where: { studentId: { in: studentIds }, status: 'PENDING' } })),
+    // New DSS applicants waiting (11 Dec 2026): Lead rows from the apply
+    // flow, deduped by person — the same store the Applications page reads.
+    safe('admissions', { newCount: 0, waitingPeople: [] as WaitingPerson[] }, async () => {
+      const result = await listDssApplications(db as any, organizationId);
+      return {
+        newCount: result.newCount,
+        waitingPeople: result.applications
+          .filter((a) => a.needsAction)
+          .slice(0, 5)
+          .map((a) => ({
+            name: a.name,
+            email: a.email,
+            phone: a.phone,
+            kindLabel: a.kindLabel,
+            programme: a.programme,
+            appliedAt: a.appliedAt,
+            readinessLabel: a.readiness ? a.readiness.resultLabel : null,
+          })),
+      };
+    }),
     safe('money', [] as any[], () => db.dssTuitionPlan.findMany({})),
     safe('money', [] as any[], () => db.dssStarterCredit.groupBy({ by: ['status'], _count: { _all: true }, _sum: { amountKobo: true } })),
     safe('learning', 0, () => db.lessonProgress.count({ where: { studentId: { in: studentIds }, status: 'COMPLETED' } })),
@@ -413,16 +457,66 @@ export async function getDssAdminOverview(
       where: { studentId: { in: studentIds }, status: 'COMPLETED' },
       select: { studentId: true, lessonId: true, completedAt: true },
     })),
+    // Chart series (11 Dec 2026), each guarded like the rest.
+    safe('charts', 0, () =>
+      db.lead.count({
+        where: {
+          source: { startsWith: 'DSS' },
+          NOT: { source: { contains: 'Affiliate Partner' } },
+          OR: [{ organizationId }, { organizationId: null }],
+        },
+      }),
+    ),
+    safe('charts', [] as any[], () =>
+      db.lead.findMany
+        ? db.lead.findMany({
+            where: {
+              source: { startsWith: 'DSS' },
+              NOT: { source: { contains: 'Affiliate Partner' } },
+              OR: [{ organizationId }, { organizationId: null }],
+              createdAt: { gte: new Date(now.getTime() - 8 * 7 * 24 * 60 * 60 * 1000) },
+            },
+            select: { createdAt: true },
+            take: 1000,
+          })
+        : Promise.resolve([]),
+    ),
+    safe('charts', [] as any[], () =>
+      db.practiceEvaluation.findMany
+        ? db.practiceEvaluation.findMany({
+            where: { state: 'COMPLETED', percentage: { not: null }, session: { organizationId } },
+            select: { percentage: true },
+            take: 500,
+          })
+        : Promise.resolve([]),
+    ),
+    safe('charts', [] as any[], () =>
+      db.cohort
+        ? db.cohort.findMany({
+            where: { organizationId },
+            orderBy: { startDate: 'asc' },
+            take: 6,
+            select: {
+              name: true,
+              cap: true,
+              startDate: true,
+              enrollments: { where: { status: 'ACTIVE' }, select: { id: true } },
+            },
+          })
+        : Promise.resolve([]),
+    ),
   ]);
 
   // Students by programme (distinct students, active enrolments).
   const sprintStudents = new Set<string>();
   const flagshipStudents = new Set<string>();
+  const starterStudents = new Set<string>();
   const paidStudents = new Set<string>();
   const compStudents = new Set<string>();
   for (const e of enrollments as any[]) {
     if (e.course?.slug === SPRINT_COURSE_SLUG) sprintStudents.add(e.studentId);
     if (e.course?.slug === FLAGSHIP_COURSE_SLUG) flagshipStudents.add(e.studentId);
+    if (typeof e.course?.slug === 'string' && e.course.slug.includes('starter')) starterStudents.add(e.studentId);
     if (e.source === 'COMP') compStudents.add(e.studentId);
     else paidStudents.add(e.studentId);
   }
@@ -565,6 +659,8 @@ export async function getDssAdminOverview(
       newMasterclass,
       pendingApplications,
       enquiriesThisMonth,
+      newApplications: applicationsWaiting.newCount,
+      waitingPeople: applicationsWaiting.waitingPeople,
     },
     money: {
       collectedKobo,
@@ -601,6 +697,37 @@ export async function getDssAdminOverview(
     },
     curriculum: { sprint, flagship },
     helpRoom: { openReports: helpRoomReports, postsThisWeek: helpRoomPostsThisWeek },
+    charts: {
+      funnel: funnelSteps({
+        applied: appliedTotal,
+        enrolled: enrolledIds.size,
+        started,
+        finished: finishedLessons,
+        certified: certifiedStudentIds.size,
+        placed: placementCount('ACTIVE') + placementCount('COMPLETED'),
+      }),
+      weekly: weeklyTrend(
+        (recentApplicationDates as any[]).map((r) => new Date(r.createdAt)),
+        (enrollments as any[])
+          .map((e) => (e.enrolledAt ? new Date(e.enrolledAt) : null))
+          .filter((d): d is Date => d !== null),
+        now,
+      ),
+      programmeMix: {
+        sprint: sprintStudents.size,
+        flagship: flagshipStudents.size,
+        starter: starterStudents.size,
+      },
+      drillScores: scoreBuckets(
+        (drillScoreRows as any[]).map((r) => r.percentage).filter((n) => typeof n === 'number'),
+      ),
+      cohorts: (cohortRows as any[]).map((c) => ({
+        name: c.name,
+        active: c.enrollments?.length ?? 0,
+        cap: c.cap ?? 45,
+        startsAt: new Date(c.startDate).toISOString(),
+      })),
+    },
     completion: {
       enrolled: enrolledIds.size,
       started,

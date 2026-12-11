@@ -5,6 +5,8 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { renderEmail } from '@/lib/email/service';
 import EmailPreviewClient, { ALL_TEMPLATES } from './EmailPreviewClient';
+import { safeAdminQuery } from '@/lib/dss/admin-safe';
+import AdminNotAvailable from '../AdminNotAvailable';
 
 export default async function DSSAdminEmailsPage() {
   const session = await auth();
@@ -211,20 +213,36 @@ export default async function DSSAdminEmailsPage() {
         text: rendered.text,
       };
     } catch (err: any) {
+      // One broken template degrades its own preview, never the page,
+      // and the raw error stays in the server log.
+      console.error(`[dss-admin-emails] template ${tmpl.id} render failed:`, err);
       previews[tmpl.id] = {
-        subject: `[Render Error] ${tmpl.id}`,
+        subject: `${tmpl.id} preview not available yet`,
         preheader: '',
-        html: `<p style="color:red;">Error rendering ${tmpl.id}: ${err.message}</p>`,
-        text: `Error rendering ${tmpl.id}: ${err.message}`,
+        html: `<p>This template preview is not available yet. The other templates below are live.</p>`,
+        text: 'This template preview is not available yet.',
       };
     }
   }
 
-  // Fetch recent transactional email logs
-  const emailLogs = await db.transactionalEmailLog.findMany({
-    orderBy: { createdAt: 'desc' },
-    take: 20,
-  });
+  // Recent transactional email logs — failure-isolated (11 Dec 2026).
+  // This unguarded query crashed the whole Email tab to the plain
+  // error page (ref 1167011925): TransactionalEmailLog has no
+  // migration in this repo, so production may not have the table.
+  // The template gallery must render regardless; the audit trail
+  // degrades to an honest "not available yet".
+  const logsResult = await safeAdminQuery('email delivery log', [] as any[], () =>
+    db.transactionalEmailLog.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    }),
+  );
+  const emailLogs = logsResult.value.map((log: any) => ({
+    ...log,
+    // The client reads recipientEmail; the stored field is recipient.
+    recipientEmail: log.recipientEmail ?? log.recipient ?? '',
+    createdAt: new Date(log.createdAt).toISOString(),
+  }));
 
   const senderConfig = {
     fromAddress: process.env.EMAIL_FROM_ADDRESS || 'info@closecrafthq.com',
@@ -248,6 +266,12 @@ export default async function DSSAdminEmailsPage() {
             26 responsive HTML templates with plain-text parity, deduplication key enforcement, and test allowlisting.
           </p>
         </div>
+
+        {logsResult.unavailable && (
+          <div className="mb-6">
+            <AdminNotAvailable what="Email delivery log" />
+          </div>
+        )}
 
         <EmailPreviewClient
           previews={previews}
