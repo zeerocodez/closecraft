@@ -1,5 +1,6 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
+import ScholarshipPanel from './ScholarshipPanel';
 
 const card = 'rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-sm';
 const btn = 'inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0A2E6E] px-4 font-bold text-white disabled:opacity-60';
@@ -169,6 +170,8 @@ export default function DssAdminCohortsPage() {
             {r.sponsoredInterest ? ' · interested in sponsored seat' : ''}</p>
         ))}
       </section>
+
+      <ScholarshipPanel />
     </main>
   );
 }

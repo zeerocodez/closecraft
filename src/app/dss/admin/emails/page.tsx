@@ -196,6 +196,10 @@ export default async function DSSAdminEmailsPage() {
     'DSS-14': { first_name: 'Adeola', next_lesson_title: 'Opening a conversation', dashboard_url: `${baseUrl}/dss/dashboard`, unsubscribe_url: `${baseUrl}/dss/help` },
     'DSS-15': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', balance_amount: '₦50,000', pay_url: `${baseUrl}/dss/dashboard` },
     'DSS-16': { first_name: 'Adeola', employer_name: 'Example Agency', role_title: 'Setter', placement_url: `${baseUrl}/dss/placement` },
+    'DSS-17': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort. Applying is free — scholarship is awarded on application, readiness and acceptance.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-18': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-19': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-20': { first_name: 'Adeola', price_line: 'Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000', seats_line: '20 of 25 scholarship seats remain for the first cohort. Applying is free — scholarship is awarded on application, readiness and acceptance.', apply_url: `${baseUrl}/dss/scholarship`, unsubscribe_url: `${baseUrl}/dss/help` },
   };
   // Render previews for all 21 templates
   const previews: Record<string, { subject: string; preheader: string; html: string; text: string }> = {};

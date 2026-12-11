@@ -9,6 +9,7 @@ import {
 import { resolveDssProduct } from '@/lib/dss/course-builder';
 import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { reserveStarterCredit } from '@/lib/dss/starter-credit';
+import { reserveScholarship, scholarshipPriceFor } from '@/lib/dss/scholarship';
 import { createTuitionPlan } from '@/lib/dss/tuition-plan';
 import { sendClaimWelcomeEmail } from '@/lib/dss/emails';
 
@@ -61,7 +62,28 @@ export async function POST(req: Request) {
     let payableNGN = payableNGNForProduct(product);
     let starterCreditNGN = 0;
     let starterCreditId: string | null = null;
-    if (productSlug !== DSS_STARTER_SLUG) {
+    // First-cohort 50% scholarship (11 Dec 2026): an ACCEPTED award
+    // for this learner+programme halves LIST tuition (bundle
+    // ₦150,000 → ₦75,000, superseding founding ₦130,000). Reserved
+    // against this order; redeemed on verified payment. Starter
+    // credit does NOT stack — it stays available for a later
+    // non-scholarship upgrade.
+    let scholarshipAwardId: string | null = null;
+    let scholarshipSavedNGN = 0;
+    try {
+      const award = await reserveScholarship(db as any, {
+        learnerEmail: cleanEmail, productSlug, orderReference,
+      });
+      if (award) {
+        const price = scholarshipPriceFor(productSlug);
+        scholarshipAwardId = award.id;
+        payableNGN = award.payableNGN;
+        scholarshipSavedNGN = (price?.fullTuitionNGN ?? originalFeeNGN) - payableNGN;
+      }
+    } catch (awardErr) {
+      console.error('[DSS Scholarship Reserve Failed]', awardErr);
+    }
+    if (!scholarshipAwardId && productSlug !== DSS_STARTER_SLUG) {
       try {
         const credit = await reserveStarterCredit(db as any, {
           learnerEmail: cleanEmail,
@@ -182,6 +204,8 @@ export async function POST(req: Request) {
               starterCreditId,
               starterCreditNGN,
               foundingApplied,
+              scholarshipAwardId,
+              scholarshipSavedNGN,
               productSlug,
               programmeName: product.title,
               originalFeeNGN,
@@ -227,8 +251,13 @@ export async function POST(req: Request) {
         originalFeeNGN,
         discountApplied: discountNGN > 0,
         foundingApplied,
+        scholarshipApplied: Boolean(scholarshipAwardId),
+        scholarshipSavedNGN,
+        scholarshipLine: scholarshipAwardId ? scholarshipPriceFor(productSlug)?.line ?? null : null,
         starterCreditNGN,
-        discountLabel: foundingApplied
+        discountLabel: scholarshipAwardId
+          ? `50% scholarship — full tuition ₦${originalFeeNGN.toLocaleString()}, you pay ₦${payableNGN.toLocaleString()}, you save ₦${scholarshipSavedNGN.toLocaleString()}`
+          : foundingApplied
           ? 'Founding-cohort price (January 2027)'
           : starterCreditNGN > 0
             ? 'Starter credit applied'

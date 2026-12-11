@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import DSSLandingClient from './DSSLandingClient';
 import { db } from '@/lib/db';
 import { listPublishedBuilderProducts } from '@/lib/dss/course-builder';
+import { getScholarshipDriveState, scholarshipPriceFor } from '@/lib/dss/scholarship';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,5 +47,17 @@ export default async function DSSPage() {
   // Courses added in the admin course builder join the catalogue from
   // data — no code change. Failure-isolated to [] before migration.
   const extraProducts = await listPublishedBuilderProducts(db as any);
-  return <DSSLandingClient extraProducts={extraProducts} />;
+  const { seats } = await getScholarshipDriveState(db as any);
+  const sprint = scholarshipPriceFor('dss-career-sprint')!;
+  return (
+    <>
+      {seats.open ? (
+        <div className="bg-[#0A2E6E] px-5 py-3 text-center text-sm font-semibold text-white">
+          First-cohort 50% scholarship open — {sprint.line}. {seats.remaining} of {seats.totalSeats} seats remain.{' '}
+          <Link href="/dss/scholarship" className="underline">Apply free</Link>
+        </div>
+      ) : null}
+      <DSSLandingClient extraProducts={extraProducts} />
+    </>
+  );
 }

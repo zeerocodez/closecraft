@@ -8,6 +8,7 @@ import {
   releaseStarterCredit,
 } from '@/lib/dss/starter-credit';
 import { DSS_STARTER_SLUG } from '@/lib/dss/products';
+import { confirmScholarship, releaseScholarship } from '@/lib/dss/scholarship';
 import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 import { sendClaimWelcomeEmail, sendPlacementEmail } from '@/lib/dss/emails';
@@ -69,6 +70,24 @@ export async function POST(request: Request) {
           }
         } catch (creditErr) {
           console.error('[Starter Credit Error]', creditErr);
+        }
+        // 50% scholarship: verified payment redeems the reserved
+        // award and records funding on the enrolment (best-effort;
+        // the redeemed award row is itself the funding record).
+        if (metadata.scholarshipAwardId && metadata.orderReference) {
+          try {
+            await confirmScholarship(db as any, { orderReference: metadata.orderReference });
+            const payer = email ? await (db as any).user.findUnique({ where: { email } }) : null;
+            const profile = payer ? await (db as any).studentProfile.findFirst({ where: { userId: payer.id } }) : null;
+            if (profile) {
+              await (db as any).enrollment.updateMany({
+                where: { studentId: profile.id, status: 'ACTIVE' },
+                data: { funding: 'SCHOLARSHIP_50' },
+              });
+            }
+          } catch (awardErr) {
+            console.error('[Scholarship Confirm Error]', awardErr);
+          }
         }
 
         // Activate the paid enrolment (DSS LMS readiness build): a
@@ -235,6 +254,11 @@ export async function POST(request: Request) {
           });
         } catch (creditErr) {
           console.error('[Starter Credit Release Error]', creditErr);
+        }
+        try {
+          await releaseScholarship(db as any, { orderReference: metadata.orderReference });
+        } catch (awardErr) {
+          console.error('[Scholarship Release Error]', awardErr);
         }
       }
 

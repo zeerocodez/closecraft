@@ -793,6 +793,10 @@ model Cohort {
   applicationDeadline DateTime?
   status         String       @default("OPEN") // OPEN, RUNNING, ENDED, CLOSED
   sponsoredSeats Int          @default(0)
+  // First-cohort 50% scholarship drive (11 Dec 2026): config-driven
+  // seats, zero/closed = closed, honest public count.
+  scholarshipSeats Int        @default(0)
+  scholarshipOpen  Boolean    @default(false)
 
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -891,6 +895,27 @@ model DssCoachFeedback {
   @@index([studentUserId])
 }
 
+model DssScholarshipAward {
+  id             String    @id @default(cuid())
+  organizationId String?
+  cohortId       String?
+  learnerEmail   String
+  learnerName    String?
+  productSlug    String
+  percent        Int       @default(50)
+  fullTuitionNGN Int
+  payableNGN     Int
+  status         String    @default("ACCEPTED") // OFFERED, ACCEPTED, RESERVED, REDEEMED, EXPIRED
+  orderReference String?   @unique
+  decidedBy      String?
+  redeemedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([learnerEmail, productSlug, status])
+  @@index([cohortId, status])
+}
+
 model Enrollment {
   id             String       @id @default(cuid())
   status         String       @default("ACTIVE") // ACTIVE, COMPLETED, DROPPED
@@ -910,7 +935,7 @@ model Enrollment {
 
   podId          String?
   pod            DssPod?        @relation(fields: [podId], references: [id], onDelete: SetNull)
-  funding        String         @default("SELF") // SELF, SPONSORED_FULL, SPONSORED_PARTIAL
+  funding        String         @default("SELF") // SELF, SPONSORED_FULL, SPONSORED_PARTIAL, SCHOLARSHIP_50
 
   cohortId       String
   cohort         Cohort       @relation(fields: [cohortId], references: [id], onDelete: Cascade)

@@ -16,6 +16,10 @@ import {
   DSS14Data,
   DSS15Data,
   DSS16Data,
+  DSS17Data,
+  DSS18Data,
+  DSS19Data,
+  DSS20Data,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -702,6 +706,63 @@ export function renderDSS16(data: DSS16Data): RenderedEmail {
     'See My Placement', data.placement_url);
 }
 
+
+/* ---- First-cohort 50% scholarship drive (11 Dec 2026) ----
+ * Every template shows full tuition AND scholarship price AND
+ * amount saved (price_line) — never the discounted price alone.
+ * No income or job guarantees anywhere. */
+const scholarshipFooter = (data: DSS17Data) =>
+  `<p style="margin: 20px 0 12px 0; font-size: 13px; color: #64748B;">Scholarship is awarded on application, readiness and acceptance — applying is free. No school can guarantee you a job or income; what we guarantee is training, scored practice and a published standard. Don't want these emails? <a href="${data.unsubscribe_url}" style="color: #0066FF;">Turn them off</a>.</p>`;
+
+export function renderDSS17(data: DSS17Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-17', 'First cohort: 50% scholarship now open at Digital Sales School',
+    'Full tuition, scholarship price and what you save — in the open.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `We are leading our first cohort with a <strong>50% scholarship</strong> — because talented young Nigerians deserve a fighting chance to compete for remote sales roles anywhere in the world, and price should not be the wall.`,
+     `<strong>${escapeHtml(data.price_line)}</strong>`,
+     `That is the Career Sprint: 4 weeks, 12 live workshops, practice against AI buyers, scored against a published standard (pass mark 12 of 16), a verifiable certificate, a coach, a study pod, and a live weekend class with faculty. Instalments split the scholarship price too, and the 30-day money-back guarantee still covers you.`,
+     escapeHtml(data.seats_line),
+     `<strong>How it works:</strong> apply free → short readiness check → acceptance with scholarship → pay your half (in full or instalments) → start Lesson 1.`],
+    'Apply for the Scholarship', data.apply_url, scholarshipFooter(data));
+}
+
+export function renderDSS18(data: DSS18Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-18', 'What you actually learn at DSS — and what employers check',
+    'Taught, practised, scored, certified. Proof, not promises.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Every remote sales job wants experience. DSS gives you the experience first: you are <strong>taught</strong> each skill in plain language, you <strong>practise</strong> it against AI buyers who push back like real prospects, then you are <strong>scored</strong> against a published 8-criterion rubric. Pass at 12 of 16 and your certificate is verifiable — employers can check it, and see assessed work, not just a PDF.`,
+     `Remote setters who ramp up typically earn around $800–$1,800 a month in advertised international roles (December 2026 ranges, not a promise), and closers commonly earn 10–15% of cash collected. We publish our completion and placement outcomes — receipts, not hype.`,
+     `<strong>${escapeHtml(data.price_line)}</strong>`,
+     escapeHtml(data.seats_line)],
+    'Apply for the Scholarship', data.apply_url, scholarshipFooter(data));
+}
+
+export function renderDSS19(data: DSS19Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-19', 'No experience? Tight budget? Read this before you rule yourself out',
+    'Beginners are who DSS was built for.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `<strong>"I have never sold anything."</strong> Most of our students haven't. Every sales word is explained, lessons are short and phone-friendly, your pod studies with you, and your coach gives feedback within 24 hours.`,
+     `<strong>"Money is tight."</strong> That is exactly what the scholarship is for. <strong>${escapeHtml(data.price_line)}</strong> Instalments split your half further, and the Sprint carries a 30-day money-back guarantee.`,
+     `<strong>"I am not sure I am ready."</strong> The free readiness check tells you honestly — ready, ready with support, or not yet with exactly what to fix. It never rejects you by itself.`,
+     escapeHtml(data.seats_line)],
+    'Apply for the Scholarship', data.apply_url, scholarshipFooter(data));
+}
+
+export function renderDSS20(data: DSS20Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-20', 'Scholarship seats for the first DSS cohort — where things stand',
+    'Real seats, real count. No fake countdowns.',
+    [`Hi ${escapeHtml(firstName)},`,
+     escapeHtml(data.seats_line),
+     `<strong>${escapeHtml(data.price_line)}</strong>`,
+     `Africa is not disadvantaged — but opportunity rewards the prepared. If remote sales is your next step, apply free today: readiness check, acceptance, scholarship, then Lesson 1. If the timing is wrong, the free masterclass is still open and the next cohort will come.`,
+     `Questions? Reply to this email or visit the help centre — a human reads it.`],
+    'Apply for the Scholarship', data.apply_url, scholarshipFooter(data));
+}
+
 export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'DSS-01': return renderDSS01(data);
@@ -720,6 +781,10 @@ export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
     case 'DSS-14': return renderDSS14(data);
     case 'DSS-15': return renderDSS15(data);
     case 'DSS-16': return renderDSS16(data);
+    case 'DSS-17': return renderDSS17(data);
+    case 'DSS-18': return renderDSS18(data);
+    case 'DSS-19': return renderDSS19(data);
+    case 'DSS-20': return renderDSS20(data);
     default:
       throw new Error(`Unsupported DSS email template: ${templateId}`);
   }

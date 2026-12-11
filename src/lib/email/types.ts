@@ -31,7 +31,11 @@ export type DSSTemplateId =
   | 'DSS-13'
   | 'DSS-14'
   | 'DSS-15'
-  | 'DSS-16';
+  | 'DSS-16'
+  | 'DSS-17'
+  | 'DSS-18'
+  | 'DSS-19'
+  | 'DSS-20';
 
 export type TemplateId = ClosecraftTemplateId | DSSTemplateId;
 
@@ -231,3 +235,15 @@ export type DSS13Data = BaseEmailData & { programme_name: string; cohort_name: s
 export type DSS14Data = BaseEmailData & { next_lesson_title?: string; dashboard_url: string; unsubscribe_url: string };
 export type DSS15Data = BaseEmailData & { programme_name: string; balance_amount: string; pay_url: string };
 export type DSS16Data = BaseEmailData & { employer_name: string; role_title?: string; placement_url: string };
+
+export type DSSScholarshipData = BaseEmailData & {
+  /** Full/scholarship/saved line — never the discounted price alone. */
+  price_line: string;
+  seats_line: string;
+  apply_url: string;
+  unsubscribe_url: string;
+};
+export type DSS17Data = DSSScholarshipData;
+export type DSS18Data = DSSScholarshipData;
+export type DSS19Data = DSSScholarshipData;
+export type DSS20Data = DSSScholarshipData;

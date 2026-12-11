@@ -14,6 +14,7 @@ import {
   splitIntoInstalments,
   type DSSProduct,
 } from '@/lib/dss/products';
+import { scholarshipPriceFor } from '@/lib/dss/scholarship';
 import { SPRINT_WEEKS } from '@/lib/dss/sprint-curriculum';
 
 /* Digital Sales School landing — lean, near-white, plain language.
@@ -211,6 +212,12 @@ function PriceBlock({ product }: { product: DSSProduct }) {
         or 2 × {formatPrice(two[0])} instalments
         {three ? `, or 3 × ${three.map((n) => formatPrice(n)).join(' / ')}` : ''}
       </p>
+      {scholarshipPriceFor(product.slug) ? (
+        <p className="mt-2 rounded-lg px-2 py-1 text-[13px] font-semibold leading-relaxed" style={{ color: NAVY, background: '#EAF3FF' }}>
+          First-cohort 50% scholarship: {scholarshipPriceFor(product.slug)!.line}.{' '}
+          <a href="/dss/scholarship" className="underline">How to apply</a>
+        </p>
+      ) : null}
       {product.moneyBackGuaranteeDays ? (
         <p className="mt-1 text-[13px] font-semibold" style={{ color: NAVY }}>
           {product.moneyBackGuaranteeDays}-day money-back guarantee
@@ -1069,6 +1076,13 @@ export default function DSSLandingClient({
                 </p>
               </div>
 
+              {scholarshipPriceFor(checkoutProduct.slug) ? (
+                <p className="rounded-2xl px-4 py-3 text-[14px] font-semibold leading-relaxed" style={{ background: '#EAF3FF', color: NAVY }}>
+                  {scholarshipPriceFor(checkoutProduct.slug)!.line}. If you hold a scholarship
+                  award, check out with your application email and your half applies automatically
+                  — instalments split what you pay.
+                </p>
+              ) : null}
               <fieldset>
                 <legend className="mb-2 text-sm font-bold">How will you pay?</legend>
                 <div className="space-y-2">
