@@ -284,7 +284,7 @@ const WORKSHOP_IMAGES = [
   { src: '/images/dss/portfolio-at-work.jpg', alt: 'A professional using a laptop and headset for customer support' },
 ];
 
-function WorkshopBanner({ workshopNumber }: { workshopNumber: number }) {
+function WorkshopBanner({ workshopNumber, label }: { workshopNumber: number; label?: string }) {
   const img = WORKSHOP_IMAGES[(workshopNumber - 1) % WORKSHOP_IMAGES.length];
   const stages = ['Learn', 'Practise', 'Get scored', 'Certified'];
   return (
@@ -293,7 +293,7 @@ function WorkshopBanner({ workshopNumber }: { workshopNumber: number }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={img.src} alt={img.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top opacity-90" />
         <span className="absolute bottom-3 left-3 rounded-full bg-student-navy/90 px-3 py-1 text-sm font-bold text-white">
-          Workshop {workshopNumber} of 12
+          {label ?? `Workshop ${workshopNumber} of 12`}
         </span>
       </div>
       <ol className="flex items-center justify-between gap-1 bg-student-blue-soft px-3 py-2.5" aria-label="Your journey: learn, practise, get scored, certified">
@@ -313,9 +313,11 @@ function WorkshopBanner({ workshopNumber }: { workshopNumber: number }) {
 export default function LessonText({
   text,
   workshopNumber,
+  bannerLabel,
 }: {
   text: string;
   workshopNumber?: number;
+  bannerLabel?: string;
 }) {
   const sections = parseLesson(text);
   const outcome = sections.find((s) => s.kind === 'outcome');
@@ -328,7 +330,7 @@ export default function LessonText({
   ];
   return (
     <div className="space-y-6 text-base text-student-body">
-      {workshopNumber ? <WorkshopBanner workshopNumber={workshopNumber} /> : null}
+      {workshopNumber ? <WorkshopBanner workshopNumber={workshopNumber} label={bannerLabel} /> : null}
       <nav aria-label="Lesson progress" className="flex flex-wrap gap-1.5">
         {chips.filter(([kind]) => sections.some((s) => s.kind === kind)).map(([kind, label], i) => (
           <span key={kind} className="inline-flex items-center gap-1.5 rounded-full bg-student-blue-soft px-2.5 py-1 text-xs font-bold text-student-navy">

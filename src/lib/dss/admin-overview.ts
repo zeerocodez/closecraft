@@ -94,6 +94,7 @@ export type OverviewSignals = {
   sprintPublished: boolean;
   flagshipPublished: boolean;
   totalStudents: number;
+  helpRoomReports?: number; // open help-room reports awaiting moderation
 };
 
 export type DominantAction = {
@@ -146,6 +147,14 @@ export function pickDominantAction(s: OverviewSignals): DominantAction {
       detail: 'Your move: approve or decline, so nobody is left wondering.',
       href: '/dss/admin/students',
       cta: 'Review applications',
+    };
+  }
+  if ((s.helpRoomReports ?? 0) > 0) {
+    return {
+      headline: `${s.helpRoomReports} help-room ${plural(s.helpRoomReports!, 'report awaits', 'reports await')} your decision`,
+      detail: 'Your move: review the reported post or reply — hide it if it breaks the room rules, or dismiss the report.',
+      href: '/dss/admin/help-room',
+      cta: 'Review help-room reports',
     };
   }
   if (s.staleBalances > 0) {
@@ -262,6 +271,7 @@ export type DssAdminOverview = {
     sprint: { published: boolean; modules: number; lessons: number };
     flagship: { published: boolean; modules: number; lessons: number };
   };
+  helpRoom: { openReports: number; postsThisWeek: number };
   dominantAction: DominantAction;
   // Sections whose aggregate query failed (e.g. a table/column whose
   // migration has not been applied to production yet). Those cards
@@ -498,6 +508,16 @@ export async function getDssAdminOverview(
   const sprint = curriculumFor(SPRINT_COURSE_SLUG);
   const flagship = curriculumFor(FLAGSHIP_COURSE_SLUG);
 
+  // Help Room (11 Dec 2026): guarded so the overview never breaks
+  // before the help-room migration has been applied.
+  let helpRoomReports = 0;
+  let helpRoomPostsThisWeek = 0;
+  try {
+    helpRoomReports = await (db as any).helpRoomReport.count({ where: { status: 'OPEN' } });
+    helpRoomPostsThisWeek = await (db as any).helpRoomPost.count({
+      where: { organizationId, kind: 'QUESTION', createdAt: { gte: weekStart } },
+    });
+  } catch { /* tables not migrated yet — honest zeros */ }
   // Completion funnel: per enrolled student, share of their course's
   // lessons completed (Sprint 24 / Flagship 26 from published courses).
   const sprintLessonTotal = curriculumFor(SPRINT_COURSE_SLUG).lessons || 24;
@@ -580,6 +600,7 @@ export async function getDssAdminOverview(
       activeEmployers,
     },
     curriculum: { sprint, flagship },
+    helpRoom: { openReports: helpRoomReports, postsThisWeek: helpRoomPostsThisWeek },
     completion: {
       enrolled: enrolledIds.size,
       started,
@@ -605,6 +626,7 @@ export async function getDssAdminOverview(
       sprintPublished: sprint.published || unavailableSet.has('curriculum'),
       flagshipPublished: flagship.published || unavailableSet.has('curriculum'),
       totalStudents: students.length,
+      helpRoomReports,
     }),
     unavailable: [...unavailableSet],
   };

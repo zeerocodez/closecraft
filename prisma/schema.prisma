@@ -125,6 +125,7 @@ model Organization {
   placementEmployers PlacementEmployer[]
   placements      Placement[]
   cohorts         Cohort[]
+  helpRoomPosts   HelpRoomPost[]
   courses         Course[]
   modules         Module[]
   resources       Resource[]
@@ -758,6 +759,9 @@ model StudentProfile {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   enrollments    Enrollment[]
+  helpRoomPosts   HelpRoomPost[]   @relation("HelpRoomPostAuthor")
+  helpRoomReplies HelpRoomReply[]  @relation("HelpRoomReplyAuthor")
+  helpRoomReports HelpRoomReport[] @relation("HelpRoomReporter")
   roleplaySessions RoleplaySession[]
   lessonProgress LessonProgress[]
   moduleProgress ModuleProgress[]
@@ -787,6 +791,7 @@ model Cohort {
   
   enrollments    Enrollment[]
   practiceAssignments PracticeAssignment[]
+  helpRoomPosts HelpRoomPost[]
 
   @@index([organizationId])
 }
@@ -3601,4 +3606,65 @@ model SalesCommissionRecord {
   @@index([representativeUserId])
   @@index([status])
   @@index([invoiceId])
+}
+
+// DSS cohort Help Room (11 Dec 2026): peer help per cohort.
+// Additive only. authorStudentId null = labelled DSS study prompt.
+model HelpRoomPost {
+  id              String   @id @default(cuid())
+  organizationId  String
+  cohortId        String
+  authorStudentId String?
+  kind            String   @default("QUESTION") // QUESTION, STUDY_PROMPT
+  promptKey       String?
+  title           String
+  body            String
+  status          String   @default("OPEN") // OPEN, ANSWERED, HIDDEN
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  cohort       Cohort          @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  author       StudentProfile? @relation("HelpRoomPostAuthor", fields: [authorStudentId], references: [id], onDelete: Cascade)
+  replies      HelpRoomReply[]
+  reports      HelpRoomReport[]
+
+  @@index([cohortId, createdAt])
+  @@index([organizationId])
+  @@index([authorStudentId])
+}
+
+model HelpRoomReply {
+  id              String   @id @default(cuid())
+  postId          String
+  authorStudentId String
+  body            String
+  status          String   @default("VISIBLE") // VISIBLE, HIDDEN
+  helpful         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  post    HelpRoomPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author  StudentProfile  @relation("HelpRoomReplyAuthor", fields: [authorStudentId], references: [id], onDelete: Cascade)
+  reports HelpRoomReport[]
+
+  @@index([postId, createdAt])
+  @@index([authorStudentId, helpful])
+}
+
+model HelpRoomReport {
+  id                String   @id @default(cuid())
+  postId            String?
+  replyId           String?
+  reporterStudentId String
+  reason            String
+  status            String   @default("OPEN") // OPEN, ACTIONED, DISMISSED
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  post     HelpRoomPost?  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reply    HelpRoomReply? @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  reporter StudentProfile @relation("HelpRoomReporter", fields: [reporterStudentId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
 }
