@@ -21,3 +21,6 @@ Downloaded from images.pexels.com at web sizes (900–1600 px wide) on 3 Dec 202
 The hero image (`hero-sales-woman.jpg`, added 3 Dec 2026 replacing the previous
 hero) was downloaded at full size (4000 × 2667) and cropped/resized locally to
 1080 × 1350 (4:5) to match the hero container exactly.
+
+WebP derivatives (`hero-sales-woman.webp`, `practice-notebook.webp`) were generated locally from the JPEGs above on
+11 Dec 2026 for the homepage DSS section; same licence and credits apply.
