@@ -303,15 +303,15 @@ export default async function DSSAdminPage() {
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
           <Card
             tone="money"
-            href="/dss/admin/campaigns"
+            href="/dss/admin/money"
             icon={<Wallet size={16} aria-hidden />}
             label="Collected"
             value={unavailableSet.has('money') ? '—' : formatNairaKobo(money.collectedKobo)}
-            meaning={unavailableSet.has('money') ? notYet : `Tuition actually paid in. ${formatNairaKobo(money.collectedThisMonthKobo)} of it this month.`}
+            meaning={unavailableSet.has('money') ? notYet : `DSS tuition actually paid in (instalment plans only — no SaaS money). ${formatNairaKobo(money.collectedThisMonthKobo)} of it this month. Tap for the tagged split.`}
           />
           <Card
             tone="money"
-            href="/dss/admin/campaigns"
+            href="/dss/admin/money"
             icon={<Coins size={16} aria-hidden />}
             label="Still to collect"
             value={unavailableSet.has('money') ? '—' : formatNairaKobo(money.outstandingKobo)}
@@ -325,7 +325,7 @@ export default async function DSSAdminPage() {
           />
           <Card
             tone="money"
-            href="/dss/admin/campaigns"
+            href="/dss/admin/money"
             icon={<Coins size={16} aria-hidden />}
             label="Starter credits waiting"
             value={unavailableSet.has('money') ? '—' : String(money.starterCreditsAvailable)}
@@ -333,7 +333,7 @@ export default async function DSSAdminPage() {
           />
           <Card
             tone="money"
-            href="/dss/admin/campaigns"
+            href="/dss/admin/money"
             icon={<Wallet size={16} aria-hidden />}
             label="DSS on Bachs (USD / NGN)"
             value={unavailableSet.has('money') ? '—' : `$${(money.bachsCollectedUSD ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} · ₦${(money.bachsCollectedNGN ?? 0).toLocaleString('en-NG')}`}

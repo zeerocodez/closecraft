@@ -63,6 +63,14 @@ export async function sendTransactionalEmailEvent(options: SendEmailOptions): Pr
   const isDSS = templateId.startsWith('DSS-');
   const context = isDSS ? 'DSS' : 'CLOSECRAFT';
 
+  // Bounded retry (11 Dec 2026 audit): a FAILED log previously
+  // deduplicated forever, so a transient provider failure permanently
+  // swallowed the email. FAILED may retry up to MAX_EMAIL_ATTEMPTS
+  // total attempts under the same dedupe key; SENT/BLOCKED still
+  // deduplicate immediately.
+  const MAX_EMAIL_ATTEMPTS = 3;
+  let retryOf: { id: string; attempts: number } | null = null;
+
   try {
     // 1. Deduplication Check
     if (deduplicationKey) {
@@ -71,11 +79,23 @@ export async function sendTransactionalEmailEvent(options: SendEmailOptions): Pr
       });
 
       if (existing) {
-        return {
-          success: true,
-          status: 'DEDUPLICATED',
-          messageId: existing.providerId || existing.id,
-        };
+        let attempts = 1;
+        try {
+          const meta = JSON.parse(existing.metadata || '{}');
+          if (typeof meta.attempts === 'number') attempts = meta.attempts;
+        } catch { /* legacy row: one attempt assumed */ }
+        if (existing.status === 'FAILED' && attempts < MAX_EMAIL_ATTEMPTS) {
+          retryOf = { id: existing.id, attempts };
+        } else {
+          return {
+            success: existing.status !== 'FAILED',
+            status: 'DEDUPLICATED',
+            messageId: existing.providerId || existing.id,
+            error: existing.status === 'FAILED'
+              ? `Email failed after ${attempts} attempts; not retrying.`
+              : undefined,
+          };
+        }
       }
     }
 
@@ -145,26 +165,31 @@ export async function sendTransactionalEmailEvent(options: SendEmailOptions): Pr
     const providerId = (delivery as any).data?.id || ((delivery as any).mock ? 'mock-id' : undefined);
     const errorMessage = !isSuccess ? JSON.stringify((delivery as any).error) : undefined;
 
-    // 6. Record Audit Log
+    // 6. Record Audit Log (update the same row on a bounded retry —
+    // the dedupe key is unique, so a second create would throw).
     if (deduplicationKey) {
-      await db.transactionalEmailLog.create({
-        data: {
-          deduplicationKey,
-          context,
-          templateId,
-          recipient: cleanEmail,
-          subject: rendered.subject,
-          status: isSuccess ? 'SENT' : 'FAILED',
-          providerId,
-          errorMessage,
-          metadata: JSON.stringify({
-            recipientName,
-            organizationId,
-            sourceEvent: sourceEvent || templateId,
-            sentAt: new Date().toISOString(),
-          }),
-        },
-      });
+      const logData = {
+        deduplicationKey,
+        context,
+        templateId,
+        recipient: cleanEmail,
+        subject: rendered.subject,
+        status: isSuccess ? 'SENT' : 'FAILED',
+        providerId,
+        errorMessage: errorMessage ?? null,
+        metadata: JSON.stringify({
+          recipientName,
+          organizationId,
+          sourceEvent: sourceEvent || templateId,
+          sentAt: new Date().toISOString(),
+          attempts: retryOf ? retryOf.attempts + 1 : 1,
+        }),
+      };
+      if (retryOf) {
+        await db.transactionalEmailLog.update({ where: { id: retryOf.id }, data: logData });
+      } else {
+        await db.transactionalEmailLog.create({ data: logData });
+      }
     }
 
     return {
@@ -179,22 +204,26 @@ export async function sendTransactionalEmailEvent(options: SendEmailOptions): Pr
 
     if (deduplicationKey) {
       try {
-        await db.transactionalEmailLog.create({
-          data: {
-            deduplicationKey,
-            context,
-            templateId,
-            recipient: cleanEmail,
-            subject: `[Failed Render] ${templateId}`,
-            status: 'FAILED',
-            errorMessage: err.message || String(err),
-            metadata: JSON.stringify({
-              recipientName,
-              organizationId,
-              sourceEvent: sourceEvent || templateId,
-            }),
-          },
-        });
+        const failData = {
+          deduplicationKey,
+          context,
+          templateId,
+          recipient: cleanEmail,
+          subject: `[Failed Render] ${templateId}`,
+          status: 'FAILED',
+          errorMessage: err.message || String(err),
+          metadata: JSON.stringify({
+            recipientName,
+            organizationId,
+            sourceEvent: sourceEvent || templateId,
+            attempts: retryOf ? retryOf.attempts + 1 : 1,
+          }),
+        };
+        if (retryOf) {
+          await db.transactionalEmailLog.update({ where: { id: retryOf.id }, data: failData });
+        } else {
+          await db.transactionalEmailLog.create({ data: failData });
+        }
       } catch (logErr) {
         console.error('[Transactional Email Log Failure]', logErr);
       }

@@ -6,6 +6,7 @@
  * never from the request, never from a database fallback.
  */
 
+import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { resolveDssAdmin, type DssAdminContext, type DssAdminDb } from './admin-access';
@@ -30,4 +31,45 @@ export async function requireDssAdmin(): Promise<DssAdminContext | null> {
 export async function hasSession(): Promise<boolean> {
   const session = await auth();
   return Boolean((session as any)?.user?.id);
+}
+
+/**
+ * Layout-level guard for every /dss/admin server page (11 Dec 2026
+ * end-to-end audit FAIL: pages checked sign-in only, so any signed-in
+ * student could render applicant/student/email data; write APIs were
+ * already guarded). Wired in src/app/dss/admin/layout.tsx, which wraps
+ * every admin page including the client cohorts/courses pages, so
+ * signed-out visitors redirect to /login and signed-in non-admins
+ * redirect to their student dashboard before any page data renders.
+ * Fails closed: a database error redirects to /login, never renders.
+ */
+export async function requireDssAdminPage(): Promise<DssAdminContext> {
+  const session = await auth();
+  const userId = (session as any)?.user?.id as string | undefined;
+  if (!userId) redirect('/login');
+  const organizationId = (session as any)?.organizationId as string | undefined;
+  let context: DssAdminContext | null = null;
+  try {
+    context = await resolveDssAdmin(db as unknown as DssAdminDb, {
+      userId,
+      organizationId,
+    });
+    if (!context) {
+      // Platform SUPER_ADMIN without a session organisation still
+      // administers the school (resolveDssAdmin requires an org for
+      // API scoping; page access does not).
+      const user = await db.user.findUnique({
+        where: { id: userId },
+        select: { role: true },
+      });
+      if (user?.role === 'SUPER_ADMIN') {
+        context = { userId, organizationId: organizationId || '', role: 'SUPER_ADMIN' };
+      }
+    }
+  } catch (err) {
+    console.error('[DSS admin guard] role check failed, failing closed:', err);
+    redirect('/login');
+  }
+  if (!context) redirect('/dss/dashboard');
+  return context;
 }

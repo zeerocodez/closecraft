@@ -2,12 +2,11 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
-import { redirect } from 'next/navigation';
-import { requireDssAdmin } from '@/lib/dss/admin-guard';
 import { db } from '@/lib/db';
 import DSSLogo from '@/components/ui/DSSLogo';
 import DSSAdminNav from './DSSAdminNav';
 import { getAdminNavBadges, type AdminNavBadges, type NavBadgesDb } from '@/lib/dss/admin-nav-badges';
+import { requireDssAdminPage } from '@/lib/dss/admin-guard';
 
 /**
  * DSS admin surfaces are operator-only. Keep them out of search indexes
@@ -24,16 +23,12 @@ export const metadata: Metadata = {
 // variables the overview cards use — outside that scope they were
 // undefined and card numbers rendered near-white on white.
 export default async function DSSAdminLayout({ children }: { children: ReactNode }) {
+  // Role guard first (11 Dec 2026 audit): signed-out → /login,
+  // signed-in non-admin (e.g. a student) → /dss/dashboard. Runs
+  // before badges or any child page data renders; covers the client
+  // cohorts/courses pages too because the layout wraps them.
+  await requireDssAdminPage();
   const session = await auth();
-  // SECURITY (11 Dec 2026): the admin shell itself is the gate. Before
-  // this, the layout checked nothing and admin pages checked sign-in
-  // only — any signed-in student could render applicant, student and
-  // email data. Only OWNER/ADMIN members of the session organisation
-  // (or a platform SUPER_ADMIN) may render anything under /dss/admin;
-  // the same guard the admin write APIs already used.
-  if (!session?.user) redirect('/login');
-  const admin = await requireDssAdmin();
-  if (!admin) redirect('/dss/dashboard');
   // Nav badges (new applications / reports / overdue feedback). Every
   // count is failure-isolated in getAdminNavBadges — a missing table
   // hides its badge, it never crashes the admin shell.

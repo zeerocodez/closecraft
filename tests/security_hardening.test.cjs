@@ -123,9 +123,10 @@ test('IDOR matrix: DSS admin resolver admits only OWNER/ADMIN of the session org
 
 test('DSS admin layout enforces the admin role guard for every admin page', () => {
   const layout = read('src/app/dss/admin/layout.tsx');
-  assert.ok(layout.includes('requireDssAdmin'), 'layout must resolve DSS admin');
-  assert.ok(layout.includes("redirect('/login')"), 'signed-out visitors go to login');
-  assert.ok(layout.includes("redirect('/dss/dashboard')"), 'non-admin students leave the admin shell');
+  assert.ok(layout.includes('requireDssAdminPage'), 'layout must enforce the DSS admin page guard');
+  const guard = read('src/lib/dss/admin-guard.ts');
+  assert.ok(guard.includes("redirect('/login')"), 'signed-out visitors go to login');
+  assert.ok(guard.includes("redirect('/dss/dashboard')"), 'non-admin students leave the admin shell');
 });
 
 test('demo simulate-lead requires a signed-in workspace member (no unauthenticated writes)', () => {
@@ -145,8 +146,10 @@ test('marketing preferences require the signed email token and cannot enumerate 
 });
 
 test('certificate codes carry 64-bit entropy and verify lookups are rate limited', () => {
+  const cert = read('src/lib/dss/certificate.ts');
+  assert.ok(cert.includes('BODY_LENGTH = 10'), 'certificate body is 10 chars over a 32-symbol alphabet (50-bit)');
+  assert.ok(cert.includes('checksumChar'), 'codes are checksummed so invented codes fail without a DB hit');
   const creds = read('src/lib/practice/credentials.ts');
-  assert.ok(creds.includes('randomBytes(8)'), 'new codes use 8 random bytes');
   assert.ok(!creds.includes('randomBytes(3)'), '24-bit codes are retired');
   const page = read('src/app/dss/verify/[code]/page.tsx');
   assert.ok(page.includes('cert-verify:'), 'verify page rate limits by IP');

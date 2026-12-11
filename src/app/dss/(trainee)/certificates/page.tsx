@@ -4,6 +4,7 @@ import { ArrowRight, Award, BadgeCheck } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { StudentPage, Card, btnPrimary, btnQuiet } from '../student-ui';
+import { certificateLinkedInShareUrl } from '@/lib/dss/certificate';
 
 export const metadata = {
   title: 'My certificate | Digital Sales School',
@@ -39,8 +40,9 @@ export default async function CertificatesPage() {
             <Award size={30} className="text-student-blue" /> My certificate
           </h1>
           <p className="mt-2 max-w-2xl text-student-body">
-            When you pass the final exam and a teacher confirms it, your certificate appears
-            here with a public link anyone can use to check it is real — employers included.
+            Pass the final exam at 12 of 16 and your certificate is issued automatically —
+            it appears here with a public link anyone can use to check it is real, employers
+            included.
           </p>
         </header>
 
@@ -74,11 +76,23 @@ export default async function CertificatesPage() {
               </p>
               {cred.status === 'ACTIVE' && (
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <Link href={`/dss/verify/${cred.uniqueCode}`} target="_blank" className={btnPrimary}>
-                    Open public verification page
+                  <Link href={`/dss/verify/${cred.uniqueCode}/certificate`} target="_blank" className={btnPrimary}>
+                    View / print certificate
                   </Link>
+                  <Link href={`/dss/verify/${cred.uniqueCode}`} target="_blank" className={btnQuiet}>
+                    Employer verification page
+                  </Link>
+                  <a
+                    href={certificateLinkedInShareUrl('https://www.closecrafthq.com', cred.uniqueCode, cred.trackTitle)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={btnQuiet}
+                  >
+                    Share on LinkedIn
+                  </a>
                 </div>
               )}
+              <p className="mt-3 font-mono text-sm text-student-body">Certificate ID: {cred.uniqueCode}</p>
               {cred.status !== 'ACTIVE' && cred.revocationReason && (
                 <p className="mt-2 text-student-body">Reason: {cred.revocationReason}</p>
               )}

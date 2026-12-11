@@ -20,6 +20,7 @@ import {
 } from '@/lib/dss/bachs-tuition';
 import { releaseScholarship } from '@/lib/dss/scholarship';
 import { releaseStarterCredit } from '@/lib/dss/starter-credit';
+import { paymentTagMetadata } from '@/lib/payments/payment-tags';
 
 /**
  * DSS tuition on Bachs (11 Dec 2026): diaspora USD + naira, so DSS
@@ -381,6 +382,9 @@ export async function POST(req: Request) {
             reference: orderReference,
             callback_url: callbackUrl,
             metadata: {
+              ...paymentTagMetadata('DSS', 'DSS tuition (naira, Paystack fallback)'),
+              reference: orderReference,
+              currency: 'NGN',
               orderReference,
               starterCreditId,
               starterCreditNGN,

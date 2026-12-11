@@ -285,7 +285,7 @@ export async function computeCoachRecommendation(userId: string) {
 export async function getEngineHealthStats(days = 30) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-  const [started, completed, evaluations, criterionScores] = await Promise.all([
+  const [started, completed, evaluations, criterionScores, buyerTurns] = await Promise.all([
     prisma.practiceSession.count({ where: { createdAt: { gte: since } } }),
     prisma.practiceSession.count({
       where: { createdAt: { gte: since }, status: 'COMPLETED' },
@@ -301,6 +301,14 @@ export async function getEngineHealthStats(days = 30) {
       where: { createdAt: { gte: since }, assessmentStatus: 'SCORED', score: { not: null } },
       select: { criterionKey: true, score: true },
     }),
+    // Buyer-turn telemetry persisted per turn (DSS_BUYER_TURN audit
+    // rows). Failure-isolated: older databases without rows simply
+    // report no buyer turns yet.
+    prisma.auditLog.findMany({
+      where: { action: 'DSS_BUYER_TURN', createdAt: { gte: since } },
+      select: { metadata: true },
+      take: 5000,
+    }).catch(() => [] as Array<{ metadata: string | null }>),
   ]);
 
   const completedEvals = evaluations.filter((e) => e.state === 'COMPLETED');
@@ -319,6 +327,21 @@ export async function getEngineHealthStats(days = 30) {
     const mode = e.modelUsed || 'unknown';
     engineModes[mode] = (engineModes[mode] || 0) + 1;
     totalTokens += e.usageTokens || 0;
+  }
+
+  const buyerModes: Record<string, number> = {};
+  let buyerLatencyTotal = 0;
+  let buyerLatencyCount = 0;
+  for (const row of buyerTurns) {
+    try {
+      const meta = JSON.parse(row.metadata || '{}');
+      const mode = typeof meta.engineMode === 'string' ? meta.engineMode : 'unknown';
+      buyerModes[mode] = (buyerModes[mode] || 0) + 1;
+      if (typeof meta.latencyMs === 'number') {
+        buyerLatencyTotal += meta.latencyMs;
+        buyerLatencyCount++;
+      }
+    } catch { buyerModes.unknown = (buyerModes.unknown || 0) + 1; }
   }
 
   const criterionFailureRates = DSS_RUBRIC_CRITERIA.map((crit) => {
@@ -352,6 +375,11 @@ export async function getEngineHealthStats(days = 30) {
       : null,
     scoreDistribution: buckets,
     engineModes,
+    buyerModes,
+    buyerTurnsRecorded: buyerTurns.length,
+    buyerAverageLatencyMs: buyerLatencyCount
+      ? Math.round(buyerLatencyTotal / buyerLatencyCount)
+      : null,
     totalEvaluationTokens: totalTokens,
     criterionFailureRates,
   };

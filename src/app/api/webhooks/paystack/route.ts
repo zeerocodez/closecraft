@@ -12,6 +12,36 @@ import { confirmScholarship, releaseScholarship } from '@/lib/dss/scholarship';
 import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 import { sendClaimWelcomeEmail, sendPlacementEmail } from '@/lib/dss/emails';
+import { classifyPaystackRecord } from '@/lib/payments/payment-tags';
+
+
+/**
+ * Persist every Paystack charge/refund with its payment tag
+ * (product/entity/purpose) so admin Money can split DSS vs
+ * CloseCraft SaaS. Idempotent by reference+event; best-effort so a
+ * recording failure never blocks enrolment — it is logged loudly.
+ */
+async function recordTaggedPaystackEvent(event: any): Promise<void> {
+  const reference = event?.data?.reference;
+  if (!reference || !event?.event) return;
+  const paymentTag = classifyPaystackRecord({ reference, metadata: event.data?.metadata });
+  try {
+    await (db as any).webhookEvent.create({
+      data: {
+        eventId: `paystack:${reference}:${event.event}`,
+        provider: 'PAYSTACK',
+        eventType: event.event,
+        status: 'PROCESSED',
+        payload: JSON.stringify({ ...event, paymentTag }),
+      },
+    });
+  } catch (err: any) {
+    // Unique eventId = webhook retry already recorded; anything else is logged.
+    if (!String(err?.message || '').toLowerCase().includes('unique')) {
+      console.error('[Paystack Webhook] Tagged payment record failed:', err);
+    }
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -41,6 +71,9 @@ export async function POST(request: Request) {
     }
 
     const event = JSON.parse(rawBody);
+    if (['charge.success', 'charge.failed', 'refund.processed'].includes(event.event)) {
+      await recordTaggedPaystackEvent(event);
+    }
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.closecrafthq.com';
 
     // 1. Handle Successful Charges
@@ -207,7 +240,8 @@ export async function POST(request: Request) {
             action: 'SUBSCRIPTION_UPGRADED',
             resourceType: 'BILLING',
             resourceId: reference,
-            newState: 'PRO'
+            newState: 'PRO',
+            metadata: JSON.stringify(classifyPaystackRecord({ reference, metadata })),
           }
         });
 
