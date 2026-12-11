@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { recordEnquiry } from '@/lib/dss/affiliate-store';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
@@ -98,8 +99,11 @@ export async function POST(req: Request) {
       });
     }
 
-    // Find default organisation to scope lead
-    const org = await db.organization.findFirst();
+    // Scope the lead to the DSS home organisation (Sprint course
+    // owner), never an unordered findFirst guess — that mismatch hid
+    // real applicants from DSS Admin (11 Dec 2026).
+    const homeOrgId = await resolveDssOrganizationId(db as any, null);
+    const org = homeOrgId ? { id: homeOrgId } : null;
 
     // Create the Lead in the Revenue Engine with stage and qualification data
     const lead = await db.lead.create({
