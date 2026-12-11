@@ -48,6 +48,12 @@ function getSmtpConfig() {
   return null;
 }
 
+export function getEmailTransport(): 'RESEND' | 'SMTP' | 'DEV_MOCK' {
+  if (resend) return 'RESEND';
+  if (getSmtpConfig()) return 'SMTP';
+  return 'DEV_MOCK';
+}
+
 export async function sendTransactionalEmail({
   to,
   subject,
@@ -65,13 +71,13 @@ export async function sendTransactionalEmail({
 }) {
   const smtpConfig = getSmtpConfig();
   let defaultSender = process.env.EMAIL_FROM || 'Closecraft <info@closecrafthq.com>';
-  if (smtpConfig?.isGmail && smtpConfig.fromEmail) {
+  if (!resend && smtpConfig?.isGmail && smtpConfig.fromEmail) {
     defaultSender = `Closecraft <${smtpConfig.fromEmail}>`;
   }
   let sender = from || defaultSender;
   let replyToAddress = replyTo;
 
-  if (smtpConfig?.isGmail && smtpConfig.fromEmail) {
+  if (!resend && smtpConfig?.isGmail && smtpConfig.fromEmail) {
     // Gmail SMTP strictly enforces that the From address matches the authenticated Gmail account.
     // If an external/unverified domain like @closecrafthq.com is passed in `from`, Google SMTP either rewrites
     // or downstream servers reject it for failing SPF/DKIM/DMARC alignment.
@@ -88,7 +94,31 @@ export async function sendTransactionalEmail({
   }
 
   try {
-    // 1. Try Gmail / Custom SMTP if configured
+    // 1. Prefer Resend: closecrafthq.com has a Resend DKIM record, so mail
+    //    from @closecrafthq.com authenticates (DKIM-aligned DMARC pass).
+    //    Gmail SMTP sends as the Gmail account instead, and the domain's own
+    //    mail host (Truehost) discards those alerts to @closecrafthq.com
+    //    mailboxes as high-probability spam (550, seen 11 Dec 2026).
+    if (resend) {
+      const { data, error } = await resend.emails.send({
+        from: sender,
+        to: [to],
+        subject,
+        html,
+        text: text || html.replace(/<[^>]+>/g, ' '),
+        ...(replyToAddress ? { replyTo: replyToAddress } : {}),
+      });
+
+      if (error) {
+        console.error('[Resend Email Error]', error);
+        return { success: false, error, provider: 'RESEND' };
+      }
+
+      console.log(`[Resend Email Dispatched] To: ${to}, Id: ${data?.id}`);
+      return { success: true, data, provider: 'RESEND' };
+    }
+
+    // 2. Fallback: Gmail / custom SMTP when Resend is not configured.
     if (smtpConfig) {
       try {
         const mailOptions: any = {
@@ -112,25 +142,6 @@ export async function sendTransactionalEmail({
         }
         return { success: false, error: smtpErr.message, provider: 'SMTP' };
       }
-    }
-
-    // 2. Try Resend if configured
-    if (resend) {
-      const { data, error } = await resend.emails.send({
-        from: sender,
-        to: [to],
-        subject,
-        html,
-        text,
-      });
-
-      if (error) {
-        console.error('[Resend Email Error]', error);
-        return { success: false, error, provider: 'RESEND' };
-      }
-
-      console.log(`[Resend Email Dispatched] To: ${to}, Id: ${data?.id}`);
-      return { success: true, data, provider: 'RESEND' };
     }
 
     // 3. Fallback: Log to console in local development / when credentials unconfigured

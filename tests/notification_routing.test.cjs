@@ -25,14 +25,14 @@ test('Closecraft Email Notification Routing System Acceptance Tests', async (t) 
   });
 
   await t.test('2. Sales routing maps Lead Gen, Managed Sales & Software', () => {
-    assert.ok(routerContent.includes('case \'SALES\':'));
-    assert.ok(routerContent.includes('primary: salesEmail'));
+    assert.ok(routerContent.includes('DOMAIN_INBOXES'));
+    assert.ok(routerContent.includes("SALES: 'sales@closecrafthq.com'"));
     assert.ok(routerContent.includes('infoEmail'));
   });
 
   await t.test('3. DSS routing maps Team Training & Admissions', () => {
-    assert.ok(routerContent.includes('case \'DSS\':'));
-    assert.ok(routerContent.includes('primary: dssEmail'));
+    assert.ok(routerContent.includes('getNotificationRecipients'));
+    assert.ok(routerContent.includes("DSS: 'dss@closecrafthq.com'"));
     assert.ok(routerContent.includes('infoEmail'));
   });
 

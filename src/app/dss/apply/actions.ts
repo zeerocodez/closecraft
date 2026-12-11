@@ -92,6 +92,39 @@ export async function submitDSSApplication(formData: FormData) {
     } catch (err) { console.warn("[DSS readiness] deferred (migration?)", err); }
 
     await recordFunnelEvent(db as any, { organizationId: org.id, event: "DSS_FUNNEL_APPLY", resourceId: lead.id, metadata: { readiness: readiness.result, sponsoredInterest: readinessAnswers.sponsoredInterest } });
+
+    // Applicant confirmation + team alert (non-blocking, logged on failure).
+    // This path previously sent neither, so applications could sit unseen.
+    try {
+      const { sendTransactionalEmailEvent } = await import("@/lib/email/service");
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.closecrafthq.com";
+      await sendTransactionalEmailEvent({
+        templateId: "DSS-01",
+        recipientEmail: String(email || "").trim().toLowerCase(),
+        recipientName: name,
+        data: {
+          first_name: String(name || "there").split(" ")[0],
+          programme_name: "Digital Sales School",
+          cohort_name: "January 2027 cohort",
+          review_required: true,
+          application_url: `${baseUrl}/dss/apply`,
+          application_reference: `DSS-APP-${lead.id.substring(0, 8).toUpperCase()}`,
+        },
+        deduplicationKey: `dss-app-${lead.id}`,
+        sourceEvent: "DSS_APPLICATION_SUBMITTED",
+        organizationId: org.id,
+      });
+    } catch (err) { console.warn("[DSS-01 confirmation]", err); }
+    try {
+      const { dispatchNotificationAlert } = await import("@/lib/notifications/router");
+      const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      await dispatchNotificationAlert({
+        category: "DSS",
+        subject: `New DSS application: ${name} (${preferredRoute})`,
+        text: `New Digital Sales School application received.\n\nApplicant: ${name} (${email})\nPhone: ${phone}\nRoute: ${preferredRoute}\nReadiness: ${readiness.result}\nGoal: ${handleBetter}\n\nReview in DSS Admin: https://www.closecrafthq.com/dss/admin/applications`,
+        html: `<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;"><h2 style="color: #0A2E6E;">New DSS application</h2><p><strong>${esc(name)}</strong> (${esc(email)})</p><p>Phone: ${esc(phone)}<br>Route: ${esc(preferredRoute)}<br>Readiness: ${esc(readiness.result)}</p><p>Goal: <em>${esc(handleBetter)}</em></p><p><a href="https://www.closecrafthq.com/dss/admin/applications">Open Admissions Queue</a> — the application is waiting for review.</p></div>`,
+      });
+    } catch (err) { console.warn("[DSS application alert]", err); }
     revalidatePath("/(saas)/leads");
     return { success: true, readiness: { result: readiness.result, headline: readiness.headline, nextSteps: readiness.nextSteps } };
   } catch (error) {

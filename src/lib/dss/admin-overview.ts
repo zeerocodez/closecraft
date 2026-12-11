@@ -382,7 +382,25 @@ export async function getDssAdminOverview(
     safe('admissions', 0, () => db.lead.count({
       where: { organizationId, source: { startsWith: 'DSS' }, createdAt: { gte: monthStart } },
     })),
-    safe('admissions', 0, () => db.application.count({ where: { studentId: { in: studentIds }, status: 'PENDING' } })),
+    safe('admissions', 0, async () => {
+      // Application-form leads (status NEW) are applications waiting for a
+      // decision too — counting only the Application model hid real
+      // applicants (e.g. 11 Dec 2026) from "what needs you now".
+      const [pendingApps, applicationLeads] = await Promise.all([
+        db.application.count({ where: { studentId: { in: studentIds }, status: 'PENDING' } }),
+        db.lead.count({
+          where: {
+            organizationId, status: 'NEW',
+            OR: [
+              { source: { contains: 'Application' } },
+              { message: { contains: 'DSS Application' } },
+              { message: { contains: 'Sprint Application' } },
+            ],
+          },
+        }),
+      ]);
+      return pendingApps + applicationLeads;
+    }),
     // New DSS applicants waiting (11 Dec 2026): Lead rows from the apply
     // flow, deduped by person — the same store the Applications page reads.
     safe('admissions', { newCount: 0, waitingPeople: [] as WaitingPerson[] }, async () => {

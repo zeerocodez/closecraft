@@ -1,4 +1,5 @@
-import { sendTransactionalEmail } from '@/lib/email';
+import { sendTransactionalEmail, getEmailTransport } from '@/lib/email';
+import { db } from '@/lib/db';
 
 export type NotificationCategory = 'SALES' | 'DSS' | 'GENERAL';
 
@@ -8,46 +9,54 @@ export interface NotificationRecipients {
   all: string[];
 }
 
-/**
- * Resolves the targeted email distribution list based on the nature of the request.
- * - SALES: sales@closecrafthq.com (enquiries for Lead Gen, Software, Managed Sales, Audits)
- * - DSS: dss@closecrafthq.com (DSS Sprint applications, Team Training, Admissions)
- * - GENERAL: info@closecrafthq.com (Company info, general inquiries, newsletters)
- * 
- * Every alert also copies info@closecrafthq.com and the primary administrator.
- */
-export function getNotificationRecipients(category: NotificationCategory): NotificationRecipients {
-  const salesEmail = 'sales@closecrafthq.com';
-  const infoEmail = 'info@closecrafthq.com';
-  const dssEmail = 'dss@closecrafthq.com';
-  const adminEmail = process.env.OPERATOR_ALERT_EMAIL || process.env.ADMIN_ALERT_EMAIL || process.env.GMAIL_USER || 'zeerocodes@gmail.com';
+const DOMAIN_INBOXES: Record<NotificationCategory, string> = {
+  SALES: 'sales@closecrafthq.com',
+  DSS: 'dss@closecrafthq.com',
+  GENERAL: 'info@closecrafthq.com',
+};
 
-  switch (category) {
-    case 'DSS':
-      return {
-        primary: dssEmail,
-        cc: [infoEmail, adminEmail],
-        all: Array.from(new Set([dssEmail, infoEmail, adminEmail])),
-      };
-    case 'SALES':
-      return {
-        primary: salesEmail,
-        cc: [infoEmail, adminEmail],
-        all: Array.from(new Set([salesEmail, infoEmail, adminEmail])),
-      };
-    case 'GENERAL':
-    default:
-      return {
-        primary: infoEmail,
-        cc: [salesEmail, adminEmail],
-        all: Array.from(new Set([infoEmail, salesEmail, adminEmail])),
-      };
-  }
+function envList(name: string): string[] {
+  return (process.env[name] || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
 }
 
 /**
- * Maps a serviceType code to the relevant notification category.
+ * Resolves internal alert recipients.
+ * - DSS: dss@closecrafthq.com, SALES: sales@closecrafthq.com,
+ *   GENERAL: info@closecrafthq.com — plus the admin inbox, which is the
+ *   copy Emmanuel actually reads.
+ * - Override per category with DSS_NOTIFICATION_EMAILS /
+ *   SALES_NOTIFICATION_EMAILS / GENERAL_NOTIFICATION_EMAILS (comma list).
+ *
+ * Spam-wall guard (11 Dec 2026): when mail leaves via Gmail SMTP instead of
+ * the authenticated domain (Resend DKIM), the domain's own mail host
+ * discards alerts addressed to @closecrafthq.com mailboxes as
+ * high-probability spam (550). In that state domain inboxes are skipped and
+ * only the admin copy is sent, so no bounce noise and no silent loss.
  */
+export function getNotificationRecipients(category: NotificationCategory): NotificationRecipients {
+  const infoEmail = 'info@closecrafthq.com';
+  const domainInbox = DOMAIN_INBOXES[category];
+  const adminEmail = process.env.OPERATOR_ALERT_EMAIL || process.env.ADMIN_ALERT_EMAIL || process.env.GMAIL_USER || 'zeerocodes@gmail.com';
+
+  const override = envList(`${category}_NOTIFICATION_EMAILS`);
+  if (override.length > 0) {
+    return { primary: override[0], cc: override.slice(1), all: override };
+  }
+
+  const viaAuthenticatedDomain = getEmailTransport() === 'RESEND';
+  const all = viaAuthenticatedDomain
+    ? Array.from(new Set([domainInbox, infoEmail, adminEmail]))
+    : [adminEmail];
+  return {
+    primary: viaAuthenticatedDomain ? domainInbox : adminEmail,
+    cc: all.slice(1),
+    all,
+  };
+}
+
 export function getCategoryForServiceType(serviceType: string): NotificationCategory {
   const st = (serviceType || '').toUpperCase();
   if (st === 'TEAM_TRAINING' || st.includes('DSS') || st.includes('TRAINING')) {
@@ -57,7 +66,9 @@ export function getCategoryForServiceType(serviceType: string): NotificationCate
 }
 
 /**
- * Dispatches an internal notification alert to the relevant inboxes concurrently.
+ * Dispatches an internal notification alert and records every attempt in
+ * TransactionalEmailLog, so a failed alert is visible in DSS Admin ->
+ * Email Previews instead of failing silently.
  */
 export async function dispatchNotificationAlert({
   category,
@@ -69,21 +80,44 @@ export async function dispatchNotificationAlert({
   subject: string;
   html: string;
   text: string;
-}): Promise<void> {
+}): Promise<{ sent: string[]; failed: string[] }> {
   const recipients = getNotificationRecipients(category);
+  const sent: string[] = [];
+  const failed: string[] = [];
 
-  try {
-    await Promise.allSettled(
-      recipients.all.map((to) =>
-        sendTransactionalEmail({
-          to,
-          subject,
-          html,
-          text,
-        })
-      )
-    );
-  } catch (err: any) {
-    console.warn('[Notification Router] Alert dispatch error:', err?.message || err);
-  }
+  await Promise.allSettled(
+    recipients.all.map(async (to) => {
+      let ok = false;
+      let errorMessage: string | undefined;
+      let providerId: string | undefined;
+      try {
+        const delivery: any = await sendTransactionalEmail({ to, subject, html, text });
+        ok = Boolean(delivery?.success);
+        providerId = delivery?.data?.id;
+        if (!ok) errorMessage = JSON.stringify(delivery?.error ?? 'send failed');
+      } catch (err: any) {
+        errorMessage = err?.message || String(err);
+      }
+      (ok ? sent : failed).push(to);
+      try {
+        await db.transactionalEmailLog.create({
+          data: {
+            deduplicationKey: `internal-alert-${category}-${to}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            context: category === 'DSS' ? 'DSS' : 'CLOSECRAFT',
+            templateId: 'INTERNAL-ALERT',
+            recipient: to,
+            subject,
+            status: ok ? 'SENT' : 'FAILED',
+            providerId,
+            errorMessage,
+            metadata: JSON.stringify({ category, transport: getEmailTransport(), sentAt: new Date().toISOString() }),
+          },
+        });
+      } catch (logErr) {
+        console.warn('[Notification Router] log failed:', logErr);
+      }
+    })
+  );
+
+  return { sent, failed };
 }

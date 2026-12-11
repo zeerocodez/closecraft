@@ -193,10 +193,10 @@ export async function POST(req: Request) {
       const { dispatchNotificationAlert } = await import('@/lib/notifications/router');
       await dispatchNotificationAlert({
         category: 'DSS',
-        subject: `🎓 New DSS Sprint Application: ${fullName.trim()} (${route})`,
+        subject: `New DSS Sprint application: ${fullName.trim()} (${route})`,
         text: `New Digital Sales School Application Received!\n\nApplicant: ${fullName.trim()} (${cleanEmail})\nPhone: ${phone.trim()}\nRoute: ${route}\nExperience: ${salesExperience}\nTimezone: ${timezone}\nGoal: ${learningGoal.trim()}\nSponsorship: ${companySponsorship?.trim() || 'Self-funded'}\n\nReview Admissions: https://www.closecrafthq.com/dss/admin/applications`,
         html: `<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h2 style="color: #248277;">🎓 New DSS 4-Week Sprint Application</h2>
+          <h2 style="color: #0A2E6E;">New DSS 4-Week Sprint application</h2>
           <div style="background: #f4f6f8; border-left: 4px solid #248277; padding: 12px 16px; margin: 16px 0;">
             <p style="margin: 0; font-size: 16px; font-weight: bold; color: #111;">${fullName.trim()}</p>
             <p style="margin: 4px 0 0 0; font-size: 14px; color: #444;">Email: <a href="mailto:${cleanEmail}">${cleanEmail}</a> | Phone: ${phone.trim()}</p>
