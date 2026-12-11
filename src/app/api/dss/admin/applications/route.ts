@@ -26,9 +26,12 @@ import {
  * kind decline draft stay in Emmanuel's hands on the Applications page.
  *
  * Guard: session + OWNER/ADMIN of the session organisation (or
- * SUPER_ADMIN). The lead must be a DSS application/enquiry belonging
- * to that organisation (or a platform-owned DSS lead with no org) —
- * another tenant's lead can never be touched from here.
+ * SUPER_ADMIN). The lead must classify as a DSS school
+ * application/enquiry (the DSS source namespace — see dssLeadScope in
+ * admin-applications.ts for why the org stamp cannot be trusted:
+ * public apply paths stamped an unordered findFirst organisation, so
+ * a real applicant's lead routinely carries a different org than the
+ * admin session). Non-DSS tenant leads can never be touched here.
  */
 
 const plain = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -63,9 +66,6 @@ export async function POST(req: Request) {
     });
     if (!lead || !classifyDssLead(lead)) {
       return plain('That applicant could not be found. Refresh the list and try again.', 404);
-    }
-    if (lead.organizationId && lead.organizationId !== admin.organizationId) {
-      return plain('That applicant belongs to another workspace.', 403);
     }
 
     if (action === 'accept') {

@@ -3,6 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { db } from '@/lib/db';
 import { Programme, defaultProgramme, validCode } from './rules';
+import { resolveDssOrganizationId } from './home-org';
 
 export type AffiliateRecord = {
   userId: string;
@@ -167,7 +168,8 @@ export async function registerAffiliate(params: {
 
   // Sync with Closecraft CRM Leads so partner is recorded
   try {
-    const org = await db.organization.findFirst();
+    const homeOrgId = await resolveDssOrganizationId(db as any, null);
+    const org = homeOrgId ? { id: homeOrgId } : null;
     await db.lead.create({
       data: {
         name: params.name,
@@ -238,7 +240,8 @@ export async function recordEnquiry(params: {
   // Direct Revenue Engine Integration: Lead captured immediately enters Closecraft
   let leadId: string | undefined;
   try {
-    const org = await db.organization.findFirst();
+    const homeOrgId = await resolveDssOrganizationId(db as any, null);
+    const org = homeOrgId ? { id: homeOrgId } : null;
     const lead = await db.lead.create({
       data: {
         name: params.name,

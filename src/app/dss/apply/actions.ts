@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { assessReadiness } from "@/lib/dss/cohort-system";
 import { recordFunnelEvent } from "@/lib/dss/cohort-service";
+import { resolveDssOrganizationId } from "@/lib/dss/home-org";
 
 export async function submitDSSApplication(formData: FormData) {
   const name = formData.get("name") as string;
@@ -33,8 +34,9 @@ export async function submitDSSApplication(formData: FormData) {
   const readiness = assessReadiness(readinessAnswers);
 
   try {
-    const org = await db.organization.findFirst(); // Using first org for now
-    if (!org) throw new Error("No organization found");
+    const homeOrgId = await resolveDssOrganizationId(db as any, null);
+    if (!homeOrgId) throw new Error("No organization found");
+    const org = { id: homeOrgId };
 
     // Create the Lead in the Revenue Engine
     const lead = await db.lead.create({

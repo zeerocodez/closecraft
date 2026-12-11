@@ -234,12 +234,15 @@ test('every admin page failure-isolates its queries (no unguarded page query)', 
   assert.match(read('src/lib/dss/admin-overview.ts'), /unavailableSet/);
 });
 
-test('applications API is admin-guarded and tenant-scoped', () => {
+test('applications API is admin-guarded and DSS-namespace-scoped', () => {
   const route = read('src/app/api/dss/admin/applications/route.ts');
   assert.match(route, /requireDssAdmin/);
-  assert.match(route, /lead\.organizationId !== admin\.organizationId/);
   assert.match(route, /classifyDssLead/);
   assert.doesNotMatch(route, /organizationId: body/);
+  // The org stamp on DSS leads is an unordered findFirst guess from the
+  // public apply paths; rejecting cross-org DSS leads hid real
+  // applicants (Mariam Bala, 11 Dec 2026). Classification is the gate.
+  assert.doesNotMatch(route, /lead\.organizationId !== admin\.organizationId/);
 });
 
 test('TransactionalEmailLog migration is idempotent and additive', () => {
@@ -502,4 +505,65 @@ test('accept UI: confirm dialog summarises, already-accepted disabled, decline t
   assert.match(route, /acceptApplication/);
   assert.match(route, /sendClaimWelcomeEmail/);
   assert.doesNotMatch(route, /charity/i);
+});
+
+
+test('REGRESSION: applicant stamped with findFirst org appears for admin in a different org', async () => {
+  // Production shape 11 Dec 2026 (screenshot 17:32 WAT, "No
+  // applications yet"): POST /api/dss/apply stamped Mariam's lead with
+  // db.organization.findFirst() — some other organisation — while the
+  // admin session carried Emmanuel's membership org. The read query
+  // succeeded and returned zero. This fake APPLIES the where clause
+  // (the previous fake ignored it, which is how this shipped).
+  const mariam = lead({
+    source: 'DSS 4-Week Sprint Application',
+    organizationId: 'org-first-in-table',
+    message: 'Flagship 4-Week Sprint Application | Route: Remote Sales Starter | Experience: None | Sponsorship: Nil',
+    qualificationData: {
+      need: 'learn sales',
+      authority: 'Self-funded',
+      customData: JSON.stringify({ programme: 'DSS Four-Week Remote Sales Sprint', route: 'Remote Sales Starter' }),
+    },
+  });
+  const tenantLead = lead({ id: 'lead-tenant', email: 'tenant@example.com', source: 'Meta Ads', organizationId: 'org-admin-session' });
+  const rows = [mariam, tenantLead];
+  const applyWhere = (where) => rows.filter((r) => {
+    if (where.source?.startsWith && !String(r.source).startsWith(where.source.startsWith)) return false;
+    if (where.status && r.status !== where.status) return false;
+    if (where.OR && !where.OR.some((c) => r.organizationId === c.organizationId)) return false;
+    if ('organizationId' in where && r.organizationId !== where.organizationId) return false;
+    return true;
+  });
+  const db = {
+    lead: {
+      findMany: async ({ where }) => applyWhere(where),
+      count: async ({ where }) => applyWhere(where).length,
+    },
+    dssReadinessCheck: { findMany: async () => [] },
+  };
+  const result = await listDssApplications(db, 'org-admin-session');
+  assert.equal(result.unavailable, false);
+  assert.equal(result.applications.length, 1);
+  assert.equal(result.applications[0].name, 'Mariam Bala');
+  assert.equal(result.newCount, 1);
+  assert.equal(await countNewDssApplications(db, 'org-admin-session'), 1);
+
+  // Overview admissions counts use the same namespace scope.
+  const overview = read('src/lib/dss/admin-overview.ts');
+  assert.doesNotMatch(overview, /organizationId, status: 'NEW', source: \{ startsWith: 'DSS' \}/);
+  assert.doesNotMatch(overview, /OR: \[\{ organizationId \}, \{ organizationId: null \}\]/);
+  // Write paths stamp the deterministic DSS home org, not findFirst.
+  for (const file of [
+    'src/app/api/dss/apply/route.ts',
+    'src/app/dss/apply/actions.ts',
+    'src/app/dss/clinic/actions.ts',
+    'src/lib/dss/affiliate-store.ts',
+  ]) {
+    const src = read(file);
+    assert.match(src, /resolveDssOrganizationId/, file);
+    assert.doesNotMatch(src, /organization\.findFirst/, file);
+  }
+  // Empty state still distinguishes query failure from nobody waiting.
+  const page = read('src/app/dss/admin/applications/page.tsx');
+  assert.match(page, /result\.unavailable \? \(\s*<AdminNotAvailable/);
 });

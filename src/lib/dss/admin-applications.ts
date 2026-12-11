@@ -307,14 +307,30 @@ export type ApplicationsDb = {
 };
 
 /**
- * Lead scope for the school: the admin's organisation, plus rows with no
- * organisation (the apply API writes organizationId only when an org
- * exists). Other organisations' leads are never shown.
+ * Lead scope for the school: the DSS source namespace, NOT the org stamp.
+ *
+ * Root cause of Mariam Bala's invisibility (11 Dec 2026, second time):
+ * every public apply/enquiry path stamped the lead with
+ * `db.organization.findFirst()` — an unordered "first organisation in
+ * the table" guess — while the admin session carries the operator's
+ * membership org (auth even prefers the 'apex-demo' org). In
+ * production those are different organisations, so scoping reads by
+ * session org (or null) excluded every real applicant while the query
+ * itself succeeded — an honest-looking empty list.
+ *
+ * DSS-source leads are only ever written by the school's own public
+ * paths (apply, enquiry, clinic, masterclass, referral); tenant CRM
+ * leads never carry these sources. The Emails admin page and the
+ * follow-up sequence already read this namespace unscoped by org for
+ * the same reason. Write paths now stamp the deterministic DSS home
+ * org (Sprint course owner), but legacy rows keep their arbitrary
+ * stamp, so reads must not filter on it. The organisationId parameter
+ * is retained for call-site compatibility and future tightening once
+ * legacy rows are backfilled.
  */
-export function dssLeadScope(organizationId: string) {
+export function dssLeadScope(_organizationId?: string) {
   return {
     source: { startsWith: 'DSS' },
-    OR: [{ organizationId }, { organizationId: null }],
   };
 }
 
@@ -346,8 +362,11 @@ export async function listDssApplications(
   let readinessRows: any[] = [];
   try {
     if (db.dssReadinessCheck) {
+      // Readiness rows carry the same unreliable findFirst org stamp
+      // as the leads (see dssLeadScope) — they only exist for DSS
+      // applicants, so read them unscoped by org.
       readinessRows = await db.dssReadinessCheck.findMany({
-        where: { OR: [{ organizationId }, { organizationId: null }] },
+        where: {},
         orderBy: { createdAt: 'desc' },
         take: 300,
       });

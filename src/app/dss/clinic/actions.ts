@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { sendClinicRegistration } from "@/lib/dss-emails";
+import { resolveDssOrganizationId } from "@/lib/dss/home-org";
 
 export async function submitClinicRegistration(formData: FormData) {
   const name = formData.get("name") as string;
@@ -12,8 +13,9 @@ export async function submitClinicRegistration(formData: FormData) {
   const wantReminders = formData.get("wantReminders") === "on";
 
   try {
-    const org = await db.organization.findFirst(); 
-    if (!org) throw new Error("No organization found");
+    const homeOrgId = await resolveDssOrganizationId(db as any, null);
+    if (!homeOrgId) throw new Error("No organization found");
+    const org = { id: homeOrgId };
 
     // Create or update Lead for the free clinic
     let lead = await db.lead.findFirst({

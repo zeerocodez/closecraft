@@ -369,18 +369,17 @@ export async function getDssAdminOverview(
       select: { studentId: true, source: true, enrolledAt: true, course: { select: { slug: true } } },
     })),
     safe('admissions', 0, () => db.lead.count({
-      where: { organizationId, status: 'NEW', source: { startsWith: 'DSS' } },
+      where: { status: 'NEW', source: { startsWith: 'DSS' } }, // DSS namespace, not org stamp (see dssLeadScope)
     })),
     safe('admissions', 0, () => db.lead.count({
       where: {
-        organizationId,
         status: 'NEW',
         source: { startsWith: 'DSS' },
         message: { contains: 'Free Masterclass' },
       },
     })),
     safe('admissions', 0, () => db.lead.count({
-      where: { organizationId, source: { startsWith: 'DSS' }, createdAt: { gte: monthStart } },
+      where: { source: { startsWith: 'DSS' }, createdAt: { gte: monthStart } },
     })),
     safe('admissions', 0, async () => {
       // Application-form leads (status NEW) are applications waiting for a
@@ -390,7 +389,8 @@ export async function getDssAdminOverview(
         db.application.count({ where: { studentId: { in: studentIds }, status: 'PENDING' } }),
         db.lead.count({
           where: {
-            organizationId, status: 'NEW',
+            status: 'NEW',
+            source: { startsWith: 'DSS' },
             OR: [
               { source: { contains: 'Application' } },
               { message: { contains: 'DSS Application' } },
@@ -481,7 +481,6 @@ export async function getDssAdminOverview(
         where: {
           source: { startsWith: 'DSS' },
           NOT: { source: { contains: 'Affiliate Partner' } },
-          OR: [{ organizationId }, { organizationId: null }],
         },
       }),
     ),
@@ -491,7 +490,6 @@ export async function getDssAdminOverview(
             where: {
               source: { startsWith: 'DSS' },
               NOT: { source: { contains: 'Affiliate Partner' } },
-              OR: [{ organizationId }, { organizationId: null }],
               createdAt: { gte: new Date(now.getTime() - 8 * 7 * 24 * 60 * 60 * 1000) },
             },
             select: { createdAt: true },
