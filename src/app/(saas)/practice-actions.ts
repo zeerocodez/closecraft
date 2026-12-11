@@ -10,6 +10,7 @@ import { calculateComparableTrend, computeCoachRecommendation } from '@/lib/prac
 import { issueVerifiableCredential } from '@/lib/practice/credentials';
 import crypto from 'crypto';
 import { ApprovedOfferFacts, ServerBuyerFacts, BuyerPersona, RubricCriterionKey } from '@/lib/practice/types';
+import { guidedHint, EVAL_PROMPT_VERSION } from '@/lib/practice/engine-core';
 
 function safeRevalidatePath(path: string) {
   try {
@@ -116,7 +117,7 @@ export async function startPracticeSession(data: {
   scenarioId: string;
   parentAttemptId?: string;
   changedCondition?: string;
-  mode?: 'PRACTICE' | 'DRILL' | 'ASSIGNMENT' | 'CAPSTONE';
+  mode?: 'PRACTICE' | 'DRILL' | 'ASSIGNMENT' | 'CAPSTONE' | 'GUIDED';
   assignmentId?: string;
   lessonId?: string;
   moduleId?: string;
@@ -168,14 +169,25 @@ export async function startPracticeSession(data: {
     }
   }
 
-  // Determine effective assignment / lesson linkage
-  const effectiveAssignmentId = data.assignmentId || (data.lessonId ? `lesson-${data.lessonId}` : null);
+  // Determine effective assignment linkage. assignmentId is a foreign
+  // key to PracticeAssignment, but several callers pass a lesson or
+  // module id here; writing those straight through violated the FK
+  // and the launch failed with a masked framework error shown to the
+  // student (11 Dec 2026). Only link a real assignment row.
+  let effectiveAssignmentId: string | null = null;
+  if (data.assignmentId) {
+    const assignment = await prisma.practiceAssignment.findUnique({
+      where: { id: data.assignmentId },
+      select: { id: true },
+    });
+    effectiveAssignmentId = assignment?.id ?? null;
+  }
 
   // Create session
   const session = await prisma.practiceSession.create({
     data: {
       userId,
-      scenarioId: data.scenarioId,
+      scenarioId: scenario.id,
       organizationId: scenario.organizationId || organizationId || null,
       scenarioVersion: scenario.version,
       rubricVersion: scenario.rubricVersion,
@@ -241,18 +253,33 @@ export async function submitPracticeTurn(data: {
     throw new Error('This practice session has already been completed.');
   }
 
-  // Idempotency check: if clientRequestId already processed, return existing turns
+  // Idempotency check: if clientRequestId already processed, return existing turns.
+  // If the student turn was saved but the buyer reply never landed
+  // (network drop, provider timeout), generate it now — a student is
+  // never left staring at a dead conversation.
   const existingTurn = session.turns.find((t) => t.clientRequestId === data.clientRequestId);
   if (existingTurn) {
     const nextBuyerTurn = session.turns.find(
       (t) => t.turnNumber === existingTurn.turnNumber + 1 && t.senderType === 'BUYER'
     );
+    if (nextBuyerTurn) {
+      return {
+        success: true,
+        studentTurn: existingTurn,
+        buyerTurn: nextBuyerTurn,
+        turnCount: session.turns.length,
+        maxTurns: session.scenario.maxTurns,
+      };
+    }
+    const recovered = await generateAndPersistBuyerTurn(session, existingTurn);
     return {
       success: true,
       studentTurn: existingTurn,
-      buyerTurn: nextBuyerTurn || null,
-      turnCount: session.turns.length,
+      buyerTurn: recovered.buyerTurn,
+      isEndingTurn: recovered.isEndingTurn,
+      turnCount: recovered.buyerTurn.turnNumber,
       maxTurns: session.scenario.maxTurns,
+      hint: recovered.hint,
     };
   }
 
@@ -269,34 +296,52 @@ export async function submitPracticeTurn(data: {
     },
   });
 
-  // 2. Generate the buyer response
-  const history = [
-    ...session.turns.map((t) => ({
+  // 2. Generate and persist the buyer response
+  const { buyerTurn, isEndingTurn, hint } = await generateAndPersistBuyerTurn(session, studentTurn);
+
+  return {
+    success: true,
+    studentTurn,
+    buyerTurn,
+    isEndingTurn,
+    turnCount: buyerTurn.turnNumber,
+    maxTurns: session.scenario.maxTurns,
+    hint,
+  };
+}
+
+/**
+ * Generates the buyer reply for a persisted student turn and saves it.
+ * Shared by the normal path and orphan-turn recovery. Guided mode
+ * also returns a plain-words next-move hint for the student.
+ */
+async function generateAndPersistBuyerTurn(
+  session: any,
+  studentTurn: { turnNumber: number; content: string }
+) {
+  const history = session.turns
+    .filter((t: any) => t.turnNumber < studentTurn.turnNumber)
+    .map((t: any) => ({
       senderType: t.senderType as 'STUDENT' | 'BUYER',
       content: t.content,
-    })),
-    { senderType: 'STUDENT' as const, content: data.content.trim() },
-  ];
-
-  const approvedOffer = session.scenario.approvedOfferFacts as unknown as ApprovedOfferFacts;
-  const serverBuyerFacts = session.scenario.serverBuyerFacts as unknown as ServerBuyerFacts;
-  const buyerPersona = session.scenario.buyerPersona as unknown as BuyerPersona;
+    }));
 
   const buyerResponse = await generateBuyerResponse({
     scenarioTitle: session.scenario.title,
     scenarioDifficulty: session.scenario.difficulty,
     studentBrief: session.scenario.studentBrief,
-    approvedOfferFacts: approvedOffer,
-    serverBuyerFacts: serverBuyerFacts,
-    buyerPersona: buyerPersona,
+    approvedOfferFacts: session.scenario.approvedOfferFacts as unknown as ApprovedOfferFacts,
+    serverBuyerFacts: session.scenario.serverBuyerFacts as unknown as ServerBuyerFacts,
+    buyerPersona: session.scenario.buyerPersona as unknown as BuyerPersona,
     history,
-    studentMessage: data.content.trim(),
-    turnNumber: nextTurnNumber,
+    studentMessage: studentTurn.content,
+    turnNumber: studentTurn.turnNumber,
     maxTurns: session.scenario.maxTurns,
+    channel: session.scenario.channel,
+    guided: session.mode === 'GUIDED',
   });
 
-  // 3. Persist buyer turn
-  const buyerTurnNumber = nextTurnNumber + 1;
+  const buyerTurnNumber = studentTurn.turnNumber + 1;
   const buyerTurn = await prisma.practiceTurn.create({
     data: {
       sessionId: session.id,
@@ -309,18 +354,22 @@ export async function submitPracticeTurn(data: {
 
   await prisma.practiceSession.update({
     where: { id: session.id },
-    data: {
-      currentTurnCount: buyerTurnNumber,
-    },
+    data: { currentTurnCount: buyerTurnNumber },
   });
 
+  const studentTurnCount = history.filter((h: any) => h.senderType === 'STUDENT').length + 1;
+  const hint = session.mode === 'GUIDED'
+    ? guidedHint({
+        learningObjective: session.scenario.learningObjective,
+        studentTurnCount,
+        lastBuyerMessage: buyerResponse.buyerReply,
+      })
+    : null;
+
   return {
-    success: true,
-    studentTurn,
     buyerTurn,
     isEndingTurn: buyerResponse.isEndingTurn || buyerTurnNumber >= session.scenario.maxTurns,
-    turnCount: buyerTurnNumber,
-    maxTurns: session.scenario.maxTurns,
+    hint,
   };
 }
 
@@ -331,7 +380,7 @@ export async function finishAndEvaluateSession(
   data: string | { sessionId: string; submittedNotes?: string }
 ) {
   const sessionId = typeof data === 'string' ? data : data.sessionId;
-  const submittedNotes = typeof data === 'string' ? undefined : data.submittedNotes?.trim();
+  const submittedNotesInput = typeof data === 'string' ? undefined : data.submittedNotes?.trim();
   const { userId } = await requireAuth();
 
   const session = await prisma.practiceSession.findUnique({
@@ -349,6 +398,23 @@ export async function finishAndEvaluateSession(
   if (session.userId !== userId) {
     throw new Error('Forbidden: this session belongs to another user.');
   }
+
+  // Recovery contract (Emmanuel, 11 Dec 2026): a finished drill is
+  // never lost. The transcript is already persisted turn by turn;
+  // finishing is idempotent and scoring is retryable from the saved
+  // transcript. If a completed score already exists, return it
+  // instead of scoring (and charging) again.
+  const existingEvaluations = await prisma.practiceEvaluation.findMany({
+    where: { sessionId: session.id },
+    orderBy: { evaluationVersion: 'desc' },
+  });
+  const completedEvaluation = existingEvaluations.find((e) => e.state === 'COMPLETED');
+  if (completedEvaluation) {
+    return { success: true, evaluation: completedEvaluation };
+  }
+  const nextEvaluationVersion = (existingEvaluations[0]?.evaluationVersion || 0) + 1;
+
+  const submittedNotes = submittedNotesInput || session.submittedNotes || undefined;
 
   // Freeze evidence: compute SHA-256 evidence snapshot hash
   const rawTranscript = session.turns.map((t) => ({
@@ -402,15 +468,20 @@ export async function finishAndEvaluateSession(
       isCapstone: session.scenario.isCapstone,
       hintsUsed: session.hintsUsed || 0,
       isAssisted: session.isAssisted || false,
+      workshopNumber: session.scenario.workshopNumber,
+      guided: session.mode === 'GUIDED',
     });
 
     // Save evaluation record and criterion scores
     const savedEvaluation = await prisma.practiceEvaluation.create({
       data: {
         sessionId: session.id,
-        evaluationVersion: 1,
+        evaluationVersion: nextEvaluationVersion,
         state: 'COMPLETED',
-        promptVersion: 'EVAL-2026.1',
+        modelUsed: evalResult.engineMode || null,
+        usageTokens: evalResult.usageTokens ?? null,
+        idempotencyKey: `${session.id}:${evidenceHash}`,
+        promptVersion: EVAL_PROMPT_VERSION,
         scenarioVersion: session.scenarioVersion,
         rubricVersion: session.rubricVersion,
         evidenceSnapshotId: evalResult.evidenceSnapshotId,
@@ -524,13 +595,15 @@ export async function finishAndEvaluateSession(
     const failedEval = await prisma.practiceEvaluation.create({
       data: {
         sessionId: session.id,
+        evaluationVersion: nextEvaluationVersion,
         state: 'FAILED',
+        promptVersion: EVAL_PROMPT_VERSION,
         errorMessage: err.message || 'Evaluation service temporarily unavailable.',
-        objectiveOutcome: 'Evaluation unavailable',
-        strongestBehaviour: 'Transcript recorded successfully.',
-        prioritisedCorrection: 'Awaiting retry or manual trainer review.',
-        evidenceForCorrection: 'Evaluation service timed out.',
-        improvedResponseExample: 'Example unavailable during evaluation service disruption.',
+        objectiveOutcome: 'Your practice chat is saved. Your score is not ready yet.',
+        strongestBehaviour: 'Your full conversation was recorded safely.',
+        prioritisedCorrection: 'Tap retry to get your score — you do not need to redo the practice.',
+        evidenceForCorrection: 'Scoring was interrupted before it finished.',
+        improvedResponseExample: 'Your feedback example will appear once scoring completes.',
         totalScore: 0,
         maxPossibleScore: session.scenario.applicableRubricKeys.length * 2,
         percentage: 0,
@@ -540,7 +613,7 @@ export async function finishAndEvaluateSession(
     return {
       success: false,
       evaluation: failedEval,
-      error: 'Evaluation service temporarily unavailable. Your transcript is saved.',
+      error: 'Your practice chat is saved. Tap retry to get your score.',
     };
   }
 }
@@ -577,13 +650,16 @@ export async function recordPracticeHintAction(sessionId: string) {
     throw new Error('Practice hints are disabled during formal capstone assessments.');
   }
 
+  const isGuided = session.mode === 'GUIDED';
   const newHintsUsed = (session.hintsUsed || 0) + 1;
 
   await prisma.practiceSession.update({
     where: { id: sessionId },
     data: {
       hintsUsed: newHintsUsed,
-      isAssisted: true,
+      // Guided practice is hint-rich by design and unscored, so hints
+      // there never mark an attempt as assisted.
+      isAssisted: isGuided ? session.isAssisted : true,
     },
   });
 
@@ -1050,4 +1126,26 @@ export async function submitForTrainerReview(sessionId: string) {
   safeRevalidatePath(`/dss/roleplay/review/${sessionId}`);
   safeRevalidatePath('/dss/roleplay');
   return { success: true, session: updated };
+}
+
+/**
+ * Retries scoring for a completed session whose evaluation failed or
+ * never landed. The transcript is already frozen; the student never
+ * redoes the practice to get a score.
+ */
+export async function retryEvaluationAction(sessionId: string) {
+  const { userId } = await requireAuth();
+  const session = await prisma.practiceSession.findUnique({
+    where: { id: sessionId },
+    select: { id: true, userId: true, status: true, submittedNotes: true },
+  });
+  if (!session) throw new Error('Session not found.');
+  if (session.userId !== userId) throw new Error('Forbidden: this session belongs to another user.');
+  if (session.status !== 'COMPLETED') {
+    throw new Error('Finish the practice first, then your score can be calculated.');
+  }
+  return finishAndEvaluateSession({
+    sessionId,
+    submittedNotes: session.submittedNotes || undefined,
+  });
 }

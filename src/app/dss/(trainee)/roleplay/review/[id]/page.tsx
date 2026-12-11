@@ -44,21 +44,21 @@ export default async function DSSPracticeReviewPage({
 
   const { session, scenario, turns, latestEvaluation } = attemptData;
 
-  if (!latestEvaluation) {
+  if (!latestEvaluation || latestEvaluation.state !== 'COMPLETED') {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
         <div className="p-4 rounded-full bg-amber-500/10 text-amber-400 w-16 h-16 mx-auto flex items-center justify-center">
           <Sparkles size={32} />
         </div>
-        <h1 className="text-xl font-bold text-white">Evaluation In Progress</h1>
+        <h1 className="text-xl font-bold text-white">Your practice chat is saved</h1>
         <p className="text-sm text-gray-400 max-w-md mx-auto">
-          Your transcript is saved. Click below to continue or review the session.
+          You finished this drill, but your score did not come through. You do not need to do it again — tap below to get your score from the conversation you already had.
         </p>
         <Link
           href={`/dss/roleplay/session/${session.id}`}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-teal text-dss-panel font-bold text-xs"
+          className="inline-flex min-h-[52px] items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-teal text-dss-panel font-bold text-sm"
         >
-          Open Session &rarr;
+          Tap to get my score &rarr;
         </Link>
       </div>
     );
@@ -80,30 +80,30 @@ export default async function DSSPracticeReviewPage({
     : [];
 
   return (
-    <div className="max-w-5xl mx-auto w-full px-6 py-8 space-y-8">
-      {/* Top Navigation & Return to Lesson Bar */}
+    <div className="max-w-5xl mx-auto w-full min-w-0 px-4 sm:px-6 pt-6 pb-28 md:pb-12 space-y-6 md:space-y-8">
+      {/* Top Navigation & Back to lesson Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/5">
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
             <Link href="/dss/roleplay" className="hover:text-white transition-colors">
-              DSS Practice Studio
+              Practice Studio
             </Link>
             <span>/</span>
-            <span>Attempt Review</span>
+            <span>Your feedback</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-white mt-1">
             {scenario.title}
           </h1>
           <p className="text-xs text-gray-400 mt-1 font-mono">
-            Evaluated on {new Date(evalData.createdAt).toLocaleDateString()} • Rubric: {evalData.rubricVersion}
+            Scored on {new Date(evalData.createdAt).toLocaleDateString()}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
           {returnUrl && (
             <Link
               href={returnUrl}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-white/10 hover:bg-white/15 text-white transition-colors border border-white/10 shadow-sm"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-xl bg-white/10 hover:bg-white/15 text-white transition-colors border border-white/10 shadow-sm"
             >
               <ArrowLeft size={14} />
               Return to Lesson
@@ -112,10 +112,10 @@ export default async function DSSPracticeReviewPage({
 
           <Link
             href={`/dss/roleplay/session/new?scenarioId=${scenario.id}&parentAttemptId=${session.id}&changedCondition=Price-sensitive%20timeline%20pressure${returnUrl ? `&returnUrl=${encodeURIComponent(returnUrl)}` : ''}`}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-brand-teal text-dss-panel hover:bg-brand-teal-light transition-colors shadow-sm"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-xl bg-brand-teal text-dss-panel hover:bg-brand-teal-light transition-colors shadow-sm"
           >
             <RotateCcw size={14} />
-            Practise Again (Preserve History)
+            Practise this drill again
           </Link>
         </div>
       </div>
@@ -168,7 +168,7 @@ export default async function DSSPracticeReviewPage({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Score */}
         <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Rubric Score</div>
+          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Your score</div>
           <div className="flex items-baseline gap-2">
             <span className="text-4xl font-bold text-white">{evalData.totalScore}</span>
             <span className="text-sm text-gray-400 font-mono">/ {evalData.maxPossibleScore || 16} pts ({evalData.percentage || 0}%)</span>
@@ -187,18 +187,18 @@ export default async function DSSPracticeReviewPage({
 
         {/* Readiness Tier */}
         <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Demonstrated Tier</div>
+          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">How you did</div>
           <div className="text-2xl font-bold text-white">{evalData.objectiveOutcome}</div>
           <p className="text-xs text-gray-400">
             {evalData.strongestBehaviour || 'Demonstrated foundational sales process adherence.'}
           </p>
         </div>
 
-        {/* Trainer Submission Card */}
+        {/* Saved to Card */}
         <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl flex flex-col justify-between">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">Trainer Submission</div>
-            <div className="text-sm font-bold text-white">DSS Faculty Portfolio</div>
+            <div className="text-sm font-bold text-white">Your practice record</div>
             <p className="text-xs text-gray-400 mt-1">
               Submit this verified attempt to your DSS cohort trainer for portfolio review and credential verification.
             </p>
@@ -229,7 +229,7 @@ export default async function DSSPracticeReviewPage({
               <BookOpen size={14} />
               Submitted Handoff Note & CRM Opportunity Summary
             </span>
-            <span className="text-[11px] text-gray-400 font-mono">Assessed Artifact</span>
+            <span className="text-[11px] text-gray-400 font-mono">Your note</span>
           </div>
           <blockquote className="p-3.5 rounded-xl bg-black/40 border border-white/5 text-xs text-gray-200 whitespace-pre-wrap leading-relaxed font-mono">
             {session.submittedNotes}
@@ -252,10 +252,10 @@ export default async function DSSPracticeReviewPage({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">8-Criterion DSS Rubric</div>
-            <h2 className="text-xl font-bold text-white">Criterion Scorecard & Evidence</h2>
+            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">The 8 things we checked</div>
+            <h2 className="text-xl font-bold text-white">Your marks, one by one</h2>
           </div>
-          <span className="text-xs text-gray-500 font-mono">0 = Absent • 1 = Partial • 2 = Mastered</span>
+          <span className="text-xs text-gray-500 font-mono">0 = not shown yet • 1 = partly there • 2 = done well</span>
         </div>
 
         <div className="space-y-3">
@@ -319,8 +319,8 @@ export default async function DSSPracticeReviewPage({
       {sentenceUpgrades.length > 0 && (
         <div className="space-y-4 pt-4">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">High-Ticket Polish</div>
-            <h2 className="text-xl font-bold text-white">Recommended Sentence Upgrades</h2>
+            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">Say it better</div>
+            <h2 className="text-xl font-bold text-white">Stronger ways to say it</h2>
           </div>
 
           <div className="space-y-3">
@@ -333,7 +333,7 @@ export default async function DSSPracticeReviewPage({
                     <p className="text-rose-200 italic">"{upgrade.originalText}"</p>
                   </div>
                   <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20 text-xs">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">High-Impact Alternative:</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">Try saying:</span>
                     <p className="text-emerald-200 font-medium">"{upgrade.recommendedAlternative}"</p>
                   </div>
                 </div>
@@ -348,7 +348,7 @@ export default async function DSSPracticeReviewPage({
       <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-3">
         <div className="flex items-center gap-2">
           <Logo variant="icon" size="xs" />
-          <span>Powered by <strong>Closecraft Performance Intelligence</strong></span>
+          <span>Keep practising — every drill makes the next one easier</span>
         </div>
         <div>
           <span>Attempt ID: {session.id.substring(0, 12)}...</span>

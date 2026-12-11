@@ -274,3 +274,85 @@ export async function computeCoachRecommendation(userId: string) {
     suggestedScenarioId: defaultScenario?.id || '',
   };
 }
+
+/**
+ * Engine health + calibration stats for admins (11 Dec 2026 engine
+ * upgrade). Real counts only — completion, score distribution,
+ * per-criterion failure rates, and which engine mode produced
+ * evaluations, so calibration is data-driven and a silent provider
+ * outage (everything falling back to deterministic) is visible.
+ */
+export async function getEngineHealthStats(days = 30) {
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+  const [started, completed, evaluations, criterionScores] = await Promise.all([
+    prisma.practiceSession.count({ where: { createdAt: { gte: since } } }),
+    prisma.practiceSession.count({
+      where: { createdAt: { gte: since }, status: 'COMPLETED' },
+    }),
+    prisma.practiceEvaluation.findMany({
+      where: { createdAt: { gte: since } },
+      select: {
+        state: true, percentage: true, passedThreshold: true,
+        modelUsed: true, usageTokens: true, hasUnresolvedCriticalFlag: true,
+      },
+    }),
+    prisma.practiceCriterionScore.findMany({
+      where: { createdAt: { gte: since }, assessmentStatus: 'SCORED', score: { not: null } },
+      select: { criterionKey: true, score: true },
+    }),
+  ]);
+
+  const completedEvals = evaluations.filter((e) => e.state === 'COMPLETED');
+  const failedEvals = evaluations.filter((e) => e.state === 'FAILED');
+  const buckets = { '0-49': 0, '50-74': 0, '75-89': 0, '90-100': 0 };
+  for (const e of completedEvals) {
+    if (e.percentage < 50) buckets['0-49']++;
+    else if (e.percentage < 75) buckets['50-74']++;
+    else if (e.percentage < 90) buckets['75-89']++;
+    else buckets['90-100']++;
+  }
+
+  const engineModes: Record<string, number> = {};
+  let totalTokens = 0;
+  for (const e of completedEvals) {
+    const mode = e.modelUsed || 'unknown';
+    engineModes[mode] = (engineModes[mode] || 0) + 1;
+    totalTokens += e.usageTokens || 0;
+  }
+
+  const criterionFailureRates = DSS_RUBRIC_CRITERIA.map((crit) => {
+    const rows = criterionScores.filter((c) => c.criterionKey === crit.key);
+    const zeros = rows.filter((c) => c.score === 0).length;
+    const ones = rows.filter((c) => c.score === 1).length;
+    const twos = rows.filter((c) => c.score === 2).length;
+    return {
+      criterionKey: crit.key,
+      label: crit.label,
+      assessed: rows.length,
+      zeroRate: rows.length ? Number((zeros / rows.length).toFixed(3)) : null,
+      average: rows.length
+        ? Number(((ones + twos * 2) / rows.length).toFixed(2))
+        : null,
+    };
+  });
+
+  return {
+    windowDays: days,
+    sessionsStarted: started,
+    sessionsCompleted: completed,
+    completionRate: started ? Number((completed / started).toFixed(3)) : null,
+    evaluationsCompleted: completedEvals.length,
+    evaluationsFailed: failedEvals.length,
+    passRate: completedEvals.length
+      ? Number((completedEvals.filter((e) => e.passedThreshold).length / completedEvals.length).toFixed(3))
+      : null,
+    criticalFlagRate: completedEvals.length
+      ? Number((completedEvals.filter((e) => e.hasUnresolvedCriticalFlag).length / completedEvals.length).toFixed(3))
+      : null,
+    scoreDistribution: buckets,
+    engineModes,
+    totalEvaluationTokens: totalTokens,
+    criterionFailureRates,
+  };
+}

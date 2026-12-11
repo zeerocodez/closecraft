@@ -22,15 +22,10 @@ export default function GlobalError({
             <AlertTriangle size={24} />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl font-bold text-white">Temporary Page Load Error</h2>
+            <h2 className="text-xl font-bold text-white">Something went wrong loading this page</h2>
             <p className="text-xs text-gray-400 leading-relaxed">
-              Your workspace data is safe. Reload this page or return to the dashboard to continue.
+              Your work is saved. Tap Reload to try again, or go back to your dashboard.
             </p>
-            {error?.message && (
-              <p className="text-[11px] font-mono text-amber-300/90 break-words bg-black/40 p-2 rounded-lg border border-white/5">
-                {error.message}
-              </p>
-            )}
             {error?.digest && (
               <p className="text-[11px] font-mono text-gray-500">Reference: {error.digest}</p>
             )}
@@ -42,13 +37,13 @@ export default function GlobalError({
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-accent-lime hover:bg-lime-200 text-[#111827] font-extrabold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <RefreshCw size={14} />
-              <span>Reload Page</span>
+              <span>Reload</span>
             </button>
             <a
               href="/dashboard"
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs inline-flex items-center justify-center gap-2"
             >
-              <span>Go to Dashboard</span>
+              <span>Go to my dashboard</span>
             </a>
           </div>
         </div>

@@ -34,6 +34,9 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showBriefPanel, setShowBriefPanel] = useState(false);
+  const [showBriefing, setShowBriefing] = useState(
+    () => initialData.session?.status !== 'COMPLETED' && !(initialData.turns || []).some((t: any) => t.senderType === 'STUDENT'),
+  );
 
   const turnsEndRef = useRef<HTMLDivElement>(null);
 
@@ -58,7 +61,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
         setIsAssisted(true);
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Could not fetch practice hint.');
+      console.error('Hint failed:', err); setErrorMessage('Sorry, the hint could not load. Please try again.');
     } finally {
       setIsLoadingHint(false);
     }
@@ -108,7 +111,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
         });
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to submit response. Please check your connection.');
+      console.error('Send failed:', err); setErrorMessage('Sorry, your message did not send. Check your connection and tap Send again — your words are still in the box.');
       // Rollback optimistic turn on failure
       setTurns((prev) => prev.filter((t) => t.id !== tempStudentTurn.id));
       setInputText(content);
@@ -142,11 +145,11 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
           router.push(`/practice/review/${session.id}`);
         }
       } else {
-        setErrorMessage(res.error || 'Evaluation could not be completed.');
+        console.error('Evaluation failed:', res.error); setErrorMessage('Sorry, scoring did not finish. Your conversation is saved — tap Finish again in a moment.');
         setIsEvaluating(false);
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Evaluation service error.');
+      console.error('Evaluation failed:', err); setErrorMessage('Sorry, scoring did not finish. Your conversation is saved — tap Finish again in a moment.');
       setIsEvaluating(false);
     }
   };
@@ -157,41 +160,41 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
     <div className="space-y-4">
       {/* Top Session Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-sm">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-start gap-3">
           <Link
             href={backDestination}
-            className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
             title="Return to Practice Studio"
           >
             <Icon name="ArrowLeft" size={20} />
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-                {scenario.difficulty}
+              <span className="text-[10px] font-bold px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20">
+                {scenario.difficulty === 'FOUNDATIONAL' ? 'Beginner friendly' : scenario.difficulty}
               </span>
-              <span className="text-xs text-on-surface-variant font-mono">
-                Turn {currentTurnCount} of {maxTurns}
+              <span className="text-xs text-on-surface-variant">
+                Reply {Math.min(currentTurnCount, maxTurns)} of {maxTurns}
               </span>
               {isAssisted && (
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                  Assisted ({hintsUsed} {hintsUsed === 1 ? 'hint' : 'hints'})
+                  Using hints ({hintsUsed})
                 </span>
               )}
             </div>
-            <h1 className="text-base font-bold text-on-surface mt-0.5">
+            <h1 className="text-base font-bold leading-snug text-on-surface mt-1 break-words">
               {scenario.title}
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           {!scenario.isCapstone && (
             <button
               type="button"
               onClick={handleRequestHint}
               disabled={isLoadingHint || isEvaluating}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface-container-high text-amber-300 hover:bg-surface-container-highest transition-colors border border-amber-500/30"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-container-high text-amber-300 hover:bg-surface-container-highest transition-colors border border-amber-500/30"
               title="Request a coaching hint for this turn (marks attempt as assisted)"
             >
               {isLoadingHint ? (
@@ -199,52 +202,124 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
               ) : (
                 <Icon name="Lightbulb" size={14} />
               )}
-              Ask Practice Hint
+              Stuck? See a hint
             </button>
           )}
 
           <button
             type="button"
             onClick={() => setShowNotesPanel(!showNotesPanel)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors border ${
+            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border ${
               showNotesPanel 
                 ? 'bg-primary/15 text-primary border-primary/30' 
                 : 'bg-surface-container-high text-on-surface border-outline-variant/30 hover:bg-surface-container-highest'
             }`}
           >
             <Icon name="FileText" size={14} />
-            Handoff Notes
+            My notes
           </button>
 
           <button
             type="button"
             onClick={() => setShowBriefPanel(!showBriefPanel)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors border border-outline-variant/30"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors border border-outline-variant/30"
           >
             <Icon name={showBriefPanel ? 'EyeOff' : 'BookOpen'} size={14} />
-            {showBriefPanel ? 'Hide Brief' : 'Approved Facts'}
+            {showBriefPanel ? 'Hide facts' : 'Facts you may use'}
           </button>
 
           <button
             type="button"
             onClick={handleFinishAndEvaluate}
             disabled={isEvaluating || turns.filter((t) => t.senderType === 'STUDENT').length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+            className="col-span-2 inline-flex min-h-[48px] items-center justify-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg bg-emerald-600 sm:col-span-1 text-white hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
           >
             {isEvaluating ? (
               <>
                 <Icon name="Loader2" size={15} className="animate-spin" />
-                Evaluating Transcript...
+                Scoring your chat…
               </>
             ) : (
               <>
                 <Icon name="CheckCircle2" size={15} />
-                End & Freeze Evidence
+                Finish & get my score
               </>
             )}
           </button>
         </div>
       </div>
+
+      {/* Finished but not scored yet: the chat is saved, scoring retries */}
+      {session.status === 'COMPLETED' && initialData.latestEvaluation?.state !== 'COMPLETED' && (
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 space-y-3">
+          <h2 className="text-base font-bold text-on-surface">Your practice chat is saved</h2>
+          <p className="text-sm leading-relaxed text-on-surface-variant">
+            You finished this drill, but your score did not come through. You do not need to do
+            the drill again — tap the button and we will score the conversation you already had.
+          </p>
+          <button
+            type="button"
+            onClick={handleFinishAndEvaluate}
+            disabled={isEvaluating}
+            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-60 sm:w-auto"
+          >
+            {isEvaluating ? 'Scoring your chat…' : 'Tap to get my score'}
+          </button>
+        </div>
+      )}
+
+      {/* Goal reminder: always on screen */}
+      <div className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3">
+        <p className="text-xs leading-relaxed text-on-surface">
+          <strong>Your goal:</strong> {scenario.learningObjective || scenario.studentBrief}
+        </p>
+        <p className="mt-1 text-[11px] text-on-surface-variant">
+          This is safe practice with an AI buyer — not a real customer. Nothing you say here can
+          go wrong for real.
+        </p>
+      </div>
+
+      {/* Pre-drill briefing */}
+      {showBriefing && (
+        <div className="space-y-3 rounded-2xl border border-primary/30 bg-surface-container-lowest p-5">
+          <h2 className="text-base font-bold text-on-surface">Before you start — how this works</h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-on-surface-variant">
+            <li>
+              <strong className="text-on-surface">Who you are talking to:</strong>{' '}
+              {scenario.buyerPersona.name}, {scenario.buyerPersona.title} at{' '}
+              {scenario.buyerPersona.company}. They are played by AI, like a real buyer would talk.
+            </li>
+            <li>
+              <strong className="text-on-surface">Your job:</strong> reply as the sales rep, one
+              message at a time. Ask questions, listen, and guide them to a clear next step. Do
+              not invent prices or promises — use only the facts in &ldquo;Facts you may use&rdquo;.
+            </li>
+            <li>
+              <strong className="text-on-surface">How long:</strong> up to {maxTurns} replies,
+              about {scenario.estimatedMinutes || 6} minutes.
+            </li>
+            <li>
+              <strong className="text-on-surface">How you are scored:</strong> 8 things are
+              checked (2 points each, 16 total) — things like asking good questions, handling
+              worries honestly, and agreeing a next step. <strong className="text-on-surface">12
+              or more passes.</strong> Using a hint is allowed; it just marks the attempt as
+              helped.
+            </li>
+            <li>
+              <strong className="text-on-surface">When you are done:</strong> tap &ldquo;Finish
+              &amp; get my score&rdquo;. You will see your score and exactly what to improve. You
+              can practise again as many times as you like.
+            </li>
+          </ul>
+          <button
+            type="button"
+            onClick={() => setShowBriefing(false)}
+            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-contrast sm:w-auto"
+          >
+            I understand — start chatting
+          </button>
+        </div>
+      )}
 
       {/* Active Practice Hint Drawer */}
       {activeHint && (
@@ -252,7 +327,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
           <div className="flex items-start gap-2.5">
             <Icon name="Lightbulb" size={18} className="text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <strong className="font-bold text-amber-300 block mb-0.5">Practice Coach Hint (Attempt Marked Assisted):</strong>
+              <strong className="font-bold text-amber-300 block mb-0.5">Hint — try this direction:</strong>
               <p className="leading-relaxed">{activeHint}</p>
             </div>
           </div>
@@ -273,7 +348,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
             <div className="flex items-center gap-2">
               <Icon name="ClipboardList" size={16} className="text-primary" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-on-surface">
-                Handoff Notes & Opportunity Record (Assessed under Criterion 8)
+                My notes for my teammate
               </h2>
             </div>
             <span className="text-[11px] text-on-surface-variant font-mono">
@@ -281,15 +356,16 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
             </span>
           </div>
           <p className="text-xs text-on-surface-variant">
-            Document key qualified terms, agreed next milestones, timeline, or reasons for disqualifying. Evaluator analyzes this alongside the frozen transcript.
+            After the chat, write what you learned and what was agreed, as if handing over to a
+            teammate. This note is scored too (it is one of the 8 checks), so do not skip it.
           </p>
           <textarea
             value={submittedNotes}
             onChange={(e) => setSubmittedNotes(e.target.value)}
             disabled={isEvaluating}
             rows={3}
-            placeholder="Type your handoff note or CRM summary here before clicking End & Freeze Evidence..."
-            className="w-full resize-none p-3 text-xs rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:opacity-50"
+            placeholder="Example: Buyer needs X. Budget is Y. We agreed to speak again on Friday at 10am. Watch out for Z…"
+            className="w-full resize-none p-3 text-sm rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:opacity-50"
           />
         </div>
       )}
@@ -301,10 +377,11 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
             <div>
               <h2 className="text-sm font-bold text-on-surface flex items-center gap-2">
                 <Icon name="ShieldCheck" size={18} className="text-primary" />
-                Student Brief & Approved Offer Truth
+                Facts you may use — do not invent others
               </h2>
               <p className="text-xs text-on-surface-variant mt-0.5">
-                Always ground your statements in verified facts. Private buyer conditions and keys are held server-side.
+                Only say things that are true from this list. If the buyer asks something not
+                covered here, say you will confirm and get back to them.
               </p>
             </div>
             <button
@@ -319,7 +396,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
             <div className="space-y-3 p-3.5 rounded-lg bg-surface-container-high/50 border border-outline-variant/20">
               <div>
                 <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Learning Objective
+                  Your goal
                 </strong>
                 <p className="text-on-surface-variant mt-1 leading-relaxed">
                   {scenario.learningObjective}
@@ -327,7 +404,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
               </div>
               <div>
                 <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Scenario Brief
+                  The situation
                 </strong>
                 <p className="text-on-surface-variant mt-1 leading-relaxed">
                   {scenario.studentBrief}
@@ -338,18 +415,18 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
             <div className="space-y-2 p-3.5 rounded-lg bg-surface-container-high/50 border border-outline-variant/20">
               <div>
                 <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Approved Offer Terms
+                  What you are selling
                 </strong>
                 <ul className="mt-1 space-y-1 text-on-surface-variant">
                   <li>• <strong>Product:</strong> {scenario.approvedOfferFacts.name}</li>
-                  <li>• <strong>Approved Price:</strong> {scenario.approvedOfferFacts.price}</li>
-                  <li>• <strong>Scope:</strong> {scenario.approvedOfferFacts.scope.join(', ')}</li>
-                  <li className="text-amber-400">• <strong>Exclusions:</strong> {scenario.approvedOfferFacts.exclusions.join(', ')}</li>
+                  <li>• <strong>Price:</strong> {scenario.approvedOfferFacts.price}</li>
+                  <li>• <strong>Includes:</strong> {scenario.approvedOfferFacts.scope.join(', ')}</li>
+                  <li className="text-amber-400">• <strong>Not included:</strong> {scenario.approvedOfferFacts.exclusions.join(', ')}</li>
                 </ul>
               </div>
               <div>
                 <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Buyer Persona
+                  Who you are talking to
                 </strong>
                 <p className="text-on-surface-variant mt-1">
                   {scenario.buyerPersona.name} ({scenario.buyerPersona.title}, {scenario.buyerPersona.company})
@@ -361,7 +438,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
       )}
 
       {/* Main Conversation Stream */}
-      <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest flex flex-col h-[560px] shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest flex flex-col h-[70vh] min-h-[480px] shadow-sm overflow-hidden">
         {/* Messages Scroll Area */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {turns.map((turn: any) => {
@@ -369,7 +446,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
             return (
               <div
                 key={turn.id || turn.turnNumber}
-                className={`flex gap-3 max-w-3xl ${isStudent ? 'ml-auto flex-row-reverse' : 'mr-auto'}`}
+                className={`flex w-full gap-2.5 sm:gap-3 max-w-3xl ${isStudent ? 'ml-auto flex-row-reverse' : 'mr-auto'}`}
               >
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
@@ -381,14 +458,12 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
                   {isStudent ? 'You' : scenario.buyerPersona.name.substring(0, 1)}
                 </div>
 
-                <div className={`space-y-1 ${isStudent ? 'items-end' : 'items-start'}`}>
+                <div className={`min-w-0 flex-1 space-y-1 ${isStudent ? 'items-end' : 'items-start'}`}>
                   <div className={`flex items-center gap-2 text-[11px] ${isStudent ? 'justify-end' : 'justify-start'}`}>
                     <span className="font-semibold text-on-surface">
-                      {isStudent ? 'You (Sales Rep)' : scenario.buyerPersona.name}
+                      {isStudent ? 'You' : scenario.buyerPersona.name}
                     </span>
-                    <span className="text-on-surface-variant font-mono">
-                      Turn {turn.turnNumber}
-                    </span>
+
                   </div>
 
                   <div
@@ -398,7 +473,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
                         : 'bg-surface-container-high text-on-surface rounded-tl-none border border-outline-variant/30'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap">{turn.content}</p>
+                    <p className="whitespace-pre-wrap break-words">{turn.content}</p>
                   </div>
                 </div>
               </div>
@@ -412,7 +487,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
               </div>
               <div className="p-3.5 rounded-2xl bg-surface-container-high text-xs text-on-surface-variant flex items-center gap-2 rounded-tl-none border border-outline-variant/30">
                 <Icon name="Loader2" size={14} className="animate-spin text-primary" />
-                {scenario.buyerPersona.name} is evaluating your response...
+                {scenario.buyerPersona.name} is typing…
               </div>
             </div>
           )}
@@ -424,14 +499,14 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
         {isTurnLimitReached && (
           <div className="px-4 py-2 bg-amber-500/10 border-t border-amber-500/20 text-xs text-amber-400 flex items-center justify-between">
             <span>
-              Configured scenario turn limit reached ({maxTurns} turns). Wrap up and click End & Evaluate.
+              You have used all {maxTurns} replies. Tap &ldquo;Finish &amp; get my score&rdquo; to see how you did.
             </span>
             <button
               onClick={handleFinishAndEvaluate}
               disabled={isEvaluating}
               className="text-xs underline font-bold hover:text-amber-300"
             >
-              Finish Now
+              Finish & get my score
             </button>
           </div>
         )}
@@ -459,8 +534,8 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
                 onKeyDown={handleKeyDown}
                 placeholder={
                   isTurnLimitReached
-                    ? 'Final response or summary...'
-                    : `Type your response to ${scenario.buyerPersona.name}... (Press Enter to send, Shift+Enter for new line)`
+                    ? 'Write your final message…'
+                    : `Reply to ${scenario.buyerPersona.name} as the sales rep…`
                 }
                 rows={3}
                 disabled={isSubmitting || isEvaluating}
@@ -469,23 +544,21 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
             </div>
 
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3 text-xs text-on-surface-variant font-mono">
-                <span>{inputText.length} chars</span>
-                <span>•</span>
-                <span>Enter to Send</span>
+              <div className="text-xs text-on-surface-variant">
+                {inputText.length} characters · Enter sends
               </div>
 
               <div className="flex items-center gap-2">
                 <Link
-                  href="/practice"
-                  className="px-3 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors"
+                  href={backDestination}
+                  className="inline-flex min-h-[44px] items-center px-3 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors"
                 >
-                  Save & Pause
+                  Save & come back later
                 </Link>
                 <button
                   type="submit"
                   disabled={!inputText.trim() || isSubmitting || isEvaluating}
-                  className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold rounded-xl bg-primary text-primary-contrast hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm active:scale-95"
+                  className="inline-flex min-h-[48px] items-center gap-2 px-5 py-2 text-sm font-bold rounded-xl bg-primary text-primary-contrast hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm active:scale-95"
                 >
                   {isSubmitting ? (
                     <>
@@ -495,7 +568,7 @@ export default function SessionClient({ initialData, variant = 'saas', returnUrl
                   ) : (
                     <>
                       <Icon name="Send" size={14} />
-                      Send Response
+                      Send
                     </>
                   )}
                 </button>
