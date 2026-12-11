@@ -198,6 +198,10 @@ function collectText(node, out = []) {
     // its text arrives as the `body` prop, not children.
     if (typeof node.props.body === 'string') out.push(node.props.body);
     collectText(node.props.children, out);
+    // Layout shells receive server-rendered slots as props (sidebar /
+    // content) rather than children — walk those too (11 Dec 2026).
+    collectText(node.props.sidebar, out);
+    collectText(node.props.content, out);
   }
   return out;
 }

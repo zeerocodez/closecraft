@@ -83,22 +83,22 @@ export default function TraineeNavClient({
       />
 
       {/* Mobile Header Bar */}
-      <header className="md:hidden flex items-center justify-between px-4 py-3 bg-dss-panel border-b border-white/5 z-40 shrink-0">
-        <Link href="/dss" className="flex items-center gap-2">
+      <header className="md:hidden flex items-center justify-between gap-2 px-4 py-2.5 bg-dss-panel border-b border-white/5 z-40 shrink-0">
+        <Link href="/dss" className="flex items-center gap-2 min-w-0 min-h-[48px]">
           <DSSLogo variant="icon" size="sm" alt="Digital Sales School" />
-          <span className="font-heading font-bold text-white text-base">Digital Sales School</span>
+          <span className="font-heading font-bold text-white text-[15px] leading-tight whitespace-nowrap">Digital Sales School</span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/dss/roleplay"
-            className="px-2.5 py-1 rounded-lg bg-accent-deep/20 border border-accent-deep/30 text-brand-teal text-xs font-bold flex items-center gap-1"
+            className="min-h-[44px] px-3 rounded-lg bg-accent-deep/20 border border-accent-deep/30 text-brand-teal text-xs font-bold flex items-center gap-1 whitespace-nowrap"
           >
             <Sparkles size={13} /> AI Sim
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 transition-colors"
+            className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -269,11 +269,12 @@ export default function TraineeNavClient({
       </main>
 
       {/* Floating Ask Faculty / AI Coach Button */}
-      <div className="fixed bottom-6 right-6 z-30">
+      <div className="fixed right-4 sm:right-6 z-30" style={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
         <Link
           href="/dss/ask"
-          className="w-12 h-12 rounded-full bg-brand-teal hover:bg-brand-teal-light shadow-lg shadow-accent-deep/30 flex items-center justify-center text-dss-panel transition-transform hover:scale-105 p-3"
+          className="w-14 h-14 rounded-full bg-brand-teal hover:bg-brand-teal-light shadow-lg shadow-accent-deep/30 flex items-center justify-center text-dss-panel transition-transform hover:scale-105"
           title="Ask DSS Faculty & AI Coach"
+          aria-label="Ask DSS Faculty and AI Coach"
         >
           <MessageSquare size={20} fill="currentColor" />
         </Link>

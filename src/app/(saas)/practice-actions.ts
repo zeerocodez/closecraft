@@ -169,14 +169,25 @@ export async function startPracticeSession(data: {
     }
   }
 
-  // Determine effective assignment / lesson linkage
-  const effectiveAssignmentId = data.assignmentId || (data.lessonId ? `lesson-${data.lessonId}` : null);
+  // Determine effective assignment linkage. assignmentId is a foreign
+  // key to PracticeAssignment, but several callers pass a lesson or
+  // module id here; writing those straight through violated the FK
+  // and the launch failed with a masked framework error shown to the
+  // student (11 Dec 2026). Only link a real assignment row.
+  let effectiveAssignmentId: string | null = null;
+  if (data.assignmentId) {
+    const assignment = await prisma.practiceAssignment.findUnique({
+      where: { id: data.assignmentId },
+      select: { id: true },
+    });
+    effectiveAssignmentId = assignment?.id ?? null;
+  }
 
   // Create session
   const session = await prisma.practiceSession.create({
     data: {
       userId,
-      scenarioId: data.scenarioId,
+      scenarioId: scenario.id,
       organizationId: scenario.organizationId || organizationId || null,
       scenarioVersion: scenario.version,
       rubricVersion: scenario.rubricVersion,
@@ -369,7 +380,7 @@ export async function finishAndEvaluateSession(
   data: string | { sessionId: string; submittedNotes?: string }
 ) {
   const sessionId = typeof data === 'string' ? data : data.sessionId;
-  const submittedNotes = typeof data === 'string' ? undefined : data.submittedNotes?.trim();
+  const submittedNotesInput = typeof data === 'string' ? undefined : data.submittedNotes?.trim();
   const { userId } = await requireAuth();
 
   const session = await prisma.practiceSession.findUnique({
@@ -388,6 +399,23 @@ export async function finishAndEvaluateSession(
     throw new Error('Forbidden: this session belongs to another user.');
   }
 
+  // Recovery contract (Emmanuel, 11 Dec 2026): a finished drill is
+  // never lost. The transcript is already persisted turn by turn;
+  // finishing is idempotent and scoring is retryable from the saved
+  // transcript. If a completed score already exists, return it
+  // instead of scoring (and charging) again.
+  const existingEvaluations = await prisma.practiceEvaluation.findMany({
+    where: { sessionId: session.id },
+    orderBy: { evaluationVersion: 'desc' },
+  });
+  const completedEvaluation = existingEvaluations.find((e) => e.state === 'COMPLETED');
+  if (completedEvaluation) {
+    return { success: true, evaluation: completedEvaluation };
+  }
+  const nextEvaluationVersion = (existingEvaluations[0]?.evaluationVersion || 0) + 1;
+
+  const submittedNotes = submittedNotesInput || session.submittedNotes || undefined;
+
   // Freeze evidence: compute SHA-256 evidence snapshot hash
   const rawTranscript = session.turns.map((t) => ({
     id: t.id,
@@ -402,18 +430,6 @@ export async function finishAndEvaluateSession(
     rubricVersion: session.rubricVersion,
   });
   const evidenceHash = crypto.createHash('sha256').update(rawEvidence).digest('hex');
-
-  // Idempotency: a completed evaluation for this exact evidence is
-  // returned as-is. Retrying after a network drop never duplicates
-  // scores or loses the student's result.
-  const existingEvaluation = await prisma.practiceEvaluation.findFirst({
-    where: { sessionId, state: 'COMPLETED', evidenceSnapshotId: { not: null } },
-    orderBy: { evaluationVersion: 'desc' },
-    include: { criterionScores: true },
-  });
-  if (existingEvaluation && session.evidenceHash === evidenceHash) {
-    return { success: true, evaluation: existingEvaluation };
-  }
 
   // Mark session as completed and freeze evidence
   await prisma.practiceSession.update({
@@ -457,11 +473,10 @@ export async function finishAndEvaluateSession(
     });
 
     // Save evaluation record and criterion scores
-    const priorCount = await prisma.practiceEvaluation.count({ where: { sessionId: session.id } });
     const savedEvaluation = await prisma.practiceEvaluation.create({
       data: {
         sessionId: session.id,
-        evaluationVersion: priorCount + 1,
+        evaluationVersion: nextEvaluationVersion,
         state: 'COMPLETED',
         modelUsed: evalResult.engineMode || null,
         usageTokens: evalResult.usageTokens ?? null,
@@ -577,11 +592,10 @@ export async function finishAndEvaluateSession(
   } catch (err: any) {
     console.error('[finishAndEvaluateSession] Evaluation error:', err);
     // Honest failure state: record failed evaluation, do not convert to 0 score!
-    const priorCount = await prisma.practiceEvaluation.count({ where: { sessionId: session.id } });
     const failedEval = await prisma.practiceEvaluation.create({
       data: {
         sessionId: session.id,
-        evaluationVersion: priorCount + 1,
+        evaluationVersion: nextEvaluationVersion,
         state: 'FAILED',
         promptVersion: EVAL_PROMPT_VERSION,
         errorMessage: err.message || 'Evaluation service temporarily unavailable.',

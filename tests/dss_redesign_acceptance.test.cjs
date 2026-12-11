@@ -77,7 +77,7 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
 
     // Sequential lesson locking
     assert.match(content, /const isLocked = index > 0 && !completedLessonIds\.has/, 'Lesson N locked until Lesson N-1 completed');
-    assert.match(content, /Locked \(Sequential\)/, 'Displays sequential lock indicator');
+    assert.match(content, /Locked — finish the lesson before it first/, 'Displays sequential lock indicator in plain words (newbie label, Emmanuel 11 Dec 2026)');
 
     // Server Action
     assert.match(content, /async function completeLesson/, 'Server-authoritative completion action');
@@ -95,8 +95,8 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const content = fs.readFileSync(roleplayPath, 'utf8');
 
     // Sprints
-    assert.match(content, /Sprint 1: Positioning (?:&|&amp;) Diagnosis/, 'Sprint 1 filter');
-    assert.match(content, /Sprint 4: Closing (?:&|&amp;) Capstone/, 'Sprint 4 filter');
+    assert.match(content, /Part 1 · Workshops 1–3/, 'Part 1 filter (plain label, Emmanuel 11 Dec 2026)');
+    assert.match(content, /Part 4 · Workshops 10–12/, 'Part 4 filter (plain label, Emmanuel 11 Dec 2026)');
 
     // 8-criterion rubric passing threshold
     assert.match(content, /LaunchDrillButton/, 'Embeds interactive drill launcher');

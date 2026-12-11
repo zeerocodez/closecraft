@@ -69,7 +69,9 @@ export default function LaunchDrillButton({
         const callbackUrl = encodeURIComponent(targetHref);
         router.push(`/login?callbackUrl=${callbackUrl}`);
       } else {
-        setError(err.message || 'Failed to start practice simulation');
+        // Never show raw framework/server errors to students: log the
+        // detail, show plain words with a clear next step.
+        setError('Sorry, your drill could not start just now. Please tap the button to try again. If it keeps happening, go back to your lesson and tell your instructor.');
         setLoading(false);
       }
     }
@@ -80,16 +82,16 @@ export default function LaunchDrillButton({
     : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-sm shadow-emerald-950/20';
 
   return (
-    <div className="inline-flex flex-col">
+    <div className="flex w-full flex-col sm:inline-flex sm:w-auto">
       <a
         href={targetHref}
         onClick={handleLaunch}
-        className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm transition-all duration-150 ${baseStyles} ${loading ? 'opacity-75 cursor-wait' : ''} ${className}`}
+        className={`inline-flex min-h-[52px] w-full items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm transition-all duration-150 ${baseStyles} ${loading ? 'opacity-75 cursor-wait' : ''} ${className}`}
       >
         {loading ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            <span>Starting Simulation...</span>
+            <span>Starting your drill…</span>
           </>
         ) : (
           <>
@@ -99,7 +101,7 @@ export default function LaunchDrillButton({
         )}
       </a>
       {error && (
-        <span className="text-xs text-rose-500 mt-1">{error}</span>
+        <span role="alert" className="mt-2 max-w-sm text-xs leading-relaxed text-rose-400">{error}</span>
       )}
     </div>
   );
