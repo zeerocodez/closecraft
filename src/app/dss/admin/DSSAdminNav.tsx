@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const NAV_ITEMS = [
-  { href: '/dss/admin', label: 'Curriculum' },
+  { href: '/dss/admin', label: 'Overview' },
   { href: '/dss/admin/students', label: 'Students' },
   { href: '/dss/admin/assessments', label: 'Assessments' },
   { href: '/dss/admin/placement', label: 'Placement' },
