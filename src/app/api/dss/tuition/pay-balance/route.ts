@@ -11,6 +11,7 @@ import {
   verifyPaystackTransaction,
   TuitionPlanError,
 } from '@/lib/dss/tuition-plan';
+import { paymentTagMetadata } from '@/lib/payments/payment-tags';
 
 /**
  * POST /api/dss/tuition/pay-balance { planId }
@@ -105,6 +106,9 @@ export async function POST(req: Request) {
             reference: balanceReference,
             callback_url: callbackUrl,
             metadata: {
+              ...paymentTagMetadata('DSS', 'DSS tuition instalment balance'),
+              reference: balanceReference,
+              currency: 'NGN',
               orderReference: balanceReference,
               productSlug: plan.productSlug,
               programmeName: plan.programmeTitle,

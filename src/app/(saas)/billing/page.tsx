@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { getOrCreateWorkspaceSubscription } from '@/lib/payments/subscription';
 import { getActivePlansWithPricing, resolveServerPlanPrice, USAGE_CREDIT_PACKS } from '@/lib/billing/catalog';
 import BillingClient from '@/components/billing/BillingClient';
+import { paymentTagMetadata } from '@/lib/payments/payment-tags';
 
 export const metadata = {
   title: 'Billing & Subscriptions | CloseCraft HQ',
@@ -80,6 +81,7 @@ export default async function BillingPage() {
             },
           ]),
           metadata: JSON.stringify({
+            ...paymentTagMetadata('CLOSECRAFT_SAAS', 'CloseCraft SaaS subscription'),
             description: `CloseCraft HQ ${resolved.plan.name} Workspace Subscription`,
             plan: resolved.plan.code,
             billingInterval: resolved.billingInterval,
