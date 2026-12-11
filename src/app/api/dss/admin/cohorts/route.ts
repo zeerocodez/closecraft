@@ -66,7 +66,7 @@ export async function GET() {
     const applied = await d.lead.count({ where: { organizationId: orgId, source: { contains: 'DSS' } } }).catch(() => 0);
     const funnel = outcomesFunnel(funnelStudents, applied, enrollments.length);
 
-    const feedbackBySession = new Map(feedbacks.map((f: any) => [f.sessionId, f]));
+    const feedbackBySession = new Map<string, any>(feedbacks.map((f: any) => [f.sessionId, f]));
     const slaQueue = sessions.map((s: any) => {
       const fb = feedbackBySession.get(s.id);
       const sla = feedbackSlaState(new Date(s.completedAt || s.updatedAt), fb ? new Date(fb.createdAt) : null);
