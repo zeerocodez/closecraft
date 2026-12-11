@@ -1,9 +1,11 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
 import ScholarshipPanel from './ScholarshipPanel';
+import DssButton from '@/components/dss/DssButton';
+import { formatLagosDateTime } from '@/lib/dss/lagos-time';
 
 const card = 'rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-sm';
-const btn = 'inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0A2E6E] px-4 font-bold text-white disabled:opacity-60';
+const btn = 'dss-btn dss-btn--primary';
 const input = 'min-h-[48px] w-full rounded-xl border border-[#DCE8F5] bg-[#F7FAFC] px-3 text-[#10233F]';
 
 export default function DssAdminCohortsPage() {
@@ -12,6 +14,8 @@ export default function DssAdminCohortsPage() {
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState({ name: 'January 2027 Cohort 1', programme: 'SPRINT', startDate: '2027-01-11', cap: 45, sponsoredSeats: 0, applicationDeadline: '' });
   const [feedback, setFeedback] = useState<Record<string, string>>({});
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [doneAction, setDoneAction] = useState<string | null>(null);
   const [live, setLive] = useState({ title: 'Weekend Masterclass — live questions & bonding', startsAt: '', joinUrl: '', hostName: 'Emmanuel (head coach)' });
 
   const load = useCallback(async () => {
@@ -23,13 +27,18 @@ export default function DssAdminCohortsPage() {
   useEffect(() => { load(); }, [load]);
 
   async function act(body: any) {
-    setNotice('');
-    const res = await fetch('/api/dss/admin/cohorts', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) { setError(json.error || 'That did not save. Please try again.'); return; }
-    setNotice(json.message || 'Saved.'); await load();
+    if (busyAction) return; // one save at a time — no double-submit
+    setBusyAction(body.action); setDoneAction(null); setNotice('');
+    try {
+      const res = await fetch('/api/dss/admin/cohorts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(json.error || 'That did not save. Please try again.'); return; }
+      setNotice(json.message || 'Saved.'); setDoneAction(body.action);
+      window.setTimeout(() => setDoneAction(null), 2500);
+      await load();
+    } finally { setBusyAction(null); }
   }
 
   if (!data) return <main className="mx-auto max-w-5xl p-4"><div className={card}>{error || 'Loading cohorts…'}</div></main>;
@@ -87,7 +96,7 @@ export default function DssAdminCohortsPage() {
           <label className="text-sm font-semibold">Seat cap (30–45)<input type="number" min={1} max={45} className={input} value={form.cap} onChange={(e) => setForm({ ...form, cap: Number(e.target.value) })} /></label>
           <label className="text-sm font-semibold">Sponsored seats (0 = closed)<input type="number" min={0} className={input} value={form.sponsoredSeats} onChange={(e) => setForm({ ...form, sponsoredSeats: Number(e.target.value) })} /></label>
         </div>
-        <button className={`${btn} mt-4 w-full sm:w-auto`} onClick={() => act({ action: 'create-cohort', ...form })}>Create cohort</button>
+        <button className={`${btn} mt-4 w-full sm:w-auto`} disabled={!!busyAction} aria-busy={busyAction === 'create-cohort' || undefined} onClick={() => act({ action: 'create-cohort', ...form })}>Create cohort</button>
       </details>
 
       {data.cohorts.map((c: any) => (
@@ -105,7 +114,7 @@ export default function DssAdminCohortsPage() {
                 }}>Assign coach</button>}
               </div>
             ))}
-            <button className={btn} onClick={() => act({ action: 'create-pod', cohortId: c.id, name: `Pod ${String.fromCharCode(65 + data.pods.filter((p: any) => p.cohortId === c.id).length)}` })}>Add pod</button>
+            <button className={btn} disabled={!!busyAction} onClick={() => act({ action: 'create-pod', cohortId: c.id, name: `Pod ${String.fromCharCode(65 + data.pods.filter((p: any) => p.cohortId === c.id).length)}` })}>Add pod</button>
           </div>
           <ul className="mt-3 divide-y divide-[#EAF1F9]">
             {c.enrollments.map((e: any) => (
@@ -129,10 +138,12 @@ export default function DssAdminCohortsPage() {
           <label className="text-sm font-semibold">Join link (Meet or Zoom)<input className={input} placeholder="https://meet.google.com/…" value={live.joinUrl} onChange={(e) => setLive({ ...live, joinUrl: e.target.value })} /></label>
           <label className="text-sm font-semibold">Host<input className={input} value={live.hostName} onChange={(e) => setLive({ ...live, hostName: e.target.value })} /></label>
         </div>
-        <button className={`${btn} mt-3`} onClick={() => act({ action: 'create-live-session', ...live, cohortId: data.cohorts[0]?.id })}>Schedule live class</button>
+        <DssButton className="mt-3" loading={busyAction === 'create-live-session'} loadingLabel="Scheduling…"
+          success={doneAction === 'create-live-session'} successLabel="Scheduled"
+          onClick={() => act({ action: 'create-live-session', ...live, cohortId: data.cohorts[0]?.id })}>Schedule live class</DssButton>
         {(data.liveSessions || []).map((x: any) => (
           <div key={x.id} className="mt-4 rounded-xl bg-[#F7FAFC] p-3">
-            <p className="font-semibold">{x.title} — {new Date(x.startsAt).toLocaleString()} · {x.attendanceCount} attended · {x.questions.length} question(s)</p>
+            <p className="font-semibold">{x.title} — {formatLagosDateTime(x.startsAt)} (Lagos time) · {x.attendanceCount} attended · {x.questions.length} question(s)</p>
             {x.questions.map((q: any) => (
               <p key={q.id} className="mt-1 text-sm">{q.answered ? '✓ ' : ''}<strong>{q.studentName || 'Student'}:</strong> {q.question}
                 {!q.answered && <button className="ml-2 font-bold text-[#036DFF]" onClick={() => act({ action: 'answer-question', questionId: q.id })}>Mark answered</button>}</p>
@@ -156,7 +167,7 @@ export default function DssAdminCohortsPage() {
             <p className="text-sm">{q.sla === 'OVERDUE' ? 'Overdue — feedback was due ' : 'Feedback due '}{new Date(q.dueAt).toLocaleString()}</p>
             <textarea className={`${input} mt-2 min-h-[80px]`} placeholder="One clear strength, one thing to improve, one next rep…"
               value={feedback[q.sessionId] || ''} onChange={(e) => setFeedback({ ...feedback, [q.sessionId]: e.target.value })} />
-            <button className={`${btn} mt-2`} onClick={() => act({ action: 'coach-feedback', sessionId: q.sessionId, notes: feedback[q.sessionId] })}>Save feedback</button>
+            <button className={`${btn} mt-2`} disabled={!!busyAction} aria-busy={busyAction === 'coach-feedback' || undefined} onClick={() => act({ action: 'coach-feedback', sessionId: q.sessionId, notes: feedback[q.sessionId] })}>Save feedback</button>
           </div>
         ))}
       </details>

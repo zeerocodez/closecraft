@@ -243,7 +243,7 @@ export default function DSSRegisterPage() {
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting} aria-busy={submitting || undefined}
                   className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold font-label-lg text-on-primary shadow-sm transition-colors hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? 'Creating Account…' : 'Create Account'} <ArrowRight size={18} />

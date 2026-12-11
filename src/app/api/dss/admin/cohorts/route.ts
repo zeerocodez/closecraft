@@ -6,6 +6,7 @@ import {
 } from '@/lib/dss/cohort-system';
 import { placeEnrollment, giveCoachFeedback } from '@/lib/dss/cohort-service';
 import { sendFeedbackReadyEmail } from '@/lib/dss/emails';
+import { parseLagosDateTime } from '@/lib/dss/lagos-time';
 
 const plain = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status });
 
@@ -212,13 +213,17 @@ export async function POST(req: Request) {
       }
       case 'create-live-session': {
         if (!body.title || !body.startsAt) return plain('Give the live class a title and date/time (Africa/Lagos).');
+        // The form sends naive Lagos wall time; parse it as Lagos, not as
+        // server (UTC) time — that was the 8pm-shows-as-9pm bug.
+        const startsAt = parseLagosDateTime(body.startsAt);
+        if (!startsAt) return plain('That date/time did not read correctly. Pick the Lagos date and time again.');
         if (body.joinUrl && !/^https:\/\/(meet\.google\.com|([a-z0-9-]+\.)?zoom\.(us|com))\//i.test(body.joinUrl)) {
           return plain('Join link must be a Google Meet or Zoom link.');
         }
         const live = await d.dssLiveSession.create({
           data: {
             organizationId: orgId, cohortId: body.cohortId || null,
-            title: String(body.title).slice(0, 140), startsAt: new Date(body.startsAt),
+            title: String(body.title).slice(0, 140), startsAt,
             joinUrl: body.joinUrl || null, hostName: body.hostName || 'Emmanuel (head coach)',
           },
         });

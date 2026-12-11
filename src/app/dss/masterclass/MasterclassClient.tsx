@@ -262,7 +262,8 @@ export default function MasterclassClient() {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-5 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-[#0A2E6E] px-6 py-3.5 text-base font-bold text-white transition hover:bg-[#0d3a8a] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#036DFF]/40 disabled:cursor-not-allowed disabled:opacity-70"
+        aria-busy={submitting || undefined}
+        className="dss-btn dss-btn--primary mt-5 min-h-[56px] w-full px-6 py-3.5 text-base"
       >
         {submitting ? (
           <>

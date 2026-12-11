@@ -360,6 +360,123 @@ html[data-mkt-theme="dark"] .mkt-scope {
 }
 .dss-admin ::selection { background: #CFE2FF; }
 
+/* DSS button press feedback (11 Dec 2026, Emmanuel: a tap must visibly
+   answer). Shared by student (.dss-student), admin (.dss-admin) and
+   public (.dss-public) DSS surfaces — every button in those scopes gets
+   hover / pressed / focus-visible states with no per-button code, and
+   `.dss-btn` (see src/components/dss/DssButton.tsx) adds the shared
+   loading-spinner and success-tick states. Palette: navy #0A2E6E
+   primary, electric blue #036DFF accent. Transform/filter only, so a
+   state change never moves layout; touch targets keep their size. */
+.dss-student button,
+.dss-admin button,
+.dss-public button,
+.dss-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 120ms ease, filter 120ms ease,
+    background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, opacity 160ms ease;
+}
+@media (hover: hover) {
+  .dss-student button:not(:disabled):not([data-dss-no-press]):hover,
+  .dss-admin button:not(:disabled):not([data-dss-no-press]):hover,
+  .dss-public button:not(:disabled):not([data-dss-no-press]):hover,
+  a.dss-btn:hover {
+    filter: brightness(1.08);
+  }
+}
+.dss-student button:not(:disabled):not([data-dss-no-press]):active,
+.dss-admin button:not(:disabled):not([data-dss-no-press]):active,
+.dss-public button:not(:disabled):not([data-dss-no-press]):active,
+.dss-admin summary:active,
+a.dss-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.9) saturate(1.15);
+}
+.dss-student button:focus-visible,
+.dss-admin button:focus-visible,
+.dss-public button:focus-visible,
+.dss-student a:focus-visible,
+.dss-admin a:focus-visible,
+.dss-public a:focus-visible,
+.dss-btn:focus-visible {
+  outline: 3px solid #036DFF;
+  outline-offset: 2px;
+}
+.dss-student button:disabled,
+.dss-admin button:disabled,
+.dss-public button:disabled,
+.dss-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* Shared button look for new/adopted buttons and button-like links.
+   In the components layer so Tailwind utilities (min-h, px, w-full)
+   still win where a surface needs a different size. */
+@layer components {
+.dss-btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+.dss-btn--primary { background: #0A2E6E; color: #FFFFFF; }
+.dss-btn--accent { background: #036DFF; color: #FFFFFF; }
+.dss-btn--quiet {
+  background: #FFFFFF; color: #0A2E6E;
+  border: 1px solid #DCE6F2;
+}
+.dss-btn--success { background: #177245; color: #FFFFFF; }
+.dss-btn--danger { background: #B3261E; color: #FFFFFF; }
+.dss-btn[aria-busy="true"] { opacity: 0.75; }
+.dss-btn:disabled { opacity: 0.6; }
+/* Idle/loading/success labels share one grid cell, so swapping state
+   keeps the widest label's size — no layout shift, no double-submit. */
+.dss-btn__stack { display: inline-grid; align-items: center; justify-items: center; }
+.dss-btn__label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.dss-btn__label--hidden { visibility: hidden; }
+.dss-btn__spinner {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: dss-btn-spin 0.7s linear infinite;
+}
+@keyframes dss-btn-spin { to { transform: rotate(360deg); } }
+}
+.dss-btn[data-dss-state="success"]:disabled { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dss-student button,
+  .dss-admin button,
+  .dss-public button,
+  .dss-btn {
+    transition: none;
+  }
+  .dss-student button:not(:disabled):active,
+  .dss-admin button:not(:disabled):active,
+  .dss-public button:not(:disabled):active,
+  a.dss-btn:active {
+    transform: none;
+  }
+  .dss-btn__spinner { animation-duration: 2.4s; }
+}
+
 /* Logo swap for the marketing chrome: the dark-text logo shows in the
    light theme, the white-text logo in the dark theme. Pure CSS off the
    same data-mkt-theme attribute, so it never waits for hydration. */

@@ -35,7 +35,7 @@ export default function RetryScoreButton({ sessionId }: { sessionId: string }) {
       <button
         type="button"
         onClick={retry}
-        disabled={busy}
+        disabled={busy} aria-busy={busy || undefined}
         className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-student-navy px-6 py-3 text-base font-bold text-white hover:bg-student-blue disabled:opacity-60"
       >
         {busy && <Loader2 size={20} className="animate-spin" />}

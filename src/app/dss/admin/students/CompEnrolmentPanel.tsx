@@ -113,7 +113,7 @@ export default function CompEnrolmentPanel({ initialEmail = '' }: { initialEmail
         </label>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting} aria-busy={submitting || undefined}
           className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-on-primary transition-colors hover:bg-primary-fixed disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? <Loader2 size={18} className="animate-spin" /> : <BadgePercent size={18} />}

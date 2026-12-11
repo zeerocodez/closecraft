@@ -353,7 +353,7 @@ export default function ApplicationsClient({
                   {app.status === 'NEW' && !app.readinessOnly && (
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy} aria-busy={busy || undefined}
                       onClick={() => act(app, 'contacted')}
                       className={`${actionButton} bg-gradient-to-r from-student-navy to-student-blue text-white`}
                     >
@@ -364,7 +364,7 @@ export default function ApplicationsClient({
                     <>
                       <button
                         type="button"
-                        disabled={busy}
+                        disabled={busy} aria-busy={busy || undefined}
                         onClick={() =>
                           setConfirm({
                             app,
@@ -378,7 +378,7 @@ export default function ApplicationsClient({
                       </button>
                       <button
                         type="button"
-                        disabled={busy}
+                        disabled={busy} aria-busy={busy || undefined}
                         onClick={() =>
                           setConfirm({
                             app,
@@ -412,7 +412,7 @@ export default function ApplicationsClient({
                   ) : app.status === 'ACCEPTED' ? null : app.status !== 'LOST' ? (
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy} aria-busy={busy || undefined}
                       onClick={() => { setDeclineEmail(true); setDeclineConfirm(app); }}
                       className={`${actionButton} bg-white text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-800`}
                     >
@@ -421,7 +421,7 @@ export default function ApplicationsClient({
                   ) : (
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy} aria-busy={busy || undefined}
                       onClick={() => act(app, 'reopen')}
                       className={`${actionButton} bg-student-raised text-student-navy hover:bg-student-blue-soft`}
                     >

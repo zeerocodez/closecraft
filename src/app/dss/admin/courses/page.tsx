@@ -11,9 +11,9 @@ import { LESSON_BODY_TEMPLATE } from '@/lib/dss/course-builder';
 
 const card = 'rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-sm';
 const btn =
-  'inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0A2E6E] px-4 font-bold text-white disabled:opacity-60';
+  'dss-btn dss-btn--primary';
 const btnGhost =
-  'inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#B9CFEA] bg-white px-3 text-sm font-bold text-[#0A2E6E] disabled:opacity-60';
+  'dss-btn dss-btn--quiet min-h-[44px] px-3 py-2 text-sm';
 const input =
   'min-h-[48px] w-full rounded-xl border border-[#DCE8F5] bg-[#F7FAFC] px-3 text-[#10233F]';
 const label = 'mb-1 block text-sm font-bold text-[#10233F]';
@@ -196,7 +196,7 @@ export default function DssAdminCoursesPage() {
               <button
                 type="button"
                 className={`${btn} mt-4 w-full`}
-                disabled={busy}
+                disabled={busy} aria-busy={busy || undefined}
                 onClick={() => openCourse(course.id)}
               >
                 Edit course
@@ -355,7 +355,7 @@ export default function DssAdminCoursesPage() {
               <button
                 type="button"
                 className={btn}
-                disabled={busy}
+                disabled={busy} aria-busy={busy || undefined}
                 onClick={() =>
                   patch(
                     {
@@ -375,11 +375,11 @@ export default function DssAdminCoursesPage() {
                 Save details
               </button>
               {detail.catalogue.status === 'PUBLISHED' ? (
-                <button type="button" className={btnGhost} disabled={busy} onClick={() => patch({ kind: 'status', status: 'DRAFT' }, 'Unpublished. Students who already enrolled keep access; new enrolment is closed.')}>
+                <button type="button" className={btnGhost} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'status', status: 'DRAFT' }, 'Unpublished. Students who already enrolled keep access; new enrolment is closed.')}>
                   Unpublish
                 </button>
               ) : (
-                <button type="button" className={btnGhost} disabled={busy} onClick={() => patch({ kind: 'status', status: 'PUBLISHED' }, 'Published. The course is now in the catalogue and checkout.')}>
+                <button type="button" className={btnGhost} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'status', status: 'PUBLISHED' }, 'Published. The course is now in the catalogue and checkout.')}>
                   Publish course
                 </button>
               )}
@@ -414,12 +414,12 @@ export default function DssAdminCoursesPage() {
                     }
                   }}
                 />
-                <button type="button" className={btnGhost} disabled={busy} onClick={() => patch({ kind: 'content', action: 'moveModule', moduleId: mod.id, direction: 'up' }, 'Module moved up.')}>↑</button>
-                <button type="button" className={btnGhost} disabled={busy} onClick={() => patch({ kind: 'content', action: 'moveModule', moduleId: mod.id, direction: 'down' }, 'Module moved down.')}>↓</button>
+                <button type="button" className={btnGhost} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'content', action: 'moveModule', moduleId: mod.id, direction: 'up' }, 'Module moved up.')}>↑</button>
+                <button type="button" className={btnGhost} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'content', action: 'moveModule', moduleId: mod.id, direction: 'down' }, 'Module moved down.')}>↓</button>
                 <button
                   type="button"
                   className={btnGhost}
-                  disabled={busy}
+                  disabled={busy} aria-busy={busy || undefined}
                   onClick={() => {
                     if (window.confirm('Delete this module and its lessons?')) {
                       patch({ kind: 'content', action: 'deleteModule', moduleId: mod.id }, 'Module deleted.');
@@ -449,7 +449,7 @@ export default function DssAdminCoursesPage() {
                         onChange={(e) => setLessonDraft({ ...lessonDraft, [lesson.id]: { ...draft, body: e.target.value } })}
                       />
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="button" className={btn} disabled={busy} onClick={() => patch({ kind: 'content', action: 'updateLesson', lessonId: lesson.id, title: draft.title, body: draft.body }, 'Lesson saved.')}>
+                        <button type="button" className={btn} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'content', action: 'updateLesson', lessonId: lesson.id, title: draft.title, body: draft.body }, 'Lesson saved.')}>
                           Save lesson
                         </button>
                         <button type="button" className={btnGhost} onClick={() => setLessonDraft({ ...lessonDraft, [lesson.id]: { ...draft, body: LESSON_BODY_TEMPLATE } })}>
@@ -458,12 +458,12 @@ export default function DssAdminCoursesPage() {
                         <button type="button" className={btnGhost} onClick={() => setPreviewId(previewId === lesson.id ? null : lesson.id)}>
                           {previewId === lesson.id ? 'Hide preview' : 'Preview as student'}
                         </button>
-                        <button type="button" className={btnGhost} disabled={busy} onClick={() => patch({ kind: 'content', action: 'moveLesson', lessonId: lesson.id, direction: 'up' }, 'Lesson moved up.')}>↑</button>
-                        <button type="button" className={btnGhost} disabled={busy} onClick={() => patch({ kind: 'content', action: 'moveLesson', lessonId: lesson.id, direction: 'down' }, 'Lesson moved down.')}>↓</button>
+                        <button type="button" className={btnGhost} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'content', action: 'moveLesson', lessonId: lesson.id, direction: 'up' }, 'Lesson moved up.')}>↑</button>
+                        <button type="button" className={btnGhost} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'content', action: 'moveLesson', lessonId: lesson.id, direction: 'down' }, 'Lesson moved down.')}>↓</button>
                         <button
                           type="button"
                           className={btnGhost}
-                          disabled={busy}
+                          disabled={busy} aria-busy={busy || undefined}
                           onClick={() => {
                             if (window.confirm('Delete this lesson?')) {
                               patch({ kind: 'content', action: 'deleteLesson', lessonId: lesson.id }, 'Lesson deleted.');
@@ -511,14 +511,14 @@ export default function DssAdminCoursesPage() {
                   );
                 })}
                 {mod.lessons.length === 0 ? <p className={help}>No lessons in this module yet.</p> : null}
-                <button type="button" className={btnGhost} disabled={busy} onClick={() => patch({ kind: 'content', action: 'addLesson', moduleId: mod.id }, 'Lesson added with the immersive template.')}>
+                <button type="button" className={btnGhost} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'content', action: 'addLesson', moduleId: mod.id }, 'Lesson added with the immersive template.')}>
                   + Add lesson
                 </button>
               </div>
             </div>
           ))}
 
-          <button type="button" className={btn} disabled={busy} onClick={() => patch({ kind: 'content', action: 'addModule' }, 'Module added.')}>
+          <button type="button" className={btn} disabled={busy} aria-busy={busy || undefined} onClick={() => patch({ kind: 'content', action: 'addModule' }, 'Module added.')}>
             + Add module
           </button>
         </section>
