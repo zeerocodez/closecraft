@@ -5,6 +5,10 @@ import SessionClient from '@/app/(saas)/practice/session/[id]/SessionClient';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 
+// Scoring calls an AI model and can take a while; give the function
+// room so a finished drill is not killed mid-score (11 Dec 2026).
+export const maxDuration = 60;
+
 export const metadata = {
   title: 'Interactive Practice Session | Digital Sales School',
   description: 'AI-powered realistic buyer simulation drill.',
@@ -74,22 +78,22 @@ export default async function DSSPracticeSessionPage({
   }
 
   // If already completed and evaluated, forward to review
-  if (attemptData.session.status === 'COMPLETED' && attemptData.latestEvaluation) {
+  if (attemptData.session.status === 'COMPLETED' && attemptData.latestEvaluation?.state === 'COMPLETED') {
     const qs = returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '';
     redirect(`/dss/roleplay/review/${id}${qs}`);
   }
 
   return (
-    <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+    <div className="max-w-5xl mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-12 space-y-4">
       {/* Simulation Engine Watermark */}
       <div className="flex items-center justify-between text-xs text-gray-500 pb-2 border-b border-white/5">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-brand-teal animate-pulse"></span>
-          <span className="text-brand-teal font-semibold">DSS Live Roleplay Simulator</span>
+          <span className="text-brand-teal font-semibold">Practice drill — AI buyer</span>
         </div>
         <div className="flex items-center gap-1.5 text-gray-400">
           <Logo variant="icon" size="xs" />
-          <span>Powered by <strong>Closecraft Enablement Engine</strong></span>
+          <span>Safe practice, not a real customer</span>
         </div>
       </div>
 

@@ -17,6 +17,7 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import WatchBlock from './WatchBlock';
+import ModuleLayoutClient from './ModuleLayoutClient';
 
 export default async function ModulePage({
   params,
@@ -150,7 +151,7 @@ export default async function ModulePage({
             href="/dss/dashboard" 
             className="flex shrink-0 min-h-[44px] items-center gap-1.5 sm:gap-2 text-gray-400 hover:text-white transition-colors font-bold text-xs uppercase tracking-wider whitespace-nowrap"
           >
-            <ArrowLeft size={16} /> Back to Hub
+            <ArrowLeft size={16} /> Back to dashboard
           </Link>
           <div className="flex flex-1 min-w-0 items-center justify-center gap-1.5 sm:gap-2 font-bold text-white text-sm sm:text-base md:text-lg">
             <span className="shrink-0 whitespace-nowrap">Module {moduleData.orderIndex + 1}:</span>
@@ -162,10 +163,10 @@ export default async function ModulePage({
         </div>
       </header>
 
-      {/* Main Layout Grid */}
-      <div className="flex-1 flex flex-col lg:flex-row w-full max-w-[1440px] mx-auto overflow-hidden">
-        {/* Left Sidebar: Lesson List */}
-        <aside className="w-full lg:w-80 border-r border-white/5 bg-dss-inset flex flex-col shrink-0 lg:h-[calc(100vh-4rem)] overflow-y-auto">
+      <ModuleLayoutClient
+        progressSummary={`${completedCount} of ${totalLessons} lessons done · ${progressPercent}%`}
+        sidebar={
+          <>
           <div className="p-4 sm:p-6 border-b border-white/5">
             <div className="text-[10px] font-bold uppercase tracking-widest text-brand-teal mb-3">
               Curriculum Progress
@@ -221,7 +222,7 @@ export default async function ModulePage({
                     <div className={`text-[11px] mt-0.5 font-medium ${
                       isActive ? 'text-brand-teal' : isLocked ? 'text-gray-600' : isCompleted ? 'text-emerald-400' : 'text-gray-500'
                     }`}>
-                      {isActive ? 'Playing Now' : isLocked ? 'Locked (Sequential)' : isCompleted ? 'Completed' : 'Ready'}
+                      {isActive ? 'You are on this lesson' : isLocked ? 'Locked — finish the lesson before it first' : isCompleted ? 'Completed' : 'Ready'}
                     </div>
                   </div>
                 </Link>
@@ -246,16 +247,16 @@ export default async function ModulePage({
                     Module Assessment
                   </div>
                   <div className={`text-[11px] mt-0.5 ${progressPercent === 100 ? 'text-brand-teal' : 'text-gray-500'}`}>
-                    {progressPercent === 100 ? 'Unlocked — Start AI Roleplay' : 'Complete all lessons to unlock'}
+                    {progressPercent === 100 ? 'Unlocked — start your AI practice' : 'Finish all lessons above to unlock this'}
                   </div>
                 </div>
               </Link>
             </div>
           </div>
-        </aside>
-
-        {/* Right Content Area: Video & Materials */}
-        <div className="flex-1 flex flex-col h-full lg:h-[calc(100vh-4rem)] overflow-y-auto">
+          </>
+        }
+        content={
+          <>
           {activeLesson ? (
             <>
               {/* Video Player Container */}
@@ -371,8 +372,9 @@ export default async function ModulePage({
               No lessons available in this module.
             </div>
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
     </div>
   );
 }

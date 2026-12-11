@@ -168,7 +168,9 @@ export default async function DSSDashboardPage() {
 
   const latestDrill = practiceSessions[0];
   const latestEvaluation = latestDrill?.evaluations?.[0];
-  const totalDrillsCompleted = practiceSessions.filter((s: any) => s.status === 'COMPLETED').length;
+  const totalDrillsCompleted = await (db as any).practiceSession.count({
+    where: { userId, status: 'COMPLETED' },
+  });
 
   const todayStr = new Intl.DateTimeFormat('en-GB', { 
     weekday: 'long', 
@@ -242,7 +244,7 @@ export default async function DSSDashboardPage() {
                     <span>Module {activeModule.orderIndex + 1}: {activeModule.title}</span>
                   </span>
                   <span className="hidden sm:inline" aria-hidden="true">•</span>
-                  <span className="pl-5 sm:pl-0">Sequential Locking Enabled (N &rarr; N+1)</span>
+                  <span className="pl-5 sm:pl-0">Lessons unlock one at a time</span>
                 </div>
                 <p className="text-xs text-gray-500 pt-1">
                   You have completed {completedLessonsCount} of {totalLessons} lessons. Finish this

@@ -195,6 +195,10 @@ function collectText(node, out = []) {
   if (typeof node === 'object' && node.props) {
     if (typeof node.props.href === 'string') out.push(`href:${node.props.href}`);
     collectText(node.props.children, out);
+    // Layout shells receive server-rendered slots as props (sidebar /
+    // content) rather than children — walk those too (11 Dec 2026).
+    collectText(node.props.sidebar, out);
+    collectText(node.props.content, out);
   }
   return out;
 }

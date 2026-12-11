@@ -115,8 +115,33 @@ export default async function DSSPracticeStudioPage({
     }>;
   }>;
 
+  // Honest counters: only this student's real completed drills and
+  // passed rubrics count. (Previously the pill showed the length of
+  // the recent-sessions list — any status, capped at 8 — so an
+  // unfinished attempt read as "1 Drills Completed". Emmanuel,
+  // 11 Dec 2026: "I didn't complete any drill ooo.")
+  const [drillsCompletedCount, passedRubricsCount] = await Promise.all([
+    (prisma as any).practiceSession.count({
+      where: { userId: session.user.id, status: 'COMPLETED' },
+    }),
+    (prisma as any).practiceEvaluation.count({
+      where: { passedThreshold: true, session: { userId: session.user.id } },
+    }),
+  ]);
+
   // Check for any in-progress attempt that can be resumed
   const inProgressAttempt = studentSessions.find((s) => s.status === 'IN_PROGRESS');
+
+  // The one drill a new student should take next: their assigned
+  // exercise if they arrived from a lesson, otherwise the first
+  // workshop drill they have not passed yet, in workshop order.
+  const passedScenarioIds = new Set(
+    studentSessions.filter((s) => s.evaluations[0]?.passedThreshold).map((s) => s.scenarioId),
+  );
+  const recommendedScenario =
+    [...allScenarios]
+      .sort((a, b) => (a.workshopNumber ?? 99) - (b.workshopNumber ?? 99))
+      .find((s) => !passedScenarioIds.has(s.id)) || null;
 
   // Highlight specific scenario if requested via query (e.g. from a lesson "Practise this skill" button)
   const targetScenario = params?.scenarioId
@@ -124,47 +149,48 @@ export default async function DSSPracticeStudioPage({
     : null;
 
   return (
-    <div className="max-w-6xl mx-auto w-full p-6 md:p-10 space-y-8">
+    <div className="max-w-6xl mx-auto w-full min-w-0 px-4 pt-6 pb-28 sm:px-6 md:p-10 md:pb-16 space-y-6 md:space-y-8">
       {/* Hero Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-white/5 pb-8">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-deep/10 border border-accent-deep/30 text-xs font-bold text-brand-teal mb-3">
             <Sparkles size={14} />
-            <span>Digital Sales School Practice Studio</span>
+            <span>Practice Studio</span>
             <span className="text-gray-500">•</span>
-            <span className="text-gray-400 font-normal">Powered by Closecraft Engine</span>
+            <span className="text-gray-400 font-normal">Safe practice — no real customer</span>
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
-            Sales Buyer Simulator & Role-Play
+            Practise selling with an AI buyer
           </h1>
           <p className="text-gray-400 text-sm md:text-base mt-2 max-w-2xl leading-relaxed">
-            Practice real multi-turn sales scenarios with realistic buyer personas. Receive immediate 8-criterion rubric scoring, evidence quotes, and coaching sentence upgrades before live certification.
+            Chat with a pretend buyer, like a real sales conversation. When you finish, you get a
+            score out of 16 and plain feedback on what to improve. Score 12 or more to pass.
           </p>
         </div>
 
         {/* Quick Stats Pill */}
         <div className="flex items-center gap-4 p-4 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl shrink-0">
           <div className="text-center px-3 border-r border-white/10">
-            <div className="text-2xl font-bold text-white">{studentSessions.length}</div>
-            <div className="text-[11px] text-gray-400 font-medium">Drills Completed</div>
+            <div className="text-2xl font-bold text-white">{drillsCompletedCount}</div>
+            <div className="text-[11px] text-gray-400 font-medium">Drills finished</div>
           </div>
           <div className="text-center px-3">
             <div className="text-2xl font-bold text-brand-teal">
-              {studentSessions.filter(s => s.evaluations[0]?.passedThreshold).length}
+              {passedRubricsCount}
             </div>
-            <div className="text-[11px] text-gray-400 font-medium">Passed Rubrics</div>
+            <div className="text-[11px] text-gray-400 font-medium">Drills passed</div>
           </div>
         </div>
       </div>
 
       {/* Target Scenario Banner (If redirected from a lesson) */}
       {targetScenario && (
-        <div className="p-6 rounded-2xl bg-gradient-to-r from-accent-deep/20 via-dss-card to-emerald-950/30 border border-brand-teal/40 shadow-2xl relative overflow-hidden">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
+        <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-accent-deep/20 via-dss-card to-emerald-950/30 border border-brand-teal/40 shadow-2xl relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">
                 <Target size={15} />
-                <span>Assigned Lesson Exercise</span>
+                <span>Your assigned drill — do this one</span>
                 {targetScenario.workshopNumber && (
                   <span className="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[10px]">
                     Workshop {targetScenario.workshopNumber}
@@ -174,13 +200,13 @@ export default async function DSSPracticeStudioPage({
               <h3 className="text-xl font-bold text-white">{targetScenario.title}</h3>
               <p className="text-sm text-gray-300 mt-1 max-w-2xl">{targetScenario.studentBrief}</p>
             </div>
-            <div className="shrink-0 flex items-center gap-3">
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center shrink-0">
               {params?.lessonId && (
                 <Link
                   href={`/dss/module/${params.moduleId || ''}?lesson=${params.lessonId}`}
-                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white font-medium text-xs transition-colors border border-white/10"
+                  className="inline-flex min-h-[52px] items-center justify-center whitespace-nowrap px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white font-medium text-sm transition-colors border border-white/10"
                 >
-                  &larr; Return to Lesson
+                  &larr; Back to lesson
                 </Link>
               )}
               <LaunchDrillButton
@@ -189,8 +215,42 @@ export default async function DSSPracticeStudioPage({
                 lessonId={params?.lessonId}
                 moduleId={params?.moduleId}
                 variant="dss"
-                label="Launch Assigned Drill"
-                className="px-6 py-2.5 text-sm"
+                label="Start my assigned drill"
+                className="px-6 py-2.5 text-sm w-full sm:w-auto"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Start here: one clear next drill for a new student */}
+      {!targetScenario && recommendedScenario && (
+        <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-accent-deep/20 via-dss-card to-emerald-950/30 border border-brand-teal/40 shadow-2xl">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">
+                <Target size={15} className="shrink-0" />
+                <span>Start here — your next drill</span>
+                {recommendedScenario.workshopNumber && (
+                  <span className="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[10px]">
+                    Workshop {recommendedScenario.workshopNumber}
+                  </span>
+                )}
+              </div>
+              <h3 className="text-xl font-bold text-white leading-snug">{recommendedScenario.title}</h3>
+              <p className="text-sm text-gray-300 mt-1 max-w-2xl leading-relaxed">
+                This is the next drill in order that you have not passed yet. You will chat with a
+                pretend buyer, then get your score out of 16 with feedback. Passing drills like
+                this (12 or more) is how you prove each skill on your way to certification. You can
+                retry any drill as many times as you like.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <LaunchDrillButton
+                scenarioId={recommendedScenario.id}
+                variant="dss"
+                label="Start this drill"
+                className="px-6 py-2.5 text-sm w-full sm:w-auto"
               />
             </div>
           </div>
@@ -199,11 +259,11 @@ export default async function DSSPracticeStudioPage({
 
       {/* Resumable Session Alert */}
       {inProgressAttempt && !targetScenario && (
-        <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4">
+        <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <RotateCcw className="text-amber-400 shrink-0" size={20} />
             <div>
-              <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">Unfinished Drill Available</div>
+              <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">You left a drill unfinished</div>
               <div className="text-sm font-medium text-white">
                 You have an in-progress session on: <strong>{inProgressAttempt.scenario.title}</strong>
               </div>
@@ -211,69 +271,77 @@ export default async function DSSPracticeStudioPage({
           </div>
           <Link
             href={`/dss/roleplay/session/${inProgressAttempt.id}`}
-            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-colors shrink-0 shadow-md"
+            className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-colors shrink-0 shadow-md"
           >
-            Resume Attempt &rarr;
+            Continue that drill &rarr;
           </Link>
         </div>
       )}
 
       {/* Sprint Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/5">
+      <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-white/5" role="navigation" aria-label="Choose which workshops to see">
         <Link
           href="/dss/roleplay"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+          className={`inline-flex min-h-[44px] items-center whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 0
               ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
-          All 12 Workshops
+          All workshops
         </Link>
         <Link
           href="/dss/roleplay?sprint=1"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+          className={`inline-flex min-h-[44px] items-center whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 1
               ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
-          Sprint 1: Positioning & Diagnosis (1-3)
+          Part 1 · Workshops 1–3
         </Link>
         <Link
           href="/dss/roleplay?sprint=2"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+          className={`inline-flex min-h-[44px] items-center whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 2
               ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
-          Sprint 2: Objection Handling (4-6)
+          Part 2 · Workshops 4–6
         </Link>
         <Link
           href="/dss/roleplay?sprint=3"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+          className={`inline-flex min-h-[44px] items-center whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 3
               ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
-          Sprint 3: High-Value Negotiation (7-9)
+          Part 3 · Workshops 7–9
         </Link>
         <Link
           href="/dss/roleplay?sprint=4"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+          className={`inline-flex min-h-[44px] items-center whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
             activeSprint === 4
               ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
               : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
           }`}
         >
-          Sprint 4: Closing & Capstone (10-12)
+          Part 4 · Workshops 10–12
         </Link>
       </div>
 
       {/* Workshop Scenarios Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {filteredScenarios.length === 0 && (
+        <div className="rounded-2xl border border-white/5 bg-dss-panel p-6 text-center">
+          <p className="text-sm font-bold text-white">No drills in this part yet</p>
+          <p className="mt-1 text-sm text-gray-400">
+            Tap &ldquo;All workshops&rdquo; above to see every drill you can take.
+          </p>
+        </div>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {filteredScenarios.map((s) => {
           // Check if learner has completed this scenario before
           const priorAttempt = studentSessions.find((sess) => sess.scenarioId === s.id);
@@ -288,10 +356,16 @@ export default async function DSSPracticeStudioPage({
                 {/* Card Top: Workshop Tag + Difficulty */}
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-brand-teal bg-accent-deep/10 px-2.5 py-1 rounded-md border border-accent-deep/20">
-                    {s.isCapstone ? 'Capstone Exam' : `Workshop ${s.workshopNumber || 1}`}
+                    {s.isCapstone ? 'Final exam drill' : `Workshop ${s.workshopNumber || 1}`}
                   </span>
-                  <span className="text-[10px] font-mono text-gray-400 px-2 py-0.5 rounded bg-white/5">
-                    {s.difficulty}
+                  <span className="shrink-0 text-[10px] font-bold text-gray-300 px-2 py-1 rounded bg-white/5">
+                    {s.difficulty === 'FOUNDATIONAL'
+                      ? 'Beginner friendly'
+                      : s.difficulty === 'INTERMEDIATE'
+                        ? 'Getting harder'
+                        : s.difficulty === 'ADVANCED'
+                          ? 'Hard'
+                          : s.difficulty}
                   </span>
                 </div>
 
@@ -301,16 +375,16 @@ export default async function DSSPracticeStudioPage({
                 </h3>
 
                 {/* Persona & Role Info */}
-                <div className="text-xs text-gray-400 mb-4 flex items-center gap-2">
-                  <span className="text-brand-teal font-medium">{s.targetRole}</span>
-                  <span>•</span>
-                  <span>{s.channel}</span>
-                  <span>•</span>
-                  <span>~{s.estimatedMinutes}m</span>
+                <div className="text-xs text-gray-400 mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-brand-teal font-medium">{s.targetRole} practice</span>
+                  <span aria-hidden="true">•</span>
+                  <span>{s.channel === 'WHATSAPP' ? 'Chat conversation' : s.channel}</span>
+                  <span aria-hidden="true">•</span>
+                  <span>About {s.estimatedMinutes} minutes</span>
                 </div>
 
                 {/* Brief excerpt */}
-                <p className="text-xs text-gray-300 line-clamp-3 leading-relaxed mb-4">
+                <p className="text-sm text-gray-300 leading-relaxed mb-4">
                   {s.studentBrief}
                 </p>
 
@@ -319,7 +393,7 @@ export default async function DSSPracticeStudioPage({
                   <div className="text-gray-400">
                     <strong className="text-gray-300">Buyer:</strong> {s.buyerPersona.name} ({s.buyerPersona.title})
                   </div>
-                  <div className="text-gray-400 truncate">
+                  <div className="text-gray-400 break-words">
                     <strong className="text-gray-300">Company:</strong> {s.buyerPersona.company}
                   </div>
                 </div>
@@ -327,9 +401,9 @@ export default async function DSSPracticeStudioPage({
                 {/* Prior Evaluation Result if any */}
                 {latestEval && (
                   <div className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 border border-white/5 mb-4 text-xs">
-                    <span className="text-gray-400 font-medium">Previous Result:</span>
+                    <span className="text-gray-400 font-medium">Your last score:</span>
                     <span className={`font-bold font-mono ${latestEval.passedThreshold ? 'text-brand-teal' : 'text-amber-400'}`}>
-                      {latestEval.totalScore}/16 ({latestEval.passedThreshold ? 'PASSED' : 'RETRY SUGGESTED'})
+                      {latestEval.totalScore}/16 ({latestEval.passedThreshold ? 'Passed' : 'Try again'})
                     </span>
                   </div>
                 )}
@@ -337,14 +411,14 @@ export default async function DSSPracticeStudioPage({
 
               {/* Action Button */}
               <div className="pt-4 border-t border-white/5 mt-2 flex items-center justify-between gap-3">
-                <span className="text-[11px] text-gray-500 font-mono">
-                  {s.maxTurns} turns max
+                <span className="text-[11px] text-gray-500">
+                  Up to {s.maxTurns} replies
                 </span>
                 <LaunchDrillButton
                   scenarioId={s.id}
                   variant="dss"
-                  label={latestEval ? 'Practise Again' : 'Start Simulation'}
-                  className="px-4 py-2 text-xs font-bold rounded-xl"
+                  label={latestEval ? 'Practise again' : 'Start this drill'}
+                  className="px-4 py-2 text-xs font-bold rounded-xl min-h-[48px]"
                 />
               </div>
             </div>
@@ -354,17 +428,17 @@ export default async function DSSPracticeStudioPage({
 
       {/* Recent Practice Evidence & Rubric Submissions */}
       {studentSessions.length > 0 && (
-        <div className="mt-12 bg-dss-panel border border-white/5 rounded-2xl p-6 md:p-8 shadow-2xl">
+        <div className="mt-12 bg-dss-panel border border-white/5 rounded-2xl p-5 sm:p-6 md:p-8 shadow-2xl">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">Evidence Portfolio</div>
-              <h2 className="text-xl font-bold text-white">Your Saved Practice Attempts & Feedback</h2>
+              <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">Your practice record</div>
+              <h2 className="text-xl font-bold text-white">Drills you have done and your feedback</h2>
             </div>
             <Link
               href="/dss/analytics"
               className="text-xs text-gray-400 hover:text-white transition-colors flex items-center gap-1"
             >
-              <span>Full Performance Intelligence</span>
+              <span>See all my progress</span>
               <ChevronRight size={14} />
             </Link>
           </div>
@@ -418,9 +492,9 @@ export default async function DSSPracticeStudioPage({
                           ? `/dss/roleplay/review/${attempt.id}`
                           : `/dss/roleplay/session/${attempt.id}`
                       }
-                      className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-200 hover:text-white font-semibold text-xs transition-colors border border-white/5"
+                      className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-200 hover:text-white font-semibold text-xs transition-colors border border-white/5"
                     >
-                      {attempt.status === 'COMPLETED' ? 'View Feedback & Rubric' : 'Continue'}
+                      {attempt.status === 'COMPLETED' ? 'See my feedback' : 'Continue'}
                     </Link>
                   </div>
                 </div>

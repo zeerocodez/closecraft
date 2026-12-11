@@ -35,7 +35,7 @@ export default function WatchBlock({ workshopNumber }: { workshopNumber: number 
               href={video.url}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-[52px] items-center gap-2.5 sm:gap-3 rounded-xl border border-outline-variant bg-surface px-4 py-3 transition-colors hover:border-teal"
+              className="flex min-h-[48px] items-center gap-2.5 sm:gap-3 rounded-xl border border-outline-variant bg-surface px-4 py-3 transition-colors hover:border-teal"
             >
               <PlayCircle size={20} className="shrink-0 text-teal" />
               <span className="min-w-0 flex-1">
