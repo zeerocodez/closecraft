@@ -6,6 +6,8 @@ Welcome. This guide has all 24 Sprint lessons in one place. Read it on your phon
 
 New to sales? Good. This guide assumes you know nothing yet. Every new word is explained the first time it appears.
 
+Coloured boxes in the lessons appear here with labels: **Important** (do not miss this), **Fact** (a word or truth to know), **Example** (a story that shows it), **Watch out** (a common mistake), **Remember this** (the line to carry with you).
+
 ## Contents
 
 1. Professional boundaries for setters and closers
@@ -38,11 +40,13 @@ New to sales? Good. This guide assumes you know nothing yet. Every new word is e
 ### What you will be able to do
 You will be able to say clearly what a setter does, what a closer does, and where your job must stop.
 
+**Think first:** A prospect begs you to take payment into your personal account. Helping fast feels kind — so why could it end your job? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
 First, let us define the words.
 
-A **prospect** is a person or business that might buy. They have not bought yet.
+**Fact:** A **prospect** is a person or business that might buy. They have not bought yet.
 
 A **setter** is the person who starts the talk. The setter finds prospects. The setter asks short questions. The setter books a meeting. The setter does not close the sale.
 
@@ -54,9 +58,9 @@ A **boundary** is a clear line. It shows what is your work. It also shows what i
 
 Why do boundaries matter? They protect you. They protect the buyer. They protect the business you work for.
 
-Think of a small clinic in Ikeja, Lagos. The clinic sells a health check plan to small firms. You are the setter. Your job is to call office managers. You ask if they have staff health cover. You book a 20-minute call with the closer.
+**Example:** Think of a small clinic in Ikeja, Lagos. The clinic sells a health check plan to small firms. You are the setter. Your job is to call office managers. You ask if they have staff health cover. You book a 20-minute call with the closer.
 
-On one call, a manager asks, "How much is it for 30 staff?" You do not know the final price. Do not guess. Say this:
+**Important:** On one call, a manager asks, "How much is it for 30 staff?" You do not know the final price. Do not guess. Say this:
 
 > "That is a fair question. The price depends on the plan you choose. I do not want to give you a wrong number. The closer will show you the exact price on the call. Is tomorrow at 10 a.m. good for you?"
 
@@ -82,7 +86,7 @@ Second, private data. Data means facts you hold, like phone numbers. Do not shar
 
 Third, your own name. Do not use your personal bank account for work money. Do not promise a discount you cannot give. A **discount** is a cut in price. Only the owner can approve it, unless they gave you that power in writing. **Commission** is pay linked to sales you help make. Never chase commission by pushing a bad-fit buyer. A bad fit today can become a refund and a bad name tomorrow.
 
-Common beginner mistakes are normal. One is trying to do both jobs at once. Another is saying yes to every request. Another is hiding a problem from your lead. Your lead would rather hear bad news early. Early news can be fixed.
+**Watch out:** Common beginner mistakes are normal. One is trying to do both jobs at once. Another is saying yes to every request. Another is hiding a problem from your lead. Your lead would rather hear bad news early. Early news can be fixed.
 
 If you are not sure, ask. Use this line:
 
@@ -90,12 +94,27 @@ If you are not sure, ask. Use this line:
 
 Then do come back by 3 p.m. Trust grows when you keep small promises.
 
+**Fact:** Remote setters typically earn $800–$1,800/month once ramped up, and experienced closers earn 10–15% of the deals they close. That is the market you are training for. (Advertised ranges, December 2026 — information, not a promise of income.)
+
+### Real-life scenario
+**Example:** Lagos clinic, WhatsApp: an office manager says, "Just send your personal account, I will pay now." Weak reply: sending the account to look fast. Strong reply: "Thank you — payment goes through our closer so nothing goes wrong. I will book you today at 4 p.m." Same moment, London agency, Slack: a prospect asks you to promise a result in writing. The professional boundary is identical on both continents.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is the main job of a setter?
+Answer: To start talks with prospects, ask short questions, and book meetings. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
+
 ### Key points
 - A setter starts talks and books meetings. A closer runs the meeting and asks for a decision.
 - Do not guess price, terms, or results. Say you will check, then check.
 - Keep work hours, private data, and work money separate from your personal life.
 - Tell your lead early when power, internet, or a prospect problem affects your work.
 - A clear "that is not my role, but here is the next step" builds trust.
+
+**Remember this:** Do not guess price, terms, or results. Say you will check, then check.
 
 ### Practice now
 1. Write two columns on paper. Head one "Setter" and one "Closer".
@@ -118,20 +137,20 @@ Answer: Tell your lead early, say what happened, and say when you expect to be b
 ### Next step
 Next, you will learn to read an offer with care. You will spot what can be checked and proved.
 
----
-
 ## Lesson 2: Reading a B2B offer: deliverables you can verify
 
 ### What you will be able to do
 You will be able to read a B2B offer and list the deliverables you can verify.
 
+**Think first:** Two offers sound the same. One you can prove, one you cannot. Which one gets you trusted — and how can you tell? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
 Let us define the new words.
 
-**B2B** means business to business. One business sells to another business. For example, a firm in Lekki sells accounting help to a shop in Surulere.
+**Fact:** **B2B** means business to business. One business sells to another business. For example, a firm in Lekki sells accounting help to a shop in Surulere.
 
-A **deliverable** is a clear thing the buyer will get. It can be counted or seen. For example, "four reports each month" is a deliverable.
+**Example:** A **deliverable** is a clear thing the buyer will get. It can be counted or seen. For example, "four reports each month" is a deliverable.
 
 **Verify** means to check that a thing is true. You verify with proof. Proof can be a sample, a list, a date, or a record.
 
@@ -150,7 +169,7 @@ Now read the full offer. It says: "We write 12 posts each month. We design 12 im
 
 Now you can list deliverables. Twelve posts. Twelve images. Weekday replies. One monthly report. Each one can be verified. You can count posts. You can check the report date.
 
-Some parts still need care. "We will grow your page fast" is not a deliverable. Growth depends on many things. Do not repeat it as a promise.
+**Important:** Some parts still need care. "We will grow your page fast" is not a deliverable. Growth depends on many things. Do not repeat it as a promise.
 
 Here is a short story. This is a made-up teaching story. Tunde is a new setter in Ibadan. He sells a staff training offer. The flyer says, "We transform your team in 30 days." Tunde loves the line. He says it on every call.
 
@@ -172,11 +191,22 @@ Second, a claim you cannot verify yet. For example, "Most clients love us." Ask 
 
 Third, a promise about the future. For example, "You will double your sales." No one can promise that. Sales depend on price, product, and the market too. Do not say it.
 
-Common beginner mistakes: copying flyer words without checking them, mixing hope with fact, and fear of asking your lead hard questions. Ask anyway. Use this line with your lead:
+**Watch out:** Common beginner mistakes: copying flyer words without checking them, mixing hope with fact, and fear of asking your lead hard questions. Ask anyway. Use this line with your lead:
 
 > "Please show me the approved list of deliverables. I want to say only what we can prove."
 
 **Approved facts** are facts your lead has checked and said you may use. Stick to them. They keep you safe and honest.
+
+### Real-life scenario
+**Example:** Abuja solar firm claims "24-hour power, guaranteed." Weak: repeating the claim because it sounds strong. Strong: asking what can be checked — battery size, warranty paper, past installs — and only selling what is provable. A UK buyer will ask for the same proof in writing.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What does B2B mean?
+Answer: Business to business — one business sells to another business. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - B2B means one business sells to another business.
@@ -184,6 +214,8 @@ Common beginner mistakes: copying flyer words without checking them, mixing hope
 - Ask: what, how much, when, and how will we know it was done well?
 - Do not repeat vague praise or future promises as if they were facts.
 - Use only approved facts your lead has checked.
+
+**Remember this:** Use only approved facts your lead has checked.
 
 ### Practice now
 1. Pick one offer you know. It can be from a flyer, a website, or your training pack.
@@ -206,16 +238,16 @@ Answer: Facts your lead has checked and said you may use with prospects.
 ### Next step
 Next, you will turn approved facts into a short, clear summary you can say in 60 seconds.
 
----
-
 ## Lesson 3: Your 60-second value summary, grounded in approved facts
 
 ### What you will be able to do
 You will be able to draft a calm 60-second value summary using only approved offer facts.
 
+**Think first:** You have 60 seconds to explain what you sell. What do you say first: features, price, or the buyer's problem? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-A **value summary** is a short talk about why an offer may help. It takes about one minute to say. Sixty seconds is one minute.
+**Fact:** A **value summary** is a short talk about why an offer may help. It takes about one minute to say. Sixty seconds is one minute.
 
 **Grounded** means built on solid facts. Your summary must rest on approved facts only. Approved facts are facts your lead has checked. You met this term in Lesson 2.
 
@@ -236,7 +268,7 @@ Here is the summary. Copy the shape, not just the words:
 
 Count the shape. Who. Problem. Deliverables. Next step. No wild claims. No promise of more profit. Profit means money left after costs. You cannot promise profit.
 
-Here is a short story. This is a made-up teaching story. Blessing is a new closer in Enugu. She talks fast when she is nervous. Her first summary takes three minutes. She adds facts she is not sure of. The prospect says, "Let me think about it." That often means the talk was not clear.
+**Example:** Here is a short story. This is a made-up teaching story. Blessing is a new closer in Enugu. She talks fast when she is nervous. Her first summary takes three minutes. She adds facts she is not sure of. The prospect says, "Let me think about it." That often means the talk was not clear.
 
 Blessing writes her summary on paper. She cuts it to four parts. She reads it out loud with a timer. A timer counts the seconds. At first it takes 90 seconds. She cuts two sentences. Now it takes 55 seconds.
 
@@ -246,7 +278,7 @@ Now, what must you leave out? Leave out prices you are not sure of. Leave out re
 
 Also leave out your life story. The prospect cares about their problem first. Be warm, but be brief. Brief means short.
 
-Common beginner mistakes: reading a long script like a robot, adding new facts to sound smart, and ending with no next step. A **script** is words written ahead to guide you. Use it as a guide. Do not fear a small pause.
+**Watch out:** Common beginner mistakes: reading a long script like a robot, adding new facts to sound smart, and ending with no next step. A **script** is words written ahead to guide you. Use it as a guide. Do not fear a small pause.
 
 If a prospect asks a question mid-summary, stop and answer. Then return with this line:
 
@@ -256,12 +288,25 @@ That line shows respect. It also keeps the call on track.
 
 Practise out loud, not just in your head. Your mouth must learn the words. Record yourself on your phone if you can. Listen once. Fix one thing at a time. A **rubric** is a scoring guide. It lists what good work looks like. Score yourself with a simple rubric: clear who, clear problem, clear deliverables, clear next step, under 60 seconds.
 
+### Real-life scenario
+**Example:** Sixty seconds on a Zoom call with a US real-estate team: weak opens with company history. Strong opens with their pain: "Your agents lose weekend enquiries. We reply in minutes and book the viewing." Clear, short, in their words.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What are the four parts of a value summary?
+Answer: Who you help, the problem, the deliverables, and the next step. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
+
 ### Key points
 - A 60-second value summary has four parts: who, problem, deliverables, next step.
 - Use approved facts only. Do not add facts to sound smart.
 - Short sentences help the prospect follow you and help you stay calm.
 - End with one clear next step, such as a booked call at a set time.
 - Practise out loud with a timer until it fits in about one minute.
+
+**Remember this:** Use approved facts only. Do not add facts to sound smart.
 
 ### Practice now
 1. Write your approved facts on paper. If you do not have them yet, use the record-keeping example from this lesson.
@@ -284,16 +329,16 @@ Answer: Thank them, answer or note the question, and calmly return to finish the
 ### Next step
 Next, you will learn to find the right person to talk to inside a business.
 
----
-
 ## Lesson 4: Finding decision-makers from observable signals
 
 ### What you will be able to do
 You will be able to identify likely decision-makers using observable company signals.
 
+**Think first:** A company has 200 staff and no sales team. Is that your prospect — or a trap? What signal tells you? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-A **decision-maker** is the person who can say yes to a deal. They may sign, pay, or approve the work. In a small shop, this is often the owner. In a bigger firm, it may be a manager.
+**Fact:** A **decision-maker** is the person who can say yes to a deal. They may sign, pay, or approve the work. In a small shop, this is often the owner. In a bigger firm, it may be a manager.
 
 An **observable signal** is a clue you can see or check. Observable means you can observe it. You do not guess it. You see it on a website, a signboard, a job post, or a public page.
 
@@ -315,7 +360,7 @@ Your note could read: "Signal: three front desk job ads this week. Likely decisi
 
 Notice the word "likely". Likely means probably, but not sure. You have a clue, not proof. Stay honest about that.
 
-Here is a short story. This is a made-up teaching story. Ibrahim is a new setter in Kaduna. He calls a logistics firm. Logistics means moving and storing goods. He asks for "the boss" in a loud voice. The receptionist feels pushed. She says the boss is busy. She ends the call.
+**Example:** Here is a short story. This is a made-up teaching story. Ibrahim is a new setter in Kaduna. He calls a logistics firm. Logistics means moving and storing goods. He asks for "the boss" in a loud voice. The receptionist feels pushed. She says the boss is busy. She ends the call.
 
 Ibrahim tries a new way with the next firm. He first checks their website. He sees a name: "Fatima Bello, Operations Manager." He calls and says:
 
@@ -323,9 +368,9 @@ Ibrahim tries a new way with the next firm. He first checks their website. He se
 
 The receptionist confirms the name. She offers a time to call back. Respect opened the door.
 
-Be careful with private data. Use public business contact details only. Do not buy stolen lists. Do not guess a person's private number. If a number is on the business website or signboard, it is public. If it is not, do not hunt for it in secret ways.
+**Important:** Be careful with private data. Use public business contact details only. Do not buy stolen lists. Do not guess a person's private number. If a number is on the business website or signboard, it is public. If it is not, do not hunt for it in secret ways.
 
-Common beginner mistakes: asking for "the boss" with no name, treating a guess as a fact, and ignoring the receptionist. The receptionist is a gatekeeper. A **gatekeeper** controls access to others. Treat gatekeepers with respect. They can help you or block you.
+**Watch out:** Common beginner mistakes: asking for "the boss" with no name, treating a guess as a fact, and ignoring the receptionist. The receptionist is a gatekeeper. A **gatekeeper** controls access to others. Treat gatekeepers with respect. They can help you or block you.
 
 If you reach the wrong person, ask for help politely:
 
@@ -333,12 +378,25 @@ If you reach the wrong person, ask for help politely:
 
 Write down what you learn. Good notes save you from repeat mistakes.
 
+### Real-life scenario
+**Example:** Lagos logistics firm, 40 riders, owner answers every DM himself at midnight. Weak response: pitching every business the same way. Strong response: reading that observable signal — owner doing setter work — marks a decision-maker with a real cost. A Texas brokerage with the same signal is the same opportunity.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is a decision-maker?
+Answer: The person who can say yes to a deal, sign, pay, or approve the work. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
+
 ### Key points
 - A decision-maker can say yes, sign, pay, or approve a deal.
 - Observable signals are clues you can see and check, not guesses.
 - Job posts, new branches, team pages, and owner posts are useful signals.
 - Use public business contacts only. Respect gatekeepers.
 - Say "likely" when you have a clue but not proof.
+
+**Remember this:** Say "likely" when you have a clue but not proof.
 
 ### Practice now
 1. Pick three real businesses near you or online. Write their names down.
@@ -361,18 +419,18 @@ Answer: With respect. Ask politely who leads the area and avoid wasting their ti
 ### Next step
 Next, you will learn to work out, with simple maths, what doing nothing may cost a business.
 
----
-
 ## Lesson 5: The commercial cost of inaction
 
 ### What you will be able to do
 You will be able to calculate the possible cost of inaction using the buyer's own numbers.
 
+**Think first:** Every week a business loses enquiries quietly. How do you make that invisible cost feel real, in numbers? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-**Commercial** means to do with business and money. **Inaction** means doing nothing. The cost of inaction is what a business may lose if it does nothing.
+**Fact:** **Commercial** means to do with business and money. **Inaction** means doing nothing. The cost of inaction is what a business may lose if it does nothing.
 
-This is a strong idea. It must be used with care. You must never invent numbers. You must never promise a return. A **return** is money gained back from money spent. You cannot promise it.
+**Important:** This is a strong idea. It must be used with care. You must never invent numbers. You must never promise a return. A **return** is money gained back from money spent. You cannot promise it.
 
 Instead, you use the buyer's own numbers. The buyer gives the facts. You do simple maths with them. Maths is short for mathematics.
 
@@ -388,7 +446,7 @@ Now do the maths out loud, step by step.
 
 Notice what you did. You used her numbers. You said "if". You asked her to check the maths. You did not promise she will gain ₦960,000. You showed what inaction may cost.
 
-Here is a short story. This is a made-up teaching story. Chiamaka is a new closer in Onitsha. She sells a stock record system. Stock means goods held for sale. A shop owner says, "We lose some goods each month. We do not know how many."
+**Example:** Here is a short story. This is a made-up teaching story. Chiamaka is a new closer in Onitsha. She sells a stock record system. Stock means goods held for sale. A shop owner says, "We lose some goods each month. We do not know how many."
 
 Chiamaka does not invent a loss figure. She asks, "How much stock do you buy each month?" He says, "About ₦2,000,000." She asks, "What share do you think goes missing?" He says, "Maybe 5 percent." Percent means parts out of 100. Five percent of ₦2,000,000 is ₦100,000.
 
@@ -400,7 +458,7 @@ The owner nods. The numbers are his. He trusts them.
 
 Keep your maths simple. Use round numbers. Say each step out loud. Write the numbers where the buyer can see them, if you share a screen. If power cuts, keep the numbers in your notes. You can return to them later.
 
-Common beginner mistakes: using your own invented numbers, doing hard maths in your head and getting it wrong, and turning a possible cost into a promise. Also, do not scare the buyer. Fear may win a quick yes. It often loses trust later.
+**Watch out:** Common beginner mistakes: using your own invented numbers, doing hard maths in your head and getting it wrong, and turning a possible cost into a promise. Also, do not scare the buyer. Fear may win a quick yes. It often loses trust later.
 
 An **objection** is a reason a buyer gives for not moving ahead. For example, "It is too costly." Cost of inaction helps here. You can compare the price with the cost of doing nothing. But the buyer must agree the numbers are fair first.
 
@@ -408,12 +466,25 @@ Use this calm line:
 
 > "I do not want to push you. Let us look at your numbers together. Then you can decide."
 
+### Real-life scenario
+**Example:** A school in Ibadan loses admission enquiries every weekend. Weak: "You need our tool." Strong: "If 10 enquiries wait till Monday and half go cold, that is 5 families a week. What is one admission worth?" Cost in their numbers, not your adjectives.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is the cost of inaction?
+Answer: What a business may lose if it does nothing about a problem. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
+
 ### Key points
 - The cost of inaction is what a business may lose if it does nothing.
 - Use the buyer's own numbers. Never invent numbers or promise a return.
 - Do simple maths out loud, step by step, and ask the buyer to check it.
 - Say "if" and "may". A possible cost is not a promise.
 - Stay calm and honest. Do not use fear to force a yes.
+
+**Remember this:** Say "if" and "may". A possible cost is not a promise.
 
 ### Practice now
 1. Write these numbers down: 20 enquiries a week, 5 replies on time, one sale worth ₦50,000.
@@ -436,16 +507,16 @@ Answer: Because it is a possible cost based on estimates, not a promise of gain.
 ### Next step
 Next, you will learn to describe your ideal customer with clear, justified reasons.
 
----
-
 ## Lesson 6: Building a justified ideal customer profile
 
 ### What you will be able to do
 You will be able to build a justified ideal customer profile from verified data points.
 
+**Think first:** If everyone is your customer, who do you call first on Monday morning? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-An **ideal customer profile** is a clear picture of the best-fit buyer for an offer. People shorten it to **ICP**. Ideal means best fit. A profile is a description.
+**Fact:** An **ideal customer profile** is a clear picture of the best-fit buyer for an offer. People shorten it to **ICP**. Ideal means best fit. A profile is a description.
 
 **Justified** means you have reasons and proof. Each part of your ICP must rest on a verified data point. A **data point** is one piece of checked fact. Verified means checked and true.
 
@@ -453,7 +524,7 @@ An ICP stops you from chasing everyone. Chasing everyone wastes time. It also le
 
 A simple ICP has five parts.
 
-One: type of business. For example, private clinics, law firms, or online shops.
+**Example:** One: type of business. For example, private clinics, law firms, or online shops.
 Two: size. For example, 5 to 30 staff.
 Three: place. For example, Lagos and Abuja, or all of Nigeria if work is remote. Remote means work done from home or far away, using phone and internet.
 Four: a clear problem your offer solves.
@@ -471,11 +542,11 @@ His lead asks, "Who is this offer truly for?" Yusuf checks past buyers. Past buy
 
 Yusuf rebuilds his list. He picks 50 training firms that fit. He writes a message for that group. More people reply. The replies are calmer too. Fit beats size.
 
-Where do you get verified data points? From the business website. From public pages. From job posts. From your firm's past buyer records, if your lead shares them. Do not invent staff numbers. If you do not know, write "unknown". Unknown is honest.
+**Important:** Where do you get verified data points? From the business website. From public pages. From job posts. From your firm's past buyer records, if your lead shares them. Do not invent staff numbers. If you do not know, write "unknown". Unknown is honest.
 
 Also note who is **not** a fit. For example, "Not a fit: firms with no phone or WhatsApp contact. Not a fit: one-person shops with no staff." Clear exclusions save time. An exclusion is something you leave out on purpose.
 
-Common beginner mistakes: making the ICP too wide, copying another firm's ICP without checking, and using hope as data. Hope sounds like this: "They must need us." Data sounds like this: "They posted two sales jobs this month."
+**Watch out:** Common beginner mistakes: making the ICP too wide, copying another firm's ICP without checking, and using hope as data. Hope sounds like this: "They must need us." Data sounds like this: "They posted two sales jobs this month."
 
 **Qualification** is checking if a prospect fits and has a real need. Your ICP is the first qualification tool. It helps you choose who to contact. Later questions confirm the fit.
 
@@ -485,12 +556,25 @@ Use this line when you present your ICP to your lead:
 
 A source is where a fact came from. Naming sources builds trust in your work.
 
+### Real-life scenario
+**Example:** Two lists: 300 random Instagram shops vs 40 clinics with staff, a front desk, and slow replies. Weak response: calling all 300 and hoping. Strong response: the second list is an ideal customer profile — fewer names, more money. Global teams call this focus; it beats hustle.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What does ICP stand for?
+Answer: Ideal customer profile — a clear picture of the best-fit buyer. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
+
 ### Key points
 - An ICP is a clear picture of the best-fit buyer for an offer.
 - Justified means each line rests on a verified data point with a source.
 - Cover business type, size, place, problem, and a present-day signal.
 - Write who is not a fit. Exclusions save time and prevent spam.
 - A small, well-fit list beats a huge, weak list.
+
+**Remember this:** A small, well-fit list beats a huge, weak list.
 
 ### Practice now
 1. Pick one offer. Write its name at the top of a page.
@@ -513,16 +597,16 @@ Answer: Checking if a prospect fits your ICP and has a real need.
 ### Next step
 Next, you will build a simple tracker to hold your prospects and your follow-ups in one place.
 
----
-
 ## Lesson 7: Build your prospect pipeline
 
 ### What you will be able to do
 You will be able to build a simple multi-channel prospect tracker and keep it up to date.
 
+**Think first:** Your pipeline list has 300 names and no order. Where does the money hide? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-A **pipeline** is your list of prospects and where each one stands. Think of water in a pipe. Prospects enter at one end. Some move forward. Some drop out. Your job is to know where each one is.
+**Fact:** A **pipeline** is your list of prospects and where each one stands. Think of water in a pipe. Prospects enter at one end. Some move forward. Some drop out. Your job is to know where each one is.
 
 A **tracker** is the tool that holds this list. It can be a spreadsheet. A spreadsheet is a grid of rows and columns, like in Excel or Google Sheets. A row goes across. A column goes down.
 
@@ -555,15 +639,15 @@ Here is a worked example row. Read it slowly.
 
 A **follow-up** is a later message after the first one. Good follow-up is polite and brief. It is not nagging. Nagging means pushing again and again with no respect.
 
-Here is a short story. This is a made-up teaching story. Ngozi is a new setter in Benin City. She keeps names in her head and in chat threads. A chat thread is one conversation in an app. One morning, power goes out. Her phone battery dies. She loses track of three follow-ups.
+**Example:** Here is a short story. This is a made-up teaching story. Ngozi is a new setter in Benin City. She keeps names in her head and in chat threads. A chat thread is one conversation in an app. One morning, power goes out. Her phone battery dies. She loses track of three follow-ups.
 
 Her lead helps her build a tracker. Each evening, Ngozi spends 10 minutes updating it. She writes the next step and date for every prospect. The next week, she misses no follow-ups. She feels calmer. Her lead can see her work clearly.
 
 Work in a daily rhythm. Rhythm means a steady pattern. In the morning, check next step dates for today. Do those steps first. In the evening, update stages and notes. Ten minutes a day keeps the pipeline clean.
 
-Protect the data. Do not share the tracker outside work. Do not keep the only copy on a phone that may be lost. If your firm uses Google Sheets, work there. If you use paper as backup, keep it safe at home. Backup means a second copy.
+**Important:** Protect the data. Do not share the tracker outside work. Do not keep the only copy on a phone that may be lost. If your firm uses Google Sheets, work there. If you use paper as backup, keep it safe at home. Backup means a second copy.
 
-Common beginner mistakes: adding names with no signal, leaving next step blank, and writing notes only you can understand. Write notes your lead could read and follow.
+**Watch out:** Common beginner mistakes: adding names with no signal, leaving next step blank, and writing notes only you can understand. Write notes your lead could read and follow.
 
 Use clear notes like this:
 
@@ -573,12 +657,25 @@ That note tells the full story in three lines.
 
 A **cohort** is a group learning together at the same time. If your cohort shares tracker tips, learn from them. But never share real prospect data with the group.
 
+### Real-life scenario
+**Example:** Monday, CRM open: 12 new leads, 5 follow-ups due, 2 hot. Weak: starting with the newest. Strong: hot first, follow-ups second, new third — pipeline order is a professional habit in Lagos and New York alike.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is a pipeline?
+Answer: Your list of prospects and the stage each one has reached. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
+
 ### Key points
 - A pipeline is your prospect list plus where each prospect stands.
 - A simple spreadsheet tracker works. Clean beats fancy.
 - Every prospect needs a stage, a next step, and a next step date.
 - Update the tracker daily: check today's steps in the morning, tidy notes in the evening.
 - Protect prospect data. Never share it outside work.
+
+**Remember this:** Protect prospect data. Never share it outside work.
 
 ### Practice now
 1. Open Excel, Google Sheets, or a notebook with ruled columns.
@@ -601,16 +698,16 @@ Answer: Real prospect data, such as private phone numbers and notes.
 ### Next step
 Next, you will write opening messages that use your signals and earn real replies.
 
----
-
 ## Lesson 8: Relevant openings that earn replies
 
 ### What you will be able to do
 You will be able to write opening messages that reference verifiable observations and avoid spammy templates.
 
+**Think first:** Your first message gets ignored 9 times out of 10. What makes the tenth person reply? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-An **opening message** is your first message to a prospect. It may go by WhatsApp, email, or LinkedIn. Its job is small. Earn a reply. It does not need to sell the whole offer.
+**Fact:** An **opening message** is your first message to a prospect. It may go by WhatsApp, email, or LinkedIn. Its job is small. Earn a reply. It does not need to sell the whole offer.
 
 **Relevant** means connected to the reader's real situation. A relevant opening names something true about their business. That something is a verifiable observation. An **observation** is a thing you noticed. Verifiable means others can check it too.
 
@@ -637,11 +734,11 @@ Part four: ask for one small next step. A short call is enough.
 
 Keep it short. Four to six sentences is plenty. Long first messages get skipped. Busy owners read on phones, often between tasks. Some read with low data or weak network. Short text loads fast and reads fast.
 
-Here is a short story. This is a made-up teaching story. Seun is a new setter in Abeokuta. He sends 100 generic messages in one day. Two people reply. Both ask him to stop.
+**Example:** Here is a short story. This is a made-up teaching story. Seun is a new setter in Abeokuta. He sends 100 generic messages in one day. Two people reply. Both ask him to stop.
 
 Seun changes his method. He picks 20 firms that fit his ICP. For each one, he finds one signal. He writes a short opening for each. It takes longer. But six people reply. Three book calls. Relevant beats volume. Volume means amount.
 
-Be honest in every line. Do not invent an observation. Do not say "I loved your post" if you did not read it. Do not pretend to be a customer. Lies kill trust fast, and screenshots travel.
+**Important:** Be honest in every line. Do not invent an observation. Do not say "I loved your post" if you did not read it. Do not pretend to be a customer. Lies kill trust fast, and screenshots travel.
 
 Mind your tone. Tone is how your words feel. Be polite. Use "Good morning" or "Good afternoon" as fits. Avoid slang with older managers. Slang is informal street language. It can offend in business.
 
@@ -651,9 +748,20 @@ A kind follow-up looks like this:
 
 > "Good afternoon, Mrs Adeyemi. I am following up on my note about Saturday bookings. If this is not a priority now, no problem at all. Should I check back next month?"
 
-Common beginner mistakes: sending the same text to everyone, opening with your life story, asking for too much too soon, and giving up after one try or pushing ten times. Aim for the middle. Relevant, brief, polite, and persistent within limits. Persistent means you keep trying in a steady way.
+**Watch out:** Common beginner mistakes: sending the same text to everyone, opening with your life story, asking for too much too soon, and giving up after one try or pushing ten times. Aim for the middle. Relevant, brief, polite, and persistent within limits. Persistent means you keep trying in a steady way.
 
 Before you send, read your message out loud. Ask three questions. Is every fact true? Would I reply to this? Is the next step small and clear? If yes to all three, send it. Then log it in your tracker from Lesson 7.
+
+### Real-life scenario
+**Example:** First DM to a Port Harcourt boutique: weak — "Hello dear, we offer marketing services, patronise us." Strong — "Saw your new collection post. Quick question: who replies to price DMs after 8 p.m.?" Relevant, specific, easy to answer.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is the main job of an opening message?
+Answer: To earn a reply. It does not need to sell the whole offer. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - An opening message has one job: earn a reply, not sell everything.
@@ -661,6 +769,8 @@ Before you send, read your message out loud. Ask three questions. Is every fact 
 - Generic templates feel like spam. Relevant messages earn more replies.
 - Never invent observations or pretend to be a customer.
 - Follow up politely once or twice, then stop with respect.
+
+**Remember this:** Never invent observations or pretend to be a customer.
 
 ### Practice now
 1. Pick three prospects from your tracker. Write one verifiable observation for each. Note where you saw it.
@@ -683,23 +793,23 @@ Answer: Stop, with respect, and log it in your tracker. Do not keep pushing.
 ### Next step
 You have finished the first eight lessons. Next, you will build on these basics with deeper discovery and call skills.
 
----
-
 ## Lesson 9: Adaptive follow-up
 
 ### What you will be able to do
 Build a follow-up plan that changes based on whether a person replies with interest, no clear answer, or a delay.
 
+**Think first:** A prospect went silent after a good chat. Is chasing them desperate — or professional? Where is the line? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
-Follow-up means contacting a person again after your first message or call. You do it because busy people forget. Silence does not always mean "no." It can mean "I was in traffic," "my data finished," or "I will check later."
+**Fact:** Follow-up means contacting a person again after your first message or call. You do it because busy people forget. Silence does not always mean "no." It can mean "I was in traffic," "my data finished," or "I will check later."
 
 Adaptive means you change your next step based on what the person does. You do not send the same message to everyone. A person who sounds keen needs a clear next step. A person who sounds unsure needs help to decide. A person who asks for time needs space, then a gentle reminder on the agreed day.
 
 Think of three roads.
 
-**Road 1: Positive.** The person likes the idea. They ask about price, time, or how it works. Your job is to make the next step small and clear. Do not send ten long messages. Say: "Great. The next step is a short 15-minute call. I will show you how it works and answer your questions. Is tomorrow at 10 a.m. or 2 p.m. good for you?" Two choices are easier than an open question like "When are you free?"
+**Important:** **Road 1: Positive.** The person likes the idea. They ask about price, time, or how it works. Your job is to make the next step small and clear. Do not send ten long messages. Say: "Great. The next step is a short 15-minute call. I will show you how it works and answer your questions. Is tomorrow at 10 a.m. or 2 p.m. good for you?" Two choices are easier than an open question like "When are you free?"
 
-**Road 2: Neutral.** Neutral means not yes and not no. Examples: "Okay." "Send me details." "I will think about it." This person may not yet see why it matters. Do not argue. Ask one kind question to learn more. Say: "Of course. So I send you the right details, what is the main thing you want to fix first?" If they do not reply, send one useful point, not a long sales pitch. For example, a Lagos salon owner who gets many WhatsApp enquiries but loses them could receive: "Many salons lose bookings when replies come late at night. We help you reply fast and keep every enquiry in one place. Should I show you a short example?"
+**Example:** **Road 2: Neutral.** Neutral means not yes and not no. Examples: "Okay." "Send me details." "I will think about it." This person may not yet see why it matters. Do not argue. Ask one kind question to learn more. Say: "Of course. So I send you the right details, what is the main thing you want to fix first?" If they do not reply, send one useful point, not a long sales pitch. For example, a Lagos salon owner who gets many WhatsApp enquiries but loses them could receive: "Many salons lose bookings when replies come late at night. We help you reply fast and keep every enquiry in one place. Should I show you a short example?"
 
 **Road 3: Delayed.** Delayed means "not now." Examples: "Call me next month." "We are busy this week." Respect the date they give. Write it down. Say: "No problem. I will message you on Monday, 5 January, as you said. Is WhatsApp still the best way to reach you?" Then stop. Do not message every day. When the date comes, remind them of their own words: "Hello, you asked me to check back today about help with your customer enquiries. Is this still a good week to talk for 15 minutes?"
 
@@ -707,9 +817,22 @@ Here is a simple sequence. A sequence is a planned set of touches. A touch is on
 
 Imagine Blessing, a new setter in Ibadan, in this teaching example. She messaged a clothing shop owner in Lagos. The owner replied, "Send details." Blessing sent a long list of features. No reply. Two days later, she tried again with one question: "What takes most of your time — replying to enquiries, or chasing people who said they would pay?" The owner replied, "Chasing payments." Now Blessing had something real to talk about. She booked a short call. The lesson is not magic words. It is asking about the person's problem, not only talking about your offer.
 
-Common beginner mistakes are normal, and you can fix them. First, sending "Just checking in" again and again. It gives the person nothing new. Second, sounding angry: "Why have you not replied?" That pushes people away. Third, giving up after one message. Many good talks start on the second or third touch. Fourth, following up with no record. Keep a simple note for each person: name, business, what they said, last date you contacted them, and next date. If it is not written, you will forget.
+**Watch out:** Common beginner mistakes are normal, and you can fix them. First, sending "Just checking in" again and again. It gives the person nothing new. Second, sounding angry: "Why have you not replied?" That pushes people away. Third, giving up after one message. Many good talks start on the second or third touch. Fourth, following up with no record. Keep a simple note for each person: name, business, what they said, last date you contacted them, and next date. If it is not written, you will forget.
 
 Stay calm and kind. Follow-up is service, not pressure. You are helping a busy person remember a talk they may still want. If they say a clear no, thank them and stop: "Thank you for telling me. I will not disturb you again. I wish your business well." A clean no is better than weeks of guessing.
+
+**Fact:** Research on 15,000+ leads found replying within 5 minutes instead of 30 makes a business about 21 times more likely to qualify that lead. Speed is not pressure — it is service. (Lead Response Management study, 2007.)
+
+### Real-life scenario
+**Example:** A prospect in Kano went silent for 4 days. Weak: "??" Strong: "Last time you asked about weekend cover. Still useful, or should I close your file?" Polite pressure with an easy no — respected everywhere.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: A shop owner says, "Call me next month." Which road is this, and what should you do?
+Answer: Delayed. Agree on a date, write it down, stop messaging until that date, then remind them of their own words. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Follow-up is a planned second, third, or fourth contact — not begging and not pressure.
@@ -717,6 +840,8 @@ Stay calm and kind. Follow-up is service, not pressure. You are helping a busy p
 - Neutral replies get one helpful question about the person's main problem.
 - Delayed replies get respect for the agreed date, then a reminder using their own words.
 - Write down what each person said, when you last contacted them, and when you will contact them next.
+
+**Remember this:** Positive replies get a small, clear next step with two time choices.
 
 ### Practice now
 1. Draw three columns on paper or in your notes app: Positive, Neutral, Delayed.
@@ -741,17 +866,17 @@ Answer: Thank them politely, stop contacting them, and record the no in your not
 ### Next step
 Next, you will learn qualification — how to check if a person is a good fit before you book their time. Good follow-up gets replies; good qualification makes sure those replies are worth a call.
 
----
-
 ## Lesson 10: Qualification without interrogation
 
 ### What you will be able to do
 Check if a person is a good fit for a sales call using kind, structured questions, and write down what you learn before booking.
 
-### Learn
-Qualification means checking if a person is a good fit before you spend sales time with them. Sales time is the time a closer spends on a call. A closer is the person who leads the final sales talk and asks for the decision. If you book everyone, the closer wastes hours on people who cannot buy, do not need the offer, or cannot decide.
+**Think first:** Questions can feel like an interrogation or like help. What makes the difference? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
 
-An interrogation is harsh questioning, like a police interview. You must never sound like that. Qualification should feel like a helpful chat. You ask a few questions, you listen, and you explain why you ask.
+### Learn
+**Fact:** Qualification means checking if a person is a good fit before you spend sales time with them. Sales time is the time a closer spends on a call. A closer is the person who leads the final sales talk and asks for the decision. If you book everyone, the closer wastes hours on people who cannot buy, do not need the offer, or cannot decide.
+
+**Important:** An interrogation is harsh questioning, like a police interview. You must never sound like that. Qualification should feel like a helpful chat. You ask a few questions, you listen, and you explain why you ask.
 
 We use four simple checks. Remember them as: money, power, need, and time.
 
@@ -769,7 +894,20 @@ Here is an example. You are talking to the owner of a small school in Abuja that
 
 In this teaching story, Tunde, a new setter in Port Harcourt, booked 12 calls in one week and felt proud. Only two people could decide or pay. The closer spent hours on calls that could never end in a sale. Tunde felt bad, but his coach showed him the fix: ask the four checks before booking. The next week he booked six calls. Five were real fits. Fewer calls, better calls.
 
-Common mistakes: asking all four questions in one long message; hiding the price range until the end; booking a call just to hit a number; and failing to write answers down. Before you commit sales time, your note should say: the problem in their words, when they want to start, who decides, and whether the money range fits. If a check fails, be honest and kind: "It sounds like the timing is not right yet. May I check back next term?" A polite "not yet" protects your time and their trust.
+**Watch out:** Common mistakes: asking all four questions in one long message; hiding the price range until the end; booking a call just to hit a number; and failing to write answers down. Before you commit sales time, your note should say: the problem in their words, when they want to start, who decides, and whether the money range fits. If a check fails, be honest and kind: "It sounds like the timing is not right yet. May I check back next term?" A polite "not yet" protects your time and their trust.
+
+**Fact:** Remote setters typically earn $800–$1,800/month once ramped up. Employers pay for booked, qualified conversations — not for interrogations. (Advertised ranges, December 2026 — information, not a promise.)
+
+### Real-life scenario
+**Example:** Qualifying a clinic owner: weak fires 10 questions in a row. Strong asks one, listens, reflects: "So the real issue is night enquiries. Did I get that right?" Discovery feels like help, not interrogation.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What does qualification mean?
+Answer: Checking if a person is a good fit — need, timeline, authority, and budget — before booking sales time. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Qualification checks fit before booking: need, timeline, authority, and budget.
@@ -777,6 +915,8 @@ Common mistakes: asking all four questions in one long message; hiding the price
 - One question at a time feels like a chat; many at once feels like an interrogation.
 - Write down the four answers before you commit a closer's time.
 - A kind "not yet" is a good result when the fit is wrong.
+
+**Remember this:** A kind "not yet" is a good result when the fit is wrong.
 
 ### Practice now
 1. Write the four checks in your notes: Need, Timeline, Authority, Budget. Under each, write one question in your own words.
@@ -800,15 +940,15 @@ Answer: No. Agree a check-back date, record it, and follow up then.
 ### Next step
 Next, you will learn how to confirm appointments with a clear agenda, so qualified people actually show up ready to talk.
 
----
-
 ## Lesson 11: Appointments with context
 
 ### What you will be able to do
 Confirm appointments with a clear agenda and the qualified context the closer needs, so people show up prepared.
 
+**Think first:** A booked call with no context wastes everyone's time. What must travel with the booking? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
-An appointment is a booked time to talk. Context means the background facts: who the person is, their problem, and what they already told you. An agenda is a short list of what the call will cover, in order.
+**Fact:** An appointment is a booked time to talk. Context means the background facts: who the person is, their problem, and what they already told you. An agenda is a short list of what the call will cover, in order.
 
 Many beginners book a call and stop there. Then the person forgets, or joins and asks, "What is this about again?" Or the closer starts cold and asks questions you already asked. The person feels their time is not respected. A good confirmation fixes all three problems.
 
@@ -816,17 +956,28 @@ A strong confirmation has five parts. One: the day, date, and time, written clea
 
 Here is an example you can copy and adapt: "Hello Mrs Adeyemi, thank you for your time. Confirming our call tomorrow, Thursday, at 11 a.m. It will take 20 minutes on WhatsApp video. We will cover three things: first, how parent enquiries are getting lost at night; second, how our system keeps every enquiry in one place; third, price and next steps, if it fits. Please have your phone with your WhatsApp enquiries nearby. Is this still good for you?" Notice the last question. It asks for a clear yes. A person who replies "Yes" is far more likely to show up.
 
-Send the confirmation soon after booking, while the talk is fresh. Then send one short reminder on the day. For a morning call, remind the evening before or early that morning. Keep it light: "Good morning, just a reminder about our 11 a.m. call today. I will call you on WhatsApp video. See you then." Do not send five reminders. That feels like pressure and can make people cancel.
+**Important:** Send the confirmation soon after booking, while the talk is fresh. Then send one short reminder on the day. For a morning call, remind the evening before or early that morning. Keep it light: "Good morning, just a reminder about our 11 a.m. call today. I will call you on WhatsApp video. See you then." Do not send five reminders. That feels like pressure and can make people cancel.
 
 Context also goes to your own team. Before the call, give the closer a short note. Include: the person's name and business, their problem in their own words, when they want to start, who decides, whether the money range fits, and anything personal they shared, like "prefers calls after school runs." The closer can then open warmly: "You told my colleague that night enquiries are the main problem. Did I get that right?" The person feels heard from the first minute.
 
 What if the person needs to move the call? Make it easy. Say: "No problem at all. Would Friday at 10 a.m. or Monday at 2 p.m. suit you better?" Moving a call is not failure. A moved call that happens is better than a silent no-show. A no-show is when a person does not come and does not tell you.
 
-In this teaching example, Chiamaka, a setter in Enugu, booked a call with a busy Lagos estate agent. She sent only "Call booked for 3 p.m." The agent forgot and was showing a house at 3 p.m. Chiamaka changed her habit. Now every booking gets the five-part confirmation and one reminder. In the story, her show-up rate rose because people knew the time, the length, and the reason. Small clarity, big difference.
+**Example:** In this teaching example, Chiamaka, a setter in Enugu, booked a call with a busy Lagos estate agent. She sent only "Call booked for 3 p.m." The agent forgot and was showing a house at 3 p.m. Chiamaka changed her habit. Now every booking gets the five-part confirmation and one reminder. In the story, her show-up rate rose because people knew the time, the length, and the reason. Small clarity, big difference.
 
-Common beginner mistakes: writing "tomorrow" with no date, so both sides mean different days; forgetting the time zone when talking to someone outside Nigeria — always name the zone, for example "11 a.m. Lagos time"; promising a 15-minute call that runs for an hour; and sending the video link at the last second. Send the link in the confirmation itself. If you use WhatsApp, say who will call whom: "I will call you" removes doubt.
+**Watch out:** Common beginner mistakes: writing "tomorrow" with no date, so both sides mean different days; forgetting the time zone when talking to someone outside Nigeria — always name the zone, for example "11 a.m. Lagos time"; promising a 15-minute call that runs for an hour; and sending the video link at the last second. Send the link in the confirmation itself. If you use WhatsApp, say who will call whom: "I will call you" removes doubt.
 
 End every confirmation with warmth and one clear question. People protect time they understand. Your job is to make the call easy to remember, easy to join, and easy to say yes to.
+
+### Real-life scenario
+**Example:** Booking a closer call for a US agency: weak sends only a name and number. Strong sends context in the CRM — pain, budget signal, best time zone, exact words the buyer used. Handover quality is how remote professionals get promoted.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What are the five parts of a strong confirmation?
+Answer: Day, date and time; length; place or link; short agenda; and what to have ready. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - A confirmation states day, date, time, length, place or link, agenda, and what to have ready.
@@ -834,6 +985,8 @@ End every confirmation with warmth and one clear question. People protect time t
 - Send one kind reminder on the day — not many.
 - Give the closer a context note: problem in their words, timeline, decision-maker, budget fit.
 - Make rescheduling easy; a moved call beats a no-show.
+
+**Remember this:** Send one kind reminder on the day — not many.
 
 ### Practice now
 1. Choose an imaginary person: a Lagos estate agent who misses buyer enquiries. Write a full confirmation message with all five parts: day and date, time with time zone, length, WhatsApp video, three-point agenda, and what to have ready.
@@ -857,15 +1010,15 @@ Answer: Name and business, the problem in their words, timeline, who decides, an
 ### Next step
 Next, you will learn listening-led discovery — how to ask good questions on the call itself and truly hear the answers.
 
----
-
 ## Lesson 12: Listening-led discovery
 
 ### What you will be able to do
 Lead a discovery call with structured questions and active listening, so the buyer reveals their real priorities.
 
+**Think first:** The buyer is talking. You want to pitch. Why is listening the higher-paid skill? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
-Discovery is the part of a sales call where you learn about the buyer's world before you talk about your offer. A buyer is the person who may pay. Listening-led means your questions and ears do most of the work. Your mouth does less.
+**Fact:** Discovery is the part of a sales call where you learn about the buyer's world before you talk about your offer. A buyer is the person who may pay. Listening-led means your questions and ears do most of the work. Your mouth does less.
 
 Many beginners rush to pitch. To pitch means to present your offer and try to sell it. Pitching too early is like a doctor giving medicine before asking where it hurts. The buyer thinks, "You do not understand my business," and stops listening.
 
@@ -879,13 +1032,24 @@ Here is an example. A Lagos tailoring business owner says, "We are just busy." A
 
 Silence is a tool. After a good question, wait. Count slowly to five in your head. Beginners fear silence and rush to fill it. But people often give their truest answer after a pause. If you talk over the pause, you lose it.
 
-Take notes while you listen. Write the buyer's exact words in quotes: "I forget who paid a deposit." Exact words are gold later, when you make your recommendation. Also note numbers they give: how many enquiries a week, how many staff, how much time lost. Do not invent numbers they did not say.
+**Important:** Take notes while you listen. Write the buyer's exact words in quotes: "I forget who paid a deposit." Exact words are gold later, when you make your recommendation. Also note numbers they give: how many enquiries a week, how many staff, how much time lost. Do not invent numbers they did not say.
 
 In this teaching story, Ibrahim, a new closer in Kaduna, prepared a long pitch for a Kano transport company. Ten minutes in, the owner said, "Young man, you have not asked me one question about my business." Ibrahim stopped, apologised, and asked, "What is the hardest part of your week?" The owner talked for fifteen minutes about drivers and fuel records. The real need was nothing like the pitch. Ibrahim did not sell that day, but he earned a second call — because he finally listened.
 
-Common mistakes: asking a question and then answering it yourself; asking two questions at once, so the buyer answers only the easier one; arguing with an answer; and taking notes so loudly or slowly that the buyer feels ignored. Say, "I am writing that down so I get it right." People like hearing that.
+**Watch out:** Common mistakes: asking a question and then answering it yourself; asking two questions at once, so the buyer answers only the easier one; arguing with an answer; and taking notes so loudly or slowly that the buyer feels ignored. Say, "I am writing that down so I get it right." People like hearing that.
 
 End discovery by playing back what you heard: "Let me check I understood. Orders are fine. Tracking deposits is the pain, and it costs you about two hours a day. Is that right?" If they correct you, thank them. A correction is a gift, not a failure.
+
+### Real-life scenario
+**Example:** On Zoom, a buyer talks for 3 minutes about staff turnover. Weak interrupts with features. Strong takes notes, then plays it back: "So replies die when one staff member is away." Listening is visible competence.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is discovery?
+Answer: The part of the call where you learn about the buyer's situation, problem, and priorities before presenting your offer. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Discovery is learning before pitching; listening does most of the work.
@@ -893,6 +1057,8 @@ End discovery by playing back what you heard: "Let me check I understood. Orders
 - Open questions get stories; stories reveal real priorities.
 - Repeat key words, allow silence, and write down exact phrases.
 - Play back your summary and invite correction.
+
+**Remember this:** Play back your summary and invite correction.
 
 ### Practice now
 1. Write one open question for each stage: present, problem, cost, past, future. Keep each under fifteen words.
@@ -916,17 +1082,17 @@ Answer: So you can play them back accurately and tie your later recommendation t
 ### Next step
 Next, you will learn how to turn your discovery notes into a clear diagnosis — the root cause behind the surface problem.
 
----
-
 ## Lesson 13: From discovery notes to diagnosis
 
 ### What you will be able to do
 Turn discovery notes into an accurate diagnosis that names the root cause of the buyer's problem.
 
-### Learn
-A diagnosis is your clear statement of what is really causing the problem. Root cause means the deepest reason, not just the surface sign. A surface sign is what you see first. The root cause is why it keeps happening.
+**Think first:** The buyer names a symptom. The real cause is hiding. How do you find it without guessing? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
 
-Think of a doctor. A patient says, "My head hurts." Headache is the sign. The cause might be poor sleep, high blood pressure, or bad eyes. The medicine depends on the cause. Sales is the same. A buyer says, "Sales are slow." That is a sign. The cause might be slow replies, no follow-up, unclear prices, or the wrong customers. If you treat the wrong cause, your offer will not help, and the buyer will feel it.
+### Learn
+**Fact:** A diagnosis is your clear statement of what is really causing the problem. Root cause means the deepest reason, not just the surface sign. A surface sign is what you see first. The root cause is why it keeps happening.
+
+**Example:** Think of a doctor. A patient says, "My head hurts." Headache is the sign. The cause might be poor sleep, high blood pressure, or bad eyes. The medicine depends on the cause. Sales is the same. A buyer says, "Sales are slow." That is a sign. The cause might be slow replies, no follow-up, unclear prices, or the wrong customers. If you treat the wrong cause, your offer will not help, and the buyer will feel it.
 
 To diagnose well, sort your notes into three piles. Pile one: facts. These are things you can count or check: "40 enquiries a week," "two staff reply on WhatsApp," "no record of who paid." Pile two: feelings. These are the buyer's words about stress, fear, or hope: "I am tired of chasing people." Pile three: guesses. These are your own ideas about the cause. Mark guesses clearly. A guess is not a fact until the buyer confirms it.
 
@@ -938,9 +1104,20 @@ Separate what your offer can fix from what it cannot. If a shop's real problem i
 
 In this teaching example, Funmi, a closer in Ibadan, spoke with a Lagos logistics owner who said, "My riders are the problem." Her notes showed something else: customers called to ask where their parcels were, staff had no shared record, and riders got blamed for delays nobody tracked. Her diagnosis: "The problem is not only the riders. It is that nobody can see a parcel's status, so customers call, staff guess, and riders take the blame." The owner paused, then said, "That is exactly it." The talk changed from blame to fixing the system.
 
-Common beginner mistakes: jumping to a diagnosis after one answer; using big words to sound clever; blaming the buyer's staff or the buyer; and hiding your diagnosis until the pitch, so the buyer hears it as a sales trick. Share your diagnosis early and plainly, in their words where you can. If they correct you, update your notes at once and thank them.
+**Watch out:** Common beginner mistakes: jumping to a diagnosis after one answer; using big words to sound clever; blaming the buyer's staff or the buyer; and hiding your diagnosis until the pitch, so the buyer hears it as a sales trick. Share your diagnosis early and plainly, in their words where you can. If they correct you, update your notes at once and thank them.
 
-A good diagnosis does three jobs. It shows you listened. It points to a cause your offer can truly help with — or honestly cannot. And it sets up your recommendation, so the next step feels logical, not forced.
+**Important:** A good diagnosis does three jobs. It shows you listened. It points to a cause your offer can truly help with — or honestly cannot. And it sets up your recommendation, so the next step feels logical, not forced.
+
+### Real-life scenario
+**Example:** Lagos bakery: "Orders are confusing." Weak sells a tool. Strong diagnoses: three staff share one phone, no order log — root cause found. Doctors and closers both treat causes, not symptoms.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is the difference between a surface sign and a root cause?
+Answer: The sign is what you see first, like slow sales. The root cause is the deeper reason it keeps happening, like enquiries having no owner. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - A diagnosis names the root cause, not just the surface sign.
@@ -948,6 +1125,8 @@ A good diagnosis does three jobs. It shows you listened. It points to a cause yo
 - Ask "why" several times to move from blame to system causes.
 - State the diagnosis plainly — "not X, but Y, costing Z" — and test it with the buyer.
 - If your offer cannot fix the real cause, say so honestly.
+
+**Remember this:** If your offer cannot fix the real cause, say so honestly.
 
 ### Practice now
 1. Write this surface sign at the top of a page: "A Lagos bakery owner says, 'Orders are confusing.'"
@@ -972,21 +1151,21 @@ Answer: Say so honestly, explain what your offer can and cannot do, and leave th
 ### Next step
 Next, you will learn how to make a recommendation tied to the buyer's own words, so it feels like help, not a pitch.
 
----
-
 ## Lesson 14: A recommendation tied to what the buyer said
 
 ### What you will be able to do
 Frame your recommendation around the buyer's stated priorities, in their own words, without pitching too early.
 
+**Think first:** A recommendation using the buyer's own words lands differently. Why? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
-A recommendation is your suggested next step or solution, based on what you learned. Tied to what the buyer said means every part of your suggestion connects to a problem or hope they named themselves. Premature pitching means presenting your offer before you understand the problem. It is one of the fastest ways to lose a buyer.
+**Fact:** A recommendation is your suggested next step or solution, based on what you learned. Tied to what the buyer said means every part of your suggestion connects to a problem or hope they named themselves. Premature pitching means presenting your offer before you understand the problem. It is one of the fastest ways to lose a buyer.
 
 Buyers do not buy features. A feature is what a thing does, like "automatic replies." Buyers buy outcomes. An outcome is the result they want, like "no parent enquiry waits until morning." Your job is to connect feature to outcome using the buyer's words.
 
 Use a simple bridge with three parts. First, play back their priority: "You said night enquiries are costing you parents." Second, name the part of your offer that helps: "Our system replies at once and keeps every enquiry in one list, with an owner for each chat." Third, state the outcome in their terms: "So a parent who messages at 9 p.m. gets an answer, and nothing waits until morning." Then stop and check: "Would that solve the night problem as you described it?" The check invites them to agree or correct you. Both help you.
 
-Notice what you did not do. You did not list ten features. You did not talk about things they never asked for. Each sentence earned its place because the buyer said it mattered. If a feature does not connect to a stated priority, leave it out. You can mention it later if they ask.
+**Important:** Notice what you did not do. You did not list ten features. You did not talk about things they never asked for. Each sentence earned its place because the buyer said it mattered. If a feature does not connect to a stated priority, leave it out. You can mention it later if they ask.
 
 Order your recommendation by their priorities, not yours. If they said deposits are the pain, start with deposits, even if you love another feature more. Their first pain gets your first point. This shows respect, and respect keeps people listening.
 
@@ -996,9 +1175,20 @@ What if the buyer asks for something your offer does not do? Say so plainly, the
 
 In this teaching story, Segun, a new closer in Lagos, loved talking about reports and charts. On a call with a salon owner, he listed features for ten minutes. She went quiet. Then she said, "I only asked about missed bookings." Segun stopped, went back to her words, and rebuilt his recommendation around missed bookings alone: instant replies, one list, an owner for each chat. She booked a trial talk with her partner. The offer did not change. The connection to her words did.
 
-Common beginner mistakes: pitching before discovery is done; using words the buyer never used, like jargon — jargon means insider words outsiders may not know; promising results you cannot control, like "you will double your sales"; and talking without pauses, so the buyer cannot agree, ask, or correct. Speak in short parts. After each part, check in: "Does that match what you need?" Silence after your check is fine. Let them answer.
+**Watch out:** Common beginner mistakes: pitching before discovery is done; using words the buyer never used, like jargon — jargon means insider words outsiders may not know; promising results you cannot control, like "you will double your sales"; and talking without pauses, so the buyer cannot agree, ask, or correct. Speak in short parts. After each part, check in: "Does that match what you need?" Silence after your check is fine. Let them answer.
 
 End with a small, clear next step tied to their timeline: "You said you want this working before the new term. The next step is a 30-minute setup call with you and your husband. Would Thursday or Friday suit you?" A recommendation that ends without a next step is just information. A clear next step turns understanding into action.
+
+### Real-life scenario
+**Example:** Recommending to a school owner: weak lists 8 features. Strong ties one feature to her sentence: "You said parents wait till Monday. This replies in minutes, even on Sunday." Her words, your solution.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What does "tied to what the buyer said" mean?
+Answer: Every part of your recommendation connects to a problem or hope the buyer named, using their own words. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Connect every point to a priority the buyer stated, in their own words.
@@ -1006,6 +1196,8 @@ End with a small, clear next step tied to their timeline: "You said you want thi
 - Lead with their biggest pain; leave out features they never asked about.
 - Discuss price after value, using only their numbers and approved prices.
 - End with a small next step tied to their timeline.
+
+**Remember this:** End with a small next step tied to their timeline.
 
 ### Practice now
 1. Write three buyer priorities from earlier lessons, in buyer words. Example: "I forget who paid a deposit."
@@ -1030,19 +1222,19 @@ Answer: Invented figures break trust and can mislead the buyer. Use only numbers
 ### Next step
 Next, you will learn to map the buying group — the other people who can help, block, or decide your sale.
 
----
-
 ## Lesson 15: Map the buying group
 
 ### What you will be able to do
 Map the people who can help, block, or decide a purchase, and plan how to involve each of them.
 
+**Think first:** You convinced one person, but five people decide. Who else must say yes? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
-A buying group is every person who has a say in whether a purchase happens. A stakeholder is any person affected by the decision or able to influence it. In a small business, the group may be two people. In a bigger company, it may be six. If you sell to only one person and ignore the rest, your deal can die in a room you never entered.
+**Important:** A buying group is every person who has a say in whether a purchase happens. A stakeholder is any person affected by the decision or able to influence it. In a small business, the group may be two people. In a bigger company, it may be six. If you sell to only one person and ignore the rest, your deal can die in a room you never entered.
 
 Learn four roles. Roles can overlap — one person can hold two.
 
-**The economic decision-maker** controls the money and gives final approval. Economic here means about money. This person asks, "Is this worth what it costs?" In a family business, it may be the owner or a spouse who holds the accounts.
+**Fact:** **The economic decision-maker** controls the money and gives final approval. Economic here means about money. This person asks, "Is this worth what it costs?" In a family business, it may be the owner or a spouse who holds the accounts.
 
 **The user** will use the thing every day. A front-desk officer who replies to WhatsApp enquiries is a user. Users ask, "Will this make my work easier or harder?" If users hate a tool, they quietly stop using it, and the owner cancels.
 
@@ -1056,11 +1248,22 @@ Then plan for each person. The decision-maker needs cost and outcome in clear nu
 
 Invite key people early. Say: "So nobody hears this second-hand, would it help if your partner joins our next call for the first 15 minutes?" Second-hand means through another person's report, which often loses detail. A short joint call prevents weeks of "my partner has questions" delays.
 
-In this teaching example, Adaeze, a closer in Lagos, had a great call with the manager of a training centre in Ikeja. He loved the offer. Then silence. Two weeks later she learned the owner's wife handled all spending and had never heard of the offer. Adaeze asked for a joint 20-minute call, sent a one-page summary the manager could forward, and answered the wife's cost questions directly. The deal moved again. The lesson: the person who loves your offer is not always the person who can approve it.
+**Example:** In this teaching example, Adaeze, a closer in Lagos, had a great call with the manager of a training centre in Ikeja. He loved the offer. Then silence. Two weeks later she learned the owner's wife handled all spending and had never heard of the offer. Adaeze asked for a joint 20-minute call, sent a one-page summary the manager could forward, and answered the wife's cost questions directly. The deal moved again. The lesson: the person who loves your offer is not always the person who can approve it.
 
-Common beginner mistakes: assuming the friendliest person decides; going around a gatekeeper rudely, which they will remember; giving the champion nothing to forward, so they must explain from memory; and discovering a new stakeholder at the very end. Ask the mapping questions early, while there is still time to involve everyone.
+**Watch out:** Common beginner mistakes: assuming the friendliest person decides; going around a gatekeeper rudely, which they will remember; giving the champion nothing to forward, so they must explain from memory; and discovering a new stakeholder at the very end. Ask the mapping questions early, while there is still time to involve everyone.
 
 Keep your map updated after every call. People change roles, new names appear, and feelings shift. A current map tells you who to talk to next and what each person needs to hear. Selling to a group is slower at first and faster at the end, because nobody is surprised.
+
+### Real-life scenario
+**Example:** A clinic deal stalls: the owner said yes, his wife runs finance, the manager runs the front desk. Weak keeps pitching the owner. Strong maps the buying group and answers each person's fear.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is a stakeholder?
+Answer: Any person affected by the decision or able to influence whether the purchase happens. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - A buying group includes everyone who can help, block, or decide the purchase.
@@ -1068,6 +1271,8 @@ Keep your map updated after every call. People change roles, new names appear, a
 - Ask who uses it, who approves cost, and who else must agree — early, not at the end.
 - Give champions a short summary to forward; treat gatekeepers with respect.
 - Keep a written map: name, role, what they care about, and where they stand.
+
+**Remember this:** Give champions a short summary to forward; treat gatekeepers with respect.
 
 ### Practice now
 1. Imagine a private school in Lagos: owner, owner's spouse who holds accounts, front-desk officer, and a personal assistant. Write each name as a role and one thing that person cares about.
@@ -1091,15 +1296,15 @@ Answer: Give them a short, plain summary they can forward, answers to likely que
 ### Next step
 Next, you will learn to diagnose the real objection when a buyer pushes back — and stay calm while you do it.
 
----
-
 ## Lesson 16: Diagnose the real objection
 
 ### What you will be able to do
 Tell real objections about budget, timing, trust, or authority apart from polite brush-offs, and respond calmly under pushback.
 
+**Think first:** 'Too expensive' — is it really about money? How do you find the true objection? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
-An objection is a reason a buyer gives for not moving forward. Pushback means resistance or hard questions. A brush-off is a polite reply meant to end the talk without giving the true reason, like "Send me details" or "We will get back to you." Your job is to find the real reason without arguing.
+**Fact:** An objection is a reason a buyer gives for not moving forward. Pushback means resistance or hard questions. A brush-off is a polite reply meant to end the talk without giving the true reason, like "Send me details" or "We will get back to you." Your job is to find the real reason without arguing.
 
 Most real objections fall into four groups. Budget: "It costs too much for us right now." Timing: "This is our busy season; we cannot change anything this month." Trust: "We paid someone before and got nothing." Authority: "I cannot decide this alone." Each group needs a different response. Answering a trust problem with a discount does not work. Answering a timing problem with more features does not work.
 
@@ -1115,9 +1320,20 @@ Here is an example. A Lagos clinic owner says, "It is too expensive." You ask: "
 
 In this teaching story, Yusuf, a new closer in Abuja, heard "Send me details" from a Kano wholesaler and sent a long document. Silence followed. His coach taught him to test brush-offs. Next time he asked: "Happy to send details. So I send the right ones, is your main concern cost, timing, or whether it will work for your team?" The wholesaler replied, "Timing. Harvest season." Yusuf agreed a check-back date after the season and wrote it down. A vague ending became a real plan.
 
-Common beginner mistakes: arguing ("You are wrong, it is not expensive"); dropping price at the first pushback; answering an objection the buyer did not raise; and accepting every brush-off at face value, so your pipeline fills with people who will never buy. Your pipeline is your list of possible buyers and where each one stands. Honest answers keep it clean.
+**Watch out:** Common beginner mistakes: arguing ("You are wrong, it is not expensive"); dropping price at the first pushback; answering an objection the buyer did not raise; and accepting every brush-off at face value, so your pipeline fills with people who will never buy. Your pipeline is your list of possible buyers and where each one stands. Honest answers keep it clean.
 
 End every objection talk with clarity. Either agree the next step, agree a check-back date, or accept a clean no with thanks. All three are progress. What you must avoid is a foggy "maybe" that wastes weeks. Calm questions turn fog into facts, and facts let both sides decide well.
+
+### Real-life scenario
+**Example:** "Too expensive" from an Abuja retailer. Weak discounts instantly. Strong asks: "Compared to what — the cost of lost sales, or another quote?" The real objection is rarely the first one spoken.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What are the four common groups of real objections?
+Answer: Budget, timing, trust, and authority. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Real objections usually concern budget, timing, trust, or authority — each needs a different response.
@@ -1125,6 +1341,8 @@ End every objection talk with clarity. Either agree the next step, agree a check
 - Isolate the concern: "Apart from that, does the plan fit what you need?"
 - Test vague brush-offs with two honest options so the truth is easy to say.
 - End with a next step, a check-back date, or a clean no — never a foggy maybe.
+
+**Remember this:** Stay calm and slow under pushback; thank the buyer for being direct.
 
 ### Practice now
 1. Write four buyer lines, one for each group: budget, timing, trust, authority. Make each sound like a real Lagos business owner.
@@ -1148,22 +1366,22 @@ Answer: Test the brush-off kindly with two honest options, such as whether the p
 ### Next step
 You have finished this block of the Sprint. Next, you will bring follow-up, qualification, discovery, and objection handling together in full practice calls, so the skills work as one flow.
 
----
-
 ## Lesson 17: Negotiate within your authority
 
 ### What you will be able to do
 You will talk about price and terms calmly, without giving a discount you are not allowed to give.
 
+**Think first:** The buyer asks for a discount you cannot give. What can you trade instead of price? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-Negotiation means a talk where two sides try to agree. You want a fair deal for your company. The buyer wants a fair deal for them. Good negotiation is not a fight. It is problem solving.
+**Fact:** Negotiation means a talk where two sides try to agree. You want a fair deal for your company. The buyer wants a fair deal for them. Good negotiation is not a fight. It is problem solving.
 
 Authority means what you are allowed to decide alone. Your manager may say, "You can change the start date. You cannot change the price." That is your authority. If you promise more, you can harm trust. The company may refuse your promise later. The buyer will feel cheated.
 
 Before any price talk, know three things. First, know the normal price. Second, know what you can change. Third, know what you must ask your manager about. Write these down before the call.
 
-Many buyers ask for a discount. A discount means a lower price. Do not say yes at once. Do not say no in a hard way. First, ask why.
+**Important:** Many buyers ask for a discount. A discount means a lower price. Do not say yes at once. Do not say no in a hard way. First, ask why.
 
 You can say: "I understand. Can you tell me what makes the price hard for you today?" Then listen. The real problem may not be price. It may be timing. It may be fear. It may be that they need a smaller start.
 
@@ -1181,9 +1399,20 @@ If the buyer pushes hard, stay calm. You can say: "I hear you. This price covers
 
 If you need approval, ask in private. Do not call your manager in front of the buyer to beg. Send a short message. State the buyer, the request, and the reason. Wait for a clear yes or no.
 
-Common beginner mistakes are normal. One is saying yes too fast because you fear losing the sale. Another is arguing about price before you understand the problem. Another is giving more work for free. Free work still costs time and money. It also teaches the buyer to ask for more free work.
+**Watch out:** Common beginner mistakes are normal. One is saying yes too fast because you fear losing the sale. Another is arguing about price before you understand the problem. Another is giving more work for free. Free work still costs time and money. It also teaches the buyer to ask for more free work.
 
 Your goal is not to win every point. Your goal is a clear, honest agreement. Both sides know the price. Both sides know the scope. Both sides know the next step.
+
+### Real-life scenario
+**Example:** Buyer demands 30% off. Weak: "Okay, let me beg my boss." Strong trades, never gives: "I cannot cut price, but I can add onboarding and split payment. Which matters more?" Authority respected in every market.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What does authority mean in this lesson?
+Answer: What you are allowed to decide alone, without asking your manager. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Know your authority before the call: what you can change, and what you cannot.
@@ -1191,6 +1420,8 @@ Your goal is not to win every point. Your goal is a clear, honest agreement. Bot
 - If price goes down, scope should go down too.
 - Promise an answer time, not an unapproved result.
 - Never invent discounts, fees, or deadlines.
+
+**Remember this:** Never invent discounts, fees, or deadlines.
 
 ### Practice now
 1. Write your normal price for one offer you may sell. If you have no real offer, use ₦50,000 for one month of service.
@@ -1213,22 +1444,22 @@ Answer: No. That is dishonest and harms trust.
 ### Next step
 Next, you will learn how to put the agreement in a clear proposal, so the buyer can decide with no confusion.
 
----
-
 ## Lesson 18: Proposals and a documented decision
 
 ### What you will be able to do
 You will write a clear, honest proposal and record the buyer's clear yes, no, or next step.
 
+**Think first:** A verbal yes is not a decision. What turns talk into a documented yes or no? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-A proposal is a written offer. It says what you will do. It says the price. It says when work starts. It says what happens next. A good proposal helps the buyer decide. It does not confuse them.
+**Fact:** A proposal is a written offer. It says what you will do. It says the price. It says when work starts. It says what happens next. A good proposal helps the buyer decide. It does not confuse them.
 
 Documented means written down. A documented decision means the buyer's choice is in writing. It may be an email. It may be a signed form. It may be a clear WhatsApp message. Memory is weak. Writing protects both sides.
 
 Keep your proposal short and clear. Use this order. First, the problem you heard. Second, what you recommend. Third, what is included and what is not included. Fourth, the price and payment terms. Fifth, the start date or next step. Sixth, how long the offer stays open, if that is true.
 
-Write in plain words. Do not use big words to sound smart. The buyer must understand every line. If a line can be read two ways, rewrite it.
+**Important:** Write in plain words. Do not use big words to sound smart. The buyer must understand every line. If a line can be read two ways, rewrite it.
 
 Here is an example. This is an invented example. Ada sells social media help to a bakery in Ibadan. Her first proposal was long and full of hard words. The owner did not reply. Ada sent a short new one. It said: "You told me orders come late at night on WhatsApp. I recommend one staff member replies from 7 p.m. to 10 p.m. for one month. Price: ₦60,000. This does not include paid adverts. If you agree, reply YES and we start on Monday." The owner replied the same day.
 
@@ -1244,7 +1475,18 @@ If they say no, thank them. Ask one kind question. You can say: "Thank you for t
 
 If they need time, agree the next action. An action needs a person and a date. "We will talk soon" is not an action. "I will call you on Tuesday at 11 a.m." is an action.
 
-Common beginner mistakes are easy to fix. One is sending a price with no problem or scope. Another is hiding extra costs. Another is taking "maybe" as a yes. Maybe is not a yes. Ask kindly for a clear answer and a date.
+**Watch out:** Common beginner mistakes are easy to fix. One is sending a price with no problem or scope. Another is hiding extra costs. Another is taking "maybe" as a yes. Maybe is not a yes. Ask kindly for a clear answer and a date.
+
+### Real-life scenario
+**Example:** Verbal yes on a call with a UK consultant. Weak celebrates and waits. Strong sends a one-page summary the same hour: scope, price, start date, decision date. Documented decisions close; memories drift.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is a proposal?
+Answer: A written offer that states the work, price, terms, and next step. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - A proposal states the problem, the offer, the scope, the price, and the next step.
@@ -1252,6 +1494,8 @@ Common beginner mistakes are easy to fix. One is sending a price with no problem
 - Ask for a clear yes, no, or question by a set date.
 - Confirm every yes in writing at once.
 - A next action needs a person and a date.
+
+**Remember this:** Confirm every yes in writing at once.
 
 ### Practice now
 1. Pick one simple offer. Write the buyer's problem in two short sentences.
@@ -1275,22 +1519,22 @@ Answer: Confirm the price, scope, start, and payment step in writing, and save t
 ### Next step
 Next, you will learn to check your sales records, so no buyer is lost because of a wrong note or stage.
 
----
-
 ## Lesson 19: Audit your pipeline
 
 ### What you will be able to do
 You will check your sales records, fix wrong stages, and find buyers who need action now.
 
+**Think first:** Your pipeline looks full but nothing closes. Which numbers tell the truth? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-A pipeline is your list of possible buyers and where each one stands. Think of water in a pipe. Each buyer moves step by step. Some buy. Some stop. Your job is to know where each person is.
+**Fact:** A pipeline is your list of possible buyers and where each one stands. Think of water in a pipe. Each buyer moves step by step. Some buy. Some stop. Your job is to know where each person is.
 
 A CRM is a tool that holds buyer records. CRM means Customer Relationship Management. It may be software. It may be a simple tracker or spreadsheet. The tool matters less than the truth in it. A neat record that is wrong is still wrong.
 
 To audit means to check with care. A pipeline audit means you read each record and ask, "Is this true today?" You fix what is wrong. You do this often, not only when your manager asks.
 
-Stages are the steps in your pipeline. Your company may use names like New, Contacted, Meeting Booked, Proposal Sent, Won, and Lost. Use your company's names. Do not invent your own names. Your team must read the same map.
+**Important:** Stages are the steps in your pipeline. Your company may use names like New, Contacted, Meeting Booked, Proposal Sent, Won, and Lost. Use your company's names. Do not invent your own names. Your team must read the same map.
 
 A stage must match real facts. If you sent a proposal, the stage is Proposal Sent. If the buyer said no, the stage is Lost. Do not keep them in Proposal Sent to look busy. False stages lead to false hope. They also hide real work.
 
@@ -1306,9 +1550,20 @@ When you mark a deal Lost, add the reason. Use simple reasons: price, timing, no
 
 Do not delete records unless your manager says so. Fix them. Mark them true. Ask if you are not sure.
 
-Common beginner mistakes are normal. One is updating records only at the end of the week. Memory fades. Update after each call. Another is keeping dead deals open. It feels safer, but it is not true. Another is writing notes only you can understand.
+**Watch out:** Common beginner mistakes are normal. One is updating records only at the end of the week. Memory fades. Update after each call. Another is keeping dead deals open. It feels safer, but it is not true. Another is writing notes only you can understand.
 
 A clean pipeline is a sign of respect. It respects the buyer. It respects your team. It respects your own time.
+
+### Real-life scenario
+**Example:** Pipeline audit Friday: 60 open deals, 40 untouched for 2 weeks. Weak reports "60 opportunities!" Strong reports the truth and cleans house. Managers worldwide trust the second person with bigger accounts.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is a pipeline?
+Answer: Your list of possible buyers and the stage each one is at. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Your pipeline shows each buyer and their true stage.
@@ -1316,6 +1571,8 @@ A clean pipeline is a sign of respect. It respects the buyer. It respects your t
 - Every open record needs a next action and a date.
 - Write notes a teammate could act on without you.
 - Mark lost deals lost, with a simple reason.
+
+**Remember this:** Mark lost deals lost, with a simple reason.
 
 ### Practice now
 1. Open your CRM or tracker. If you have none, make a simple table with these columns: Name, Company, Phone, Stage, Last contact, Next action, Date.
@@ -1339,18 +1596,18 @@ Answer: It gives false hope, hides real work, and wastes time.
 ### Next step
 Next, you will turn your clean records into simple numbers, so you can see where buyers drop off.
 
----
-
 ## Lesson 20: Metrics and the weekly report
 
 ### What you will be able to do
 You will work out simple sales numbers, spot where deals leak, and write a clear weekly report.
 
+**Think first:** Your boss asks: what did you do this week? Can your report prove your value in one minute? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
 Metrics are numbers that show how work is going. You do not need hard maths. You need true counts and simple division.
 
-Conversion means how many people move from one step to the next. If you contact 20 people and book 5 meetings, your conversion is 5 out of 20. That is 25 percent. Percent means out of 100. So 5 divided by 20 is 0.25, which is 25 percent.
+**Fact:** Conversion means how many people move from one step to the next. If you contact 20 people and book 5 meetings, your conversion is 5 out of 20. That is 25 percent. Percent means out of 100. So 5 divided by 20 is 0.25, which is 25 percent.
 
 Use small, clear counts. How many new people did you contact? How many replied? How many meetings did you book? How many meetings happened? How many proposals did you send? How many said yes? These counts show your funnel. A funnel is wide at the top and narrow at the bottom. Many people enter. Fewer buy. That is normal.
 
@@ -1358,7 +1615,7 @@ A leak is a step where many people drop off. If many reply but few book a meetin
 
 Here is a story to learn from. This is an invented example. Blessing works in Enugu. In one week she contacts 40 shops. Ten reply. Only two book a meeting. She looks at her messages. She sees she ends with, "Let me know." She changes to, "Can we talk Tuesday at 10 a.m. or Wednesday at 2 p.m.?" The next week, five people book. Her numbers showed her where to fix.
 
-Do not judge yourself by one week. Small numbers jump up and down. Look at three or four weeks. Look for patterns. Ask, "What changed? What can I test next?"
+**Important:** Do not judge yourself by one week. Small numbers jump up and down. Look at three or four weeks. Look for patterns. Ask, "What changed? What can I test next?"
 
 Follow-up means you contact the buyer again after the first try. Most buyers are busy. They may miss your message. They may need time. Daily follow-up discipline means you check each day who needs a reply, and you send it. Discipline means you do it even when you do not feel like it.
 
@@ -1370,9 +1627,20 @@ You can write: "This week I contacted 35 people. Twelve replied. Six meetings we
 
 Notice the tone. No excuses. No hype. Just facts and a plan. Managers trust this.
 
-Common beginner mistakes are easy to fix. One is reporting only wins and hiding problems. Another is using numbers you did not count. Another is changing five things at once. Change one thing. Then you know what helped.
+**Watch out:** Common beginner mistakes are easy to fix. One is reporting only wins and hiding problems. Another is using numbers you did not count. Another is changing five things at once. Change one thing. Then you know what helped.
 
 Numbers are not your worth as a person. They are a map. Use the map to choose your next step.
+
+### Real-life scenario
+**Example:** Weekly report to a US manager on Slack: weak — "Worked hard this week." Strong — "42 conversations, 9 booked, 3 qualified, top objection: price. Next week: follow-up block daily." Numbers plus next step, in clean written English.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: You contact 20 people and 5 reply. What is your reply conversion?
+Answer: 5 out of 20, which is 25 percent. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Conversion is how many people move from one step to the next.
@@ -1380,6 +1648,8 @@ Numbers are not your worth as a person. They are a map. Use the map to choose yo
 - A leak is the step where many people drop off.
 - Check follow-ups every day and send what is due.
 - A weekly report gives true counts, wins, leaks, next actions, and help needed.
+
+**Remember this:** A leak is the step where many people drop off.
 
 ### Practice now
 1. Write your counts for the last seven days. Use real counts. If you have none, use these practice counts: contacted 30, replies 9, meetings booked 6, meetings held 4, proposals 3, yes 1.
@@ -1403,16 +1673,16 @@ Answer: True counts, wins, leaks, next actions, and help you need.
 ### Next step
 Next, you will learn what to do after a buyer says yes, so the new customer starts well.
 
----
-
 ## Lesson 21: The onboarding handover
 
 ### What you will be able to do
 You will hand a new customer to the delivery team with all key facts, so nothing is lost after the sale.
 
+**Think first:** A closed deal can still die in handover. What must the next team receive from you? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-Onboarding means helping a new customer start well. It is the first steps after they buy. Good onboarding builds trust. Bad onboarding makes the buyer regret the sale.
+**Fact:** Onboarding means helping a new customer start well. It is the first steps after they buy. Good onboarding builds trust. Bad onboarding makes the buyer regret the sale.
 
 A handover means you pass the customer and the facts to the next team. That team may set up the service. They may train the customer. They may do the work you sold. They were not on your calls. They only know what you write and tell them.
 
@@ -1428,13 +1698,24 @@ Tell the customer what happens next. You can say: "Thank you for buying. Fatima 
 
 Introduce the next person by name when you can. A warm intro helps. You can write: "Hello Mrs. Adeyemi, meet Fatima. She will lead your setup. Fatima, Mrs. Adeyemi owns the bakery we discussed. Her main need is help with night orders on WhatsApp. Start date is Monday."
 
-Check payment facts before handover. Has the customer paid in full? Part paid? Not yet paid? Write the true status. Do not guess. If payment is not confirmed, say so.
+**Important:** Check payment facts before handover. Has the customer paid in full? Part paid? Not yet paid? Write the true status. Do not guess. If payment is not confirmed, say so.
 
 Save key files in the right place. That may be the signed proposal. It may be chat records your company asks you to keep. Follow your company's rules on privacy. Privacy means you protect customer facts. Do not share them with people who do not need them.
 
-Common beginner mistakes are normal. One is handing over too fast, with thin notes. Another is hiding a problem to look good. If the customer is worried, write it down. The team can then help early. Another mistake is vanishing after the sale. Stay reachable until the handover is complete.
+**Watch out:** Common beginner mistakes are normal. One is handing over too fast, with thin notes. Another is hiding a problem to look good. If the customer is worried, write it down. The team can then help early. Another mistake is vanishing after the sale. Stay reachable until the handover is complete.
 
 A good handover is kind. It saves the customer from repeating their story. It saves your team from guesswork. It protects the trust you built.
+
+### Real-life scenario
+**Example:** Closed deal handed to onboarding in Lagos: weak forwards a name. Strong sends promises made, payment terms, buyer fears, and the exact start date. The client feels one company, not two strangers.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is onboarding?
+Answer: Helping a new customer start well in the first steps after they buy. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - Onboarding is helping a new customer start well after they buy.
@@ -1442,6 +1723,8 @@ A good handover is kind. It saves the customer from repeating their story. It sa
 - State scope, price, payment status, dates, promises, and risks.
 - Tell the customer who will contact them, when, and what to do if they do not hear back.
 - Stay reachable until the handover is complete.
+
+**Remember this:** Stay reachable until the handover is complete.
 
 ### Practice now
 1. Pick a practice customer. Invent the facts if you need to. Label them as practice.
@@ -1466,16 +1749,16 @@ Answer: Who will contact them, when, and what to do if they do not hear back.
 ### Next step
 Next, you will learn the daily habits that make you dependable when you work from home.
 
----
-
 ## Lesson 22: Dependable remote communication
 
 ### What you will be able to do
 You will communicate clearly and on time as a remote worker, even when power or internet fails.
 
+**Think first:** Remote work, power cuts, time zones. How do you stay dependable when things break? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-Remote work means you work from a place that is not the company office. You may work from home. Your team may be in other cities or countries. They cannot see you work. They judge you by your messages, your records, and your results.
+**Fact:** Remote work means you work from a place that is not the company office. You may work from home. Your team may be in other cities or countries. They cannot see you work. They judge you by your messages, your records, and your results.
 
 Dependable means people can trust you to do what you said. You reply when you said you would. You warn early if there is a problem. You do not vanish.
 
@@ -1485,7 +1768,7 @@ Write updates that are short and complete. State what you did. State what you wi
 
 Reply times matter. Follow your company's rule. If there is no rule, aim to reply to work messages the same work day. If you need more time, say so. You can write: "I saw this. I will reply fully by 2 p.m." That short note builds trust.
 
-Use clear subject lines and names. In a group chat, name the person you need. Write: "Fatima, please confirm the start date." Do not write, "Someone should confirm." No one will own it.
+**Important:** Use clear subject lines and names. In a group chat, name the person you need. Write: "Fatima, please confirm the start date." Do not write, "Someone should confirm." No one will own it.
 
 Keep work and private life apart where you can. Use work tools for work facts. Protect customer facts. Do not share passwords. Do not send customer lists to your private email.
 
@@ -1497,9 +1780,20 @@ Here is a story to learn from. This is an invented example. Ngozi works from Aba
 
 If you will miss a call, warn before the time, not after. You can write: "I am sorry. My internet is down. Can we move our call to 3 p.m. today? I will confirm by 2 p.m." Then keep the new promise.
 
-Common beginner mistakes are easy to fix. One is waiting and hoping the problem will pass in silence. Another is sending long, unclear messages. Another is saying "done" when the work is only half done. Say what is done and what is left.
+**Watch out:** Common beginner mistakes are easy to fix. One is waiting and hoping the problem will pass in silence. Another is sending long, unclear messages. Another is saying "done" when the work is only half done. Say what is done and what is left.
 
 Dependable people are not perfect. Problems happen to them too. They warn early. They give a plan. They follow through.
+
+### Real-life scenario
+**Example:** Power cut in Enugu before a 2 p.m. call with a Toronto client. Weak disappears. Strong messages early: "Power is out here; I am on backup and will join at 2:05 your time." Reliability across time zones is a global currency.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What does async mean?
+Answer: Not at the same time — a written update others can read later. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - In remote work, your team trusts your messages, records, and results.
@@ -1507,6 +1801,8 @@ Dependable people are not perfect. Problems happen to them too. They warn early.
 - Reply on time, or say when you will reply.
 - Plan for power and internet cuts before they happen.
 - Warn early, give a plan, and keep the new promise.
+
+**Remember this:** Reply on time, or say when you will reply.
 
 ### Practice now
 1. Write today's async update in three lines: Done, Next, Block.
@@ -1530,16 +1826,16 @@ Answer: Your team and buyer cannot plan, and trust falls.
 ### Next step
 Next, you will gather proof of your skills into a portfolio you can show with pride and honesty.
 
----
-
 ## Lesson 23: Assemble your route-specific portfolio
 
 ### What you will be able to do
 You will build a clear portfolio that shows real proof of your setter or closer skills.
 
+**Think first:** No experience, they said. So what evidence can you show instead? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-A portfolio is a collection of your work that shows what you can do. It is proof, not just claims. Anyone can say, "I am good at sales." A portfolio shows examples.
+**Fact:** A portfolio is a collection of your work that shows what you can do. It is proof, not just claims. Anyone can say, "I am good at sales." A portfolio shows examples.
 
 Route-specific means matched to your route. DSS has two routes. The setter route finds and qualifies possible buyers and books meetings. To qualify means to check if a person is a good fit. The closer route runs discovery calls, recommends a solution, handles concerns, and seeks a clear decision. Your portfolio should show the skills of your route.
 
@@ -1549,7 +1845,7 @@ If you are on the closer route, include proof like this. A discovery call plan w
 
 Label practice work as practice. Never claim a practice result was real. Never invent a customer name, a sale, or a review. Honest labels build trust. Lies end careers.
 
-Remove private facts. Do not show a real person's phone number. Do not show passwords. Do not show a company's private prices if you were told to keep them private. Ask if you are not sure.
+**Important:** Remove private facts. Do not show a real person's phone number. Do not show passwords. Do not show a company's private prices if you were told to keep them private. Ask if you are not sure.
 
 Here is a story to learn from. This is an invented example. Yusuf is on the setter route. His first portfolio is one page that says he is hardworking. No one can judge his skill from it. He rebuilds it. He adds a research note on Lagos gyms, three outreach messages, and a follow-up plan. He labels each item "practice" or "real." A manager can now see his thinking. That is the point.
 
@@ -1559,9 +1855,22 @@ Keep it easy to open. A simple document or folder link is fine, if your company 
 
 Use plain words. Do not copy big claims from the internet. Write like yourself, at your best. Check spelling. Read it out loud. If a line sounds like a promise you cannot keep, cut it.
 
-Common beginner mistakes are normal. One is adding too much. Ten weak items hide three strong ones. Another is showing only certificates and no work. Certificates help, but work samples prove skill. Another is forgetting your route. A setter portfolio full of closing proposals sends a mixed message.
+**Watch out:** Common beginner mistakes are normal. One is adding too much. Ten weak items hide three strong ones. Another is showing only certificates and no work. Certificates help, but work samples prove skill. Another is forgetting your route. A setter portfolio full of closing proposals sends a mixed message.
 
 Your portfolio will grow. Add new real work as you earn it. Remove old weak items. Keep it true at all times.
+
+**Fact:** Experienced remote closers earn 10–15% of every deal they close. A portfolio of scored practice is how a beginner proves they can be trusted near that money. (Advertised ranges, December 2026 — information, not a promise.)
+
+### Real-life scenario
+**Example:** Portfolio review: weak shows certificates only. Strong shows scored practice chats, a research note, and honest labels — "practice" where it was practice. Evidence beats claims with employers anywhere.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is a portfolio?
+Answer: A collection of your work that shows what you can do. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
 
 ### Key points
 - A portfolio is proof of what you can do, not just claims.
@@ -1569,6 +1878,8 @@ Your portfolio will grow. Add new real work as you earn it. Remove old weak item
 - Label practice work as practice, and never invent results.
 - Remove private facts such as phone numbers and passwords.
 - Show your best three to five items, each with a short explanation.
+
+**Remember this:** A portfolio is proof of what you can do, not just claims.
 
 ### Practice now
 1. Write your name, your route, and one line on what you can do.
@@ -1593,16 +1904,16 @@ Answer: To protect people's privacy.
 ### Next step
 Next is your final assessed demonstration. You will use your portfolio and your skills to show what you have learned.
 
----
-
 ## Lesson 24: The capstone demonstration
 
 ### What you will be able to do
 You will prepare for and complete your final assessed demonstration with calm, honest effort.
 
+**Think first:** Everything you learned, one live demonstration. What does 'ready for paid work' actually look like? Hold your answer in your head. By the end of this lesson you will be able to answer it with reasons.
+
 ### Learn
 
-A capstone is a final task that pulls all your learning together. In DSS, the capstone demonstration is where you show your skills live. You do the work in front of an assessor. An assessor is the person who watches and scores your work.
+**Fact:** A capstone is a final task that pulls all your learning together. In DSS, the capstone demonstration is where you show your skills live. You do the work in front of an assessor. An assessor is the person who watches and scores your work.
 
 This is not a trick test. You will do tasks you have practised. If you are on the setter route, expect work like research, outreach, qualification, and booking a meeting. If you are on the closer route, expect work like discovery, recommendation, handling a concern, and asking for a clear decision. Your assessor will tell you the exact tasks and time before you start.
 
@@ -1612,11 +1923,11 @@ Think of it in simple parts. The assessor checks if you prepare well. They check
 
 Here is a story to learn from. This is an invented example. Chiamaka is nervous before her capstone. Her hands shake. She breathes slowly. She reads the task twice. She writes her plan in short notes. On the call, she forgets one question. She does not panic. She says, "Let me check my notes for a moment." Then she asks it. She passes. Calm recovery is a skill too.
 
-Prepare in a simple way. Review your key scripts. Do not memorise them word for word. Know the shape of each talk. Practise out loud. Practise with a timer. Sleep well the night before if you can. Charge your phone and laptop. Check your data. Have water near you. Have your notes and a pen ready.
+**Important:** Prepare in a simple way. Review your key scripts. Do not memorise them word for word. Know the shape of each talk. Practise out loud. Practise with a timer. Sleep well the night before if you can. Charge your phone and laptop. Check your data. Have water near you. Have your notes and a pen ready.
 
 On the day, listen to instructions with care. Ask if a task is unclear. That is allowed. It shows care, not weakness. During tasks, speak slowly. Use short sentences. Check that the other person understands. Write facts down as you go.
 
-If you make a mistake, fix it in the open. You can say: "Sorry, let me correct that. The price is ₦50,000, not ₦15,000." Honest correction earns trust. Hiding a mistake harms it.
+**Watch out:** If you make a mistake, fix it in the open. You can say: "Sorry, let me correct that. The price is ₦50,000, not ₦15,000." Honest correction earns trust. Hiding a mistake harms it.
 
 After the demonstration, you will get feedback. Feedback means comments on what you did well and what to improve. Listen without arguing. Write the points down. Ask one or two clear questions if you need to.
 
@@ -1626,12 +1937,27 @@ Common beginner mistakes are normal. One is rushing because of nerves. Slow down
 
 You have come far. You started with new words. Now you can do real work. Show that work with calm and truth.
 
+**Fact:** Certification here needs 12 of 16 on the published rubric — the same standard employers can verify. No pass, no certificate, whoever you are. (DSS published standard, December 2026.)
+
+### Real-life scenario
+**Example:** Capstone: a sceptical buyer, a real rubric, no script to hide behind. Weak performs memorised lines. Strong listens, diagnoses, stays inside the facts, and asks for a decision. That is the professional peers worldwide must compete with.
+
+**Think first:** Which response above is stronger, and why? Say your reason out loud before you read on — professionals who can explain their judgement win work anywhere in the world. (Illustrative teaching scenario, not a named company's results.)
+
+### Pause and think
+1. Why do you think this matters in real work: What is a capstone?
+Answer: A final task that pulls all your learning together, where you show your skills. Think about the reason behind it, not just the words — judgement is the skill employers pay for.
+2. A prospect pushes you to guess, promise, or rush. What do you do, and why?
+Answer: Slow down, stay inside the approved facts, and name the next step. Guessing feels fast but destroys trust; a clear boundary plus a next step keeps the deal alive.
+
 ### Key points
 - The capstone is your final assessed demonstration of the skills you practised.
 - The rubric has 16 points. The pass mark is 12 of 16.
 - Prepare your scripts, tools, power, and data before the day.
 - Speak slowly, listen well, record facts, and stay honest.
 - Use feedback to build a simple improvement plan with dates.
+
+**Remember this:** The rubric has 16 points. The pass mark is 12 of 16.
 
 ### Practice now
 1. Write your route and the tasks you expect, based on this lesson.
@@ -1654,5 +1980,3 @@ Answer: Write it down and make an improvement plan with actions and dates.
 
 ### Next step
 After the capstone, you will receive your certification result. If you pass, you become eligible for Stage 5 and the talent pool, where employers may consider you — this is eligibility, not a job guarantee. If you do not pass yet, use your improvement plan, practise your weak areas, and ask about your next attempt.
-
----

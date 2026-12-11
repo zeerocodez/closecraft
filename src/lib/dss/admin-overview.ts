@@ -236,6 +236,22 @@ export type DssAdminOverview = {
     starterCreditAvailableKobo: number;
   };
   learning: { lessonsCompleted: number; lessonsThisWeek: number; activeStudentsThisWeek: number };
+  // Completion funnel vs Emmanuel's 80% target (11 Dec 2026): enrolled
+  // students by real lesson progress, plus reminder triggers prepared
+  // for admin follow-up (inactive 3+ days, never started).
+  completion: {
+    enrolled: number;
+    started: number;
+    reached25: number;
+    reached50: number;
+    reached75: number;
+    finishedLessons: number;
+    certified: number;
+    completionRatePercent: number | null;
+    targetPercent: 80;
+    inactive3Days: number;
+    neverStarted: number;
+  };
   drills: {
     attempted: number;
     completed: number;
@@ -300,6 +316,7 @@ export async function getDssAdminOverview(
     activeEmployers,
     courses,
     sessionsThisWeek,
+    allCompletedProgress,
   ] = await Promise.all([
     db.enrollment.findMany({
       where: { studentId: { in: studentIds }, status: 'ACTIVE' },
@@ -369,6 +386,10 @@ export async function getDssAdminOverview(
     db.practiceSession.findMany({
       where: { organizationId, createdAt: { gte: weekStart } },
       select: { userId: true },
+    }),
+    db.lessonProgress.findMany({
+      where: { studentId: { in: studentIds }, status: 'COMPLETED' },
+      select: { studentId: true, lessonId: true, completedAt: true },
     }),
   ]);
 
@@ -475,6 +496,36 @@ export async function getDssAdminOverview(
       where: { organizationId, kind: 'QUESTION', createdAt: { gte: weekStart } },
     });
   } catch { /* tables not migrated yet — honest zeros */ }
+  // Completion funnel: per enrolled student, share of their course's
+  // lessons completed (Sprint 24 / Flagship 26 from published courses).
+  const sprintLessonTotal = curriculumFor(SPRINT_COURSE_SLUG).lessons || 24;
+  const flagshipLessonTotal = curriculumFor(FLAGSHIP_COURSE_SLUG).lessons || 26;
+  const completedByStudent = new Map<string, number>();
+  const lastActivityByStudent = new Map<string, number>();
+  for (const row of allCompletedProgress as any[]) {
+    completedByStudent.set(row.studentId, (completedByStudent.get(row.studentId) ?? 0) + 1);
+    const at = row.completedAt ? new Date(row.completedAt).getTime() : 0;
+    if (at > (lastActivityByStudent.get(row.studentId) ?? 0)) lastActivityByStudent.set(row.studentId, at);
+  }
+  const enrolledIds = new Set<string>([...sprintStudents, ...flagshipStudents]);
+  let started = 0, reached25 = 0, reached50 = 0, reached75 = 0, finishedLessons = 0;
+  let inactive3Days = 0, neverStarted = 0;
+  const threeDaysAgo = now.getTime() - 3 * 24 * 60 * 60 * 1000;
+  for (const id of enrolledIds) {
+    const total =
+      (sprintStudents.has(id) ? sprintLessonTotal : 0) +
+      (flagshipStudents.has(id) ? flagshipLessonTotal : 0);
+    const done = completedByStudent.get(id) ?? 0;
+    const pct = total > 0 ? (done / total) * 100 : 0;
+    if (done > 0) started += 1; else neverStarted += 1;
+    if (pct >= 25) reached25 += 1;
+    if (pct >= 50) reached50 += 1;
+    if (pct >= 75) reached75 += 1;
+    if (total > 0 && done >= total) finishedLessons += 1;
+    const student = students.find((st: any) => st.id === id);
+    const last = lastActivityByStudent.get(id) ?? (student ? new Date(student.createdAt).getTime() : 0);
+    if (done < total && last < threeDaysAgo) inactive3Days += 1;
+  }
 
   const overview: DssAdminOverview = {
     periods,
@@ -528,6 +579,20 @@ export async function getDssAdminOverview(
     },
     curriculum: { sprint, flagship },
     helpRoom: { openReports: helpRoomReports, postsThisWeek: helpRoomPostsThisWeek },
+    completion: {
+      enrolled: enrolledIds.size,
+      started,
+      reached25,
+      reached50,
+      reached75,
+      finishedLessons,
+      certified: certifiedStudentIds.size,
+      completionRatePercent:
+        enrolledIds.size > 0 ? Math.round((finishedLessons / enrolledIds.size) * 100) : null,
+      targetPercent: 80,
+      inactive3Days,
+      neverStarted,
+    },
     dominantAction: pickDominantAction({
       newEnquiries: Math.max(0, newEnquiries - newMasterclass),
       newMasterclass,

@@ -89,6 +89,25 @@ export default async function DSSDashboardPage() {
   const completedLessons = allLessons.filter((l) => completedLessonIds.has(l.id)).length;
   const nextLesson = allLessons.find((l) => !completedLessonIds.has(l.id)) || null;
 
+  // Completion mechanics (Emmanuel, 11 Dec 2026: aim for at least 80%
+  // completion) — real progress only: milestone encouragement, a weekly
+  // target that finishes the course on time, and a shame-free catch-up.
+  const completionPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  weekStart.setHours(0, 0, 0, 0);
+  const lessonsThisWeek = lessonProgress.filter(
+    (p: any) => p.status === 'COMPLETED' && p.completedAt && new Date(p.completedAt) >= weekStart,
+  ).length;
+  const weeklyTarget = totalLessons > 0 ? Math.max(1, Math.ceil(totalLessons / 4)) : 0;
+  const milestone =
+    completionPercent >= 100 ? 'Course complete — every lesson done. That puts you ahead of most self-study students.'
+    : completionPercent >= 75 ? '75% done — three-quarters of the course behind you. The finish is close.'
+    : completionPercent >= 50 ? 'Halfway there — 50% done. Momentum is on your side.'
+    : completionPercent >= 25 ? '25% done — a quarter of the course finished. Keep the rhythm.'
+    : completedLessons > 0 ? 'You have started — that already puts you ahead of everyone who only registered.'
+    : 'One lesson today starts your momentum. Short sessions count.';
+
   const practiceSessions = await (db as any).practiceSession.findMany({
     where: { userId },
     include: {
@@ -232,6 +251,25 @@ export default async function DSSDashboardPage() {
             </div>
           )}
         </Card>
+
+        {totalLessons > 0 && completedLessons < totalLessons && (
+          <Card className="border-emerald-600/30 bg-emerald-50/60">
+            <h2 className="text-lg font-bold text-student-navy">Your momentum — {completionPercent}% complete</h2>
+            <p className="mt-1 text-student-body">{milestone}</p>
+            <p className="mt-2 text-student-body">
+              {lessonsThisWeek >= weeklyTarget
+                ? `Weekly target met: ${lessonsThisWeek} of ${weeklyTarget} lessons this week. That pace finishes on time.`
+                : lessonsThisWeek > 0
+                  ? `${lessonsThisWeek} of ${weeklyTarget} lessons this week keeps you on track to finish in 4 weeks. ${weeklyTarget - lessonsThisWeek} more this week does it.`
+                  : `Target: ${weeklyTarget} lessons this week finishes the course in 4 weeks. Behind? No shame — one 15-minute lesson today is the catch-up.`}
+            </p>
+            {nextLesson && (
+              <Link href={`/dss/module/${nextLesson.module.id}?lesson=${nextLesson.id}`} className={`${btnPrimary} mt-4 w-full sm:w-auto`}>
+                Continue where I stopped <ArrowRight size={18} />
+              </Link>
+            )}
+          </Card>
+        )}
 
         {/* Dashboard links as clear tappable buttons (Emmanuel, 11 Dec
             2026) — a newbie should never have to guess what is a link.

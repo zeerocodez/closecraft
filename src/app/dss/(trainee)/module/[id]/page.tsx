@@ -8,10 +8,8 @@ import { revalidatePath } from 'next/cache';
 import WatchBlock from './WatchBlock';
 import CurriculumPanel from './CurriculumPanel';
 import LessonText from './LessonText';
-// LessonText, not main's LessonBody: same Sprint-body markdown subset
-// (headings, lists, bold, links, Answer reveal) in student tokens.
-// LessonBody's dark-theme classes (text-white headings) would vanish
-// on this almost-clear canvas.
+// LessonText: immersive lesson renderer (outcome banner, colour
+// callouts, script cards, interactive quick check) in student tokens.
 import { StudentPage, Card, ProgressBar, btnPrimary, btnQuiet } from '../../student-ui';
 import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
 import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
@@ -203,7 +201,7 @@ export default async function ModulePage({
             <div className="mt-6 space-y-6">
               {workshopNum && <WatchBlock workshopNumber={workshopNum} />}
               {activeLesson.transcript ? (
-                <LessonText text={activeLesson.transcript} />
+                <LessonText text={activeLesson.transcript} workshopNumber={workshopNum ?? undefined} />
               ) : (
                 <div className="rounded-xl bg-student-warn-soft p-4 text-student-warn">
                   <p className="font-semibold">This lesson’s reading material is not loaded yet.</p>
@@ -219,10 +217,16 @@ export default async function ModulePage({
                   <h3 className="font-bold text-student-navy">Guides for this lesson</h3>
                   <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     {isSprint && (
+                      <>
                       <a href="/dss-sprint-study-guide.md" download className={`${btnQuiet} w-full sm:w-auto`}>
                         <Download size={18} className="shrink-0" />
                         Download the Sprint Study Guide (all 24 lessons)
                       </a>
+                      <a href="/dss-sprint-study-guide.html" target="_blank" rel="noreferrer" className={`${btnQuiet} w-full sm:w-auto`}>
+                        <Download size={18} className="shrink-0" />
+                        Read the colourful Study Guide online
+                      </a>
+                      </>
                     )}
                     {activeLesson.contentUrl && (
                       <a
