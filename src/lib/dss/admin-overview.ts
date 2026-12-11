@@ -244,6 +244,10 @@ export type DssAdminOverview = {
     starterCreditsAvailable: number;
     starterCreditsApplied: number;
     starterCreditAvailableKobo: number;
+    /** DSS tuition collected on Bachs, split by currency (11 Dec 2026). */
+    bachsCollectedUSD: number;
+    bachsCollectedNGN: number;
+    bachsPaidCount: number;
   };
   learning: { lessonsCompleted: number; lessonsThisWeek: number; activeStudentsThisWeek: number };
   // Completion funnel vs Emmanuel's 80% target (11 Dec 2026): enrolled
@@ -342,6 +346,7 @@ export async function getDssAdminOverview(
     applicationsWaiting,
     plans,
     creditGroups,
+    bachsTuitionGroups,
     lessonsCompleted,
     lessonsThisWeekRows,
     drillAttempted,
@@ -423,6 +428,10 @@ export async function getDssAdminOverview(
     }),
     safe('money', [] as any[], () => db.dssTuitionPlan.findMany({})),
     safe('money', [] as any[], () => db.dssStarterCredit.groupBy({ by: ['status'], _count: { _all: true }, _sum: { amountKobo: true } })),
+    safe('money', [] as any[], () => (db as any).bachsInvoice.groupBy({
+      by: ['currency'], where: { type: 'DSS_TUITION', status: 'PAID' },
+      _count: { _all: true }, _sum: { amount: true },
+    })),
     safe('learning', 0, () => db.lessonProgress.count({ where: { studentId: { in: studentIds }, status: 'COMPLETED' } })),
     safe('learning', [] as any[], () => db.lessonProgress.findMany({
       where: { studentId: { in: studentIds }, status: 'COMPLETED', completedAt: { gte: weekStart } },
@@ -687,6 +696,9 @@ export async function getDssAdminOverview(
       starterCreditsAvailable: creditByStatus.get('AVAILABLE')?.count ?? 0,
       starterCreditsApplied: creditByStatus.get('APPLIED')?.count ?? 0,
       starterCreditAvailableKobo: creditByStatus.get('AVAILABLE')?.kobo ?? 0,
+      bachsCollectedUSD: (bachsTuitionGroups as any[]).find((g) => g.currency === 'USD')?._sum?.amount ?? 0,
+      bachsCollectedNGN: (bachsTuitionGroups as any[]).find((g) => g.currency === 'NGN')?._sum?.amount ?? 0,
+      bachsPaidCount: (bachsTuitionGroups as any[]).reduce((n, g) => n + (g._count?._all ?? 0), 0),
     },
     learning: {
       lessonsCompleted,

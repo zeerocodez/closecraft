@@ -15,6 +15,7 @@ import {
   type DSSProduct,
 } from '@/lib/dss/products';
 import { scholarshipPriceFor } from '@/lib/dss/scholarship';
+import { formatUSD, scholarshipPriceUSDFor } from '@/lib/dss/bachs-tuition';
 import { SPRINT_WEEKS } from '@/lib/dss/sprint-curriculum';
 
 /* Digital Sales School landing — lean, near-white, plain language.
@@ -129,7 +130,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'I am outside Nigeria. Can I join?',
-    a: 'Yes — everything is online. The Sprint international price is $149. Online checkout is in naira for now, so contact admissions (the apply form below) and we will arrange your payment.',
+    a: 'Yes — everything is online. The Sprint international price is $149. You can pay in US dollars at checkout — choose 'Outside Nigeria' when you enrol.',
   },
   {
     q: 'What is a cohort? What is the rubric?',
@@ -225,8 +226,8 @@ function PriceBlock({ product }: { product: DSSProduct }) {
       ) : null}
       {product.slug === 'dss-career-sprint' ? (
         <p className="mt-1 text-[13px] leading-relaxed" style={{ color: MUTED }}>
-          Outside Nigeria: {formatPrice(product.priceUSD, 'USD')} — checkout is
-          naira for now; contact admissions below.
+          Outside Nigeria: {formatPrice(product.priceUSD, 'USD')} — pay in US
+          dollars at checkout.
         </p>
       ) : null}
       {product.slug === 'dss-starter' ? (
@@ -252,6 +253,8 @@ export default function DSSLandingClient({
     'full' | 'instalments'
   >('full');
   const [instalmentCount, setInstalmentCount] = useState<2 | 3>(2);
+  const [checkoutCurrency, setCheckoutCurrency] = useState<'NGN' | 'USD'>('NGN');
+  const [checkoutProvider, setCheckoutProvider] = useState<'bachs' | 'paystack'>('bachs');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -304,6 +307,8 @@ export default function DSSLandingClient({
     setCheckoutProduct(product);
     setPaymentPlanChoice('full');
     setInstalmentCount(2);
+    setCheckoutCurrency('NGN');
+    setCheckoutProvider('bachs');
     setCheckoutError(null);
   }
 
@@ -320,9 +325,10 @@ export default function DSSLandingClient({
           productSlug: checkoutProduct.slug,
           learnerEmail: learnerEmail.trim(),
           learnerName: learnerName.trim(),
-          currency: 'NGN',
-          paymentPlan: paymentPlanChoice,
-          ...(paymentPlanChoice === 'instalments' ? { instalmentCount } : {}),
+          currency: checkoutCurrency,
+          provider: checkoutProvider,
+          paymentPlan: checkoutCurrency === 'USD' ? 'full' : paymentPlanChoice,
+          ...(checkoutCurrency === 'NGN' && paymentPlanChoice === 'instalments' ? { instalmentCount } : {}),
         }),
       });
       const data = await res.json().catch(() => null);
@@ -771,7 +777,7 @@ export default function DSSLandingClient({
               className="mt-5 space-y-2 text-[15px] leading-relaxed"
               style={{ color: MUTED }}
             >
-              <li>✓ Outside Nigeria? Ask here about the $149 Sprint price.</li>
+              <li>✓ Outside Nigeria? Pay the $149 Sprint price in US dollars at checkout.</li>
               <li>✓ Unsure between programmes? We will recommend one.</li>
               <li>✓ Ready now? You can also enrol directly above.</li>
             </ul>
@@ -965,8 +971,8 @@ export default function DSSLandingClient({
             you land. We do not guarantee jobs, placements or client work.
             Photos on this page are illustrative, not DSS students. Prices are
             published and identical for everyone; the Both Routes founding-cohort
-            price applies to the January 2027 group. Online checkout is in naira;
-            the Sprint international price is $149 via admissions.
+            price applies to the January 2027 group. Pay in naira in Nigeria,
+            or in US dollars outside Nigeria — Sprint international price $149.
           </p>
         </div>
       </section>
@@ -1076,13 +1082,53 @@ export default function DSSLandingClient({
                 </p>
               </div>
 
-              {scholarshipPriceFor(checkoutProduct.slug) ? (
+              <fieldset>
+                <legend className="mb-2 text-sm font-bold">Where are you paying from?</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    ['NGN', 'In Nigeria', 'Pay in naira'],
+                    ['USD', 'Outside Nigeria', 'Pay in US dollars'],
+                  ] as const).map(([cur, label, sub]) => (
+                    <label key={cur} className="flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-3"
+                      style={{ borderColor: checkoutCurrency === cur ? ELECTRIC : LINE, background: checkoutCurrency === cur ? TINT : '#FFFFFF' }}>
+                      <input type="radio" name="checkoutCurrency" checked={checkoutCurrency === cur}
+                        onChange={() => setCheckoutCurrency(cur)} />
+                      <span className="text-[13px] font-semibold">{label}<br /><span style={{ color: MUTED }}>{sub}</span></span>
+                    </label>
+                  ))}
+                </div>
+                {checkoutCurrency === 'NGN' ? (
+                  <div className="mt-2 grid grid-cols-2 gap-2" aria-label="Payment provider">
+                    {([
+                      ['bachs', 'Bachs (recommended)'],
+                      ['paystack', 'Paystack'],
+                    ] as const).map(([prov, label]) => (
+                      <label key={prov} className="flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2.5"
+                        style={{ borderColor: checkoutProvider === prov ? ELECTRIC : LINE, background: checkoutProvider === prov ? TINT : '#FFFFFF' }}>
+                        <input type="radio" name="checkoutProvider" checked={checkoutProvider === prov}
+                          onChange={() => setCheckoutProvider(prov)} />
+                        <span className="text-[13px] font-semibold">{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                ) : null}
+              </fieldset>
+
+              {checkoutCurrency === 'USD' ? (
+                <p className="rounded-2xl px-4 py-3 text-[14px] font-semibold leading-relaxed" style={{ background: '#EAF3FF', color: NAVY }}>
+                  {scholarshipPriceUSDFor(checkoutProduct.slug)
+                    ? `${scholarshipPriceUSDFor(checkoutProduct.slug)!.line}. If you hold a scholarship award, check out with your application email and your half applies automatically.`
+                    : `Full tuition ${formatUSD(checkoutProduct.priceUSD)}.`}
+                  {' '}Card/payment fees, if any, are shown before you confirm.
+                </p>
+              ) : scholarshipPriceFor(checkoutProduct.slug) ? (
                 <p className="rounded-2xl px-4 py-3 text-[14px] font-semibold leading-relaxed" style={{ background: '#EAF3FF', color: NAVY }}>
                   {scholarshipPriceFor(checkoutProduct.slug)!.line}. If you hold a scholarship
                   award, check out with your application email and your half applies automatically
                   — instalments split what you pay.
                 </p>
               ) : null}
+              {checkoutCurrency === 'NGN' ? (
               <fieldset>
                 <legend className="mb-2 text-sm font-bold">How will you pay?</legend>
                 <div className="space-y-2">
@@ -1139,6 +1185,7 @@ export default function DSSLandingClient({
                   })}
                 </div>
               </fieldset>
+              ) : null}
 
               <div
                 className="rounded-2xl px-4 py-3 text-[14px] leading-relaxed"
@@ -1146,11 +1193,13 @@ export default function DSSLandingClient({
               >
                 <p>
                   <strong style={{ color: NAVY }}>
-                    Due today: {formatPrice(dueToday)}
+                    Due today: {checkoutCurrency === 'USD' ? formatUSD(checkoutProduct.priceUSD) : formatPrice(dueToday)}
                   </strong>
-                  {paymentPlanChoice === 'instalments'
+                  {checkoutCurrency === 'NGN' && paymentPlanChoice === 'instalments'
                     ? ` of ${formatPrice(payable)} total.`
-                    : '.'}
+                    : checkoutCurrency === 'USD' && scholarshipPriceUSDFor(checkoutProduct.slug)
+                      ? ' Scholarship holders pay half — applied automatically with your application email.'
+                      : '.'}
                 </p>
                 <p className="mt-1">
                   What happens next: you go to our secure payment page to confirm
@@ -1172,14 +1221,13 @@ export default function DSSLandingClient({
               >
                 {checkoutLoading
                   ? 'Starting checkout…'
-                  : `Continue to payment — ${formatPrice(dueToday)} today`}
+                  : checkoutCurrency === 'USD'
+                    ? `Continue to payment — ${formatUSD(checkoutProduct.priceUSD)}`
+                    : `Continue to payment — ${formatPrice(dueToday)} today`}
               </button>
               <p className="text-center text-[12px]" style={{ color: MUTED }}>
-                Checkout is in naira. Outside Nigeria?{' '}
-                <a href="#apply" onClick={() => setCheckoutProduct(null)} className="font-semibold underline" style={{ color: NAVY }}>
-                  Contact admissions
-                </a>{' '}
-                for the $149 Sprint price.
+                Secure checkout. Your place opens after payment is confirmed —
+                we email your access details.
               </p>
             </form>
           </div>
