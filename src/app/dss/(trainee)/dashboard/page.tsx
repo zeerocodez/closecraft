@@ -137,9 +137,9 @@ export default async function DSSDashboardPage() {
 
   return (
     <StudentPage>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <header>
-          <h1 className="text-3xl font-bold text-student-navy">Hello, {firstName}</h1>
+          <h1 className="text-3xl font-bold leading-tight text-student-navy">Hello, {firstName}</h1>
           <p className="mt-1 text-base text-student-muted">
             {totalLessons === 0
               ? 'Your lessons are being prepared. Here is what happens next.'
@@ -323,7 +323,7 @@ export default async function DSSDashboardPage() {
                     </span>
                     <Link
                       href={ev ? `/dss/roleplay/review/${s.id}` : `/dss/roleplay/session/${s.id}`}
-                      className="inline-flex min-h-[48px] items-center rounded-xl border border-student-line bg-student-surface px-4 py-2 font-bold text-student-blue hover:bg-student-blue-soft"
+                      className="inline-flex min-h-[48px] shrink-0 items-center whitespace-nowrap rounded-xl border border-student-line bg-student-surface px-4 py-2 font-bold text-student-blue hover:bg-student-blue-soft"
                     >
                       {ev ? 'See feedback' : 'Continue'}
                     </Link>

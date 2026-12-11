@@ -28,12 +28,14 @@ export default function SessionClient({
 }) {
   const router = useRouter();
   const { session, scenario } = initialData;
-  const guided = session.mode === 'GUIDED_PRACTICE';
+  const guided = session.mode === 'GUIDED_PRACTICE' || session.mode === 'GUIDED';
 
   const [turns, setTurns] = useState<any[]>(initialData.turns || []);
   const [inputText, setInputText] = useState('');
   const [notes, setNotes] = useState<string>(session.submittedNotes || '');
-  const [showNotes, setShowNotes] = useState(false);
+  const [showNotes, setShowNotes] = useState<boolean>(
+    Boolean(scenario.requiredSubmissions?.length || session.submittedNotes),
+  );
   const [showFacts, setShowFacts] = useState(false);
   const [hintsUsed, setHintsUsed] = useState<number>(session.hintsUsed || 0);
   const [activeHint, setActiveHint] = useState<string | null>(null);
@@ -43,6 +45,13 @@ export default function SessionClient({
   const [error, setError] = useState<string | null>(null);
   const [scoreRetry, setScoreRetry] = useState<boolean>(Boolean(initialData.scorePending));
   const [replyRetry, setReplyRetry] = useState<{ clientRequestId: string; content: string } | null>(null);
+  const [showBriefing, setShowBriefing] = useState(
+    () =>
+      !initialData.scorePending &&
+      initialData.session?.status !== 'COMPLETED' &&
+      initialData.session?.status !== 'AWAITING_EVALUATION' &&
+      !(initialData.turns || []).some((t: any) => t.senderType === 'STUDENT'),
+  );
 
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -93,6 +102,7 @@ export default function SessionClient({
       }
       if (res?.success) {
         setReplyRetry(null);
+        if (res.hint) setActiveHint(res.hint);
       } else {
         setReplyRetry({ clientRequestId, content });
         setError(res?.error || PLAIN_ERRORS.buyerReply);
@@ -175,6 +185,7 @@ export default function SessionClient({
           </div>
           <span className="rounded-full bg-student-blue-soft px-3 py-1.5 text-sm font-bold text-student-navy">
             Your messages: {myMessages}
+            {hintsUsed > 0 ? ` · Hints used: ${hintsUsed}` : ''}
           </span>
         </div>
         <p className="mt-3 flex items-start gap-2 rounded-xl bg-student-raised p-3 text-student-body">
@@ -188,6 +199,47 @@ export default function SessionClient({
           checks: {(scenario.applicableRubricKeys || []).map((k: string) => plainCriterion(k).name).join(' · ')}.
         </p>
       </div>
+
+      {showBriefing && (
+        <div className="rounded-2xl border border-student-line bg-student-surface p-4 sm:p-5">
+          <h2 className="font-bold text-student-navy">Before you start — how this works</h2>
+          <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-student-body">
+            <li>
+              <strong className="text-student-navy">Who you are talking to:</strong>{' '}
+              {buyerName}
+              {scenario.buyerPersona?.title ? `, ${scenario.buyerPersona.title}` : ''}
+              {scenario.buyerPersona?.company ? ` at ${scenario.buyerPersona.company}` : ''}.
+              They are played by AI, like a real buyer would talk.
+            </li>
+            <li>
+              <strong className="text-student-navy">Your job:</strong> reply as the sales rep, one
+              message at a time. Ask questions, listen, and guide them to a clear next step. Do
+              not invent prices or promises — use only the facts in “Facts you may use”.
+            </li>
+            <li>
+              <strong className="text-student-navy">How long:</strong> a short chat, about{' '}
+              {scenario.estimatedMinutes || 6} minutes.
+            </li>
+            <li>
+              <strong className="text-student-navy">How you are scored:</strong>{' '}
+              {guided
+                ? 'this is guided practice, so you get feedback and hints, not a pass or fail. It does not count toward your certificate.'
+                : scenario.isCapstone
+                  ? 'the final exam checks 8 skills, 2 points each, 16 in total. 12 or more passes. Using a hint is allowed; it just marks the attempt as helped.'
+                  : 'only the skills you have been taught so far count toward your score, and you pass with at least 75% of those points. Using a hint is allowed; it just marks the attempt as helped.'}
+            </li>
+            <li>
+              <strong className="text-student-navy">When you are done:</strong> tap “Finish &amp;
+              get my score”. You will see your score and exactly what to improve. You can
+              practise again as many times as you like.
+            </li>
+          </ul>
+          <button type="button" onClick={() => setShowBriefing(false)}
+            className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-student-blue px-6 py-3 font-bold text-white hover:bg-[#0259d6] sm:w-auto">
+            I understand — start chatting
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {(!scenario.isCapstone || guided) && (
@@ -213,7 +265,11 @@ export default function SessionClient({
         <div className="rounded-2xl border border-student-warn/40 bg-student-warn-soft p-4 text-student-warn">
           <p className="font-bold">Hint{hintsUsed > 1 ? ` (${hintsUsed} used)` : ''}</p>
           <p className="mt-1 leading-relaxed">{activeHint}</p>
-          <p className="mt-1 text-sm">Using hints is fine in practice. Your feedback will note that you had help.</p>
+          <p className="mt-1 text-sm">
+            {guided
+              ? 'Hints are part of guided practice — use them freely.'
+              : 'Using hints is fine in practice. Your feedback will note that you had help.'}
+          </p>
         </div>
       )}
 
@@ -221,6 +277,16 @@ export default function SessionClient({
         <div className="rounded-2xl border border-student-line bg-student-surface p-4 sm:p-5">
           <h2 className="font-bold text-student-navy">Facts you may use — never invent beyond these</h2>
           <p className="mt-1 text-sm text-student-muted">If the buyer asks for something not listed here, say you will confirm — do not promise it.</p>
+          {scenario.studentBrief && (
+            <p className="mt-3 text-student-body">
+              <strong className="text-student-navy">The situation:</strong> {scenario.studentBrief}
+            </p>
+          )}
+          <p className="mt-2 text-student-body">
+            <strong className="text-student-navy">Who you are talking to:</strong> {buyerName}
+            {scenario.buyerPersona?.title ? ` (${scenario.buyerPersona.title}` : ''}
+            {scenario.buyerPersona?.company ? `, ${scenario.buyerPersona.company})` : scenario.buyerPersona?.title ? ')' : ''}
+          </p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-student-body">
             <li><strong>Offer:</strong> {scenario.approvedOfferFacts?.name} — {scenario.approvedOfferFacts?.price}</li>
             {(scenario.approvedOfferFacts?.scope || []).map((item: string) => (
@@ -240,7 +306,7 @@ export default function SessionClient({
           </label>
           <p className="mt-1 text-sm text-student-muted">
             Write what the buyer needs, what was agreed, and the next step with a date. Clear
-            notes are one of the skills checked.
+            notes are one of the skills checked. ({notes.length} characters)
           </p>
           <textarea
             id="student-notes"
@@ -284,10 +350,19 @@ export default function SessionClient({
         </div>
 
         {nearEnd && !scoreRetry && (
-          <p className="border-t border-student-line bg-student-warn-soft px-4 py-3 font-medium text-student-warn">
-            You are near the end of this practice chat. Write your final message, add your notes
-            above if you have not, then tap “Finish & get my score”.
-          </p>
+          <div className="border-t border-student-line bg-student-warn-soft px-4 py-3 font-medium text-student-warn">
+            <p>
+              {turns.length >= maxTurns
+                ? 'You have reached the end of this practice chat. Add your notes above if you have not, then get your score.'
+                : 'You are near the end of this practice chat. Write your final message, add your notes above if you have not, then tap “Finish & get my score”.'}
+            </p>
+            {turns.length >= maxTurns && myMessages > 0 && (
+              <button type="button" onClick={finishAndScore} disabled={scoring}
+                className="mt-2 inline-flex min-h-[48px] items-center rounded-xl bg-student-navy px-4 py-2 font-bold text-white disabled:opacity-50">
+                {scoring ? 'Scoring your chat…' : 'Finish & get my score'}
+              </button>
+            )}
+          </div>
         )}
 
         {error && (
@@ -322,6 +397,7 @@ export default function SessionClient({
             placeholder={nearEnd ? 'Write your final message…' : `Type your reply to ${buyerName}…`}
             className="mt-2 w-full resize-none rounded-xl border border-student-line bg-student-canvas p-3 text-base text-student-body placeholder:text-student-muted focus:outline-2 focus:outline-student-blue disabled:opacity-50"
           />
+          <p className="mt-1 text-sm text-student-muted">{inputText.length} characters · Enter sends</p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <Link href={backDestination} className="inline-flex min-h-[48px] items-center font-bold text-student-blue hover:underline">
               Save & come back later

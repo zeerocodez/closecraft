@@ -81,8 +81,15 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const content = fs.readFileSync(modulePath, 'utf8');
 
     // Sequential lesson locking
-    assert.match(content, /const locked = index > 0 && !completedLessonIds\.has/, 'Lesson N locked until Lesson N-1 completed');
+    // Merge 11 Dec 2026: HEAD computes `locked` for the CurriculumPanel
+    // props, main computed `isLocked` inline — either name keeps the rule.
+    assert.match(content, /const (?:locked|isLocked) = index > 0 && !completedLessonIds\.has/, 'Lesson N locked until Lesson N-1 completed');
     assert.match(content, /CurriculumPanel/, 'Collapsible curriculum panel, lesson content first');
+    // Plain lock label (newbie label, Emmanuel 11 Dec 2026) now lives in
+    // the CurriculumPanel the page renders, not inline in the page.
+    const panelContent = fs.readFileSync(
+      path.join(ROOT, 'src/app/dss/(trainee)/module/[id]/CurriculumPanel.tsx'), 'utf8');
+    assert.match(panelContent, /Finish the lesson before this one first/, 'Displays sequential lock indicator in plain words (newbie label, Emmanuel 11 Dec 2026)');
 
     // Server Action
     assert.match(content, /async function completeLesson/, 'Server-authoritative completion action');
@@ -102,6 +109,8 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     // Sprints
     assert.match(content, /Workshops 1–3/, 'Workshop group filter 1');
     assert.match(content, /Workshops 10–12/, 'Workshop group filter 4');
+    assert.match(content, /Part 1 · Workshops 1–3/, 'Part 1 filter (plain label, Emmanuel 11 Dec 2026)');
+    assert.match(content, /Part 4 · Workshops 10–12/, 'Part 4 filter (plain label, Emmanuel 11 Dec 2026)');
 
     // 8-criterion rubric passing threshold
     assert.match(content, /briefing/, 'Drills start from the plain briefing');

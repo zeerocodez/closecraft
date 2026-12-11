@@ -84,11 +84,14 @@ test('dss admin curriculum: dead controls and fabricated state are gone', () => 
   for (const dead of ['Add Course', 'Create Course', 'Add Module', 'PUBLISHED', 'Global Settings', 'AI Grading Strictness']) {
     assert.ok(!page.includes(dead), `curriculum page must not contain "${dead}"`);
   }
-  // The hard-coded stats are real queries now.
-  assert.ok(page.includes('db.moduleProgress.count'), 'avg completion must come from ModuleProgress');
-  assert.ok(page.includes('db.certificationAttempt.count'), 'certifications must come from CertificationAttempt');
-  assert.ok(page.includes('avgCompletion'), 'page must compute avgCompletion');
-  assert.ok(page.includes('certificationsIssued'), 'page must compute certificationsIssued');
+  // The hard-coded stats are real queries now. Re-pinned 11 Dec 2026
+  // (bird's-eye overview): aggregates moved to the admin-overview
+  // service; the page renders them, the service queries the records.
+  const overview = read('src/lib/dss/admin-overview.ts');
+  assert.ok(page.includes('getDssAdminOverview'), 'page must render the bird\'s-eye overview');
+  assert.ok(overview.includes('certificationAttempt.count'), 'certifications must come from CertificationAttempt');
+  assert.ok(overview.includes('lessonProgress.count'), 'lesson completion must come from LessonProgress');
+  assert.ok(overview.includes('dssTuitionPlan.findMany'), 'money must come from tuition plan records');
 });
 
 test('dss admin curriculum: the course price is formatted in its own currency', () => {

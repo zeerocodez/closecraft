@@ -49,8 +49,8 @@ test('every migrated call site reads its model from the config', () => {
     'src/lib/practice/simulation.ts',
     'src/lib/inngest/dss.ts',
     'src/app/api/dss/ask/route.ts',
-    'src/app/api/dss/roleplay/route.ts',
-    'src/app/api/dss/roleplay/turn/route.ts',
+    // 11 Dec 2026: legacy /api/dss/roleplay routes retired (410) in the
+    // buyer-engine upgrade — they accepted client-supplied history.
   ];
   for (const site of sites) {
     const text = read(site);
@@ -58,7 +58,8 @@ test('every migrated call site reads its model from the config', () => {
     assert.ok(text.includes("from '@/lib/ai/config'"), `${site} does not import the config`);
   }
   // The quality tier is used exactly where conversations/grading demand it.
-  assert.ok(read('src/app/api/dss/roleplay/turn/route.ts').includes('AI_MODELS.quality'));
+  // 11 Dec 2026: grading now uses the quality tier in evaluation.ts.
+  assert.ok(read('src/lib/practice/evaluation.ts').includes('AI_MODELS.quality'));
   assert.ok(read('src/lib/inngest/dss.ts').includes('AI_MODELS.quality'));
 });
 

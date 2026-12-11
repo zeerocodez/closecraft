@@ -1,9 +1,12 @@
 import React from 'react';
 import { notFound, redirect } from 'next/navigation';
-import { getPracticeAttemptReview, startPracticeSession } from '@/app/(saas)/practice-actions';
+import { getPracticeAttemptReview } from '@/app/(saas)/practice-actions';
 import SessionClient from '@/app/(saas)/practice/session/[id]/SessionClient';
-import { StudentPage, Card, btnPrimary } from '../../../student-ui';
-import Link from 'next/link';
+import { StudentPage } from '../../../student-ui';
+
+// Scoring calls an AI model and can take a while; give the function
+// room so a finished drill is not killed mid-score (11 Dec 2026).
+export const maxDuration = 60;
 
 export const metadata = {
   title: 'Practice chat | Digital Sales School',
@@ -53,7 +56,9 @@ export default async function DSSPracticeSessionPage({
     notFound();
   }
 
-  if (attemptData.session.status === 'COMPLETED' && attemptData.latestEvaluation) {
+  // Forward to review only once scoring actually completed; a saved
+  // chat whose score is unfinished stays here for scoring recovery.
+  if (attemptData.session.status === 'COMPLETED' && attemptData.latestEvaluation?.state === 'COMPLETED') {
     const qs = returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '';
     redirect(`/dss/roleplay/review/${id}${qs}`);
   }

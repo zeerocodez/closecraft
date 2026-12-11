@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import React from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { getPracticeAttemptReview, startPracticeSession } from '@/app/(saas)/practice-actions';

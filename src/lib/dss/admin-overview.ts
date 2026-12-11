@@ -1,0 +1,523 @@
+/**
+ * DSS admin bird's-eye overview (11 Dec 2026).
+ *
+ * Emmanuel's commission: "Upgrade the admin dashboard cards... Birds eye
+ * view like Eduvistar". One overview surface: people, money and activity
+ * totals read from stored records, one dominant next action, and every
+ * card tapping through to the page where the work happens.
+ *
+ * Honesty rules: real data only, zero shows zero, every number traces to
+ * a stored record. Where a fact is not stored (e.g. instalment due
+ * dates), the card says what IS known instead of inventing a label.
+ *
+ * The database client is injected (structural type) so the aggregate
+ * logic is unit-testable with an in-memory fake, matching the other DSS
+ * services.
+ */
+
+import { SPRINT_COURSE_SLUG } from './sprint-content';
+import { FLAGSHIP_COURSE_SLUG } from './flagship-content';
+
+/* ------------------------------------------------------------------ */
+/* Africa/Lagos periods (UTC+1, no daylight saving)                    */
+/* ------------------------------------------------------------------ */
+
+const LAGOS_OFFSET_MS = 60 * 60 * 1000;
+
+export type LagosPeriods = {
+  todayStart: Date;
+  weekStart: Date; // Monday 00:00 Lagos
+  monthStart: Date;
+};
+
+/** Start-of-today / week (Mon) / month in Africa/Lagos, as UTC instants. */
+export function lagosPeriods(now: Date = new Date()): LagosPeriods {
+  const lagos = new Date(now.getTime() + LAGOS_OFFSET_MS);
+  const y = lagos.getUTCFullYear();
+  const m = lagos.getUTCMonth();
+  const d = lagos.getUTCDate();
+  const todayStart = new Date(Date.UTC(y, m, d) - LAGOS_OFFSET_MS);
+  const dow = lagos.getUTCDay(); // 0 Sun .. 6 Sat, in Lagos wall time
+  const daysSinceMonday = (dow + 6) % 7;
+  const weekStart = new Date(todayStart.getTime() - daysSinceMonday * 24 * 60 * 60 * 1000);
+  const monthStart = new Date(Date.UTC(y, m, 1) - LAGOS_OFFSET_MS);
+  return { todayStart, weekStart, monthStart };
+}
+
+/* ------------------------------------------------------------------ */
+/* Money                                                               */
+/* ------------------------------------------------------------------ */
+
+export function formatNairaKobo(kobo: number): string {
+  const naira = Math.round(kobo / 100);
+  return `₦${naira.toLocaleString('en-NG')}`;
+}
+
+export type TuitionPlanRow = {
+  status: string;
+  totalPayableKobo: number;
+  instalment1Kobo: number;
+  instalment2Kobo: number;
+  instalmentCount: number;
+  instalment3Kobo: number | null;
+  firstPaidAt: Date | null;
+  secondPaidAt: Date | null;
+  settledAt: Date | null;
+};
+
+/** Kobo actually collected on one plan, from its recorded payment stamps. */
+export function planCollectedKobo(plan: TuitionPlanRow): number {
+  if (plan.status === 'SETTLED' || plan.settledAt) return plan.totalPayableKobo;
+  let collected = 0;
+  if (plan.firstPaidAt) collected += plan.instalment1Kobo;
+  if (plan.secondPaidAt) collected += plan.instalment2Kobo;
+  return Math.min(collected, plan.totalPayableKobo);
+}
+
+export function planOutstandingKobo(plan: TuitionPlanRow): number {
+  if (plan.status !== 'ACTIVE_BALANCE_OUTSTANDING') return 0;
+  return Math.max(0, plan.totalPayableKobo - planCollectedKobo(plan));
+}
+
+/* ------------------------------------------------------------------ */
+/* Dominant next action                                                */
+/* ------------------------------------------------------------------ */
+
+export type OverviewSignals = {
+  newEnquiries: number;
+  newMasterclass: number;
+  pendingApplications: number;
+  staleBalances: number; // balance outstanding, first payment >14 days ago
+  outstandingKobo: number;
+  certifiedReadyForPlacement: number;
+  activeEmployers: number;
+  sprintPublished: boolean;
+  flagshipPublished: boolean;
+  totalStudents: number;
+};
+
+export type DominantAction = {
+  headline: string;
+  detail: string;
+  href: string;
+  cta: string;
+};
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+/**
+ * One dominant next action, derived from real state, in priority order:
+ * people waiting on us first, then money waiting, then graduates waiting,
+ * then setup gaps, then an honest all-clear.
+ */
+export function pickDominantAction(s: OverviewSignals): DominantAction {
+  if (!s.sprintPublished || !s.flagshipPublished) {
+    const missing = !s.sprintPublished && !s.flagshipPublished
+      ? 'Sprint and Flagship curricula are'
+      : !s.sprintPublished
+        ? 'The Sprint curriculum is'
+        : 'The Flagship curriculum is';
+    return {
+      headline: `${missing} not published yet`,
+      detail: 'Students cannot start lessons until the curriculum is published. Publish it below, then check the student view.',
+      href: '#curriculum',
+      cta: 'Publish curriculum',
+    };
+  }
+  if (s.newMasterclass > 0) {
+    return {
+      headline: `${s.newMasterclass} masterclass ${plural(s.newMasterclass, 'registration awaits', 'registrations await')} confirmation`,
+      detail: 'Your move: confirm their session details by email. Speed here is what turns a free seat into an enrolment.',
+      href: '/dss/admin/students',
+      cta: 'Review registrations',
+    };
+  }
+  if (s.newEnquiries > 0) {
+    return {
+      headline: `${s.newEnquiries} new ${plural(s.newEnquiries, 'enquiry awaits', 'enquiries await')} follow-up`,
+      detail: 'Your move: reply while the interest is fresh. Each enquiry is already in the admissions queue.',
+      href: '/dss/admin/students',
+      cta: 'Follow up enquiries',
+    };
+  }
+  if (s.pendingApplications > 0) {
+    return {
+      headline: `${s.pendingApplications} ${plural(s.pendingApplications, 'application is', 'applications are')} waiting for a decision`,
+      detail: 'Your move: approve or decline, so nobody is left wondering.',
+      href: '/dss/admin/students',
+      cta: 'Review applications',
+    };
+  }
+  if (s.staleBalances > 0) {
+    return {
+      headline: `${s.staleBalances} instalment ${plural(s.staleBalances, 'balance has', 'balances have')} been outstanding over two weeks`,
+      detail: `${formatNairaKobo(s.outstandingKobo)} is still to collect in total. Your move: send a friendly reminder with the payment link.`,
+      href: '/dss/admin/campaigns',
+      cta: 'See pricing & payments',
+    };
+  }
+  if (s.certifiedReadyForPlacement > 0) {
+    return {
+      headline: `${s.certifiedReadyForPlacement} certified ${plural(s.certifiedReadyForPlacement, 'graduate is', 'graduates are')} ready for placement`,
+      detail: s.activeEmployers > 0
+        ? 'Your move: match them with an employer for 2–4 weeks of paid live practice.'
+        : 'Your move: add an employer first, then match them for 2–4 weeks of paid live practice.',
+      href: '/dss/admin/placement',
+      cta: 'Open placement board',
+    };
+  }
+  if (s.totalStudents === 0) {
+    return {
+      headline: 'No students yet — the school is ready when they are',
+      detail: 'Curriculum is published. Next: share the free masterclass link; registrations will appear here the moment they land.',
+      href: '/dss/masterclass',
+      cta: 'View masterclass page',
+    };
+  }
+  return {
+    headline: 'All clear — nothing is waiting on you',
+    detail: 'No new enquiries, no stale balances, no graduates waiting. Check learning activity below, or share the masterclass to fill the next cohort.',
+    href: '/dss/masterclass',
+    cta: 'View masterclass page',
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Aggregate query                                                     */
+/* ------------------------------------------------------------------ */
+
+export type DssAdminOverviewDb = {
+  studentProfile: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
+  enrollment: { findMany: (a: any) => Promise<any[]> };
+  lead: { count: (a: any) => Promise<number> };
+  application: { count: (a: any) => Promise<number> };
+  dssTuitionPlan: { findMany: (a: any) => Promise<any[]> };
+  dssStarterCredit: { groupBy: (a: any) => Promise<any[]> };
+  lessonProgress: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
+  practiceSession: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
+  practiceEvaluation: { aggregate: (a: any) => Promise<any>; count: (a: any) => Promise<number> };
+  practiceCriterionScore: { groupBy: (a: any) => Promise<any[]> };
+  verifiableCredential: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
+  certificationAttempt: { count: (a: any) => Promise<number>; findMany: (a: any) => Promise<any[]> };
+  placement: { groupBy: (a: any) => Promise<any[]>; findMany: (a: any) => Promise<any[]> };
+  placementEmployer: { count: (a: any) => Promise<number> };
+  course: { findMany: (a: any) => Promise<any[]> };
+};
+
+export type DssAdminOverview = {
+  periods: LagosPeriods;
+  students: {
+    total: number;
+    sprint: number;
+    flagship: number;
+    both: number;
+    paid: number;
+    comp: number;
+    newThisWeek: number;
+  };
+  admissions: { newEnquiries: number; newMasterclass: number; pendingApplications: number; enquiriesThisMonth: number };
+  money: {
+    collectedKobo: number;
+    collectedThisMonthKobo: number;
+    outstandingKobo: number;
+    outstandingPlans: number;
+    staleBalances: number;
+    starterCreditsAvailable: number;
+    starterCreditsApplied: number;
+    starterCreditAvailableKobo: number;
+  };
+  learning: { lessonsCompleted: number; lessonsThisWeek: number; activeStudentsThisWeek: number };
+  drills: {
+    attempted: number;
+    completed: number;
+    passed: number;
+    averagePercent: number | null;
+    weakSpots: { label: string; averageScore: number; samples: number }[];
+  };
+  outcomes: {
+    certifications: number;
+    talentPoolReady: number;
+    placementsProposed: number;
+    placementsActive: number;
+    placementsCompleted: number;
+    activeEmployers: number;
+  };
+  curriculum: {
+    sprint: { published: boolean; modules: number; lessons: number };
+    flagship: { published: boolean; modules: number; lessons: number };
+  };
+  dominantAction: DominantAction;
+};
+
+const STALE_BALANCE_MS = 14 * 24 * 60 * 60 * 1000;
+
+export async function getDssAdminOverview(
+  db: DssAdminOverviewDb,
+  organizationId: string,
+  now: Date = new Date(),
+): Promise<DssAdminOverview> {
+  const periods = lagosPeriods(now);
+  const { weekStart, monthStart } = periods;
+
+  const students = await db.studentProfile.findMany({
+    where: { organizationId },
+    select: { id: true, userId: true, createdAt: true },
+  });
+  const studentIds = students.map((s: any) => s.id);
+  const userIdToStudentId = new Map(students.map((s: any) => [s.userId, s.id]));
+
+  const [
+    enrollments,
+    newEnquiries,
+    newMasterclass,
+    enquiriesThisMonth,
+    pendingApplications,
+    plans,
+    creditGroups,
+    lessonsCompleted,
+    lessonsThisWeekRows,
+    drillAttempted,
+    drillCompleted,
+    evalAgg,
+    evalPassed,
+    criterionGroups,
+    credentialCount,
+    credentials,
+    attemptPassedCount,
+    passedAttempts,
+    placementGroups,
+    activePlacements,
+    activeEmployers,
+    courses,
+    sessionsThisWeek,
+  ] = await Promise.all([
+    db.enrollment.findMany({
+      where: { studentId: { in: studentIds }, status: 'ACTIVE' },
+      select: { studentId: true, source: true, course: { select: { slug: true } } },
+    }),
+    db.lead.count({
+      where: { organizationId, status: 'NEW', source: { startsWith: 'DSS' } },
+    }),
+    db.lead.count({
+      where: {
+        organizationId,
+        status: 'NEW',
+        source: { startsWith: 'DSS' },
+        message: { contains: 'Free Masterclass' },
+      },
+    }),
+    db.lead.count({
+      where: { organizationId, source: { startsWith: 'DSS' }, createdAt: { gte: monthStart } },
+    }),
+    db.application.count({ where: { studentId: { in: studentIds }, status: 'PENDING' } }),
+    db.dssTuitionPlan.findMany({}),
+    db.dssStarterCredit.groupBy({ by: ['status'], _count: { _all: true }, _sum: { amountKobo: true } }),
+    db.lessonProgress.count({ where: { studentId: { in: studentIds }, status: 'COMPLETED' } }),
+    db.lessonProgress.findMany({
+      where: { studentId: { in: studentIds }, status: 'COMPLETED', completedAt: { gte: weekStart } },
+      select: { studentId: true },
+    }),
+    db.practiceSession.count({ where: { organizationId } }),
+    db.practiceSession.count({ where: { organizationId, status: 'COMPLETED' } }),
+    db.practiceEvaluation.aggregate({
+      where: { state: 'COMPLETED', session: { organizationId } },
+      _avg: { percentage: true },
+      _count: { _all: true },
+    }),
+    db.practiceEvaluation.count({
+      where: { state: 'COMPLETED', passedThreshold: true, session: { organizationId } },
+    }),
+    db.practiceCriterionScore.groupBy({
+      by: ['criterionLabel'],
+      where: { assessmentStatus: 'SCORED', score: { not: null }, evaluation: { session: { organizationId } } },
+      _avg: { score: true },
+      _count: { _all: true },
+    }),
+    db.verifiableCredential.count({ where: { status: 'ACTIVE', organizationId } }),
+    db.verifiableCredential.findMany({
+      where: { status: 'ACTIVE', organizationId },
+      select: { userId: true },
+    }),
+    db.certificationAttempt.count({ where: { studentId: { in: studentIds }, status: 'PASSED' } }),
+    db.certificationAttempt.findMany({
+      where: { studentId: { in: studentIds }, status: 'PASSED' },
+      select: { studentId: true },
+    }),
+    db.placement.groupBy({ by: ['status'], where: { organizationId }, _count: { _all: true } }),
+    db.placement.findMany({
+      where: { organizationId, status: { in: ['PROPOSED', 'ACTIVE'] } },
+      select: { studentId: true },
+    }),
+    db.placementEmployer.count({ where: { organizationId, status: 'ACTIVE' } }),
+    db.course.findMany({
+      where: { organizationId, slug: { in: [SPRINT_COURSE_SLUG, FLAGSHIP_COURSE_SLUG] } },
+      select: {
+        slug: true,
+        modules: { select: { id: true, lessons: { select: { id: true } } } },
+      },
+    }),
+    db.practiceSession.findMany({
+      where: { organizationId, createdAt: { gte: weekStart } },
+      select: { userId: true },
+    }),
+  ]);
+
+  // Students by programme (distinct students, active enrolments).
+  const sprintStudents = new Set<string>();
+  const flagshipStudents = new Set<string>();
+  const paidStudents = new Set<string>();
+  const compStudents = new Set<string>();
+  for (const e of enrollments as any[]) {
+    if (e.course?.slug === SPRINT_COURSE_SLUG) sprintStudents.add(e.studentId);
+    if (e.course?.slug === FLAGSHIP_COURSE_SLUG) flagshipStudents.add(e.studentId);
+    if (e.source === 'COMP') compStudents.add(e.studentId);
+    else paidStudents.add(e.studentId);
+  }
+  const both = [...sprintStudents].filter((id) => flagshipStudents.has(id)).length;
+
+  // Money from tuition plans (the stored payment record).
+  let collectedKobo = 0;
+  let collectedThisMonthKobo = 0;
+  let outstandingKobo = 0;
+  let outstandingPlans = 0;
+  let staleBalances = 0;
+  for (const plan of plans as TuitionPlanRow[]) {
+    collectedKobo += planCollectedKobo(plan);
+    const stamps: [Date | null, number][] = [
+      [plan.firstPaidAt, plan.instalment1Kobo],
+      [plan.secondPaidAt, plan.instalment2Kobo],
+    ];
+    if (plan.instalmentCount >= 3 && plan.settledAt && plan.instalment3Kobo) {
+      stamps.push([plan.settledAt, plan.instalment3Kobo]);
+    } else if (plan.settledAt && !plan.secondPaidAt) {
+      // Settled without a second stamp: the remainder landed at settlement.
+      stamps.push([plan.settledAt, plan.totalPayableKobo - plan.instalment1Kobo]);
+    }
+    for (const [at, amount] of stamps) {
+      if (at && new Date(at) >= monthStart) collectedThisMonthKobo += amount;
+    }
+    const outstanding = planOutstandingKobo(plan);
+    if (outstanding > 0) {
+      outstandingKobo += outstanding;
+      outstandingPlans += 1;
+      if (plan.firstPaidAt && now.getTime() - new Date(plan.firstPaidAt).getTime() > STALE_BALANCE_MS) {
+        staleBalances += 1;
+      }
+    }
+  }
+
+  const creditByStatus = new Map<string, { count: number; kobo: number }>();
+  for (const g of creditGroups as any[]) {
+    creditByStatus.set(g.status, { count: g._count?._all ?? 0, kobo: g._sum?.amountKobo ?? 0 });
+  }
+
+  // Learning activity this week (Lagos week).
+  const activeThisWeek = new Set<string>();
+  for (const row of lessonsThisWeekRows as any[]) activeThisWeek.add(row.studentId);
+  for (const s of sessionsThisWeek as any[]) {
+    const sid = userIdToStudentId.get(s.userId);
+    if (sid) activeThisWeek.add(sid);
+  }
+
+  // Weak spots: lowest average criterion scores (0–2 scale), real samples only.
+  const weakSpots = (criterionGroups as any[])
+    .filter((g) => (g._count?._all ?? 0) > 0 && g._avg?.score != null)
+    .map((g) => ({
+      label: g.criterionLabel as string,
+      averageScore: Math.round(g._avg.score * 10) / 10,
+      samples: g._count._all as number,
+    }))
+    .sort((a, b) => a.averageScore - b.averageScore)
+    .slice(0, 3);
+
+  // Certified graduates and who is still waiting for a placement.
+  const certifiedStudentIds = new Set<string>();
+  for (const c of credentials as any[]) {
+    const sid = userIdToStudentId.get(c.userId);
+    if (sid) certifiedStudentIds.add(sid);
+  }
+  for (const a of passedAttempts as any[]) certifiedStudentIds.add(a.studentId);
+  const placedStudentIds = new Set((activePlacements as any[]).map((p) => p.studentId));
+  const talentPoolReady = [...certifiedStudentIds].filter((id) => !placedStudentIds.has(id)).length;
+
+  const placementCount = (status: string) =>
+    (placementGroups as any[]).find((g) => g.status === status)?._count?._all ?? 0;
+
+  const curriculumFor = (slug: string) => {
+    const course = (courses as any[]).find((c) => c.slug === slug);
+    const modules = course?.modules?.length ?? 0;
+    const lessons = (course?.modules ?? []).reduce(
+      (sum: number, m: any) => sum + (m.lessons?.length ?? 0),
+      0,
+    );
+    return { published: modules > 0, modules, lessons };
+  };
+  const sprint = curriculumFor(SPRINT_COURSE_SLUG);
+  const flagship = curriculumFor(FLAGSHIP_COURSE_SLUG);
+
+  const overview: DssAdminOverview = {
+    periods,
+    students: {
+      total: students.length,
+      sprint: sprintStudents.size,
+      flagship: flagshipStudents.size,
+      both,
+      paid: paidStudents.size,
+      comp: compStudents.size,
+      newThisWeek: students.filter((s: any) => new Date(s.createdAt) >= weekStart).length,
+    },
+    admissions: {
+      newEnquiries: Math.max(0, newEnquiries - newMasterclass),
+      newMasterclass,
+      pendingApplications,
+      enquiriesThisMonth,
+    },
+    money: {
+      collectedKobo,
+      collectedThisMonthKobo,
+      outstandingKobo,
+      outstandingPlans,
+      staleBalances,
+      starterCreditsAvailable: creditByStatus.get('AVAILABLE')?.count ?? 0,
+      starterCreditsApplied: creditByStatus.get('APPLIED')?.count ?? 0,
+      starterCreditAvailableKobo: creditByStatus.get('AVAILABLE')?.kobo ?? 0,
+    },
+    learning: {
+      lessonsCompleted,
+      lessonsThisWeek: lessonsThisWeekRows.length,
+      activeStudentsThisWeek: activeThisWeek.size,
+    },
+    drills: {
+      attempted: drillAttempted,
+      completed: drillCompleted,
+      passed: evalPassed,
+      averagePercent:
+        evalAgg?._count?._all > 0 && evalAgg?._avg?.percentage != null
+          ? Math.round(evalAgg._avg.percentage)
+          : null,
+      weakSpots,
+    },
+    outcomes: {
+      certifications: Math.max(credentialCount, attemptPassedCount),
+      talentPoolReady,
+      placementsProposed: placementCount('PROPOSED'),
+      placementsActive: placementCount('ACTIVE'),
+      placementsCompleted: placementCount('COMPLETED'),
+      activeEmployers,
+    },
+    curriculum: { sprint, flagship },
+    dominantAction: pickDominantAction({
+      newEnquiries: Math.max(0, newEnquiries - newMasterclass),
+      newMasterclass,
+      pendingApplications,
+      staleBalances,
+      outstandingKobo,
+      certifiedReadyForPlacement: talentPoolReady,
+      activeEmployers,
+      sprintPublished: sprint.published,
+      flagshipPublished: flagship.published,
+      totalStudents: students.length,
+    }),
+  };
+  return overview;
+}

@@ -33,18 +33,21 @@ export default function GlobalError({
               Sorry about that. Your work and progress are saved. Tap “Try again”, or go back to
               your home page and continue from there.
             </p>
+            {error?.digest && (
+              <p className="text-xs text-[#5B6B82]">Reference: {error.digest}</p>
+            )}
           </div>
           <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
             <button
               type="button"
               onClick={() => reset()}
-              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#0A2E6E] px-6 py-3 font-bold text-white hover:bg-[#0d3a8a]"
+              className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#0A2E6E] sm:w-auto px-6 py-3 font-bold text-white hover:bg-[#0d3a8a]"
             >
               <RefreshCw size={16} /> Try again
             </button>
             <a
               href="/dss/dashboard"
-              className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[#DCE6F2] bg-white px-6 py-3 font-bold text-[#0A2E6E] hover:bg-[#EEF4FB]"
+              className="inline-flex min-h-[52px] w-full items-center justify-center rounded-xl border border-[#DCE6F2] sm:w-auto bg-white px-6 py-3 font-bold text-[#0A2E6E] hover:bg-[#EEF4FB]"
             >
               Go to my home page
             </a>

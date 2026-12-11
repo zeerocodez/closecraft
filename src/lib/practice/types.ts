@@ -200,6 +200,13 @@ export interface CriterionScoreResult {
   quotedTurnIds: string[];
   reasoning: string;
   evidenceSufficiency: 'NOT_ASSESSED' | 'EMERGING_EVIDENCE' | 'DEMONSTRATED';
+  /** False when the curriculum has not taught this skill yet at this
+   * stage: assessed for feedback only, excluded from score and pass. */
+  countsTowardScore?: boolean;
+  /** Plain-words skill name for newbie feedback. */
+  plainName?: string;
+  /** Lesson to revisit for this criterion, e.g. "Workshop 5: …". */
+  revisitLabel?: string;
 }
 
 export interface EvaluationResult {
@@ -217,6 +224,12 @@ export interface EvaluationResult {
   hasUnresolvedCriticalFlag: boolean;
   criterionScores: CriterionScoreResult[];
   evidenceSnapshotId?: string | null;
+  /** Guided practice is feedback-only and never a pass/fail record. */
+  isGuidedPractice?: boolean;
+  /** Which engine produced this: model id or 'deterministic'. Admin only. */
+  engineMode?: string;
+  usageTokens?: number | null;
+  estimatedCostUsd?: number | null;
 }
 
 export interface ComparableTrendSummary {

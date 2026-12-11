@@ -11,7 +11,7 @@ import {
   honestDrillCounters, plainDifficulty, plainChannel, plainRole,
   scoreSentence, SCORE_STORY, passMarkFor,
 } from '@/lib/dss/student-copy';
-import { StudentPage, Card, btnPrimary, btnQuiet } from '../student-ui';
+import { StudentPage, Card, LockedNote, btnPrimary, btnQuiet } from '../student-ui';
 
 export const metadata = {
   title: 'Practice chats | Digital Sales School',
@@ -20,10 +20,10 @@ export const metadata = {
 
 const GROUPS = [
   { key: 0, label: 'All workshops' },
-  { key: 1, label: 'Workshops 1–3' },
-  { key: 2, label: 'Workshops 4–6' },
-  { key: 3, label: 'Workshops 7–9' },
-  { key: 4, label: 'Workshops 10–12 & final exam' },
+  { key: 1, label: 'Part 1 · Workshops 1–3' },
+  { key: 2, label: 'Part 2 · Workshops 4–6' },
+  { key: 3, label: 'Part 3 · Workshops 7–9' },
+  { key: 4, label: 'Part 4 · Workshops 10–12 & final exam' },
 ];
 
 /**
@@ -118,6 +118,20 @@ export default async function DSSPracticeStudioPage({
     return { guidedDone, scoredEval };
   };
 
+  // Start here (origin/main): the next drill in workshop order the
+  // student has not passed yet — shown only when nothing more urgent
+  // (assigned drill, unfinished chat, unfinished score) owns the page,
+  // and still teach-first: locked means go to the lesson, not the drill.
+  const recommendedScenario =
+    !targetScenario && !inProgress && !waiting
+      ? [...allScenarios]
+          .sort((a, b) => (a.workshopNumber ?? 99) - (b.workshopNumber ?? 99))
+          .find((s) => !stateFor(s.id).scoredEval?.passedThreshold) || null
+      : null;
+  const recommendedTeach = recommendedScenario?.workshopNumber
+    ? teachByWorkshop.get(recommendedScenario.workshopNumber)
+    : undefined;
+
   return (
     <StudentPage>
       <div className="space-y-6">
@@ -126,7 +140,7 @@ export default async function DSSPracticeStudioPage({
             <MessagesSquare size={30} className="text-student-blue" /> Practice chats
           </h1>
           <p className="mt-2 max-w-2xl text-student-body">
-            Chat with AI buyers to practise selling — safe to make mistakes. The order is always:
+            Chat with AI buyers to practise selling. Safe practice — no real customer, safe to make mistakes. The order is always:
             <strong className="text-student-navy"> learn the lesson → guided practice with hints → scored attempt</strong>.
             You are never tested on what you were not taught.
           </p>
@@ -178,7 +192,11 @@ export default async function DSSPracticeStudioPage({
         {targetScenario && (
           <Card className="border-student-blue/40">
             <p className="text-sm font-bold uppercase tracking-wide text-student-blue">
-              Practice for your lesson
+              Your assigned drill — do this one
+              {targetScenario.workshopNumber ? ` · Workshop ${targetScenario.workshopNumber}` : ''}
+            </p>
+            <p className="mt-1 text-sm text-student-muted">
+              Your lesson sent you here to practise what it just taught, while it is fresh.
             </p>
             <h2 className="mt-1 text-xl font-bold text-student-navy">{targetScenario.title}</h2>
             <p className="mt-1 text-student-body">{targetScenario.studentBrief}</p>
@@ -193,6 +211,39 @@ export default async function DSSPracticeStudioPage({
                 <Link href={`/dss/module/${params.moduleId}${params?.lessonId ? `?lesson=${params.lessonId}` : ''}`} className={btnQuiet}>
                   Back to the lesson
                 </Link>
+              )}
+            </div>
+          </Card>
+        )}
+
+        {recommendedScenario && (
+          <Card className="border-student-blue/40">
+            <p className="text-sm font-bold uppercase tracking-wide text-student-blue">
+              Start here — your next drill
+              {recommendedScenario.workshopNumber
+                ? ` · Workshop ${recommendedScenario.workshopNumber}`
+                : ''}
+            </p>
+            <h2 className="mt-1 text-xl font-bold text-student-navy">{recommendedScenario.title}</h2>
+            <p className="mt-1 text-student-body">
+              This is the next practice chat in order that you have not passed yet. You can retry
+              any drill as many times as you like.
+            </p>
+            <div className="mt-4">
+              {recommendedTeach?.complete ? (
+                <Link href={`/dss/roleplay/briefing/${recommendedScenario.id}`} className={btnPrimary}>
+                  See briefing & start <ArrowRight size={18} />
+                </Link>
+              ) : (
+                <LockedNote
+                  reason={`Locked until you finish Workshop ${recommendedScenario.workshopNumber}’s lessons${recommendedTeach?.nextLesson ? ` — next: “${recommendedTeach.nextLesson.title}”` : ''}. First learn it, then practise it.`}
+                  href={
+                    recommendedTeach?.nextLesson
+                      ? `/dss/module/${recommendedTeach.nextLesson.moduleId}?lesson=${recommendedTeach.nextLesson.id}`
+                      : undefined
+                  }
+                  linkLabel="Go to that lesson"
+                />
               )}
             </div>
           </Card>
@@ -299,7 +350,12 @@ export default async function DSSPracticeStudioPage({
 
         {studentSessions.length > 0 && (
           <Card>
-            <h2 className="text-xl font-bold text-student-navy">Your past chats & feedback</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-bold text-student-navy">Your past chats & feedback</h2>
+              <Link href="/dss/analytics" className="font-bold text-student-blue hover:underline">
+                See all my progress
+              </Link>
+            </div>
             <ul className="mt-3 divide-y divide-student-line">
               {studentSessions.slice(0, 8).map((attempt: any) => {
                 const ev = (attempt.evaluations || []).find(

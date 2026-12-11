@@ -44,10 +44,10 @@ export default function TuitionPlanCard({ plan }: { plan: any }) {
 
   if (plan.status === 'SETTLED') {
     return (
-      <section className="bg-student-surface border border-student-success/30 rounded-2xl p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]">
+      <section className="bg-student-surface border border-student-success/30 rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="p-2.5 rounded-xl bg-student-success-soft text-student-success border border-student-success/30">
+            <div className="p-2.5 shrink-0 rounded-xl bg-student-success-soft text-student-success border border-student-success/30">
               <CheckCircle2 size={20} />
             </div>
             <div>
@@ -69,9 +69,9 @@ export default function TuitionPlanCard({ plan }: { plan: any }) {
 
   if (plan.status === 'AWAITING_FIRST_PAYMENT') {
     return (
-      <section className="bg-student-surface border border-student-warn/30 rounded-2xl p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]">
+      <section className="bg-student-surface border border-student-warn/30 rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]">
         <div className="flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-student-warn-soft text-student-warn border border-student-warn/30">
+          <div className="p-2.5 shrink-0 rounded-xl bg-student-warn-soft text-student-warn border border-student-warn/30">
             <Clock size={20} />
           </div>
           <div>
@@ -90,9 +90,9 @@ export default function TuitionPlanCard({ plan }: { plan: any }) {
 
   // ACTIVE_BALANCE_OUTSTANDING
   return (
-    <section className="bg-gradient-to-r from-dss-card to-dss-panel border border-accent-deep/40 rounded-2xl p-6 md:p-8 shadow-2xl">
+    <section className="bg-student-surface border border-student-blue/40 rounded-2xl p-5 sm:p-6 md:p-8 shadow-[0_1px_2px_rgba(10,46,110,0.06)]">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-3 max-w-2xl">
+        <div className="space-y-3 max-w-2xl min-w-0">
           <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-student-blue bg-student-blue-soft px-2.5 py-1 rounded-full border border-student-line">
             <Wallet size={13} />
             <span>Tuition Instalment Plan</span>
@@ -119,7 +119,7 @@ export default function TuitionPlanCard({ plan }: { plan: any }) {
             </span>
           </div>
         </div>
-        <div className="shrink-0">
+        <div className="shrink-0 w-full lg:w-auto">
           <PayBalanceButton planId={plan.id} balanceLabel={nextLabel} />
         </div>
       </div>

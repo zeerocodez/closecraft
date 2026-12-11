@@ -8,6 +8,10 @@ import { revalidatePath } from 'next/cache';
 import WatchBlock from './WatchBlock';
 import CurriculumPanel from './CurriculumPanel';
 import LessonText from './LessonText';
+// LessonText, not main's LessonBody: same Sprint-body markdown subset
+// (headings, lists, bold, links, Answer reveal) in student tokens.
+// LessonBody's dark-theme classes (text-white headings) would vanish
+// on this almost-clear canvas.
 import { StudentPage, Card, ProgressBar, btnPrimary, btnQuiet } from '../../student-ui';
 import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
 import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
@@ -141,7 +145,7 @@ export default async function ModulePage({
     <StudentPage>
       <div className="space-y-5">
         <div>
-          <Link href="/dss/dashboard" className="inline-flex min-h-[44px] items-center gap-2 font-bold text-student-blue hover:underline">
+          <Link href="/dss/dashboard" className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap font-bold text-student-blue hover:underline">
             <ArrowLeft size={18} /> Back to my home page
           </Link>
           <p className="mt-1 text-sm font-semibold text-student-muted">
@@ -210,10 +214,28 @@ export default async function ModulePage({
                   </p>
                 </div>
               )}
-              {activeLesson.contentUrl && (
-                <a href={activeLesson.contentUrl} target="_blank" rel="noreferrer" className={btnQuiet}>
-                  <Download size={18} /> Download this lesson’s guide
-                </a>
+              {(isSprint || activeLesson.contentUrl) && (
+                <div>
+                  <h3 className="font-bold text-student-navy">Guides for this lesson</h3>
+                  <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    {isSprint && (
+                      <a href="/dss-sprint-study-guide.md" download className={`${btnQuiet} w-full sm:w-auto`}>
+                        <Download size={18} className="shrink-0" />
+                        Download the Sprint Study Guide (all 24 lessons)
+                      </a>
+                    )}
+                    {activeLesson.contentUrl && (
+                      <a
+                        href={activeLesson.contentUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${btnQuiet} w-full sm:w-auto`}
+                      >
+                        <Download size={18} className="shrink-0" /> Download this lesson’s guide
+                      </a>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 

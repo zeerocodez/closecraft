@@ -2,9 +2,9 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, TriangleAlert } from 'lucide-react';
-import { getPracticeAttemptReview } from '@/app/(saas)/practice-actions';
+import { getPracticeAttemptReview, submitForTrainerReview } from '@/app/(saas)/practice-actions';
 import {
-  plainCriterion, plainSkillScore, scoreSentence, SCORE_STORY, passMarkFor,
+  plainCriterion, plainSkillScore, SCORE_STORY, passMarkFor,
 } from '@/lib/dss/student-copy';
 import { StudentPage, Card, btnPrimary, btnQuiet } from '../../../student-ui';
 import RetryScoreButton from './RetryScoreButton';
@@ -50,8 +50,9 @@ export default async function DSSPracticeReviewPage({
         <Card>
           <h1 className="text-2xl font-bold text-student-navy">Your score is not finished yet</h1>
           <p className="mt-2 text-student-body">
-            Your practice chat “{scenario.title}” is saved. Tap below to finish scoring — you do
-            not need to redo the chat.
+            Your practice chat “{scenario.title}” is saved, but your score did not come through.
+            Tap below to get your score from the conversation you already had — you do not need
+            to do it again.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <RetryScoreButton sessionId={session.id} />
@@ -67,7 +68,11 @@ export default async function DSSPracticeReviewPage({
   const ev: any = latestEvaluation;
   const maxScore = ev.maxPossibleScore || scenario.applicableRubricKeys.length * 2;
   const passed = Boolean(ev.passedThreshold);
-  const criticalFlags = (Array.isArray(ev.criticalFlags) ? ev.criticalFlags : []).filter(
+  const rawFlags =
+    typeof ev.criticalFlags === 'string'
+      ? (() => { try { return JSON.parse(ev.criticalFlags); } catch { return []; } })()
+      : ev.criticalFlags;
+  const criticalFlags = (Array.isArray(rawFlags) ? rawFlags : []).filter(
     (f: any) => f && !f.resolved,
   );
   const criteria = [...(ev.criterionScores || [])].sort(
@@ -92,6 +97,14 @@ export default async function DSSPracticeReviewPage({
                 : 'Scored attempt feedback.'}
             {session.isAssisted ? ' You used hints in this chat, and that is noted honestly.' : ''}
           </p>
+          {ev.createdAt && (
+            <p className="mt-1 text-sm text-student-muted">
+              Scored on{' '}
+              {new Date(ev.createdAt).toLocaleDateString('en-GB', {
+                day: 'numeric', month: 'long', year: 'numeric',
+              })}
+            </p>
+          )}
         </div>
 
         <Card className={passed ? 'border-student-success/50' : 'border-student-warn/50'}>
@@ -189,6 +202,26 @@ export default async function DSSPracticeReviewPage({
             <p className="mt-2 whitespace-pre-wrap rounded-xl bg-student-raised p-4 text-student-body">
               {session.submittedNotes}
             </p>
+          </Card>
+        )}
+
+        {!guided && (
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">Send this to your trainer</h2>
+            <p className="mt-2 text-student-body">
+              Your trainer can review this attempt as part of your practice record.
+            </p>
+            <form
+              action={async () => {
+                'use server';
+                await submitForTrainerReview(session.id);
+              }}
+              className="mt-4"
+            >
+              <button type="submit" className={btnQuiet}>
+                Submit to trainer
+              </button>
+            </form>
           </Card>
         )}
 

@@ -56,7 +56,10 @@ test('one pass mark everywhere: 75% (practice 5 of 6, final 12 of 16)', () => {
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
   assert.ok(!/>= 0\.7(?!5)/.test(evaluation), 'old 70% practice threshold retired');
-  assert.ok(evaluation.includes('>= 0.75'));
+  // Engine build (11 Dec 2026) centralised the threshold:
+  // PASS_THRESHOLD_RATIO = 0.75 in engine-core, applied in evaluation.
+  assert.ok(evaluation.includes('>= PASS_THRESHOLD_RATIO'));
+  assert.ok(read('src/lib/practice/engine-core.ts').includes('PASS_THRESHOLD_RATIO = 0.75'));
 });
 
 test('plain errors never leak raw server text', () => {

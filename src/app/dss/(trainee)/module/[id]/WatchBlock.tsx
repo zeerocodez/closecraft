@@ -19,10 +19,10 @@ export default function WatchBlock({ workshopNumber }: { workshopNumber: number 
   return (
     <section
       aria-label={`Watch: videos for workshop ${workshopNumber}`}
-      className="rounded-2xl border border-student-line bg-student-surface p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]"
+      className="rounded-2xl border border-student-line bg-student-surface p-4 sm:p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]"
     >
       <h3 className="flex items-center gap-2 text-base font-bold text-student-navy">
-        <PlayCircle size={18} className="text-student-blue" /> Watch — learn this workshop on video
+        <PlayCircle size={18} className="shrink-0 text-student-blue" /> Watch — learn this workshop on video
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-student-muted">
         Prefer learning by video? Start here, then do the assessed practice — that is where the
@@ -35,7 +35,7 @@ export default function WatchBlock({ workshopNumber }: { workshopNumber: number 
               href={video.url}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-[48px] items-center gap-3 rounded-xl border border-student-line bg-student-raised px-4 py-3 transition-colors hover:border-student-blue"
+              className="flex min-h-[48px] items-center gap-2.5 sm:gap-3 rounded-xl border border-student-line bg-student-raised px-4 py-3 transition-colors hover:border-student-blue"
             >
               <PlayCircle size={20} className="shrink-0 text-student-blue" />
               <span className="min-w-0 flex-1">

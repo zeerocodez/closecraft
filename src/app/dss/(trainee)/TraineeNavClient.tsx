@@ -51,12 +51,12 @@ export default function TraineeNavClient({
   return (
     <div className="dss-student flex h-dvh flex-col md:flex-row">
       <header className="z-40 flex shrink-0 items-center justify-between gap-3 border-b border-student-line bg-student-surface px-4 py-3 md:hidden">
-        <Link href="/dss/dashboard" className="flex min-w-0 items-center gap-2">
+        <Link href="/dss/dashboard" className="flex min-h-[48px] min-w-0 items-center gap-2">
           <DSSLogo variant="icon" size="sm" alt="Digital Sales School" />
           <span className="truncate text-base font-bold text-student-navy">Digital Sales School</span>
         </Link>
         <button type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}
-          className="flex min-h-[48px] items-center gap-2 rounded-xl border border-student-line px-3 font-semibold text-student-navy">
+          className="flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-student-line px-3 font-semibold text-student-navy">
           {menuOpen ? <X size={20} /> : <Menu size={20} />} Menu
         </button>
       </header>
@@ -112,8 +112,9 @@ export default function TraineeNavClient({
 
       <main className="relative min-w-0 flex-1 overflow-y-auto">{children}</main>
 
-      <Link href="/dss/ask"
-        className="fixed bottom-4 right-4 z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-student-navy px-5 py-3 font-bold text-white shadow-lg hover:bg-student-blue">
+      <Link href="/dss/ask" aria-label="Ask for help"
+        style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+        className="fixed right-4 z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-student-navy px-5 py-3 font-bold text-white shadow-lg hover:bg-student-blue sm:right-6">
         <LifeBuoy size={20} /> Ask for help
       </Link>
     </div>

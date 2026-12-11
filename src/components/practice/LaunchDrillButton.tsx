@@ -89,16 +89,16 @@ export default function LaunchDrillButton({
     : 'bg-student-navy text-white hover:bg-[#0d3a8a]';
 
   return (
-    <span className="inline-flex flex-col">
+    <div className="flex w-full flex-col sm:inline-flex sm:w-auto">
       <button
         type="button"
         onClick={handleLaunch}
         disabled={loading}
-        className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-bold transition-colors disabled:cursor-wait disabled:opacity-70 ${styles} ${className}`}
+        className={`inline-flex min-h-[52px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 py-3 text-base font-bold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto ${styles} ${className}`}
       >
         {loading ? (
           <>
-            <Loader2 size={18} className="animate-spin" /> Starting…
+            <Loader2 size={18} className="animate-spin" /> Starting your practice chat…
           </>
         ) : (
           <>
@@ -111,6 +111,6 @@ export default function LaunchDrillButton({
           {error}
         </span>
       )}
-    </span>
+    </div>
   );
 }
