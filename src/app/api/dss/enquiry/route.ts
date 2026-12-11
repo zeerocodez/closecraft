@@ -36,6 +36,12 @@ export async function POST(req: Request) {
       referral: referral || undefined,
     });
 
+    // Immediate confirmation to the enquirer (follow-up sequence step 0).
+    try {
+      const { sendEnquiryConfirmation } = await import('@/lib/dss/followup-sequence');
+      await sendEnquiryConfirmation({ email, name, route, leadId: (enquiry as any).leadId });
+    } catch (e) { console.warn('[DSS enquiry confirmation]', e); }
+
     // Dispatch alert to DSS team (dss@closecrafthq.com, info@closecrafthq.com)
     try {
       const { dispatchNotificationAlert } = await import('@/lib/notifications/router');

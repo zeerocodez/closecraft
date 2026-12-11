@@ -56,6 +56,11 @@ export const ALL_TEMPLATES: TemplateMeta[] = [
   { id: 'DSS-14', name: 'Lesson nudge', brand: 'DSS by Closecraft', trigger: 'Daily cron: inactive 3+ days, opt-out respected' },
   { id: 'DSS-15', name: 'Instalment balance reminder', brand: 'DSS by Closecraft', trigger: 'Daily cron: balance outstanding 25+ days' },
   { id: 'DSS-16', name: 'Placement match', brand: 'DSS by Closecraft', trigger: 'Stage 5 placement created for certified student' },
+  { id: 'DSS-17', name: 'Follow-up 0: enquiry received', brand: 'DSS by Closecraft', trigger: 'Immediate: new enquiry / masterclass signup' },
+  { id: 'DSS-18', name: 'Follow-up 1: what DSS teaches', brand: 'DSS by Closecraft', trigger: 'Day 1 after enquiry/signup (stops on enrolment)' },
+  { id: 'DSS-19', name: 'Follow-up 2: price, time, experience', brand: 'DSS by Closecraft', trigger: 'Day 3 after enquiry/signup' },
+  { id: 'DSS-20', name: 'Follow-up 3: January cohort places', brand: 'DSS by Closecraft', trigger: 'Day 5, real seats/deadline from cohort data' },
+  { id: 'DSS-21', name: 'Follow-up 4: last note + help offer', brand: 'DSS by Closecraft', trigger: 'Day 10, then sequence stops' },
 ];
 
 export default function EmailPreviewClient({
