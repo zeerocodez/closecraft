@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { listDssApplications, type ApplicationsDb } from '@/lib/dss/admin-applications';
+import { getScholarshipSeats } from '@/lib/dss/admin-accept';
 import { safeAdminQuery } from '@/lib/dss/admin-safe';
 import AdminNotAvailable from '../AdminNotAvailable';
 import ApplicationsClient from './ApplicationsClient';
@@ -28,6 +29,13 @@ export default async function DSSAdminApplicationsPage() {
     ? await listDssApplications(db as unknown as ApplicationsDb, organizationId)
     : { applications: [], newCount: 0, unavailable: true };
 
+  const seats = organizationId
+    ? {
+        SPRINT: await getScholarshipSeats(db as any, organizationId, 'SPRINT'),
+        FLAGSHIP: await getScholarshipSeats(db as any, organizationId, 'FLAGSHIP'),
+      }
+    : null;
+
   return (
     <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="mb-6">
@@ -47,7 +55,7 @@ export default async function DSSAdminApplicationsPage() {
       {result.unavailable ? (
         <AdminNotAvailable what="Applications list" />
       ) : (
-        <ApplicationsClient applications={result.applications} />
+        <ApplicationsClient applications={result.applications} seats={seats} />
       )}
     </main>
   );

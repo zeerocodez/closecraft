@@ -362,3 +362,144 @@ test('graphical home: charts with numbers beside visuals, honest empties, tap-th
   assert.match(apply, /closecrafthq\.com\/dss\/admin\/applications/);
   assert.doesNotMatch(apply, /closecrafthq\.com\/dss\/admin\/students/);
 });
+
+/* ---- Manual accept / scholarship (11 Dec 2026) ---- */
+const { acceptApplication, getScholarshipSeats } = require('../src/lib/dss/admin-accept.ts');
+
+function fakeDb(seed = {}) {
+  const store = {
+    user: [], studentProfile: [], cohort: [], enrollment: [], lead: [],
+    auditLog: [], revenueAction: [], dssPod: [], dssClaimToken: [],
+    course: [], module: [], lesson: [], modulePrerequisite: [],
+    ...seed,
+  };
+  let seq = 0;
+  const match = (row, where = {}) =>
+    Object.entries(where).every(([key, cond]) => {
+      if (key === 'OR') return cond.some((w) => match(row, w));
+      if (key === 'NOT') return !match(row, cond);
+      if (cond && typeof cond === 'object' && !(cond instanceof Date)) {
+        if ('in' in cond) return cond.in.includes(row[key]);
+        if ('not' in cond) return row[key] !== cond.not;
+        if ('contains' in cond) return String(row[key] || '').includes(cond.contains);
+        if ('startsWith' in cond) return String(row[key] || '').startsWith(cond.startsWith);
+        if ('gte' in cond) return new Date(row[key]) >= cond.gte;
+        return true; // nested relation filters unused in these tests
+      }
+      return row[key] === cond;
+    });
+  const table = (name) => ({
+    findUnique: async ({ where }) => {
+      const key = Object.keys(where)[0];
+      if (key === 'studentId_cohortId') {
+        return store[name].find((r) => r.studentId === where[key].studentId && r.cohortId === where[key].cohortId) || null;
+      }
+      return store[name].find((r) => r[key] === where[key]) || null;
+    },
+    findFirst: async ({ where } = {}) => store[name].find((r) => match(r, where)) || null,
+    findMany: async ({ where } = {}) => store[name].filter((r) => match(r, where)),
+    count: async ({ where } = {}) => store[name].filter((r) => match(r, where)).length,
+    create: async ({ data }) => {
+      const row = { id: `${name}-${++seq}`, createdAt: new Date(), ...data };
+      store[name].push(row);
+      return row;
+    },
+    update: async ({ where, data }) => {
+      const row = store[name].find((r) => r.id === where.id);
+      Object.assign(row, data);
+      return row;
+    },
+    updateMany: async ({ where, data }) => {
+      const rows = store[name].filter((r) => match(r, where));
+      rows.forEach((r) => Object.assign(r, data));
+      return { count: rows.length };
+    },
+  });
+  const db = { _store: store };
+  for (const name of Object.keys(store)) db[name] = table(name);
+  return db;
+}
+
+const mariamLead = { id: 'lead-mariam', name: 'Mariam Bala', email: 'mariam@example.com' };
+const acceptInput = (over = {}) => ({
+  lead: mariamLead, organizationId: 'org-1', actorUserId: 'admin-1',
+  actorRole: 'OWNER', programme: 'SPRINT', mode: 'standard', ...over,
+});
+
+test('accept: account created via claim flow, enrolled, status WON, audit-logged; double-tap idempotent', async () => {
+  const db = fakeDb({
+    lead: [{ ...mariamLead, status: 'NEW' }],
+    cohort: [{ id: 'cohort-1', name: 'January 2027 Cohort 1', organizationId: 'org-1', programme: 'SPRINT', status: 'OPEN', cap: 45, sponsoredSeats: 2, startDate: new Date('2027-01-11') }],
+  });
+  const result = await acceptApplication(db, acceptInput());
+  assert.equal(result.ok, true);
+  assert.equal(result.alreadyAccepted, false);
+  assert.equal(result.accountCreated, true);
+  assert.ok(result.claimToken, 'claim token issued for the welcome email');
+  assert.equal(db._store.enrollment.length, 1);
+  assert.equal(db._store.enrollment[0].source, 'COMP');
+  assert.equal(db._store.enrollment[0].funding, 'SELF');
+  assert.equal(db._store.lead[0].status, 'WON');
+  assert.ok(db._store.auditLog.some((a) => a.action === 'DSS_APPLICATION_ACCEPTED'));
+
+  const again = await acceptApplication(db, acceptInput());
+  assert.equal(again.ok, true);
+  assert.equal(again.alreadyAccepted, true);
+  assert.equal(again.claimToken, null);
+  assert.equal(db._store.enrollment.length, 1, 'never double-enrols');
+  assert.equal(db._store.user.length, 1, 'never duplicates the account');
+});
+
+test('scholarship: seat allocated + decrements honestly; no seats refuses plainly, writes nothing', async () => {
+  const db = fakeDb({
+    lead: [{ ...mariamLead, status: 'NEW' }],
+    cohort: [{ id: 'cohort-1', name: 'January 2027 Cohort 1', organizationId: 'org-1', programme: 'SPRINT', status: 'OPEN', cap: 45, sponsoredSeats: 1, startDate: new Date('2027-01-11') }],
+  });
+  const before = await getScholarshipSeats(db, 'org-1', 'SPRINT');
+  assert.equal(before.available, 1);
+
+  const result = await acceptApplication(db, acceptInput({ mode: 'scholarship-full' }));
+  assert.equal(result.ok, true);
+  assert.equal(result.funding, 'SPONSORED_FULL');
+  assert.equal(result.seatsRemaining, 0);
+  assert.equal(db._store.enrollment[0].cohortId, 'cohort-1', 'stays in the sponsored cohort');
+  const after = await getScholarshipSeats(db, 'org-1', 'SPRINT');
+  assert.equal(after.available, 0);
+  assert.equal(after.allocated, 1);
+
+  // Double-tap on scholarship: already accepted, seat not double-used.
+  const again = await acceptApplication(db, acceptInput({ mode: 'scholarship-full' }));
+  assert.equal(again.alreadyAccepted, true);
+  assert.equal((await getScholarshipSeats(db, 'org-1', 'SPRINT')).allocated, 1);
+
+  // Next applicant: no seats left → plain refusal, nothing written.
+  const db2 = fakeDb({
+    lead: [{ id: 'lead-2', name: 'Second Applicant', email: 'second@example.com', status: 'NEW' }],
+    cohort: [{ id: 'cohort-1', name: 'January 2027 Cohort 1', organizationId: 'org-1', programme: 'SPRINT', status: 'OPEN', cap: 45, sponsoredSeats: 1, startDate: new Date('2027-01-11') }],
+    enrollment: [{ id: 'e1', studentId: 's1', cohortId: 'cohort-1', courseId: 'c1', status: 'ACTIVE', funding: 'SPONSORED_FULL' }],
+  });
+  const refused = await acceptApplication(db2, acceptInput({
+    lead: { id: 'lead-2', name: 'Second Applicant', email: 'second@example.com' },
+    mode: 'scholarship-partial',
+  }));
+  assert.equal(refused.ok, false);
+  assert.equal(refused.reason, 'NO_SCHOLARSHIP_SEATS');
+  assert.match(refused.message, /sponsored seats .* are taken/);
+  assert.equal(db2._store.enrollment.length, 1, 'nothing written on refusal');
+  assert.equal(db2._store.lead[0].status, 'NEW');
+});
+
+test('accept UI: confirm dialog summarises, already-accepted disabled, decline toggle', () => {
+  const client = read('src/app/dss/admin/applications/ApplicationsClient.tsx');
+  assert.match(client, /Accept application/);
+  assert.match(client, /Accept with scholarship/);
+  assert.match(client, /Yes, accept/);
+  assert.match(client, /account is created for/);
+  assert.match(client, /sponsored seat/);
+  assert.match(client, /Accepted and enrolled/);
+  assert.match(client, /Open a kind decline email draft/);
+  const route = read('src/app/api/dss/admin/applications/route.ts');
+  assert.match(route, /acceptApplication/);
+  assert.match(route, /sendClaimWelcomeEmail/);
+  assert.doesNotMatch(route, /charity/i);
+});

@@ -7,6 +7,13 @@ import {
   classifyDssLead,
   isApplicationAction,
 } from '@/lib/dss/admin-applications';
+import {
+  acceptApplication,
+  programmeForApplicant,
+  PROGRAMME_LABELS,
+  type AcceptMode,
+  type AcceptProgramme,
+} from '@/lib/dss/admin-accept';
 
 /**
  * DSS admin application actions (11 Dec 2026).
@@ -44,20 +51,90 @@ export async function POST(req: Request) {
 
   const leadId = typeof body?.leadId === 'string' ? body.leadId : '';
   const action = body?.action;
-  if (!leadId || !isApplicationAction(action)) {
+  if (!leadId || (!isApplicationAction(action) && action !== 'accept')) {
     return plain('Choose an applicant and an action, then try again.', 400);
   }
 
   try {
     const lead = await db.lead.findUnique({
       where: { id: leadId },
-      select: { id: true, source: true, message: true, organizationId: true, status: true },
+      select: { id: true, name: true, email: true, source: true, message: true, organizationId: true, status: true },
     });
     if (!lead || !classifyDssLead(lead)) {
       return plain('That applicant could not be found. Refresh the list and try again.', 404);
     }
     if (lead.organizationId && lead.organizationId !== admin.organizationId) {
       return plain('That applicant belongs to another workspace.', 403);
+    }
+
+    if (action === 'accept') {
+      const mode: AcceptMode =
+        body?.mode === 'scholarship-full' || body?.mode === 'scholarship-partial'
+          ? body.mode
+          : 'standard';
+      const programme: AcceptProgramme =
+        body?.programme === 'FLAGSHIP' || body?.programme === 'SPRINT'
+          ? body.programme
+          : programmeForApplicant(null, lead.message);
+      const result = await acceptApplication(db as any, {
+        lead: { id: lead.id, name: lead.name, email: lead.email },
+        organizationId: admin.organizationId,
+        actorUserId: admin.userId,
+        actorRole: admin.role,
+        programme,
+        mode,
+      });
+      if (!result.ok) {
+        return plain(result.message, 409);
+      }
+      // Welcome/claim email — best-effort, deduped by lead, never sent
+      // twice for an already-accepted person. Scholarship wording is
+      // dignified: a place awarded, never pity framing.
+      let emailNote = '';
+      if (!result.alreadyAccepted) {
+        try {
+          if (result.accountCreated && result.claimToken) {
+            const { sendClaimWelcomeEmail } = await import('@/lib/dss/emails');
+            await sendClaimWelcomeEmail({
+              email: lead.email,
+              name: lead.name,
+              programmeName: PROGRAMME_LABELS[programme],
+              claimToken: result.claimToken,
+              reference: `accept-${lead.id}`,
+            });
+            emailNote = ' A welcome email with their set-password link is on its way.';
+          } else {
+            const { sendTransactionalEmailEvent } = await import('@/lib/email/service');
+            const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.closecrafthq.com';
+            await sendTransactionalEmailEvent({
+              templateId: 'DSS-04',
+              recipientEmail: lead.email,
+              recipientName: lead.name,
+              data: {
+                first_name: lead.name.split(' ')[0] || 'there',
+                programme_name: PROGRAMME_LABELS[programme],
+                cohort_name: result.cohortName || 'your DSS cohort',
+                dashboard_url: `${baseUrl}/dss/dashboard`,
+                has_live_schedule: false,
+              },
+              deduplicationKey: `dss-accept-${lead.id}`,
+              sourceEvent: mode === 'standard' ? 'DSS_APPLICATION_ACCEPTED' : 'DSS_SCHOLARSHIP_ACCEPTED',
+              organizationId: admin.organizationId,
+            });
+            emailNote = ' A welcome email is on its way.';
+          }
+        } catch (err) {
+          console.error('[dss-admin-applications] welcome email failed:', err);
+          emailNote = ' The welcome email could not be sent — please message them directly.';
+        }
+      }
+      return NextResponse.json({
+        success: true,
+        status: 'ACCEPTED',
+        alreadyAccepted: result.alreadyAccepted,
+        seatsRemaining: result.seatsRemaining,
+        message: result.message + emailNote,
+      });
     }
 
     const status = APPLICATION_ACTION_STATUS[action];

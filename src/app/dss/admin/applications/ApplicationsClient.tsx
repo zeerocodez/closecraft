@@ -13,6 +13,8 @@ import {
   UserPlus,
 } from 'lucide-react';
 import type { ApplicationAction, ApplicationRow } from '@/lib/dss/admin-applications';
+import type { AcceptMode, AcceptProgramme, ScholarshipSeats } from '@/lib/dss/admin-accept-shared';
+import { PROGRAMME_LABELS, programmeForApplicant } from '@/lib/dss/admin-accept-shared';
 
 type Filter = 'waiting' | 'all' | 'approved' | 'declined';
 
@@ -27,6 +29,7 @@ const STATUS_TONES: Record<ApplicationRow['status'], string> = {
   NEW: 'border-admin-outcomes-bright/40 bg-admin-outcomes-bright/10 text-admin-outcomes',
   CONTACTED: 'border-blue-400/30 bg-blue-400/10 text-student-blue',
   QUALIFIED: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700',
+  ACCEPTED: 'border-emerald-600 bg-emerald-600 text-white',
   LOST: 'border-slate-300 bg-slate-100 text-slate-600',
   OTHER: 'border-blue-400/30 bg-blue-400/10 text-student-blue',
 };
@@ -62,7 +65,13 @@ function declineMailHref(app: ApplicationRow): string {
   return `mailto:${app.email}?subject=${subject}&body=${body}`;
 }
 
-export default function ApplicationsClient({ applications }: { applications: ApplicationRow[] }) {
+export default function ApplicationsClient({
+  applications,
+  seats,
+}: {
+  applications: ApplicationRow[];
+  seats: Record<AcceptProgramme, ScholarshipSeats> | null;
+}) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('waiting');
@@ -70,6 +79,13 @@ export default function ApplicationsClient({ applications }: { applications: App
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{
+    app: ApplicationRow;
+    mode: AcceptMode;
+    programme: AcceptProgramme;
+  } | null>(null);
+  const [declineConfirm, setDeclineConfirm] = useState<ApplicationRow | null>(null);
+  const [declineEmail, setDeclineEmail] = useState(true);
 
   const waitingCount = applications.filter((a) => a.needsAction).length;
 
@@ -104,6 +120,33 @@ export default function ApplicationsClient({ applications }: { applications: App
         return;
       }
       setNotice(`${app.name}: ${data.message || 'Saved.'}`);
+      router.refresh();
+    } catch {
+      setError('That did not save. Check your connection and try again.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function accept() {
+    if (!confirm) return;
+    const { app, mode, programme } = confirm;
+    setBusyId(app.leadId);
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch('/api/dss/admin/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId: app.leadId, action: 'accept', mode, programme }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || 'That did not save. Please try again.');
+        return;
+      }
+      setNotice(data.message || `${app.name} accepted.`);
+      setConfirm(null);
       router.refresh();
     } catch {
       setError('That did not save. Check your connection and try again.');
@@ -317,15 +360,42 @@ export default function ApplicationsClient({ applications }: { applications: App
                       {busy ? 'Saving…' : 'Mark contacted'}
                     </button>
                   )}
-                  {(app.status === 'NEW' || app.status === 'CONTACTED') && !app.readinessOnly && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => act(app, 'approve')}
-                      className={`${actionButton} border-2 border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-50`}
-                    >
-                      {busy ? 'Saving…' : 'Approve'}
-                    </button>
+                  {app.status !== 'ACCEPTED' && app.status !== 'LOST' && !app.readinessOnly && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          setConfirm({
+                            app,
+                            mode: 'standard',
+                            programme: programmeForApplicant(app.route, app.programme),
+                          })
+                        }
+                        className={`${actionButton} bg-emerald-600 text-white hover:bg-emerald-700`}
+                      >
+                        {busy ? 'Saving…' : 'Accept application'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          setConfirm({
+                            app,
+                            mode: 'scholarship-full',
+                            programme: programmeForApplicant(app.route, app.programme),
+                          })
+                        }
+                        className={`${actionButton} border-2 border-admin-outcomes-bright bg-white text-admin-outcomes hover:bg-amber-50`}
+                      >
+                        Accept with scholarship
+                      </button>
+                    </>
+                  )}
+                  {app.status === 'ACCEPTED' && (
+                    <span className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-emerald-50 px-4 text-sm font-bold text-emerald-800">
+                      <CheckCircle2 size={18} aria-hidden /> Accepted and enrolled
+                    </span>
                   )}
                   {app.status === 'QUALIFIED' && (
                     <Link
@@ -339,23 +409,15 @@ export default function ApplicationsClient({ applications }: { applications: App
                     <span className="inline-flex min-h-[48px] items-center text-sm text-slate-500">
                       Recorded from their readiness check — contact them by email above.
                     </span>
-                  ) : app.status !== 'LOST' ? (
-                    <>
-                      <a
-                        href={declineMailHref(app)}
-                        className={`${actionButton} bg-white text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-800`}
-                      >
-                        Decline kindly (email draft)
-                      </a>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => act(app, 'decline')}
-                        className={`${actionButton} bg-white text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-800`}
-                      >
-                        {busy ? 'Saving…' : 'Mark declined'}
-                      </button>
-                    </>
+                  ) : app.status === 'ACCEPTED' ? null : app.status !== 'LOST' ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => { setDeclineEmail(true); setDeclineConfirm(app); }}
+                      className={`${actionButton} bg-white text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-800`}
+                    >
+                      Decline kindly
+                    </button>
                   ) : (
                     <button
                       type="button"
@@ -377,6 +439,149 @@ export default function ApplicationsClient({ applications }: { applications: App
             );
           })}
         </ul>
+      )}
+
+      {/* Confirm before committing — exactly what will happen */}
+      {confirm && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-student-navy/50 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={`Accept ${confirm.app.name}`}>
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+            <h2 className="text-xl font-extrabold text-student-navy">
+              Accept {confirm.app.name}
+              {confirm.mode !== 'standard' ? ' with a scholarship' : ''}?
+            </h2>
+            <div className="mt-4">
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Programme</span>
+              <div className="mt-2 flex gap-2">
+                {(['SPRINT', 'FLAGSHIP'] as AcceptProgramme[]).map((programme) => (
+                  <button
+                    key={programme}
+                    type="button"
+                    aria-pressed={confirm.programme === programme}
+                    onClick={() => setConfirm({ ...confirm, programme })}
+                    className={`inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-3 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue ${
+                      confirm.programme === programme
+                        ? 'bg-gradient-to-r from-student-navy to-student-blue text-white'
+                        : 'bg-student-raised text-student-navy'
+                    }`}
+                  >
+                    {PROGRAMME_LABELS[programme]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {confirm.mode !== 'standard' && (
+              <div className="mt-4">
+                <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Scholarship</span>
+                <div className="mt-2 flex gap-2">
+                  {(
+                    [
+                      ['scholarship-full', 'Full scholarship'],
+                      ['scholarship-partial', 'Partial scholarship'],
+                    ] as [AcceptMode, string][]
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={confirm.mode === mode}
+                      onClick={() => setConfirm({ ...confirm, mode })}
+                      className={`inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-3 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue ${
+                        confirm.mode === mode
+                          ? 'bg-admin-outcomes-bright text-white'
+                          : 'bg-student-raised text-student-navy'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  {seats
+                    ? seats[confirm.programme].available > 0
+                      ? `${seats[confirm.programme].available} sponsored seat${seats[confirm.programme].available === 1 ? '' : 's'} remaining in ${seats[confirm.programme].cohortName || 'the open cohort'} — this uses one.`
+                      : seats[confirm.programme].message
+                    : 'Sponsored seats could not be checked — if none remain, nothing will be changed.'}
+                </p>
+              </div>
+            )}
+            <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+              <li>
+                Their account is created for {confirm.app.email} (or linked if they already have
+                one) — no password is emailed.
+              </li>
+              <li>
+                They are enrolled into {PROGRAMME_LABELS[confirm.programme]} and placed in a
+                cohort and pod
+                {confirm.mode !== 'standard' ? ', using one sponsored seat' : ''}.
+              </li>
+              <li>A welcome email is sent with their set-password link.</li>
+              <li>Their application is marked accepted, and this is recorded in the audit log.</li>
+              <li>Tapping twice changes nothing — they can never be enrolled twice.</li>
+            </ul>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                disabled={busyId === confirm.app.leadId}
+                onClick={accept}
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center rounded-xl bg-emerald-600 px-4 font-bold text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50"
+              >
+                {busyId === confirm.app.leadId
+                  ? 'Accepting…'
+                  : `Yes, accept ${confirm.app.name.split(' ')[0]}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirm(null)}
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center rounded-xl bg-student-raised px-4 font-bold text-student-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue"
+              >
+                Not yet
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {declineConfirm && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-student-navy/50 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={`Decline ${declineConfirm.name}`}>
+          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+            <h2 className="text-xl font-extrabold text-student-navy">
+              Decline {declineConfirm.name} kindly?
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              They come off the waiting list. You can reopen this any time.
+            </p>
+            <label className="mt-4 flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl bg-student-raised px-4 text-sm font-semibold text-student-navy">
+              <input
+                type="checkbox"
+                checked={declineEmail}
+                onChange={(e) => setDeclineEmail(e.target.checked)}
+                className="h-5 w-5 shrink-0"
+              />
+              Open a kind decline email draft to send them
+            </label>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                disabled={busyId === declineConfirm.leadId}
+                onClick={async () => {
+                  const app = declineConfirm;
+                  if (declineEmail) window.open(declineMailHref(app), '_blank');
+                  setDeclineConfirm(null);
+                  await act(app, 'decline');
+                }}
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center rounded-xl bg-student-navy px-4 font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue disabled:opacity-50"
+              >
+                Yes, decline kindly
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeclineConfirm(null)}
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center rounded-xl bg-student-raised px-4 font-bold text-student-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue"
+              >
+                Not yet
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

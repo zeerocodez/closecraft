@@ -32,7 +32,7 @@
 
 export type ApplicationKind = 'application' | 'masterclass' | 'clinic' | 'enquiry';
 
-export type ApplicationStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'LOST' | 'OTHER';
+export type ApplicationStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'ACCEPTED' | 'LOST' | 'OTHER';
 
 export type ApplicationRow = {
   leadId: string;
@@ -76,6 +76,7 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   NEW: 'New — needs review',
   CONTACTED: 'Contacted',
   QUALIFIED: 'Approved — next: enrolment',
+  ACCEPTED: 'Accepted — enrolled',
   LOST: 'Declined',
   OTHER: 'In progress',
 };
@@ -143,9 +144,10 @@ function normaliseStatus(status: string | null | undefined): ApplicationStatus {
       return 'NEW';
     case 'CONTACTED':
       return 'CONTACTED';
+    case 'WON':
+      return 'ACCEPTED';
     case 'QUALIFIED':
     case 'PROPOSAL_SENT':
-    case 'WON':
       return 'QUALIFIED';
     case 'LOST':
       return 'LOST';
