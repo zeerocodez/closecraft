@@ -12,9 +12,9 @@
  * each workshop's focus into its topics and map every topic to the
  * workshop's own published outcomes (by index) — the same split the
  * YouTube curation uses (YOUTUBE_RESOURCES.md §3). Lesson body text is
- * composed only from the workshop's own fields (overview, outcomes,
- * deliverable evidence, assessed criteria) plus DSS_SPRINT_FACTS. No
- * lesson copy is invented here.
+ * the full written lesson from sprint-lesson-bodies.ts (authored
+ * 11 Dec 2026 for complete beginners) plus the workshop's curated
+ * supplementary videos.
  *
  * Ordering is LOAD-BEARING: trainee pages map a module to a workshop via
  * (orderIndex % 12) + 1, so modules MUST keep orderIndex 0–11 in
@@ -23,6 +23,8 @@
  */
 
 import { DSS_SPRINT_FACTS, SPRINT_WORKSHOPS, type SprintWorkshop } from './sprint-curriculum';
+import { SPRINT_LESSON_BODIES } from './sprint-lesson-bodies';
+import { getWorkshopVideos } from './youtube-resources';
 
 export const SPRINT_COURSE_SLUG = 'dss-remote-sales-sprint';
 
@@ -113,25 +115,40 @@ export const SPRINT_LESSON_TOPICS: Record<number, { title: string; outcomeIndexe
   12: [{ title: 'The capstone demonstration', outcomeIndexes: [0, 1, 2] }],
 };
 
+/**
+ * Lesson body for a topic: the full written lesson
+ * (sprint-lesson-bodies.ts) plus the workshop's curated supplementary
+ * YouTube videos (youtube-resources.ts, URLs verified live). Falls back
+ * to a composed overview only if a body is ever missing, so a lesson
+ * page is never empty.
+ */
 function buildLessonTranscript(
   workshop: SprintWorkshop,
   topicTitle: string,
-  outcomeIndexes: number[],
+  topicNumber: number,
 ): string {
-  const outcomes = outcomeIndexes
-    .map((i) => workshop.publicOutcomes[i])
-    .filter(Boolean)
-    .join(' ');
+  const body = SPRINT_LESSON_BODIES[topicNumber];
+  const videos = getWorkshopVideos(workshop.workshopNumber);
+  const watchSection =
+    videos.length > 0
+      ? [
+          '',
+          '### Watch (optional, supplementary)',
+          'These are external YouTube videos, free to watch. They support this lesson; they do not replace your practice.',
+          ...videos.map(
+            (video) =>
+              `- [${video.title}](${video.url}) — ${video.channel} (${video.duration})`,
+          ),
+        ].join('\n')
+      : '';
+  if (body) return `${body}${watchSection}`;
   const facts = DSS_SPRINT_FACTS;
   return [
-    `${topicTitle}.`,
+    `### ${topicTitle}`,
     `Workshop ${workshop.workshopNumber} of ${facts.workshopsCount} — ${workshop.focus} (Week ${workshop.week} of the ${facts.teachingWeeks}-week ${facts.programmeName}).`,
     workshop.overview,
-    `In this lesson you will work on: ${outcomes}`,
     `Workshop deliverable: ${workshop.deliverableEvidence}`,
-    `Your work in this workshop is assessed on: ${workshop.assessedCriteria.join(', ')}. The programme pass mark is ${facts.rubricThreshold} of ${facts.rubricMax} on the assessed demonstration rubric, with ${facts.knowledgeCheckThreshold} of ${facts.knowledgeCheckMax} on knowledge checks.`,
-    `Format: ${workshop.liveHours} live hours and ${workshop.guidedHours} guided practice hours for this workshop, ${facts.deliveryFormat.toLowerCase()}.`,
-  ].join(' ');
+  ].join('\n\n') + watchSection;
 }
 
 export function buildSprintCoursePlan(): SprintCoursePlan {
@@ -149,7 +166,7 @@ export function buildSprintCoursePlan(): SprintCoursePlan {
         topicNumber: topicCounter,
         orderIndex: lessonIndex,
         title: topic.title,
-        transcript: buildLessonTranscript(workshop, topic.title, topic.outcomeIndexes),
+        transcript: buildLessonTranscript(workshop, topic.title, topicCounter),
       };
     });
     return {

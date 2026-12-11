@@ -17,6 +17,7 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import WatchBlock from './WatchBlock';
+import LessonBody from './LessonBody';
 
 export default async function ModulePage({
   params,
@@ -336,9 +337,14 @@ export default async function ModulePage({
 
                   {/* Transcript Content */}
                   <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 font-sans leading-relaxed">
-                    <p>
-                      {activeLesson.transcript || 'No transcript available for this lesson yet. Watch the video above to master this concept.'}
-                    </p>
+                    {activeLesson.transcript ? (
+                      <LessonBody body={activeLesson.transcript} />
+                    ) : (
+                      <p>
+                        This lesson text is being prepared. Use the Watch videos above, then do
+                        the practice for this lesson.
+                      </p>
+                    )}
                   </div>
 
                   {/* Attached Materials Card */}
@@ -346,6 +352,15 @@ export default async function ModulePage({
                     <h4 className="font-bold text-white flex items-center gap-2 text-sm md:text-base">
                       <BookOpen size={18} className="text-brand-teal" /> Attached Playbooks & Guides
                     </h4>
+
+                    <a
+                      href="/dss-sprint-study-guide.md"
+                      download
+                      className="inline-flex items-center gap-3 p-3.5 bg-white/5 hover:bg-white/10 rounded-xl transition-colors border border-white/5 text-xs font-bold text-brand-teal"
+                    >
+                      <Download size={16} />
+                      <span>Download the Sprint Study Guide (all 24 lessons)</span>
+                    </a>
 
                     {activeLesson.contentUrl ? (
                       <a 
