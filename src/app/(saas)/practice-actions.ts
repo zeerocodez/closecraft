@@ -9,7 +9,7 @@ import { evaluatePracticeSession } from '@/lib/practice/evaluation';
 import { finishAndScoreSession } from '@/lib/practice/finish-evaluation';
 import { getTeachStatus, drillGate, GUIDED_MODE } from '@/lib/dss/teach-first';
 import { calculateComparableTrend, computeCoachRecommendation } from '@/lib/practice/analytics';
-import { issueVerifiableCredential } from '@/lib/practice/credentials';
+import { issueVerifiableCredential, autoIssueCertificateIfEarned } from '@/lib/practice/credentials';
 import { ApprovedOfferFacts, ServerBuyerFacts, BuyerPersona } from '@/lib/practice/types';
 import { guidedHint, EVAL_PROMPT_VERSION } from '@/lib/practice/engine-core';
 
@@ -594,16 +594,38 @@ export async function finishAndEvaluateSession(
     }
   }
 
+  // Certificate auto-issue (Emmanuel, 11 Dec 2026): capstone passed at
+  // 12/16 with no critical flag → certificate issued immediately, no
+  // manual step. Runs on the already-scored path too, so a retry after
+  // any earlier failure still delivers it. Never fails the score.
+  let certificate: { issued: boolean; code?: string } | null = null;
+  try {
+    const scenario = (result.session as any)?.scenario;
+    if (result.evaluation?.id && scenario) {
+      certificate = await autoIssueCertificateIfEarned({
+        userId,
+        evaluationId: result.evaluation.id,
+        isCapstone: Boolean(scenario.isCapstone),
+        totalScore: result.evaluation.totalScore ?? 0,
+        hasUnresolvedCriticalFlag: Boolean(result.evaluation.hasUnresolvedCriticalFlag),
+      });
+    }
+  } catch (certErr) {
+    console.warn('[finishAndEvaluateSession] Certificate auto-issue non-blocking:', certErr);
+  }
+
   safeRevalidatePath('/practice');
   safeRevalidatePath('/practice/intelligence');
   safeRevalidatePath('/practice/coach');
   safeRevalidatePath('/dss/dashboard');
   safeRevalidatePath('/dss/roleplay');
+  safeRevalidatePath('/dss/certificates');
 
   return {
     success: true,
     evaluation: result.evaluation,
     alreadyScored: Boolean(result.alreadyScored),
+    certificate,
   };
 }
 

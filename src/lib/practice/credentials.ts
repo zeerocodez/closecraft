@@ -1,7 +1,13 @@
 import prisma from '@/lib/prisma';
 import { recordFunnelEvent } from '@/lib/dss/cohort-service';
 import { sendCertificateEmail } from '@/lib/dss/emails';
-import crypto from 'crypto';
+import {
+  generateCertificateCode,
+  normalizeCertificateCode,
+  classifyCertificateCode,
+  publicCertificateView,
+  type PublicCertificateView,
+} from '@/lib/dss/certificate';
 
 export interface IssueCredentialInput {
   userId: string;
@@ -49,28 +55,34 @@ export async function issueVerifiableCredential(input: IssueCredentialInput) {
     return existing;
   }
 
-  // Generate unique code: DSS-2026-XXXX
-  const randomHex = crypto.randomBytes(3).toString('hex').toUpperCase();
-  const uniqueCode = `DSS-2026-${randomHex}`;
-
-  const credential = await prisma.verifiableCredential.create({
-    data: {
-      uniqueCode,
-      userId,
-      organizationId: organizationId || null,
-      trackTitle,
-      capstoneEvaluationId,
-      reviewerUserId,
-      criterionVersion: evaluation.rubricVersion || 'DSS-8CRIT-V1',
-      verifiedScore: evaluation.totalScore,
-      status: 'ACTIVE',
-      isPublicOptIn: true,
-    },
-    include: {
-      user: { select: { id: true, name: true, email: true } },
-      reviewer: { select: { id: true, name: true, email: true } },
-    },
-  });
+  // Unguessable checksummed code: DSS-YYYY-XXXXXXXXXX-C (11 Dec 2026).
+  // Retry on the vanishingly rare unique collision.
+  let credential: any = null;
+  for (let attempt = 0; attempt < 5 && !credential; attempt++) {
+    const uniqueCode = generateCertificateCode();
+    try {
+      credential = await prisma.verifiableCredential.create({
+        data: {
+          uniqueCode,
+          userId,
+          organizationId: organizationId || null,
+          trackTitle,
+          capstoneEvaluationId,
+          reviewerUserId,
+          criterionVersion: evaluation.rubricVersion || 'DSS-8CRIT-V1',
+          verifiedScore: evaluation.totalScore,
+          status: 'ACTIVE',
+          isPublicOptIn: true,
+        },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          reviewer: { select: { id: true, name: true, email: true } },
+        },
+      });
+    } catch (err: any) {
+      if (err?.code !== 'P2002' || attempt === 4) throw err;
+    }
+  }
 
   // Funnel CERTIFY + certificate email (best-effort, fresh issue only).
   try {
@@ -118,4 +130,133 @@ export async function getVerifiableCredentialByCode(uniqueCode: string) {
 
   // If public opt-in is disabled, only return if owner
   return credential;
+}
+
+/**
+ * Employer verification (11 Dec 2026). Public, minimal-disclosure:
+ * name, programme, issue date, standard met, valid/revoked. Never
+ * email, phone or raw score. Every check is audit-counted when the
+ * credential carries an organisation.
+ */
+export interface EmployerVerification extends PublicCertificateView {
+  verificationCount: number | null;
+}
+
+async function recordVerificationAudit(credential: any, ip?: string | null): Promise<number | null> {
+  if (!credential?.organizationId) return null;
+  try {
+    await prisma.auditLog.create({
+      data: {
+        actorType: 'INTEGRATION',
+        actorRole: 'EMPLOYER_VERIFICATION',
+        actorIp: ip || null,
+        action: 'DSS_CERTIFICATE_VERIFIED',
+        resourceType: 'VerifiableCredential',
+        resourceId: credential.id,
+        metadata: JSON.stringify({ code: credential.uniqueCode, status: credential.status }),
+        organizationId: credential.organizationId,
+      },
+    });
+    return await prisma.auditLog.count({
+      where: { action: 'DSS_CERTIFICATE_VERIFIED', resourceId: credential.id },
+    });
+  } catch (err) {
+    console.error('[DSS certificate verification audit]', err);
+    return null;
+  }
+}
+
+export async function verifyCertificateForEmployer(
+  rawCode: string,
+  ip?: string | null,
+): Promise<EmployerVerification> {
+  const code = normalizeCertificateCode(rawCode);
+  // Checksum failure = invented/mistyped code: answer honestly without
+  // touching the database (also blunts enumeration).
+  if (classifyCertificateCode(code) === 'invalid') {
+    return { ...publicCertificateView(code, null), verificationCount: null };
+  }
+  const credential = await prisma.verifiableCredential.findUnique({
+    where: { uniqueCode: code },
+    select: {
+      id: true, uniqueCode: true, trackTitle: true, issuedAt: true,
+      status: true, isPublicOptIn: true, organizationId: true,
+      user: { select: { name: true } },
+    },
+  }).catch(() => null);
+  const view = publicCertificateView(code, credential);
+  const verificationCount = credential ? await recordVerificationAudit(credential, ip) : null;
+  return { ...view, verificationCount };
+}
+
+export async function verifyCertificatesBulk(
+  codes: string[],
+  ip?: string | null,
+): Promise<EmployerVerification[]> {
+  const out: EmployerVerification[] = [];
+  for (const code of codes) out.push(await verifyCertificateForEmployer(code, ip));
+  return out;
+}
+
+/**
+ * Automatic issue (Emmanuel, 11 Dec 2026: "Students finish the course
+ * and get their certificate automatically"). Called after a capstone
+ * evaluation is saved; issues instantly when the standard is met.
+ * Idempotent via issueVerifiableCredential's per-evaluation check.
+ * The issuer of record is the platform admin (SUPER_ADMIN, else
+ * OPERATOR); with none on file it logs and leaves the manual path —
+ * a student's saved score is never failed by this.
+ */
+export async function autoIssueCertificateIfEarned(input: {
+  userId: string;
+  evaluationId: string;
+  isCapstone: boolean;
+  totalScore: number;
+  hasUnresolvedCriticalFlag?: boolean;
+}): Promise<{ issued: boolean; code?: string; reason?: string }> {
+  if (!input.isCapstone) return { issued: false, reason: 'not-capstone' };
+  if (input.totalScore < 12) return { issued: false, reason: 'below-standard' };
+  if (input.hasUnresolvedCriticalFlag) return { issued: false, reason: 'critical-flag' };
+  try {
+    const existing = await prisma.verifiableCredential.findFirst({
+      where: { capstoneEvaluationId: input.evaluationId },
+      select: { uniqueCode: true },
+    });
+    if (existing) return { issued: true, code: existing.uniqueCode, reason: 'already-issued' };
+
+    const issuer =
+      (await prisma.user.findFirst({ where: { role: 'SUPER_ADMIN' }, select: { id: true } })) ||
+      (await prisma.user.findFirst({ where: { role: 'OPERATOR' }, select: { id: true } }));
+    if (!issuer) {
+      console.error('[DSS auto-certificate] no platform admin on file as issuer');
+      return { issued: false, reason: 'no-issuer' };
+    }
+
+    const profile = await prisma.studentProfile.findUnique({
+      where: { userId: input.userId },
+      select: {
+        organizationId: true,
+        enrollments: {
+          orderBy: { enrolledAt: 'desc' },
+          take: 1,
+          select: { course: { select: { title: true } } },
+        },
+      },
+    }).catch(() => null);
+    const trackTitle =
+      profile?.enrollments?.[0]?.course?.title ||
+      'Digital Sales School — Certified Remote Sales Professional';
+
+    const credential = await issueVerifiableCredential({
+      userId: input.userId,
+      organizationId: profile?.organizationId || null,
+      capstoneEvaluationId: input.evaluationId,
+      reviewerUserId: issuer.id,
+      trackTitle,
+    });
+    return { issued: true, code: credential.uniqueCode };
+  } catch (err) {
+    console.error('[DSS auto-certificate]', err);
+    return { issued: false, reason: 'error' };
+  }
 }

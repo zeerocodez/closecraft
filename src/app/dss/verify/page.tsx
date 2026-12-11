@@ -1,68 +1,76 @@
-'use client';
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Search, ShieldCheck } from 'lucide-react';
+import React from 'react';
+import Link from 'next/link';
 import DSSPublicHeader from '@/components/dss/DSSPublicHeader';
 import DSSPublicFooter from '@/components/dss/DSSPublicFooter';
+import VerifyClient from './VerifyClient';
+import { CERTIFICATE_MEANING, CERTIFICATE_RUBRIC_LABELS } from '@/lib/dss/certificate';
 
+export const metadata = {
+  title: 'Verify a DSS certificate | Digital Sales School',
+  description:
+    'Employers: check any Digital Sales School certificate against the live register — graduate, programme, issue date and the 12-of-16 assessed standard. Bulk checks for hiring teams.',
+  alternates: { canonical: 'https://www.closecrafthq.com/dss/verify' },
+};
+
+/**
+ * Employer certificate verification platform (Emmanuel, 11 Dec 2026:
+ * "Let employers have a platform to verify the certificate").
+ */
 export default function CertificateVerificationPage() {
- const [code, setCode] = useState('');
- const router = useRouter();
+  return (
+    <div className="dss-public flex min-h-screen flex-col bg-[#F7FAFC] font-sans text-[#10233F]">
+      <DSSPublicHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-10">
+        <p className="text-sm font-bold uppercase tracking-wide text-[#036DFF]">For employers</p>
+        <h1 className="mt-2 text-3xl font-bold leading-tight text-[#0A2E6E] sm:text-4xl">
+          Verify a DSS certificate in seconds.
+        </h1>
+        <p className="mt-3 text-lg text-[#42566E]">
+          Every Digital Sales School certificate carries a unique ID. Enter it — or scan the
+          code on the certificate — and we check it against the live register. You see the
+          graduate, the programme, the issue date and whether the certificate is valid or
+          revoked. Nothing private, ever.
+        </p>
 
- const handleVerify = (e: React.FormEvent) => {
- e.preventDefault();
- if (code.trim()) {
- router.push(`/dss/verify/${encodeURIComponent(code.trim())}`);
- }
- };
+        <div className="mt-8">
+          <VerifyClient />
+        </div>
 
- return (
- <div className="min-h-screen bg-canvas text-gray-300 relative font-sans flex flex-col">
- <DSSPublicHeader />
+        <h2 className="mt-12 text-2xl font-bold text-[#0A2E6E]">What this certificate means</h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-[#42566E]">
+          {CERTIFICATE_MEANING.map((line) => <li key={line}>{line}</li>)}
+        </ul>
 
- <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 relative">
- <div className="bg-dot-grid-lg absolute inset-0 opacity-[0.03] pointer-events-none"></div>
- 
- <div className="w-full max-w-xl relative z-10">
- <div className="text-center mb-10">
- <ShieldCheck size={48} className="text-dss-green mx-auto mb-6 opacity-80" />
- <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Verify a Certificate</h1>
- <p className="text-gray-400 text-lg">
- Enter the unique certificate ID found on the digital or printed certificate to verify its authenticity.
- </p>
- </div>
+        <h3 className="mt-8 text-xl font-bold text-[#0A2E6E]">The 8 assessed criteria</h3>
+        <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {CERTIFICATE_RUBRIC_LABELS.map((label, i) => (
+            <li key={label} className="rounded-xl border border-[#BFE0FF] bg-white px-4 py-3 font-semibold">
+              {i + 1}. {label}
+            </li>
+          ))}
+        </ol>
 
- <form onSubmit={handleVerify} className="bg-dss-field p-8 rounded-2xl border border-white/5 shadow-2xl">
- <div className="mb-6 relative">
- <label htmlFor="code" className="block text-sm font-bold text-gray-400 mb-2 uppercase tracking-wide">Certificate ID</label>
- <div className="relative">
- <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={20} />
- <input
- id="code"
- type="text"
- value={code}
- onChange={(e) => setCode(e.target.value)}
- placeholder="e.g. DSS-2026-X79AB9"
- className="w-full bg-canvas border border-gray-700 focus:border-dss-green rounded-xl py-4 pl-12 pr-4 text-white text-lg transition-colors outline-none font-mono"
- required
- />
- </div>
- </div>
- <button
- type="submit"
- disabled={!code.trim()}
- className="w-full py-4 bg-dss-green hover:bg-dss-green-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all shadow-lg shadow-dss-green/20 flex items-center justify-center gap-2 text-lg"
- >
- Check Records
- </button>
- </form>
- 
- <p className="text-center text-sm text-gray-500 mt-8">
- This verification portal accesses the live cryptographic ledger of Zeerocodes Automation Limited.
- </p>
- </div>
- </main>
- <DSSPublicFooter />
- </div>
- );
+        <div className="mt-10 rounded-2xl bg-[#0A2E6E] p-6 text-white">
+          <h2 className="text-2xl font-bold">Hiring setters or closers?</h2>
+          <p className="mt-2 text-[#BFE0FF]">
+            Certified DSS graduates enter a talent pool for Stage 5 live practice and placement.
+            Tell us the role and we will introduce graduates who opted in — assessed, verified,
+            ready for real client work.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href="mailto:dss@closecrafthq.com?subject=Hiring%20DSS%20graduates"
+              className="dss-btn dss-btn--accent min-h-[52px] px-6 text-lg"
+            >
+              Talk to DSS placement
+            </a>
+            <Link href="/dss/outcomes" className="dss-btn dss-btn--quiet min-h-[52px] px-6 text-lg">
+              See published outcomes
+            </Link>
+          </div>
+        </div>
+      </main>
+      <DSSPublicFooter />
+    </div>
+  );
 }
