@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 
 import HomepageFaqSection from '@/components/landing/HomepageFaqSection';
+import DssHomepageSection from '@/components/landing/DssHomepageSection';
 import BrevoNewsletterSection from '@/components/marketing/BrevoNewsletterSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
@@ -38,7 +39,7 @@ interface LandingClientWrapperProps {
  * numbered one-idea sections, no repetitions, and only claims
  * CloseCraft can prove today. The page is: hero → 01 capture →
  * 02 follow-up → 03 close → choose your business → lead recovery →
- * FAQ → closing CTA → newsletter → footer.
+ * Digital Sales School → FAQ → closing CTA → newsletter → footer.
  *
  * Design: light theme by default (white/#FAFAFA canvas, near-black
  * ink, one violet accent, Playfair Display serif headings over Inter),
@@ -460,6 +461,9 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             </div>
           </div>
         </section>
+
+        {/* DIGITAL SALES SCHOOL — train the people who close */}
+        <DssHomepageSection />
 
         {/* FAQ */}
         <HomepageFaqSection />
