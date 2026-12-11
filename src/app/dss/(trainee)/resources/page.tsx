@@ -10,7 +10,7 @@ export default async function ResourcesPage() {
  const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
  
  if (!organizationId) {
- return <div className="text-white p-8">Error: No organization found for LMS.</div>;
+ return <div className="text-student-navy p-8">We could not load this page. Go back to your home page, or ask for help.</div>;
  }
 
  const resources = await db.resource.findMany({
@@ -21,56 +21,56 @@ export default async function ResourcesPage() {
 
  const getIcon = (type: string) => {
  switch(type) {
- case 'PDF': return <FileText size={20} className="text-red-400" />;
+ case 'PDF': return <FileText size={20} className="text-student-danger" />;
  case 'VIDEO': return <PlaySquare size={20} className="text-purple-400" />;
  case 'LINK': return <LinkIcon size={20} className="text-blue-400" />;
- default: return <FileText size={20} className="text-gray-400" />;
+ default: return <FileText size={20} className="text-student-muted" />;
  }
  };
 
  return (
- <div className="max-w-6xl mx-auto w-full p-8 md:p-12 relative">
+ <div className="max-w-6xl mx-auto w-full px-4 pb-28 pt-8 sm:px-6 md:pt-12 relative">
  <div className="mb-10">
- <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-4">
+ <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-student-blue bg-student-blue-soft px-3 py-1.5 rounded-full border border-student-line mb-4">
  <FolderOpen size={14} /> Library
  </div>
- <h1 className="text-4xl font-bold text-white tracking-tight mb-4">
+ <h1 className="text-4xl font-bold text-student-navy tracking-tight mb-4">
  Resource Library
  </h1>
- <p className="text-gray-400 text-lg">
+ <p className="text-student-muted text-lg">
  Download templates, scripts, and extra materials provided by your instructors.
  </p>
  </div>
 
- <div className="bg-dss-card border border-accent-deep/30 rounded-2xl overflow-hidden shadow-xl mb-8">
- <div className="p-4 border-b border-white/5 bg-dss-inset flex items-center justify-between">
- <h2 className="font-bold text-white">All Resources</h2>
+ <div className="bg-student-surface border border-student-line rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(10,46,110,0.06)] mb-8">
+ <div className="p-4 border-b border-student-line bg-student-raised flex items-center justify-between">
+ <h2 className="font-bold text-student-navy">All Resources</h2>
  <div className="relative">
- <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+ <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-student-muted" />
  <input 
  type="text" 
  placeholder="Search library..." 
- className="bg-dss-field border border-white/10 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-teal"
+ className="bg-student-canvas border border-student-line rounded-xl py-2 pl-9 pr-4 text-sm text-student-navy placeholder-gray-500 focus:outline-none focus:border-brand-teal"
  />
  </div>
  </div>
 
- <div className="divide-y divide-white/5">
+ <div className="divide-y divide-student-line">
  {resources.length === 0 ? (
- <div className="p-12 text-center text-gray-500">
+ <div className="p-12 text-center text-student-muted">
  <FolderOpen size={48} className="mx-auto mb-4 opacity-50" />
  <p>No resources have been uploaded to the library yet.</p>
  </div>
  ) : (
  resources.map(resource => (
- <div key={resource.id} className="p-4 hover:bg-white/5 transition-colors flex items-center justify-between group">
+ <div key={resource.id} className="p-4 hover:bg-student-raised transition-colors flex items-center justify-between group">
  <div className="flex items-center gap-4">
- <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+ <div className="w-10 h-10 rounded-xl bg-student-raised border border-student-line flex items-center justify-center">
  {getIcon(resource.type)}
  </div>
  <div>
- <h3 className="font-bold text-white text-sm">{resource.title}</h3>
- <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
+ <h3 className="font-bold text-student-navy text-sm">{resource.title}</h3>
+ <div className="flex items-center gap-2 text-xs text-student-muted mt-1">
  <span className="uppercase tracking-widest font-bold">{resource.type}</span>
  {resource.course && (
  <>
@@ -82,7 +82,7 @@ export default async function ResourcesPage() {
  </div>
  </div>
  <div className="flex items-center gap-3">
- <a href={resource.url} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-400 hover:text-brand-teal bg-white/5 hover:bg-accent-deep/20 rounded-lg transition-colors border border-white/5 hover:border-accent-deep/30 opacity-0 group-hover:opacity-100 flex items-center gap-2">
+ <a href={resource.url} target="_blank" rel="noopener noreferrer" className="p-2 text-student-muted hover:text-student-blue bg-student-raised hover:bg-student-blue-soft rounded-lg transition-colors border border-student-line hover:border-student-line opacity-0 group-hover:opacity-100 flex items-center gap-2">
  <span className="text-xs font-bold hidden sm:block">Open</span>
  <Download size={16} />
  </a>

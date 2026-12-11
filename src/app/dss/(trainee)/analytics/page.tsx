@@ -1,68 +1,151 @@
 import React from 'react';
+import Link from 'next/link';
+import { ArrowRight, TrendingUp } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
-import { BarChart3, TrendingUp, Target, BrainCircuit, Activity } from 'lucide-react';
+import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
+import { honestDrillCounters, plainCriterion, scoreSentence } from '@/lib/dss/student-copy';
+import { StudentPage, Card, ProgressBar, btnPrimary } from '../student-ui';
 
+export const metadata = {
+  title: 'My progress | Digital Sales School',
+  description: 'Your real lessons, practice scores and skill growth — nothing invented.',
+};
+
+/** Real progress only (11 Dec 2026 rebuild): no fake 0% dashboards. */
 export default async function AnalyticsPage() {
- const session = await auth();
- if (!session?.user?.id) return null;
+  const session = await auth();
+  if (!session?.user?.id) {
+    return (
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">Please sign in again</h1>
+          <Link href="/login" className={`${btnPrimary} mt-5`}>Sign in</Link>
+        </Card>
+      </StudentPage>
+    );
+  }
+  const userId = session.user.id;
 
- return (
- <div className="max-w-6xl mx-auto w-full p-8 md:p-12 relative">
- <div className="mb-12">
- <h1 className="text-4xl font-bold text-white tracking-tight mb-4">
- Performance Analytics
- </h1>
- <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
- Track your skill progression across the digital sales curriculum. Data is pulled from your module completion and AI roleplay assessments.
- </p>
- </div>
+  const progressIds = await studentProgressIds(db, userId);
+  const [lessonsDone, sessions] = await Promise.all([
+    db.lessonProgress.count({
+      where: { studentId: { in: progressIds }, status: 'COMPLETED' },
+    }),
+    (db as any).practiceSession.findMany({
+      where: { userId },
+      include: {
+        scenario: { select: { title: true } },
+        evaluations: {
+          orderBy: { evaluationVersion: 'desc' },
+          include: { criterionScores: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    }),
+  ]);
+  const counters = honestDrillCounters(sessions);
+  const scoredEvals = sessions
+    .filter((s: any) => s.mode !== GUIDED_MODE)
+    .flatMap((s: any) =>
+      (s.evaluations || [])
+        .filter((e: any) => (e.state || 'COMPLETED') === 'COMPLETED')
+        .map((e: any) => ({ ...e, scenarioTitle: s.scenario?.title })),
+    );
 
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
- <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-6 shadow-lg">
- <div className="flex items-center gap-3 text-brand-teal mb-4">
- <Target size={20} />
- <h3 className="font-bold text-white text-sm">Overall Score</h3>
- </div>
- <div className="text-4xl font-bold text-white mb-2">0%</div>
- <p className="text-xs text-gray-500 font-medium">Weighted average of all assessments</p>
- </div>
- 
- <div className="bg-dss-inset border border-white/5 rounded-2xl p-6 shadow-lg">
- <div className="flex items-center gap-3 text-gray-400 mb-4">
- <BrainCircuit size={20} />
- <h3 className="font-bold text-white text-sm">Discovery Mastery</h3>
- </div>
- <div className="text-4xl font-bold text-white mb-2">--</div>
- <p className="text-xs text-gray-500 font-medium">Not enough data to calculate</p>
- </div>
+  // Average per skill across scored attempts (real data only).
+  const skillTotals = new Map<string, { sum: number; count: number }>();
+  for (const ev of scoredEvals) {
+    for (const cs of ev.criterionScores || []) {
+      if (cs.score === null || cs.score === undefined) continue;
+      const entry = skillTotals.get(cs.criterionKey) || { sum: 0, count: 0 };
+      entry.sum += cs.score;
+      entry.count += 1;
+      skillTotals.set(cs.criterionKey, entry);
+    }
+  }
+  const skills = Array.from(skillTotals.entries())
+    .map(([key, v]) => ({ key, average: v.sum / v.count, count: v.count }))
+    .sort((a, b) => a.average - b.average);
 
- <div className="bg-dss-inset border border-white/5 rounded-2xl p-6 shadow-lg">
- <div className="flex items-center gap-3 text-gray-400 mb-4">
- <Activity size={20} />
- <h3 className="font-bold text-white text-sm">Objection Handling</h3>
- </div>
- <div className="text-4xl font-bold text-white mb-2">--</div>
- <p className="text-xs text-gray-500 font-medium">Not enough data to calculate</p>
- </div>
+  return (
+    <StudentPage>
+      <div className="space-y-5">
+        <header>
+          <h1 className="flex items-center gap-2 text-3xl font-bold text-student-navy">
+            <TrendingUp size={30} className="text-student-blue" /> My progress
+          </h1>
+          <p className="mt-2 text-student-body">
+            Only real numbers from your lessons and scored chats. Guided practice is rehearsal
+            and is counted separately.
+          </p>
+        </header>
 
- <div className="bg-dss-inset border border-white/5 rounded-2xl p-6 shadow-lg">
- <div className="flex items-center gap-3 text-gray-400 mb-4">
- <TrendingUp size={20} />
- <h3 className="font-bold text-white text-sm">Closing Velocity</h3>
- </div>
- <div className="text-4xl font-bold text-white mb-2">--</div>
- <p className="text-xs text-gray-500 font-medium">Not enough data to calculate</p>
- </div>
- </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Card>
+            <p className="text-sm font-semibold text-student-muted">Lessons finished</p>
+            <p className="mt-1 text-3xl font-bold text-student-navy">{lessonsDone}</p>
+          </Card>
+          <Card>
+            <p className="text-sm font-semibold text-student-muted">Scored chats finished</p>
+            <p className="mt-1 text-3xl font-bold text-student-navy">{counters.completed}</p>
+            <p className="text-sm text-student-muted">{counters.passed} passed the pass mark</p>
+          </Card>
+          <Card>
+            <p className="text-sm font-semibold text-student-muted">Guided practice done</p>
+            <p className="mt-1 text-3xl font-bold text-student-navy">{counters.guided}</p>
+            <p className="text-sm text-student-muted">Rehearsal with hints</p>
+          </Card>
+        </div>
 
- <div className="bg-dss-inset border border-white/5 rounded-2xl p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
- <BarChart3 size={48} className="text-gray-600 mb-4" />
- <h3 className="text-xl font-bold text-white mb-2">Insufficient Assessment Data</h3>
- <p className="text-gray-500 max-w-md">
- Complete more modules and participate in AI Roleplay scenarios to generate your skill progression charts.
- </p>
- </div>
- </div>
- );
+        {scoredEvals.length === 0 ? (
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">No scored chats yet</h2>
+            <p className="mt-2 text-student-body">
+              Your skill chart appears after your first scored practice chat. The order is:
+              lessons first, then guided practice, then the scored attempt.
+            </p>
+            <Link href="/dss/dashboard" className={`${btnPrimary} mt-4`}>
+              See my next step <ArrowRight size={18} />
+            </Link>
+          </Card>
+        ) : (
+          <>
+            <Card>
+              <h2 className="text-xl font-bold text-student-navy">Your skills, weakest first</h2>
+              <p className="mt-1 text-sm text-student-muted">
+                Average across {scoredEvals.length} scored {scoredEvals.length === 1 ? 'chat' : 'chats'}.
+                Each skill is out of 2.
+              </p>
+              <div className="mt-4 space-y-4">
+                {skills.map((skill) => (
+                  <div key={skill.key}>
+                    <ProgressBar
+                      done={Math.round(skill.average * 10)}
+                      total={20}
+                      label={`${plainCriterion(skill.key).name} — average ${skill.average.toFixed(1)} of 2`}
+                    />
+                  </div>
+                ))}
+              </div>
+            </Card>
+            <Card>
+              <h2 className="text-xl font-bold text-student-navy">Scored chats</h2>
+              <ul className="mt-3 divide-y divide-student-line">
+                {scoredEvals.slice(0, 10).map((ev: any) => (
+                  <li key={ev.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <span className="font-semibold text-student-navy">{ev.scenarioTitle}</span>
+                    <span className="text-student-body">
+                      {scoreSentence(ev.totalScore, ev.maxPossibleScore)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </>
+        )}
+      </div>
+    </StudentPage>
+  );
 }

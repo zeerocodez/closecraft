@@ -2,21 +2,15 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, PlayCircle, ArrowRight } from 'lucide-react';
+import { Loader2, ArrowRight } from 'lucide-react';
 import { startPracticeSession } from '@/app/(saas)/practice-actions';
+import { PLAIN_ERRORS, plainErrorMessage } from '@/lib/dss/student-copy';
 
-interface LaunchDrillButtonProps {
-  scenarioId: string;
-  parentAttemptId?: string;
-  changedCondition?: string;
-  assignmentId?: string;
-  lessonId?: string;
-  moduleId?: string;
-  variant?: 'saas' | 'dss';
-  className?: string;
-  label?: string;
-}
-
+/**
+ * Starts a practice chat. Failures are always plain words with a next
+ * step — raw server errors (e.g. masked "Minified React error #441")
+ * never reach the student (11 Dec 2026).
+ */
 export default function LaunchDrillButton({
   scenarioId,
   parentAttemptId,
@@ -24,83 +18,99 @@ export default function LaunchDrillButton({
   assignmentId,
   lessonId,
   moduleId,
+  mode,
   variant = 'saas',
   className = '',
-  label = 'Launch Practice Drill',
-}: LaunchDrillButtonProps) {
+  label = 'Start practice chat',
+  primary = false,
+}: {
+  scenarioId: string;
+  parentAttemptId?: string;
+  changedCondition?: string;
+  assignmentId?: string;
+  lessonId?: string;
+  moduleId?: string;
+  mode?: 'PRACTICE' | 'DRILL' | 'ASSIGNMENT' | 'CAPSTONE' | 'GUIDED_PRACTICE';
+  variant?: 'saas' | 'dss';
+  className?: string;
+  label?: string;
+  primary?: boolean;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const targetHref = variant === 'dss'
-    ? `/dss/roleplay/session/new?scenarioId=${scenarioId}${assignmentId ? `&assignmentId=${assignmentId}` : ''}${lessonId ? `&lessonId=${lessonId}` : ''}${moduleId ? `&moduleId=${moduleId}` : ''}`
-    : `/practice/session/new?scenarioId=${scenarioId}${parentAttemptId ? `&parentAttemptId=${parentAttemptId}` : ''}${changedCondition ? `&changedCondition=${encodeURIComponent(changedCondition)}` : ''}${assignmentId ? `&assignmentId=${assignmentId}` : ''}`;
-
-  const handleLaunch = async (e: React.MouseEvent) => {
-    // If command or control key is pressed (opening in new tab), let default browser link handle it
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    
-    e.preventDefault();
+  const handleLaunch = async () => {
     if (loading) return;
-
     setLoading(true);
     setError(null);
-
     try {
       const res = await startPracticeSession({
         scenarioId,
         parentAttemptId,
         changedCondition,
         assignmentId,
+        lessonId,
+        moduleId,
+        mode,
       });
-
       if (res?.sessionId) {
-        if (variant === 'dss') {
-          router.push(`/dss/roleplay/session/${res.sessionId}${lessonId ? `?lessonId=${lessonId}` : ''}`);
-        } else {
-          router.push(`/practice/session/${res.sessionId}`);
-        }
-      } else {
-        router.push(targetHref);
+        const qs = new URLSearchParams();
+        if (lessonId && moduleId) qs.set('returnUrl', `/dss/module/${moduleId}?lesson=${lessonId}`);
+        const suffix = qs.toString() ? `?${qs.toString()}` : '';
+        router.push(
+          variant === 'dss'
+            ? `/dss/roleplay/session/${res.sessionId}${suffix}`
+            : `/practice/session/${res.sessionId}`,
+        );
+        return;
       }
+      setError(PLAIN_ERRORS.startDrill);
+      setLoading(false);
     } catch (err: any) {
       console.error('Failed to launch drill:', err);
-      if (err.message?.includes('Unauthorized') || err.message?.includes('sign in')) {
-        const callbackUrl = encodeURIComponent(targetHref);
-        router.push(`/login?callbackUrl=${callbackUrl}`);
+      // Teach-first gate messages are written for students; anything
+      // else becomes a plain retry message.
+      const raw = typeof err?.message === 'string' ? err.message : '';
+      if (/finish the teaching|guided practice first|lessons first/i.test(raw)) {
+        setError(raw);
+      } else if (/unauthori[sz]ed|sign in/i.test(raw)) {
+        router.push('/login');
+        return;
       } else {
-        setError(err.message || 'Failed to start practice simulation');
-        setLoading(false);
+        setError(plainErrorMessage(err, PLAIN_ERRORS.startDrill));
       }
+      setLoading(false);
     }
   };
 
-  const baseStyles = variant === 'dss'
-    ? 'bg-[#45bfae] hover:bg-[#5cd4c3] text-[#0f1214] font-bold shadow-md shadow-[#248277]/20 border border-[#45bfae]/30'
-    : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-sm shadow-emerald-950/20';
+  const styles = primary
+    ? 'bg-student-blue text-white hover:bg-[#0259d6]'
+    : 'bg-student-navy text-white hover:bg-[#0d3a8a]';
 
   return (
-    <div className="inline-flex flex-col">
-      <a
-        href={targetHref}
+    <span className="inline-flex flex-col">
+      <button
+        type="button"
         onClick={handleLaunch}
-        className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm transition-all duration-150 ${baseStyles} ${loading ? 'opacity-75 cursor-wait' : ''} ${className}`}
+        disabled={loading}
+        className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-bold transition-colors disabled:cursor-wait disabled:opacity-70 ${styles} ${className}`}
       >
         {loading ? (
           <>
-            <Loader2 size={16} className="animate-spin" />
-            <span>Starting Simulation...</span>
+            <Loader2 size={18} className="animate-spin" /> Starting…
           </>
         ) : (
           <>
-            <span>{label}</span>
-            <ArrowRight size={16} />
+            {label} <ArrowRight size={18} />
           </>
         )}
-      </a>
+      </button>
       {error && (
-        <span className="text-xs text-rose-500 mt-1">{error}</span>
+        <span role="alert" className="mt-2 rounded-xl bg-student-danger-soft p-3 text-sm font-medium text-student-danger">
+          {error}
+        </span>
       )}
-    </div>
+    </span>
   );
 }

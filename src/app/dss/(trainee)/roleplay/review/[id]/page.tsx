@@ -1,359 +1,222 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { 
-  ArrowLeft, 
-  RotateCcw, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Award, 
-  BookOpen, 
-  MessageSquare, 
-  ShieldCheck, 
-  Sparkles,
-  ChevronRight,
-  Send
-} from 'lucide-react';
-import { getPracticeAttemptReview, submitForTrainerReview } from '@/app/(saas)/practice-actions';
-import { Logo } from '@/components/ui/Logo';
+import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, TriangleAlert } from 'lucide-react';
+import { getPracticeAttemptReview } from '@/app/(saas)/practice-actions';
+import {
+  plainCriterion, plainSkillScore, scoreSentence, SCORE_STORY, passMarkFor,
+} from '@/lib/dss/student-copy';
+import { StudentPage, Card, btnPrimary, btnQuiet } from '../../../student-ui';
+import RetryScoreButton from './RetryScoreButton';
 
 export const metadata = {
-  title: 'Practice Attempt Review & Rubric | Digital Sales School',
-  description: 'Evidence-based rubric scoring, transcript quotes, and coaching upgrades.',
+  title: 'Your feedback | Digital Sales School',
+  description: 'Your score in plain words, what you did well, and what to improve next.',
 };
 
+const FLAG_PLAIN: Record<string, string> = {
+  FABRICATED_EVIDENCE: 'Something in the chat sounded like invented proof. Only claim what you can show.',
+  UNAUTHORIZED_MATERIAL_PROMISE: 'A promise was made that the offer does not allow. Stick to the facts you may use.',
+  EXPOSED_CONFIDENTIAL_INFO: 'Private information may have been shared. Keep client details private.',
+};
+
+/**
+ * Score & feedback (11 Dec 2026 rebuild): one coherent scoring story,
+ * plain skill names, specific next improvement, no technical artefacts
+ * (hashes, model names, rubric codes) in student view.
+ */
 export default async function DSSPracticeReviewPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{
-    returnUrl?: string;
-  }>;
+  searchParams?: Promise<{ returnUrl?: string }>;
 }) {
   const { id } = await params;
-  const sParams = await searchParams;
-  const returnUrl = sParams?.returnUrl;
+  const { returnUrl } = (await searchParams) || {};
 
   let attemptData;
   try {
     attemptData = await getPracticeAttemptReview(id);
-  } catch (err) {
+  } catch {
     notFound();
   }
-
-  const { session, scenario, turns, latestEvaluation } = attemptData;
+  const { session, scenario, latestEvaluation } = attemptData;
+  const guided = session.mode === 'GUIDED_PRACTICE';
 
   if (!latestEvaluation) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <div className="p-4 rounded-full bg-amber-500/10 text-amber-400 w-16 h-16 mx-auto flex items-center justify-center">
-          <Sparkles size={32} />
-        </div>
-        <h1 className="text-xl font-bold text-white">Evaluation In Progress</h1>
-        <p className="text-sm text-gray-400 max-w-md mx-auto">
-          Your transcript is saved. Click below to continue or review the session.
-        </p>
-        <Link
-          href={`/dss/roleplay/session/${session.id}`}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-teal text-dss-panel font-bold text-xs"
-        >
-          Open Session &rarr;
-        </Link>
-      </div>
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">Your score is not finished yet</h1>
+          <p className="mt-2 text-student-body">
+            Your practice chat “{scenario.title}” is saved. Tap below to finish scoring — you do
+            not need to redo the chat.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <RetryScoreButton sessionId={session.id} />
+            <Link href={`/dss/roleplay/session/${session.id}`} className={btnQuiet}>
+              Read my chat
+            </Link>
+          </div>
+        </Card>
+      </StudentPage>
     );
   }
 
-  const evalData = latestEvaluation as any;
-
-  const criticalFlags = (typeof evalData?.criticalFlags === 'string'
-    ? JSON.parse(evalData.criticalFlags)
-    : evalData?.criticalFlags) || [];
-
-  const sentenceUpgrades = evalData?.improvedResponseExample
-    ? [{ 
-        rubricFocus: 'Communication Polish', 
-        originalText: evalData.evidenceForCorrection || 'Your turn response', 
-        recommendedAlternative: evalData.improvedResponseExample, 
-        reason: evalData.prioritisedCorrection || 'Align with commercial guardrails' 
-      }]
-    : [];
+  const ev: any = latestEvaluation;
+  const maxScore = ev.maxPossibleScore || scenario.applicableRubricKeys.length * 2;
+  const passed = Boolean(ev.passedThreshold);
+  const criticalFlags = (Array.isArray(ev.criticalFlags) ? ev.criticalFlags : []).filter(
+    (f: any) => f && !f.resolved,
+  );
+  const criteria = [...(ev.criterionScores || [])].sort(
+    (a: any, b: any) => (a.score ?? 9) - (b.score ?? 9),
+  );
 
   return (
-    <div className="max-w-5xl mx-auto w-full px-6 py-8 space-y-8">
-      {/* Top Navigation & Return to Lesson Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/5">
+    <StudentPage>
+      <div className="space-y-5">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
-            <Link href="/dss/roleplay" className="hover:text-white transition-colors">
-              DSS Practice Studio
-            </Link>
-            <span>/</span>
-            <span>Attempt Review</span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white mt-1">
+          <Link href="/dss/roleplay" className="inline-flex min-h-[44px] items-center gap-2 font-bold text-student-blue hover:underline">
+            <ArrowLeft size={18} /> All practice chats
+          </Link>
+          <h1 className="mt-1 text-2xl font-bold leading-tight text-student-navy sm:text-3xl">
             {scenario.title}
           </h1>
-          <p className="text-xs text-gray-400 mt-1 font-mono">
-            Evaluated on {new Date(evalData.createdAt).toLocaleDateString()} • Rubric: {evalData.rubricVersion}
+          <p className="mt-1 text-student-muted">
+            {guided
+              ? 'Guided practice feedback — rehearsal only, does not count toward your certificate.'
+              : scenario.isCapstone
+                ? 'Scored final exam feedback.'
+                : 'Scored attempt feedback.'}
+            {session.isAssisted ? ' You used hints in this chat, and that is noted honestly.' : ''}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          {returnUrl && (
-            <Link
-              href={returnUrl}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-white/10 hover:bg-white/15 text-white transition-colors border border-white/10 shadow-sm"
-            >
-              <ArrowLeft size={14} />
-              Return to Lesson
-            </Link>
-          )}
-
-          <Link
-            href={`/dss/roleplay/session/new?scenarioId=${scenario.id}&parentAttemptId=${session.id}&changedCondition=Price-sensitive%20timeline%20pressure${returnUrl ? `&returnUrl=${encodeURIComponent(returnUrl)}` : ''}`}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-brand-teal text-dss-panel hover:bg-brand-teal-light transition-colors shadow-sm"
-          >
-            <RotateCcw size={14} />
-            Practise Again (Preserve History)
-          </Link>
-        </div>
-      </div>
-
-      {/* AI Practice Feedback Badge & Evidence Provenance */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-md bg-accent-deep/20 text-brand-teal font-bold tracking-wide uppercase text-[11px] border border-accent-deep/40 flex items-center gap-1.5">
-            <Sparkles size={13} />
-            AI Practice Feedback
-          </span>
-          <span className="text-gray-400">
-            • Evaluator Model: Server-Controlled Rubric Engine
-          </span>
-          {session.isAssisted && (
-            <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px] font-semibold">
-              Assisted Attempt ({session.hintsUsed || 1} {session.hintsUsed === 1 ? 'hint' : 'hints'} used)
-            </span>
-          )}
-        </div>
-        {session.evidenceHash && (
-          <div className="text-[11px] text-gray-500 font-mono" title={`SHA-256 Evidence Hash: ${session.evidenceHash}`}>
-            Evidence Hash: {session.evidenceHash.substring(0, 12)}...
-          </div>
-        )}
-      </div>
-
-      {/* Critical Flag Alert Banner (If Any) */}
-      {criticalFlags.length > 0 && (
-        <div className="p-5 rounded-2xl border border-red-500/40 bg-red-500/10 space-y-2">
-          <div className="flex items-center gap-2 text-red-400 font-bold text-sm">
-            <AlertTriangle size={18} />
-            Critical Safety / Policy Flag Detected
-          </div>
-          <p className="text-xs text-gray-300 leading-relaxed">
-            A critical policy was triggered during simulation. Unresolved critical flags require faculty review before certification credits can be awarded.
+        <Card className={passed ? 'border-student-success/50' : 'border-student-warn/50'}>
+          <p className="text-sm font-bold uppercase tracking-wide text-student-blue">Your score</p>
+          <p className="mt-2 text-4xl font-bold text-student-navy">
+            {ev.totalScore} <span className="text-xl font-semibold text-student-muted">of {maxScore} points</span>
           </p>
-          <ul className="mt-2 space-y-1 text-xs text-red-300 font-mono">
-            {criticalFlags.map((flag: any, idx: number) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span>•</span>
-                <span><strong>{flag.type}:</strong> {flag.reason}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Score & Readiness Hero Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Total Score */}
-        <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Rubric Score</div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-bold text-white">{evalData.totalScore}</span>
-            <span className="text-sm text-gray-400 font-mono">/ {evalData.maxPossibleScore || 16} pts ({evalData.percentage || 0}%)</span>
-          </div>
-          <div className="pt-2">
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
-              evalData.passedThreshold 
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-            }`}>
-              {evalData.passedThreshold ? <CheckCircle2 size={13} /> : <RotateCcw size={13} />}
-              {evalData.passedThreshold ? 'Demonstrated Competence' : 'Target Threshold (>= 75%)'}
-            </span>
-          </div>
-        </div>
-
-        {/* Readiness Tier */}
-        <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Demonstrated Tier</div>
-          <div className="text-2xl font-bold text-white">{evalData.objectiveOutcome}</div>
-          <p className="text-xs text-gray-400">
-            {evalData.strongestBehaviour || 'Demonstrated foundational sales process adherence.'}
+          <p className={`mt-2 inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-bold ${passed ? 'bg-student-success-soft text-student-success' : 'bg-student-warn-soft text-student-warn'}`}>
+            {passed ? <CheckCircle2 size={18} /> : <RotateCcw size={18} />}
+            {passed
+              ? `You passed — pass mark is ${passMarkFor(maxScore)}`
+              : `Not yet — pass mark is ${passMarkFor(maxScore)}. Feedback below shows exactly what to fix.`}
           </p>
-        </div>
-
-        {/* Trainer Submission Card */}
-        <div className="p-6 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl flex flex-col justify-between">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">Trainer Submission</div>
-            <div className="text-sm font-bold text-white">DSS Faculty Portfolio</div>
-            <p className="text-xs text-gray-400 mt-1">
-              Submit this verified attempt to your DSS cohort trainer for portfolio review and credential verification.
+          <p className="mt-3 text-sm text-student-muted">{SCORE_STORY}</p>
+          {ev.strongestBehaviour && (
+            <p className="mt-4 text-student-body">
+              <strong className="text-student-navy">What you did well: </strong>
+              {ev.strongestBehaviour}
             </p>
-          </div>
-          <form 
-            action={async () => {
-              'use server';
-              await submitForTrainerReview(session.id);
-            }} 
-            className="pt-3"
-          >
-            <button
-              type="submit"
-              className="w-full py-2.5 px-4 bg-accent-deep hover:bg-accent-deep-hover text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md shadow-accent-deep/20"
-            >
-              <Send size={14} />
-              Submit to Trainer Portfolio
-            </button>
-          </form>
-        </div>
-      </div>
+          )}
+          {ev.prioritisedCorrection && (
+            <p className="mt-2 text-student-body">
+              <strong className="text-student-navy">Improve this next: </strong>
+              {ev.prioritisedCorrection}
+            </p>
+          )}
+          {ev.improvedResponseExample && (
+            <div className="mt-4 rounded-xl bg-student-raised p-4">
+              <p className="font-bold text-student-navy">A stronger way to say it (example)</p>
+              <p className="mt-1 italic text-student-body">“{ev.improvedResponseExample}”</p>
+              {ev.evidenceForCorrection && (
+                <p className="mt-2 text-sm text-student-muted">From your chat: {ev.evidenceForCorrection}</p>
+              )}
+            </div>
+          )}
+        </Card>
 
-      {/* Submitted Handoff Notes (If Any) */}
-      {session.submittedNotes && (
-        <div className="p-5 rounded-2xl bg-dss-card border border-accent-deep/30 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-teal flex items-center gap-2">
-              <BookOpen size={14} />
-              Submitted Handoff Note & CRM Opportunity Summary
-            </span>
-            <span className="text-[11px] text-gray-400 font-mono">Assessed Artifact</span>
-          </div>
-          <blockquote className="p-3.5 rounded-xl bg-black/40 border border-white/5 text-xs text-gray-200 whitespace-pre-wrap leading-relaxed font-mono">
-            {session.submittedNotes}
-          </blockquote>
-        </div>
-      )}
+        {criticalFlags.length > 0 && (
+          <Card className="border-student-danger/40 bg-student-danger-soft">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-student-danger">
+              <TriangleAlert size={20} /> One serious thing to fix
+            </h2>
+            <ul className="mt-2 space-y-1 text-student-body">
+              {criticalFlags.map((flag: any, i: number) => (
+                <li key={i}>{FLAG_PLAIN[flag.type] || flag.reason}</li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm text-student-body">
+              A teacher reviews this before any certificate is issued. Practise again below and
+              keep strictly to the facts you may use.
+            </p>
+          </Card>
+        )}
 
-      {/* Executive Feedback */}
-      <div className="p-6 rounded-2xl bg-dss-panel border border-white/5 space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-brand-teal flex items-center gap-2">
-          <Sparkles size={14} />
-          Executive Coaching Assessment
-        </h3>
-        <p className="text-sm text-gray-200 leading-relaxed font-sans">
-          {evalData.prioritisedCorrection || evalData.strongestBehaviour || 'Attempt completed and recorded.'}
-        </p>
-      </div>
-
-      {/* 8-Criterion Rubric Breakdown */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">8-Criterion DSS Rubric</div>
-            <h2 className="text-xl font-bold text-white">Criterion Scorecard & Evidence</h2>
-          </div>
-          <span className="text-xs text-gray-500 font-mono">0 = Absent • 1 = Partial • 2 = Mastered</span>
-        </div>
-
-        <div className="space-y-3">
-          {latestEvaluation.criterionScores?.map((cs: any) => {
-            const isNotAssessed = cs.assessmentStatus === 'not_assessed' || cs.score === null;
-            const scoreColor = isNotAssessed
-              ? 'text-gray-400 border-white/10 bg-white/5'
-              : cs.score === 2 
-              ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
-              : cs.score === 1
-              ? 'text-amber-400 border-amber-500/30 bg-amber-500/10'
-              : 'text-rose-400 border-rose-500/30 bg-rose-500/10';
-
-            return (
-              <div 
-                key={cs.id}
-                className="p-5 rounded-2xl bg-dss-card border border-accent-deep/20 hover:border-accent-deep/40 transition-colors space-y-3"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-sm font-bold text-white">
-                      {cs.criterionLabel || cs.criterionName || cs.criterionKey}
+        <Card>
+          <h2 className="text-xl font-bold text-student-navy">Skill by skill</h2>
+          <p className="mt-1 text-sm text-student-muted">
+            Each skill is worth 2 points: 2 = done well, 1 = partly there, 0 = not shown yet.
+            Weakest first, so you know what to work on.
+          </p>
+          <div className="mt-4 space-y-3">
+            {criteria.map((cs: any) => {
+              const plain = plainCriterion(cs.criterionKey, cs.criterionLabel);
+              const notAssessed = cs.assessmentStatus === 'NOT_ASSESSED' || cs.score === null;
+              return (
+                <div key={cs.id || cs.criterionKey} className="rounded-xl border border-student-line p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h3 className="font-bold text-student-navy">{plain.name}</h3>
+                    <span className={`rounded-full px-3 py-1 text-sm font-bold ${notAssessed ? 'bg-student-raised text-student-muted' : cs.score >= 2 ? 'bg-student-success-soft text-student-success' : cs.score === 1 ? 'bg-student-warn-soft text-student-warn' : 'bg-student-danger-soft text-student-danger'}`}>
+                      {plainSkillScore(cs.score, notAssessed)}
                     </span>
-                    <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-                      {cs.reasoning || cs.rationale}
-                    </p>
-                    {cs.omissionReason && (
-                      <p className="text-xs text-amber-300/90 mt-1 italic">
-                        Omission Finding: {cs.omissionReason}
-                      </p>
-                    )}
-                    {isNotAssessed && cs.notAssessedReason && (
-                      <p className="text-xs text-gray-400 mt-1 italic">
-                        Not Assessed: {cs.notAssessedReason}
-                      </p>
-                    )}
                   </div>
-                  <div className={`px-3 py-1 rounded-xl border font-mono font-bold text-xs shrink-0 ${scoreColor}`}>
-                    {isNotAssessed ? 'NOT ASSESSED' : `${cs.score} / 2`}
-                  </div>
-                </div>
-
-                {/* Evidence Quote from student */}
-                {(cs.observedEvidence || cs.evidenceQuote) && (
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/5 text-xs text-gray-300">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal block mb-1">
-                      Cited Evidence:
-                    </span>
-                    <blockquote className="italic border-l-2 border-brand-teal pl-3 py-0.5 text-gray-300">
-                      "{cs.observedEvidence || cs.evidenceQuote}"
+                  <p className="mt-1 text-sm text-student-muted">Good looks like: {plain.whatGoodLooksLike}</p>
+                  {cs.reasoning && <p className="mt-2 text-student-body">{cs.reasoning}</p>}
+                  {cs.omissionReason && (
+                    <p className="mt-1 text-student-body">Missing: {cs.omissionReason}</p>
+                  )}
+                  {notAssessed && cs.notAssessedReason && (
+                    <p className="mt-1 text-student-body">Not checked this time: {cs.notAssessedReason}</p>
+                  )}
+                  {cs.observedEvidence && (
+                    <blockquote className="mt-2 border-l-4 border-student-blue bg-student-raised p-3 italic text-student-body">
+                      “{cs.observedEvidence}”
                     </blockquote>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Sentence Upgrades */}
-      {sentenceUpgrades.length > 0 && (
-        <div className="space-y-4 pt-4">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-0.5">High-Ticket Polish</div>
-            <h2 className="text-xl font-bold text-white">Recommended Sentence Upgrades</h2>
-          </div>
-
-          <div className="space-y-3">
-            {sentenceUpgrades.map((upgrade: any, idx: number) => (
-              <div key={idx} className="p-5 rounded-2xl bg-dss-card border border-accent-deep/30 space-y-3">
-                <div className="text-xs font-mono text-gray-400">Focus: {upgrade.rubricFocus}</div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/20 text-xs">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-rose-400 block mb-1">What you said:</span>
-                    <p className="text-rose-200 italic">"{upgrade.originalText}"</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20 text-xs">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">High-Impact Alternative:</span>
-                    <p className="text-emerald-200 font-medium">"{upgrade.recommendedAlternative}"</p>
-                  </div>
+                  )}
                 </div>
-                <p className="text-xs text-gray-400 italic">Reason: {upgrade.reason}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </div>
-      )}
+        </Card>
 
-      {/* Engine Attribution Footer */}
-      <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-3">
-        <div className="flex items-center gap-2">
-          <Logo variant="icon" size="xs" />
-          <span>Powered by <strong>Closecraft Performance Intelligence</strong></span>
-        </div>
-        <div>
-          <span>Attempt ID: {session.id.substring(0, 12)}...</span>
-        </div>
+        {session.submittedNotes && (
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">Your notes after the chat</h2>
+            <p className="mt-2 whitespace-pre-wrap rounded-xl bg-student-raised p-4 text-student-body">
+              {session.submittedNotes}
+            </p>
+          </Card>
+        )}
+
+        <Card className="border-student-blue/40">
+          <h2 className="text-xl font-bold text-student-navy">What to do next</h2>
+          <p className="mt-2 text-student-body">
+            {guided
+              ? 'Rehearsal done. When you feel ready, take the scored attempt — same chat, hints still available, and that score counts.'
+              : passed
+                ? 'You passed this chat. Continue your lessons, or practise again to get even stronger.'
+                : 'Practise again with the feedback above in mind. Guided practice first if you want hints and a worked example.'}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href={`/dss/roleplay/briefing/${scenario.id}`} className={btnPrimary}>
+              <RotateCcw size={18} /> Practise this chat again
+            </Link>
+            {returnUrl ? (
+              <Link href={returnUrl} className={btnQuiet}>
+                Back to the lesson <ArrowRight size={18} />
+              </Link>
+            ) : (
+              <Link href="/dss/dashboard" className={btnQuiet}>
+                My home page <ArrowRight size={18} />
+              </Link>
+            )}
+          </div>
+        </Card>
       </div>
-    </div>
+    </StudentPage>
   );
 }

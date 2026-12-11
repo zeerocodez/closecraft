@@ -1,508 +1,359 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Icon } from '@/components/ui/Icon';
-import { 
-  submitPracticeTurn, 
-  finishAndEvaluateSession, 
-  recordPracticeHintAction 
+import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft, BookOpen, CheckCircle2, Lightbulb, Loader2, NotebookPen, Send, Target,
+} from 'lucide-react';
+import {
+  submitPracticeTurn, finishAndEvaluateSession, recordPracticeHintAction,
 } from '@/app/(saas)/practice-actions';
+import { PLAIN_ERRORS, plainErrorMessage, plainCriterion } from '@/lib/dss/student-copy';
 
-interface SessionClientProps {
+/**
+ * Practice chat (11 Dec 2026 rebuild): goal always visible, plain
+ * controls with one-line explanations, hint when stuck, consistent
+ * naming, and failure states that never lose the student's work or
+ * show raw errors.
+ */
+export default function SessionClient({
+  initialData,
+  variant = 'saas',
+  returnUrl,
+}: {
   initialData: any;
   variant?: 'saas' | 'dss';
   returnUrl?: string;
-}
-
-export default function SessionClient({ initialData, variant = 'saas', returnUrl }: SessionClientProps) {
+}) {
   const router = useRouter();
   const { session, scenario } = initialData;
+  const guided = session.mode === 'GUIDED_PRACTICE';
 
   const [turns, setTurns] = useState<any[]>(initialData.turns || []);
   const [inputText, setInputText] = useState('');
-  const [submittedNotes, setSubmittedNotes] = useState<string>(session.submittedNotes || '');
-  const [showNotesPanel, setShowNotesPanel] = useState<boolean>(
-    Boolean(scenario.requiredSubmissions?.length || session.submittedNotes)
-  );
+  const [notes, setNotes] = useState<string>(session.submittedNotes || '');
+  const [showNotes, setShowNotes] = useState(false);
+  const [showFacts, setShowFacts] = useState(false);
   const [hintsUsed, setHintsUsed] = useState<number>(session.hintsUsed || 0);
-  const [isAssisted, setIsAssisted] = useState<boolean>(Boolean(session.isAssisted));
   const [activeHint, setActiveHint] = useState<string | null>(null);
-  const [isLoadingHint, setIsLoadingHint] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isEvaluating, setIsEvaluating] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [showBriefPanel, setShowBriefPanel] = useState(false);
+  const [loadingHint, setLoadingHint] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [scoring, setScoring] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [scoreRetry, setScoreRetry] = useState<boolean>(Boolean(initialData.scorePending));
+  const [replyRetry, setReplyRetry] = useState<{ clientRequestId: string; content: string } | null>(null);
 
-  const turnsEndRef = useRef<HTMLDivElement>(null);
-
+  const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    turnsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [turns, isSubmitting]);
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [turns, sending]);
 
-  const currentTurnCount = turns.length;
+  const myMessages = turns.filter((t) => t.senderType === 'STUDENT').length;
   const maxTurns = scenario.maxTurns || 6;
-  const isTurnLimitReached = currentTurnCount >= maxTurns;
+  // maxTurns counts conversation turns; students think in their own
+  // messages. Show plain progress and warn near the end.
+  const nearEnd = turns.length >= maxTurns - 1;
+  const backDestination = returnUrl || (variant === 'dss' ? '/dss/roleplay' : '/practice');
+  const buyerName = scenario.buyerPersona?.name || 'the buyer';
 
-  const handleRequestHint = async () => {
-    if (isLoadingHint || scenario.isCapstone) return;
-    setIsLoadingHint(true);
-    setErrorMessage(null);
-
+  async function requestHint() {
+    if (loadingHint) return;
+    setLoadingHint(true);
+    setError(null);
     try {
-      const res = await recordPracticeHintAction(session.id);
-      if (res.success) {
+      const res: any = await recordPracticeHintAction(session.id);
+      if (res?.success) {
         setActiveHint(res.hint);
         setHintsUsed(res.hintsUsed);
-        setIsAssisted(true);
+      } else {
+        setError(PLAIN_ERRORS.hint);
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Could not fetch practice hint.');
+    } catch (err) {
+      console.error(err);
+      setError(plainErrorMessage(err, PLAIN_ERRORS.hint));
     } finally {
-      setIsLoadingHint(false);
+      setLoadingHint(false);
     }
-  };
+  }
 
-  const handleSend = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const content = inputText.trim();
-    if (!content || isSubmitting || isEvaluating) return;
-
-    setIsSubmitting(true);
-    setErrorMessage(null);
-
-    const clientRequestId = typeof crypto !== 'undefined' && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `req_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-    // Optimistically show student turn
-    const tempStudentTurn = {
-      id: `temp_${Date.now()}`,
-      turnNumber: currentTurnCount + 1,
-      senderType: 'STUDENT',
-      content,
-      createdAt: new Date().toISOString(),
-      clientRequestId,
-    };
-
-    setTurns((prev) => [...prev, tempStudentTurn]);
-    setInputText('');
-
+  async function send(content: string, clientRequestId: string) {
+    setSending(true);
+    setError(null);
     try {
-      const res = await submitPracticeTurn({
-        sessionId: session.id,
-        clientRequestId,
-        content,
-      });
-
-      if (res.success) {
+      const res: any = await submitPracticeTurn({ sessionId: session.id, clientRequestId, content });
+      if (res?.studentTurn) {
         setTurns((prev) => {
-          // Replace temp turn with authoritative student turn and append buyer turn
-          const filtered = prev.filter((t) => t.id !== tempStudentTurn.id);
-          const nextList = [...filtered, res.studentTurn];
-          if (res.buyerTurn) {
-            nextList.push(res.buyerTurn);
-          }
-          return nextList;
+          const withoutTemp = prev.filter((t) => t.id !== `temp_${clientRequestId}`);
+          const hasStudent = withoutTemp.some((t) => t.id === res.studentTurn.id);
+          const next = hasStudent ? withoutTemp : [...withoutTemp, res.studentTurn];
+          if (res.buyerTurn && !next.some((t) => t.id === res.buyerTurn.id)) next.push(res.buyerTurn);
+          return next;
         });
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to submit response. Please check your connection.');
-      // Rollback optimistic turn on failure
-      setTurns((prev) => prev.filter((t) => t.id !== tempStudentTurn.id));
-      setInputText(content);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  };
-
-  const handleFinishAndEvaluate = async () => {
-    if (isEvaluating) return;
-    setIsEvaluating(true);
-    setErrorMessage(null);
-
-    try {
-      const res = await finishAndEvaluateSession({
-        sessionId: session.id,
-        submittedNotes: submittedNotes.trim() || undefined,
-      });
-      if (res.success) {
-        if (variant === 'dss') {
-          const qs = returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '';
-          router.push(`/dss/roleplay/review/${session.id}${qs}`);
-        } else {
-          router.push(`/practice/review/${session.id}`);
-        }
+      if (res?.success) {
+        setReplyRetry(null);
       } else {
-        setErrorMessage(res.error || 'Evaluation could not be completed.');
-        setIsEvaluating(false);
+        setReplyRetry({ clientRequestId, content });
+        setError(res?.error || PLAIN_ERRORS.buyerReply);
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Evaluation service error.');
-      setIsEvaluating(false);
+    } catch (err) {
+      console.error(err);
+      setTurns((prev) => prev.filter((t) => t.id !== `temp_${clientRequestId}`));
+      setInputText(content);
+      setError(plainErrorMessage(err, PLAIN_ERRORS.sendMessage));
+    } finally {
+      setSending(false);
     }
-  };
+  }
 
-  const backDestination = returnUrl || (variant === 'dss' ? '/dss/roleplay' : '/practice');
+  function handleSend(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    const content = inputText.trim();
+    if (!content || sending || scoring) return;
+    const clientRequestId =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `req_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    setTurns((prev) => [
+      ...prev,
+      {
+        id: `temp_${clientRequestId}`,
+        turnNumber: prev.length + 1,
+        senderType: 'STUDENT',
+        content,
+        clientRequestId,
+      },
+    ]);
+    setInputText('');
+    void send(content, clientRequestId);
+  }
+
+  async function finishAndScore() {
+    if (scoring) return;
+    setScoring(true);
+    setError(null);
+    try {
+      const res: any = await finishAndEvaluateSession({
+        sessionId: session.id,
+        submittedNotes: notes.trim() || undefined,
+      });
+      if (res?.success) {
+        const qs = returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '';
+        router.push(
+          variant === 'dss' ? `/dss/roleplay/review/${session.id}${qs}` : `/practice/review/${session.id}`,
+        );
+        return;
+      }
+      setScoreRetry(true);
+      setError(res?.error || PLAIN_ERRORS.scoring);
+      setScoring(false);
+    } catch (err) {
+      console.error(err);
+      setScoreRetry(true);
+      setError(plainErrorMessage(err, PLAIN_ERRORS.scoring));
+      setScoring(false);
+    }
+  }
 
   return (
-    <div className="space-y-4">
-      {/* Top Session Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-sm">
-        <div className="flex items-center gap-3">
-          <Link
-            href={backDestination}
-            className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
-            title="Return to Practice Studio"
-          >
-            <Icon name="ArrowLeft" size={20} />
-          </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-                {scenario.difficulty}
-              </span>
-              <span className="text-xs text-on-surface-variant font-mono">
-                Turn {currentTurnCount} of {maxTurns}
-              </span>
-              {isAssisted && (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                  Assisted ({hintsUsed} {hintsUsed === 1 ? 'hint' : 'hints'})
-                </span>
-              )}
-            </div>
-            <h1 className="text-base font-bold text-on-surface mt-0.5">
-              {scenario.title}
-            </h1>
+    <div className="dss-student space-y-4">
+      <div className="rounded-2xl border border-student-line bg-student-surface p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <Link href={backDestination} className="inline-flex min-h-[44px] items-center gap-2 font-bold text-student-blue hover:underline">
+              <ArrowLeft size={18} /> {returnUrl ? 'Back to the lesson' : 'All practice chats'}
+            </Link>
+            <h1 className="text-xl font-bold leading-tight text-student-navy">{scenario.title}</h1>
+            <p className="mt-1 text-sm text-student-muted">
+              {guided
+                ? 'Guided practice — rehearsal with hints. This does not count toward your certificate.'
+                : scenario.isCapstone
+                  ? 'Scored final exam chat. This one counts.'
+                  : 'Scored attempt. This one counts toward your progress.'}
+            </p>
           </div>
+          <span className="rounded-full bg-student-blue-soft px-3 py-1.5 text-sm font-bold text-student-navy">
+            Your messages: {myMessages}
+          </span>
         </div>
-
-        <div className="flex items-center gap-2 self-end sm:self-auto">
-          {!scenario.isCapstone && (
-            <button
-              type="button"
-              onClick={handleRequestHint}
-              disabled={isLoadingHint || isEvaluating}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface-container-high text-amber-300 hover:bg-surface-container-highest transition-colors border border-amber-500/30"
-              title="Request a coaching hint for this turn (marks attempt as assisted)"
-            >
-              {isLoadingHint ? (
-                <Icon name="Loader2" size={14} className="animate-spin" />
-              ) : (
-                <Icon name="Lightbulb" size={14} />
-              )}
-              Ask Practice Hint
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setShowNotesPanel(!showNotesPanel)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors border ${
-              showNotesPanel 
-                ? 'bg-primary/15 text-primary border-primary/30' 
-                : 'bg-surface-container-high text-on-surface border-outline-variant/30 hover:bg-surface-container-highest'
-            }`}
-          >
-            <Icon name="FileText" size={14} />
-            Handoff Notes
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowBriefPanel(!showBriefPanel)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors border border-outline-variant/30"
-          >
-            <Icon name={showBriefPanel ? 'EyeOff' : 'BookOpen'} size={14} />
-            {showBriefPanel ? 'Hide Brief' : 'Approved Facts'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleFinishAndEvaluate}
-            disabled={isEvaluating || turns.filter((t) => t.senderType === 'STUDENT').length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
-          >
-            {isEvaluating ? (
-              <>
-                <Icon name="Loader2" size={15} className="animate-spin" />
-                Evaluating Transcript...
-              </>
-            ) : (
-              <>
-                <Icon name="CheckCircle2" size={15} />
-                End & Freeze Evidence
-              </>
-            )}
-          </button>
-        </div>
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-student-raised p-3 text-student-body">
+          <Target size={20} className="mt-0.5 shrink-0 text-student-blue" />
+          <span>
+            <strong className="text-student-navy">Your goal:</strong> {scenario.learningObjective}
+          </span>
+        </p>
+        <p className="mt-2 text-sm text-student-muted">
+          You are chatting with {buyerName} (an AI buyer — safe to make mistakes). This chat
+          checks: {(scenario.applicableRubricKeys || []).map((k: string) => plainCriterion(k).name).join(' · ')}.
+        </p>
       </div>
 
-      {/* Active Practice Hint Drawer */}
-      {activeHint && (
-        <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs flex items-start justify-between gap-3 animate-in fade-in duration-200">
-          <div className="flex items-start gap-2.5">
-            <Icon name="Lightbulb" size={18} className="text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <strong className="font-bold text-amber-300 block mb-0.5">Practice Coach Hint (Attempt Marked Assisted):</strong>
-              <p className="leading-relaxed">{activeHint}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActiveHint(null)}
-            className="text-amber-400 hover:text-amber-200 p-1"
-          >
-            <Icon name="X" size={16} />
+      <div className="flex flex-wrap gap-2">
+        {(!scenario.isCapstone || guided) && (
+          <button type="button" onClick={requestHint} disabled={loadingHint || scoring}
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-xl border border-student-line bg-student-surface px-4 py-2 font-bold text-student-navy hover:bg-student-raised disabled:opacity-50">
+            {loadingHint ? <Loader2 size={18} className="animate-spin" /> : <Lightbulb size={18} className="text-student-blue" />}
+            Stuck? See a hint
           </button>
+        )}
+        <button type="button" onClick={() => setShowFacts(!showFacts)} aria-expanded={showFacts}
+          className="inline-flex min-h-[52px] items-center gap-2 rounded-xl border border-student-line bg-student-surface px-4 py-2 font-bold text-student-navy hover:bg-student-raised">
+          <BookOpen size={18} className="text-student-blue" />
+          {showFacts ? 'Hide the facts' : 'Facts you may use'}
+        </button>
+        <button type="button" onClick={() => setShowNotes(!showNotes)} aria-expanded={showNotes}
+          className="inline-flex min-h-[52px] items-center gap-2 rounded-xl border border-student-line bg-student-surface px-4 py-2 font-bold text-student-navy hover:bg-student-raised">
+          <NotebookPen size={18} className="text-student-blue" />
+          {showNotes ? 'Hide your notes' : 'Write your notes'}
+        </button>
+      </div>
+
+      {activeHint && (
+        <div className="rounded-2xl border border-student-warn/40 bg-student-warn-soft p-4 text-student-warn">
+          <p className="font-bold">Hint{hintsUsed > 1 ? ` (${hintsUsed} used)` : ''}</p>
+          <p className="mt-1 leading-relaxed">{activeHint}</p>
+          <p className="mt-1 text-sm">Using hints is fine in practice. Your feedback will note that you had help.</p>
         </div>
       )}
 
-      {/* Handoff Notes & CRM Summary Panel */}
-      {showNotesPanel && (
-        <div className="p-4 rounded-xl border border-outline-variant/30 bg-surface-container-lowest space-y-2 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Icon name="ClipboardList" size={16} className="text-primary" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-on-surface">
-                Handoff Notes & Opportunity Record (Assessed under Criterion 8)
-              </h2>
-            </div>
-            <span className="text-[11px] text-on-surface-variant font-mono">
-              {submittedNotes.length} characters
-            </span>
-          </div>
-          <p className="text-xs text-on-surface-variant">
-            Document key qualified terms, agreed next milestones, timeline, or reasons for disqualifying. Evaluator analyzes this alongside the frozen transcript.
+      {showFacts && (
+        <div className="rounded-2xl border border-student-line bg-student-surface p-4 sm:p-5">
+          <h2 className="font-bold text-student-navy">Facts you may use — never invent beyond these</h2>
+          <p className="mt-1 text-sm text-student-muted">If the buyer asks for something not listed here, say you will confirm — do not promise it.</p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-student-body">
+            <li><strong>Offer:</strong> {scenario.approvedOfferFacts?.name} — {scenario.approvedOfferFacts?.price}</li>
+            {(scenario.approvedOfferFacts?.scope || []).map((item: string) => (
+              <li key={item}>Included: {item}</li>
+            ))}
+            {(scenario.approvedOfferFacts?.exclusions || []).map((item: string) => (
+              <li key={item}>Not included — do not promise it: {item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {showNotes && (
+        <div className="rounded-2xl border border-student-line bg-student-surface p-4 sm:p-5">
+          <label htmlFor="student-notes" className="font-bold text-student-navy">
+            Your notes after the chat
+          </label>
+          <p className="mt-1 text-sm text-student-muted">
+            Write what the buyer needs, what was agreed, and the next step with a date. Clear
+            notes are one of the skills checked.
           </p>
           <textarea
-            value={submittedNotes}
-            onChange={(e) => setSubmittedNotes(e.target.value)}
-            disabled={isEvaluating}
-            rows={3}
-            placeholder="Type your handoff note or CRM summary here before clicking End & Freeze Evidence..."
-            className="w-full resize-none p-3 text-xs rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:opacity-50"
+            id="student-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            disabled={scoring}
+            rows={4}
+            placeholder="Example: Amara loses enquiries in busy afternoons. Agreed: 20-minute call Thursday with her operations lead. I send the summary today."
+            className="mt-3 w-full rounded-xl border border-student-line bg-student-canvas p-3 text-base text-student-body placeholder:text-student-muted focus:outline-2 focus:outline-student-blue disabled:opacity-50"
           />
         </div>
       )}
 
-      {/* Collapsible Student Brief & Approved Terms Drawer */}
-      {showBriefPanel && (
-        <div className="p-5 rounded-xl border border-primary/30 bg-surface-container-lowest space-y-4 animate-in fade-in duration-200">
-          <div className="flex items-start justify-between">
-            <div>
-              <h2 className="text-sm font-bold text-on-surface flex items-center gap-2">
-                <Icon name="ShieldCheck" size={18} className="text-primary" />
-                Student Brief & Approved Offer Truth
-              </h2>
-              <p className="text-xs text-on-surface-variant mt-0.5">
-                Always ground your statements in verified facts. Private buyer conditions and keys are held server-side.
-              </p>
-            </div>
-            <button
-              onClick={() => setShowBriefPanel(false)}
-              className="text-on-surface-variant hover:text-on-surface p-1"
-            >
-              <Icon name="X" size={16} />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="space-y-3 p-3.5 rounded-lg bg-surface-container-high/50 border border-outline-variant/20">
-              <div>
-                <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Learning Objective
-                </strong>
-                <p className="text-on-surface-variant mt-1 leading-relaxed">
-                  {scenario.learningObjective}
-                </p>
-              </div>
-              <div>
-                <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Scenario Brief
-                </strong>
-                <p className="text-on-surface-variant mt-1 leading-relaxed">
-                  {scenario.studentBrief}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2 p-3.5 rounded-lg bg-surface-container-high/50 border border-outline-variant/20">
-              <div>
-                <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Approved Offer Terms
-                </strong>
-                <ul className="mt-1 space-y-1 text-on-surface-variant">
-                  <li>• <strong>Product:</strong> {scenario.approvedOfferFacts.name}</li>
-                  <li>• <strong>Approved Price:</strong> {scenario.approvedOfferFacts.price}</li>
-                  <li>• <strong>Scope:</strong> {scenario.approvedOfferFacts.scope.join(', ')}</li>
-                  <li className="text-amber-400">• <strong>Exclusions:</strong> {scenario.approvedOfferFacts.exclusions.join(', ')}</li>
-                </ul>
-              </div>
-              <div>
-                <strong className="text-on-surface uppercase tracking-wider text-[10px] font-mono">
-                  Buyer Persona
-                </strong>
-                <p className="text-on-surface-variant mt-1">
-                  {scenario.buyerPersona.name} ({scenario.buyerPersona.title}, {scenario.buyerPersona.company})
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Main Conversation Stream */}
-      <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest flex flex-col h-[560px] shadow-sm overflow-hidden">
-        {/* Messages Scroll Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+      <section aria-label={`Chat with ${buyerName}`} className="rounded-2xl border border-student-line bg-student-surface">
+        <div className="max-h-[55dvh] space-y-5 overflow-y-auto p-4 sm:p-5">
           {turns.map((turn: any) => {
-            const isStudent = turn.senderType === 'STUDENT';
+            const mine = turn.senderType === 'STUDENT';
             return (
-              <div
-                key={turn.id || turn.turnNumber}
-                className={`flex gap-3 max-w-3xl ${isStudent ? 'ml-auto flex-row-reverse' : 'mr-auto'}`}
-              >
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
-                    isStudent
-                      ? 'bg-primary text-primary-contrast'
-                      : 'bg-surface-container-highest text-on-surface border border-outline-variant/40'
-                  }`}
-                >
-                  {isStudent ? 'You' : scenario.buyerPersona.name.substring(0, 1)}
-                </div>
-
-                <div className={`space-y-1 ${isStudent ? 'items-end' : 'items-start'}`}>
-                  <div className={`flex items-center gap-2 text-[11px] ${isStudent ? 'justify-end' : 'justify-start'}`}>
-                    <span className="font-semibold text-on-surface">
-                      {isStudent ? 'You (Sales Rep)' : scenario.buyerPersona.name}
-                    </span>
-                    <span className="text-on-surface-variant font-mono">
-                      Turn {turn.turnNumber}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`p-4 rounded-2xl text-sm leading-relaxed ${
-                      isStudent
-                        ? 'bg-primary text-primary-contrast rounded-tr-none'
-                        : 'bg-surface-container-high text-on-surface rounded-tl-none border border-outline-variant/30'
-                    }`}
-                  >
-                    <p className="whitespace-pre-wrap">{turn.content}</p>
+              <div key={turn.id || turn.turnNumber} className={`flex gap-3 ${mine ? 'flex-row-reverse' : ''}`}>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${mine ? 'bg-student-navy text-white' : 'bg-student-raised text-student-navy'}`}>
+                  {mine ? 'You' : buyerName.substring(0, 1)}
+                </span>
+                <div className={`min-w-0 max-w-[85%] ${mine ? 'text-right' : ''}`}>
+                  <p className="text-sm font-semibold text-student-muted">
+                    {mine ? 'You (the sales rep)' : buyerName}
+                  </p>
+                  <div className={`mt-1 rounded-2xl p-4 text-left leading-relaxed ${mine ? 'rounded-tr-none bg-student-blue text-white' : 'rounded-tl-none bg-student-raised text-student-body'}`}>
+                    <p className="whitespace-pre-wrap break-words">{turn.content}</p>
                   </div>
                 </div>
               </div>
             );
           })}
-
-          {isSubmitting && (
-            <div className="flex gap-3 max-w-xl mr-auto animate-pulse">
-              <div className="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center text-xs font-bold border border-outline-variant/40">
-                {scenario.buyerPersona.name.substring(0, 1)}
-              </div>
-              <div className="p-3.5 rounded-2xl bg-surface-container-high text-xs text-on-surface-variant flex items-center gap-2 rounded-tl-none border border-outline-variant/30">
-                <Icon name="Loader2" size={14} className="animate-spin text-primary" />
-                {scenario.buyerPersona.name} is evaluating your response...
-              </div>
-            </div>
+          {sending && (
+            <p className="flex items-center gap-2 text-student-muted">
+              <Loader2 size={18} className="animate-spin text-student-blue" />
+              {buyerName} is replying…
+            </p>
           )}
-
-          <div ref={turnsEndRef} />
+          <div ref={endRef} />
         </div>
 
-        {/* Turn Limit Warning */}
-        {isTurnLimitReached && (
-          <div className="px-4 py-2 bg-amber-500/10 border-t border-amber-500/20 text-xs text-amber-400 flex items-center justify-between">
-            <span>
-              Configured scenario turn limit reached ({maxTurns} turns). Wrap up and click End & Evaluate.
-            </span>
-            <button
-              onClick={handleFinishAndEvaluate}
-              disabled={isEvaluating}
-              className="text-xs underline font-bold hover:text-amber-300"
-            >
-              Finish Now
-            </button>
+        {nearEnd && !scoreRetry && (
+          <p className="border-t border-student-line bg-student-warn-soft px-4 py-3 font-medium text-student-warn">
+            You are near the end of this practice chat. Write your final message, add your notes
+            above if you have not, then tap “Finish & get my score”.
+          </p>
+        )}
+
+        {error && (
+          <div role="alert" className="border-t border-student-line bg-student-danger-soft px-4 py-3 text-student-danger">
+            <p className="font-medium">{error}</p>
+            {replyRetry && (
+              <button type="button" disabled={sending}
+                onClick={() => void send(replyRetry.content, replyRetry.clientRequestId)}
+                className="mt-2 inline-flex min-h-[48px] items-center rounded-xl bg-student-navy px-4 py-2 font-bold text-white disabled:opacity-50">
+                Get the buyer’s reply
+              </button>
+            )}
           </div>
         )}
 
-        {/* Error Alert */}
-        {errorMessage && (
-          <div className="px-4 py-2.5 bg-red-500/10 border-t border-red-500/20 text-xs text-red-400 flex items-center justify-between">
-            <span>{errorMessage}</span>
-            <button
-              onClick={() => setErrorMessage(null)}
-              className="text-xs hover:text-red-300"
-            >
-              Dismiss
+        <form onSubmit={handleSend} className="border-t border-student-line p-4">
+          <label htmlFor="reply-box" className="font-bold text-student-navy">
+            Your reply to {buyerName}
+          </label>
+          <textarea
+            id="reply-box"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            rows={3}
+            disabled={sending || scoring || scoreRetry}
+            placeholder={nearEnd ? 'Write your final message…' : `Type your reply to ${buyerName}…`}
+            className="mt-2 w-full resize-none rounded-xl border border-student-line bg-student-canvas p-3 text-base text-student-body placeholder:text-student-muted focus:outline-2 focus:outline-student-blue disabled:opacity-50"
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <Link href={backDestination} className="inline-flex min-h-[48px] items-center font-bold text-student-blue hover:underline">
+              Save & come back later
+            </Link>
+            <button type="submit" disabled={!inputText.trim() || sending || scoring || scoreRetry}
+              className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-student-blue px-6 py-3 font-bold text-white hover:bg-[#0259d6] disabled:cursor-not-allowed disabled:opacity-50">
+              {sending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
+              Send reply
             </button>
           </div>
+        </form>
+      </section>
+
+      <div className="rounded-2xl border border-student-line bg-student-surface p-4 sm:p-5">
+        <h2 className="font-bold text-student-navy">
+          {scoreRetry ? 'Your chat is saved — get your score' : 'Finished chatting?'}
+        </h2>
+        <p className="mt-1 text-student-body">
+          {scoreRetry
+            ? 'Scoring did not finish last time. Your chat and notes are saved, so tap below to try scoring again. You do not need to redo the chat.'
+            : guided
+              ? 'Tap below for feedback on this rehearsal. It does not count toward your certificate.'
+              : 'Tap below to finish and get your score and feedback. Make sure your notes are written first.'}
+        </p>
+        <button type="button" onClick={finishAndScore} disabled={scoring || myMessages === 0}
+          className="mt-4 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-student-navy px-6 py-3 text-base font-bold text-white hover:bg-[#0d3a8a] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+          {scoring ? <Loader2 size={20} className="animate-spin" /> : <CheckCircle2 size={20} />}
+          {scoring ? 'Scoring your chat…' : scoreRetry ? 'Get my score' : 'Finish & get my score'}
+        </button>
+        {myMessages === 0 && (
+          <p className="mt-2 text-sm text-student-muted">Reply to {buyerName} at least once first.</p>
         )}
-
-        {/* Input Bar */}
-        <div className="p-3 sm:p-4 border-t border-outline-variant/30 bg-surface-container-high/30">
-          <form onSubmit={handleSend} className="space-y-2">
-            <div className="relative">
-              <textarea
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={
-                  isTurnLimitReached
-                    ? 'Final response or summary...'
-                    : `Type your response to ${scenario.buyerPersona.name}... (Press Enter to send, Shift+Enter for new line)`
-                }
-                rows={3}
-                disabled={isSubmitting || isEvaluating}
-                className="w-full resize-none p-3.5 text-sm rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:opacity-50"
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3 text-xs text-on-surface-variant font-mono">
-                <span>{inputText.length} chars</span>
-                <span>•</span>
-                <span>Enter to Send</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/practice"
-                  className="px-3 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors"
-                >
-                  Save & Pause
-                </Link>
-                <button
-                  type="submit"
-                  disabled={!inputText.trim() || isSubmitting || isEvaluating}
-                  className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold rounded-xl bg-primary text-primary-contrast hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm active:scale-95"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Icon name="Loader2" size={14} className="animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Icon name="Send" size={14} />
-                      Send Response
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
       </div>
     </div>
   );

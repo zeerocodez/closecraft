@@ -229,6 +229,51 @@ html[data-mkt-theme="dark"] .mkt-scope {
   --mk-on-accent: #FFFFFF;
 }
 
+/* DSS student experience (11 Dec 2026 rebuild): almost-clear canvas,
+   DSS logo palette (deep navy #0A2E6E primary, electric blue #036DFF
+   sparing accent), light by design for every student regardless of
+   device theme — colour is the highlight, never the ground. */
+@theme inline {
+  --color-student-canvas: var(--student-canvas);
+  --color-student-surface: var(--student-surface);
+  --color-student-raised: var(--student-raised);
+  --color-student-ink: var(--student-ink);
+  --color-student-body: var(--student-body);
+  --color-student-muted: var(--student-muted);
+  --color-student-line: var(--student-line);
+  --color-student-navy: var(--student-navy);
+  --color-student-blue: var(--student-blue);
+  --color-student-blue-soft: var(--student-blue-soft);
+  --color-student-success: var(--student-success);
+  --color-student-success-soft: var(--student-success-soft);
+  --color-student-warn: var(--student-warn);
+  --color-student-warn-soft: var(--student-warn-soft);
+  --color-student-danger: var(--student-danger);
+  --color-student-danger-soft: var(--student-danger-soft);
+}
+.dss-student {
+  --student-canvas: #F7FAFC;
+  --student-surface: #FFFFFF;
+  --student-raised: #EEF4FB;
+  --student-ink: #0A2E6E;
+  --student-body: #24344D;
+  --student-muted: #5B6B82;
+  --student-line: #DCE6F2;
+  --student-navy: #0A2E6E;
+  --student-blue: #036DFF;
+  --student-blue-soft: #E8F1FF;
+  --student-success: #177245;
+  --student-success-soft: #E6F4EC;
+  --student-warn: #8A5A00;
+  --student-warn-soft: #FFF4E0;
+  --student-danger: #B3261E;
+  --student-danger-soft: #FDECEA;
+  background: var(--student-canvas);
+  color: var(--student-body);
+  color-scheme: light;
+}
+.dss-student ::selection { background: #CFE2FF; }
+
 /* Logo swap for the marketing chrome: the dark-text logo shows in the
    light theme, the white-text logo in the dark theme. Pure CSS off the
    same data-mkt-theme attribute, so it never waits for hydration. */

@@ -221,9 +221,10 @@ EVALUATION RULES:
       }));
 
       const hasUnresolved = flags.some((f) => !f.resolved);
-      const passedThreshold = isCapstone
-        ? totalScore >= 12 && !hasUnresolved
-        : maxPossibleScore > 0 && totalScore / maxPossibleScore >= 0.7 && !hasUnresolved;
+      // One pass mark everywhere (11 Dec 2026): at least 75%.
+      // Practice chat 5 of 6; final exam 12 of 16.
+      const passedThreshold =
+        maxPossibleScore > 0 && totalScore / maxPossibleScore >= 0.75 && !hasUnresolved;
 
       return {
         totalScore,
@@ -547,9 +548,9 @@ function runDeterministicRubricEvaluation(input: EvaluationInput): EvaluationRes
   const maxPossibleScore = scoredList.length * 2;
   const percentage = maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
   const hasUnresolved = flags.some((f) => !f.resolved);
-  const passedThreshold = isCapstone
-    ? totalScore >= 12 && !hasUnresolved
-    : maxPossibleScore > 0 && totalScore / maxPossibleScore >= 0.7 && !hasUnresolved;
+  // One pass mark everywhere (11 Dec 2026): at least 75%.
+  const passedThreshold =
+    maxPossibleScore > 0 && totalScore / maxPossibleScore >= 0.75 && !hasUnresolved;
 
   const lowestCriterion = [...scoredList].sort((a, b) => (a.score || 0) - (b.score || 0))[0];
   const highestCriterion = [...scoredList].sort((a, b) => (b.score || 0) - (a.score || 0))[0];

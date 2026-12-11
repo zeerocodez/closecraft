@@ -52,21 +52,21 @@ export default async function ModuleAssessmentPage({
   const latestEval = recentSession?.evaluations?.[0];
 
   return (
-    <div className="max-w-6xl mx-auto w-full p-8 md:p-12 relative space-y-8">
+    <div className="max-w-6xl mx-auto w-full px-4 pb-28 pt-8 sm:px-6 md:pt-12 relative space-y-8">
       <div>
         <Link 
           href={moduleData?.course?.slug ? `/dss/courses/${moduleData.course.slug}` : '/dss/courses'} 
-          className="text-brand-teal hover:text-brand-teal-light text-sm font-bold flex items-center gap-2 mb-6 transition-colors"
+          className="text-student-blue hover:text-student-blue text-sm font-bold flex items-center gap-2 mb-6 transition-colors"
         >
           <ArrowLeft size={16} /> Back to Course Curriculum
         </Link>
-        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-4">
+        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-student-blue bg-student-blue-soft px-3 py-1.5 rounded-full border border-student-line mb-4">
           <BookOpen size={14} /> Module Assessment • Workshop {workshopNum}
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight mb-4">
+        <h1 className="text-4xl md:text-5xl font-bold text-student-navy tracking-tight mb-4">
           {scenario?.title || 'Objection Handling Roleplay Simulation'}
         </h1>
-        <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
+        <p className="text-student-muted text-lg max-w-2xl leading-relaxed">
           {scenario?.studentBrief || 'Demonstrate practical competence in multi-turn sales simulation. Evaluated on the 8-criterion DSS rubric before unlocking advanced modules.'}
         </p>
       </div>
@@ -74,45 +74,45 @@ export default async function ModuleAssessmentPage({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Col: Live Simulation Launch Hub */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+          <div className="bg-student-surface border border-student-line rounded-2xl p-8 shadow-[0_1px_2px_rgba(10,46,110,0.06)] relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-4 border-b border-accent-deep/20">
+              <div className="flex items-center justify-between pb-4 border-b border-student-line">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-brand-teal/20 flex items-center justify-center text-brand-teal">
+                  <div className="w-12 h-12 rounded-full bg-student-navy/20 flex items-center justify-center text-student-blue">
                     <Sparkles size={24} />
                   </div>
                   <div>
-                    <h3 className="text-white font-bold text-lg">
+                    <h3 className="text-student-navy font-bold text-lg">
                       Buyer Persona: {scenario?.buyerPersona?.name || 'Prospect'}
                     </h3>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-student-muted">
                       {scenario?.buyerPersona?.title || 'Decision Maker'} • {scenario?.buyerPersona?.company || 'Enterprise'}
                     </span>
                   </div>
                 </div>
-                <div className="px-3 py-1 bg-accent-deep/20 text-brand-teal border border-accent-deep/30 text-xs font-bold uppercase tracking-wider rounded-md">
+                <div className="px-3 py-1 bg-student-blue-soft text-student-blue border border-student-line text-xs font-bold uppercase tracking-wider rounded-md">
                   Active Simulation Engine
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-brand-teal">Simulation Brief</div>
-                <p className="text-sm text-gray-300 leading-relaxed">
+              <div className="p-4 rounded-xl bg-student-raised border border-student-line space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-student-blue">Before you practise</div>
+                <p className="text-sm text-student-body leading-relaxed">
                   {scenario?.studentBrief || 'Handle customer objections effectively without unapproved discounts.'}
                 </p>
               </div>
 
               {latestEval && (
-                <div className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-student-raised border border-student-line flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-gray-400">Latest Demonstrated Score:</div>
-                    <div className={`text-xl font-bold font-mono ${latestEval.passed ? 'text-brand-teal' : 'text-amber-400'}`}>
+                    <div className="text-xs text-student-muted">Your latest score:</div>
+                    <div className={`text-xl font-bold font-mono ${latestEval.passed ? 'text-student-blue' : 'text-student-warn'}`}>
                       {latestEval.totalScore}/16 pts ({latestEval.passed ? 'PASSED' : 'NEEDS PRACTICE'})
                     </div>
                   </div>
                   <Link
                     href={`/dss/roleplay/review/${recentSession.id}`}
-                    className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-white font-bold transition-colors"
+                    className="px-4 py-2 rounded-xl bg-student-raised hover:bg-white/15 text-xs text-student-navy font-bold transition-colors"
                   >
                     View Rubric Breakdown &rarr;
                   </Link>
@@ -120,10 +120,10 @@ export default async function ModuleAssessmentPage({
               )}
             </div>
 
-            <div className="pt-8 border-t border-white/5 mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-xs text-gray-400">
+            <div className="pt-8 border-t border-student-line mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2 text-xs text-student-muted">
                 <Logo variant="icon" size="xs" />
-                <span>Powered by <strong>Closecraft Enablement Engine</strong></span>
+                <span>Digital Sales School practice</span>
               </div>
 
               {scenario && (
@@ -143,34 +143,34 @@ export default async function ModuleAssessmentPage({
 
         {/* Right Col: Rubric & Criteria */}
         <div className="space-y-6">
-          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-            <h3 className="text-white font-bold text-xl mb-4">Required Rubric Standards</h3>
+          <div className="bg-student-surface border border-student-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)] relative overflow-hidden">
+            <h3 className="text-student-navy font-bold text-xl mb-4">Skills this practice checks</h3>
             <ul className="space-y-3">
-              <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
+              <li className="flex items-start gap-3 text-sm text-student-body">
+                <CheckCircle size={18} className="text-student-blue shrink-0 mt-0.5" />
                 <span>Discovery & Needs Diagnosis before prescribing offer.</span>
               </li>
-              <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
+              <li className="flex items-start gap-3 text-sm text-student-body">
+                <CheckCircle size={18} className="text-student-blue shrink-0 mt-0.5" />
                 <span>Follow approved PAS (Problem-Agitate-Solve) structure.</span>
               </li>
-              <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
+              <li className="flex items-start gap-3 text-sm text-student-body">
+                <CheckCircle size={18} className="text-student-blue shrink-0 mt-0.5" />
                 <span>Commercial Guardrails: Never invent prices or grant unauthorized terms.</span>
               </li>
-              <li className="flex items-start gap-3 text-sm text-gray-300">
-                <CheckCircle size={18} className="text-brand-teal shrink-0 mt-0.5" />
+              <li className="flex items-start gap-3 text-sm text-student-body">
+                <CheckCircle size={18} className="text-student-blue shrink-0 mt-0.5" />
                 <span>Next-Step Progression: Concrete commitment with clear scheduled time.</span>
               </li>
             </ul>
           </div>
 
-          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-6 shadow-xl text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+          <div className="bg-student-surface border border-student-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)] text-center space-y-3">
+            <div className="w-12 h-12 rounded-full bg-student-success-soft border border-emerald-500/20 text-student-success flex items-center justify-center mx-auto">
               <ShieldCheck size={24} />
             </div>
-            <h4 className="text-white font-bold text-sm">Evidence-Based Certification</h4>
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <h4 className="text-student-navy font-bold text-sm">Evidence-Based Certification</h4>
+            <p className="text-xs text-student-muted leading-relaxed">
               Every turn is archived server-side. Faculty review assesses verbatim evidence quotes from your practice session.
             </p>
           </div>

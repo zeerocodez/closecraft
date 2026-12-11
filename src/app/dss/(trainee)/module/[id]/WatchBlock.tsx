@@ -19,12 +19,12 @@ export default function WatchBlock({ workshopNumber }: { workshopNumber: number 
   return (
     <section
       aria-label={`Watch: videos for workshop ${workshopNumber}`}
-      className="rounded-2xl border border-outline-variant bg-surface-container p-6 shadow-xl"
+      className="rounded-2xl border border-student-line bg-student-surface p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]"
     >
-      <h3 className="flex items-center gap-2 text-base font-bold text-on-surface">
-        <PlayCircle size={18} className="text-teal" /> Watch — learn this workshop on video
+      <h3 className="flex items-center gap-2 text-base font-bold text-student-navy">
+        <PlayCircle size={18} className="text-student-blue" /> Watch — learn this workshop on video
       </h3>
-      <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
+      <p className="mt-1 text-sm leading-relaxed text-student-muted">
         Prefer learning by video? Start here, then do the assessed practice — that is where the
         skill is proven. These are external YouTube videos, optional and free.
       </p>
@@ -35,18 +35,18 @@ export default function WatchBlock({ workshopNumber }: { workshopNumber: number 
               href={video.url}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-[48px] items-center gap-3 rounded-xl border border-outline-variant bg-surface px-4 py-3 transition-colors hover:border-teal"
+              className="flex min-h-[48px] items-center gap-3 rounded-xl border border-student-line bg-student-raised px-4 py-3 transition-colors hover:border-student-blue"
             >
-              <PlayCircle size={20} className="shrink-0 text-teal" />
+              <PlayCircle size={20} className="shrink-0 text-student-blue" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-on-surface">
+                <span className="block truncate text-sm font-bold text-student-navy">
                   {video.title}
                 </span>
-                <span className="mt-0.5 block text-xs text-on-surface-variant">
+                <span className="mt-0.5 block text-xs text-student-muted">
                   {video.channel} · {video.duration}
                 </span>
                 {video.note && (
-                  <span className="mt-1 block text-xs leading-relaxed text-on-surface-variant">
+                  <span className="mt-1 block text-xs leading-relaxed text-student-muted">
                     {video.note}
                   </span>
                 )}
@@ -54,13 +54,13 @@ export default function WatchBlock({ workshopNumber }: { workshopNumber: number 
               <span
                 className={
                   video.label === 'PRIMARY'
-                    ? 'shrink-0 rounded-md bg-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-on-primary'
-                    : 'shrink-0 rounded-md border border-outline-variant px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant'
+                    ? 'shrink-0 rounded-md bg-student-navy px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white'
+                    : 'shrink-0 rounded-md border border-student-line px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-student-muted'
                 }
               >
                 {video.label === 'PRIMARY' ? 'Primary' : 'Supplement'}
               </span>
-              <ExternalLink size={14} className="shrink-0 text-on-surface-muted" />
+              <ExternalLink size={14} className="shrink-0 text-student-muted" />
             </a>
           </li>
         ))}

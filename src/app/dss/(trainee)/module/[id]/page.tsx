@@ -1,26 +1,27 @@
 import React from 'react';
 import Link from 'next/link';
-import { 
-  ArrowLeft, 
-  BookOpen, 
-  CheckCircle, 
-  Lock, 
-  PlayCircle, 
-  ShieldCheck, 
-  Sparkles,
-  Download,
-  Clock,
-  Layers
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Download, MessagesSquare } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import WatchBlock from './WatchBlock';
+import CurriculumPanel from './CurriculumPanel';
+import LessonText from './LessonText';
+import { StudentPage, Card, ProgressBar, btnPrimary, btnQuiet } from '../../student-ui';
+import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
+import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { scoreSentence } from '@/lib/dss/student-copy';
 
+/**
+ * Lesson page (11 Dec 2026 rebuild): the lesson is the point — content
+ * first and immediately visible on a phone, curriculum collapsed
+ * behind a plain toggle, practice chat only after its teaching
+ * lessons (teach → guided practice → scored attempt).
+ */
 export default async function ModulePage({
   params,
-  searchParams
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ lesson?: string }>;
@@ -28,351 +29,265 @@ export default async function ModulePage({
   const { id } = await params;
   const { lesson: requestedLessonId } = await searchParams;
   const session = await auth();
-  if (!session?.user) redirect('/login');
-
-  const studentId = session.user.id || '';
+  if (!session?.user?.id) redirect('/login');
+  const userId = session.user.id;
 
   const moduleData = await db.module.findUnique({
     where: { id },
-    include: { 
+    include: {
       lessons: { orderBy: { orderIndex: 'asc' } },
-      progress: { where: { studentId } }
-    }
+      course: { select: { slug: true, title: true } },
+    },
   });
 
   if (!moduleData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-canvas text-white">
-        Module not found.
-      </div>
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">We could not find that workshop</h1>
+          <p className="mt-2 text-student-body">Go back to your home page — your next lesson is waiting there.</p>
+          <Link href="/dss/dashboard" className={`${btnPrimary} mt-5`}>Go to my home page</Link>
+        </Card>
+      </StudentPage>
     );
   }
-  
-  // Fetch lesson progress
+
+  const progressIds = await studentProgressIds(db, userId);
   const lessonProgress = await db.lessonProgress.findMany({
-    where: { studentId, lesson: { moduleId: moduleData.id } }
+    where: { studentId: { in: progressIds }, lesson: { moduleId: moduleData.id } },
   });
-  
-  const completedLessonIds = new Set(lessonProgress.filter(p => p.status === 'COMPLETED').map(p => p.lessonId));
-  
+  const completedLessonIds = new Set(
+    lessonProgress.filter((p) => p.status === 'COMPLETED').map((p) => p.lessonId),
+  );
   const totalLessons = moduleData.lessons.length;
-  const completedCount = completedLessonIds.size;
-  const progressPercent = totalLessons === 0 ? 0 : Math.round((completedCount / totalLessons) * 100);
+  const completedCount = moduleData.lessons.filter((l) => completedLessonIds.has(l.id)).length;
+  const moduleComplete = totalLessons > 0 && completedCount >= totalLessons;
 
-  // Map module to DSS workshop scenario (1 to 12)
-  const workshopNum = (moduleData.orderIndex % 12) + 1;
-  const matchingScenario = (await (db as any).practiceScenario.findFirst({
-    where: { workshopNumber: workshopNum },
-    select: { id: true, title: true, slug: true, workshopNumber: true, difficulty: true }
-  })) || (await (db as any).practiceScenario.findFirst({
-    select: { id: true, title: true, slug: true, workshopNumber: true, difficulty: true }
-  }));
-
-  // Track student's demonstrated competence on this skill
-  const practiceAttempt = matchingScenario ? await (db as any).practiceSession.findFirst({
-    where: {
-      userId: studentId,
-      scenarioId: matchingScenario.id,
-    },
-    include: {
-      evaluations: {
-        orderBy: { createdAt: 'desc' },
-        take: 1
-      }
-    },
-    orderBy: { createdAt: 'desc' }
-  }) : null;
-  const latestEvaluation = practiceAttempt?.evaluations?.[0];
-  
-  // Determine current lesson
-  let activeLessonIndex = 0;
-  if (requestedLessonId) {
-    activeLessonIndex = moduleData.lessons.findIndex(l => l.id === requestedLessonId);
-    if (activeLessonIndex === -1) activeLessonIndex = 0;
-  } else {
-    // Find first incomplete
-    activeLessonIndex = moduleData.lessons.findIndex(l => !completedLessonIds.has(l.id));
-    if (activeLessonIndex === -1 && totalLessons > 0) activeLessonIndex = totalLessons - 1;
-    if (activeLessonIndex === -1) activeLessonIndex = 0;
-  }
-  
+  let activeLessonIndex = requestedLessonId
+    ? moduleData.lessons.findIndex((l) => l.id === requestedLessonId)
+    : moduleData.lessons.findIndex((l) => !completedLessonIds.has(l.id));
+  if (activeLessonIndex === -1) activeLessonIndex = Math.max(0, totalLessons - 1);
   const activeLesson = moduleData.lessons[activeLessonIndex];
-  
-  // Server Action to complete lesson
+  const nextLesson = moduleData.lessons[activeLessonIndex + 1] || null;
+  const activeDone = activeLesson ? completedLessonIds.has(activeLesson.id) : false;
+
+  // Practice chat mapping: Sprint module N teaches workshop N's drill.
+  // Flagship modules have no defined drill mapping (flagged, not
+  // invented) — flagship students use the Sprint lessons for drills.
+  const isSprint = moduleData.course?.slug === SPRINT_COURSE_SLUG;
+  const workshopNum = isSprint ? moduleData.orderIndex + 1 : null;
+  const matchingScenario = workshopNum
+    ? await (db as any).practiceScenario.findFirst({
+        where: { workshopNumber: workshopNum, isPublished: true },
+        orderBy: { isCapstone: 'asc' },
+        select: { id: true, title: true, isCapstone: true },
+      })
+    : null;
+  const priorAttempts = matchingScenario
+    ? await (db as any).practiceSession.findMany({
+        where: { userId, scenarioId: matchingScenario.id },
+        include: { evaluations: { orderBy: { evaluationVersion: 'desc' } } },
+        orderBy: { createdAt: 'desc' },
+      })
+    : [];
+  const guidedDone = priorAttempts.some(
+    (a: any) => a.mode === GUIDED_MODE && ['COMPLETED', 'AWAITING_EVALUATION'].includes(a.status),
+  );
+  const latestScoredEval = priorAttempts
+    .filter((a: any) => a.mode !== GUIDED_MODE)
+    .flatMap((a: any) => a.evaluations || [])
+    .find((e: any) => (e.state || 'COMPLETED') === 'COMPLETED');
+
   async function completeLesson(formData: FormData) {
     'use server';
-    const session = await auth();
-    if (!session?.user?.id) return;
+    const authSession = await auth();
+    if (!authSession?.user?.id) return;
     const lessonId = formData.get('lessonId') as string;
     const moduleId = formData.get('moduleId') as string;
-    
-    await db.lessonProgress.upsert({
-      where: {
-        studentId_lessonId: { studentId: session.user.id, lessonId }
-      },
-      update: { status: 'COMPLETED', completedAt: new Date() },
-      create: {
-        studentId: session.user.id,
-        lessonId,
-        status: 'COMPLETED',
-        completedAt: new Date()
-      }
-    });
-    
-    // Check if module is complete
-    const lessonCount = await db.lesson.count({ where: { moduleId } });
-    const compCount = await db.lessonProgress.count({ 
-      where: { studentId: session.user.id, lesson: { moduleId }, status: 'COMPLETED' }
-    });
-    
-    if (compCount >= lessonCount) {
-      await db.moduleProgress.upsert({
-        where: { studentId_moduleId: { studentId: session.user.id, moduleId } },
-        update: { status: 'COMPLETED', completedAt: new Date() },
-        create: {
-          studentId: session.user.id,
-          moduleId,
-          status: 'COMPLETED',
-          completedAt: new Date()
-        }
+
+    // LessonProgress.studentId is StudentProfile.id (FK) — writing the
+    // auth user id here was why progress never stuck.
+    let profile = await db.studentProfile.findFirst({ where: { userId: authSession.user.id } });
+    if (!profile) {
+      const mod = await db.module.findUnique({ where: { id: moduleId }, select: { organizationId: true } });
+      if (!mod) return;
+      profile = await db.studentProfile.create({
+        data: { userId: authSession.user.id, organizationId: mod.organizationId, track: 'CLOSER' },
       });
     }
-    
+
+    await db.lessonProgress.upsert({
+      where: { studentId_lessonId: { studentId: profile.id, lessonId } },
+      update: { status: 'COMPLETED', completedAt: new Date() },
+      create: { studentId: profile.id, lessonId, status: 'COMPLETED', completedAt: new Date() },
+    });
+
+    const lessonCount = await db.lesson.count({ where: { moduleId } });
+    const compCount = await db.lessonProgress.count({
+      where: { studentId: profile.id, lesson: { moduleId }, status: 'COMPLETED' },
+    });
+    if (lessonCount > 0 && compCount >= lessonCount) {
+      await db.moduleProgress.upsert({
+        where: { studentId_moduleId: { studentId: profile.id, moduleId } },
+        update: { status: 'COMPLETED', completedAt: new Date() },
+        create: { studentId: profile.id, moduleId, status: 'COMPLETED', completedAt: new Date() },
+      });
+    }
     revalidatePath(`/dss/module/${moduleId}`);
+    revalidatePath('/dss/dashboard');
   }
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col font-sans">
-      {/* Top Nav */}
-      <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-xl border-b border-white/5 h-16 flex items-center px-6">
-        <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between">
-          <Link 
-            href="/dss/dashboard" 
-            className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors font-bold text-xs uppercase tracking-wider"
-          >
-            <ArrowLeft size={16} /> Back to Hub
+    <StudentPage>
+      <div className="space-y-5">
+        <div>
+          <Link href="/dss/dashboard" className="inline-flex min-h-[44px] items-center gap-2 font-bold text-student-blue hover:underline">
+            <ArrowLeft size={18} /> Back to my home page
           </Link>
-          <div className="flex items-center gap-2 font-bold text-white text-base md:text-lg">
-            <span>Module {moduleData.orderIndex + 1}:</span>
-            <span className="text-brand-teal truncate max-w-xs md:max-w-md">{moduleData.title}</span>
-          </div>
-          <div className="w-8 h-8 rounded-full bg-accent-deep/20 border border-accent-deep/30 flex items-center justify-center text-brand-teal font-bold text-xs uppercase shadow-lg">
-            {session.user.name?.substring(0, 2) || 'ST'}
+          <p className="mt-1 text-sm font-semibold text-student-muted">
+            {moduleData.course?.title || 'Digital Sales School'}
+            {workshopNum ? ` · Workshop ${workshopNum}` : ''}
+          </p>
+          <h1 className="mt-1 text-2xl font-bold leading-tight text-student-navy sm:text-3xl">
+            {moduleData.title}
+          </h1>
+          <div className="mt-4">
+            <ProgressBar done={completedCount} total={totalLessons} label="Lessons done in this workshop" />
           </div>
         </div>
-      </header>
 
-      {/* Main Layout Grid */}
-      <div className="flex-1 flex flex-col lg:flex-row w-full max-w-[1440px] mx-auto overflow-hidden">
-        {/* Left Sidebar: Lesson List */}
-        <aside className="w-full lg:w-80 border-r border-white/5 bg-dss-inset flex flex-col shrink-0 lg:h-[calc(100vh-4rem)] overflow-y-auto">
-          <div className="p-6 border-b border-white/5">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-brand-teal mb-3">
-              Curriculum Progress
-            </div>
-            <div className="w-full h-1.5 bg-dss-panel rounded-full overflow-hidden mb-3 border border-white/5">
-              <div 
-                className="h-full bg-gradient-to-r from-accent-deep to-brand-teal transition-all duration-500" 
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-            <div className="text-xs text-gray-400 font-medium flex justify-between">
-              <span>{completedCount} of {totalLessons} Lessons</span>
-              <span className="font-bold text-brand-teal">{progressPercent}%</span>
-            </div>
-          </div>
-          
-          <div className="flex-1 p-4 space-y-1.5">
-            {moduleData.lessons.map((lesson, index) => {
-              const isCompleted = completedLessonIds.has(lesson.id);
-              // Lesson N is unlocked if Lesson N-1 is completed
-              const isLocked = index > 0 && !completedLessonIds.has(moduleData.lessons[index-1].id);
-              const isActive = index === activeLessonIndex;
+        <CurriculumPanel
+          moduleId={moduleData.id}
+          done={completedCount}
+          total={totalLessons}
+          lessons={moduleData.lessons.map((lesson, index) => {
+            const done = completedLessonIds.has(lesson.id);
+            const locked = index > 0 && !completedLessonIds.has(moduleData.lessons[index - 1].id) && !done;
+            return {
+              id: lesson.id,
+              title: lesson.title,
+              state: done && index !== activeLessonIndex
+                ? 'done'
+                : index === activeLessonIndex
+                  ? 'current'
+                  : locked
+                    ? 'locked'
+                    : 'ready',
+              lockReason: locked
+                ? `Finish “${moduleData.lessons[index - 1].title}” first`
+                : undefined,
+            } as const;
+          })}
+        />
 
-              return (
-                <Link 
-                  key={lesson.id} 
-                  href={isLocked ? '#' : `/dss/module/${moduleData.id}?lesson=${lesson.id}`}
-                  className={`w-full text-left p-3.5 rounded-xl flex gap-3 items-start transition-all ${
-                    isActive 
-                      ? 'bg-accent-deep/15 border border-accent-deep/40 shadow-lg shadow-accent-deep/10' 
-                      : isLocked 
-                      ? 'opacity-40 cursor-not-allowed border border-transparent' 
-                      : 'hover:bg-white/5 border border-transparent'
-                  }`}
+        {activeLesson ? (
+          <Card>
+            <p className="text-sm font-bold uppercase tracking-wide text-student-blue">
+              Lesson {activeLessonIndex + 1} of {totalLessons}
+              {activeDone ? ' · Done' : ''}
+            </p>
+            <h2 className="mt-2 text-2xl font-bold leading-tight text-student-navy">
+              {activeLesson.title}
+            </h2>
+            <p className="mt-2 text-student-body">
+              Read or watch this lesson, do the practice task inside it, then tap “Mark lesson
+              done” at the bottom. {nextLesson
+                ? `Next after this: “${nextLesson.title}”.`
+                : 'This is the last lesson in this workshop.'}
+            </p>
+
+            <div className="mt-6 space-y-6">
+              {workshopNum && <WatchBlock workshopNumber={workshopNum} />}
+              {activeLesson.transcript ? (
+                <LessonText text={activeLesson.transcript} />
+              ) : (
+                <div className="rounded-xl bg-student-warn-soft p-4 text-student-warn">
+                  <p className="font-semibold">This lesson’s reading material is not loaded yet.</p>
+                  <p className="mt-1 text-sm">
+                    That is our gap, not yours. Use the videos above if there are any, and tell us
+                    via “Ask for help” so we load it. You can still mark the lesson done when
+                    your teacher has covered it with you.
+                  </p>
+                </div>
+              )}
+              {activeLesson.contentUrl && (
+                <a href={activeLesson.contentUrl} target="_blank" rel="noreferrer" className={btnQuiet}>
+                  <Download size={18} /> Download this lesson’s guide
+                </a>
+              )}
+            </div>
+
+            <div className="mt-8 border-t border-student-line pt-5">
+              {activeDone ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-2 font-bold text-student-success">
+                    <CheckCircle2 size={20} /> Lesson done
+                  </span>
+                  {nextLesson && (
+                    <Link href={`/dss/module/${moduleData.id}?lesson=${nextLesson.id}`} className={btnPrimary}>
+                      Next lesson <ArrowRight size={18} />
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                <form action={completeLesson}>
+                  <input type="hidden" name="lessonId" value={activeLesson.id} />
+                  <input type="hidden" name="moduleId" value={moduleData.id} />
+                  <button type="submit" className={`${btnPrimary} w-full sm:w-auto`}>
+                    <CheckCircle2 size={20} /> Mark lesson done
+                  </button>
+                  <p className="mt-2 text-sm text-student-muted">
+                    Only tap this when you have read or watched the lesson and done its practice task.
+                  </p>
+                </form>
+              )}
+            </div>
+          </Card>
+        ) : (
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">No lessons in this workshop yet</h2>
+            <p className="mt-2 text-student-body">
+              Nothing to do here yet. Go back to your home page for your next step.
+            </p>
+            <Link href="/dss/dashboard" className={`${btnPrimary} mt-4`}>Go to my home page</Link>
+          </Card>
+        )}
+
+        {matchingScenario && (
+          <Card className={moduleComplete ? 'border-student-blue/40' : ''}>
+            <h2 className="flex items-center gap-2 text-xl font-bold text-student-navy">
+              <MessagesSquare size={22} className="text-student-blue" />
+              Practise what you just learned
+            </h2>
+            {moduleComplete ? (
+              <>
+                <p className="mt-2 text-student-body">
+                  You finished this workshop’s lessons, so its practice chat is open: “
+                  {matchingScenario.title}”.{' '}
+                  {guidedDone
+                    ? 'You already did guided practice, so you can take the scored attempt — or rehearse again first.'
+                    : 'Start with guided practice: same chat, hints on, a worked example first, and it does not count toward your certificate. The scored attempt unlocks after that.'}
+                  {latestScoredEval
+                    ? ` Your latest scored attempt: ${scoreSentence(latestScoredEval.totalScore, latestScoredEval.maxPossibleScore)}.`
+                    : ''}
+                </p>
+                <Link
+                  href={`/dss/roleplay/briefing/${matchingScenario.id}?lessonId=${activeLesson?.id || ''}&moduleId=${moduleData.id}`}
+                  className={`${btnPrimary} mt-4 w-full sm:w-auto`}
                 >
-                  <div className={`mt-0.5 shrink-0 ${
-                    isActive ? 'text-brand-teal' : isCompleted ? 'text-emerald-400' : 'text-gray-500'
-                  }`}>
-                    {isCompleted && !isActive ? (
-                      <CheckCircle size={16} />
-                    ) : isLocked ? (
-                      <Lock size={16} />
-                    ) : (
-                      <PlayCircle size={16} className={isActive ? "fill-accent-deep/20" : ""} />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className={`text-xs md:text-sm font-bold truncate ${
-                      isActive || isCompleted ? 'text-white' : 'text-gray-400'
-                    }`}>
-                      {index + 1}. {lesson.title}
-                    </div>
-                    <div className={`text-[11px] mt-0.5 font-medium ${
-                      isActive ? 'text-brand-teal' : isLocked ? 'text-gray-600' : isCompleted ? 'text-emerald-400' : 'text-gray-500'
-                    }`}>
-                      {isActive ? 'Playing Now' : isLocked ? 'Locked (Sequential)' : isCompleted ? 'Completed' : 'Ready'}
-                    </div>
-                  </div>
+                  {guidedDone ? 'Open practice chat' : 'Start guided practice'} <ArrowRight size={18} />
                 </Link>
-              );
-            })}
-
-            {/* Assessment / Roleplay Lock */}
-            <div className="mt-6 pt-4 border-t border-white/5">
-              <Link 
-                href={progressPercent === 100 ? "/dss/roleplay" : "#"} 
-                className={`w-full text-left p-3.5 rounded-xl flex gap-3 items-start ${
-                  progressPercent === 100 
-                    ? 'bg-brand-teal/10 border border-brand-teal/30 hover:bg-brand-teal/20' 
-                    : 'opacity-40 cursor-not-allowed border border-transparent'
-                }`}
-              >
-                <div className={`mt-0.5 ${progressPercent === 100 ? 'text-brand-teal' : 'text-gray-500'}`}>
-                  {progressPercent === 100 ? <ShieldCheck size={18} /> : <Lock size={18} />}
-                </div>
-                <div className="flex-1">
-                  <div className={`text-xs md:text-sm font-bold ${progressPercent === 100 ? 'text-white' : 'text-gray-400'}`}>
-                    Module Assessment
-                  </div>
-                  <div className={`text-[11px] mt-0.5 ${progressPercent === 100 ? 'text-brand-teal' : 'text-gray-500'}`}>
-                    {progressPercent === 100 ? 'Unlocked — Start AI Roleplay' : 'Complete all lessons to unlock'}
-                  </div>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </aside>
-
-        {/* Right Content Area: Video & Materials */}
-        <div className="flex-1 flex flex-col h-full lg:h-[calc(100vh-4rem)] overflow-y-auto">
-          {activeLesson ? (
-            <>
-              {/* Video Player Container */}
-              <div className="w-full aspect-video max-h-[500px] bg-black flex items-center justify-center relative border-b border-white/5 shadow-2xl">
-                <div
-                  className="bg-dot-grid-sm pointer-events-none absolute inset-0 opacity-20"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-canvas via-transparent to-transparent flex flex-col justify-end p-6 md:p-10 z-10">
-                  <div className="text-[10px] uppercase font-bold tracking-widest text-brand-teal mb-1 drop-shadow-md">
-                    Lesson {activeLessonIndex + 1}
-                  </div>
-                  <div className="text-white font-bold text-2xl md:text-3xl drop-shadow-lg">
-                    {activeLesson.title}
-                  </div>
-                </div>
-
-                {/* Big Center Play Overlay */}
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-accent-deep/80 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-accent-deep transition-all hover:scale-105 shadow-[0_0_30px_rgba(36,130,119,0.5)] z-20 border border-brand-teal/30">
-                  <PlayCircle className="text-white" size={36} fill="rgba(69, 191, 174, 0.2)" />
-                </div>
-              </div>
-
-              {/* Transcript & Materials */}
-              <div className="flex-1 bg-canvas p-6 md:p-10">
-                <div className="max-w-4xl mx-auto space-y-8">
-                  {/* Action Bar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
-                    <div>
-                      <h2 className="font-bold text-xl text-white">Lesson Overview</h2>
-                      <p className="text-gray-400 text-xs">Instructor: Zeerocodes DSS Faculty</p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      {matchingScenario && (
-                        <Link
-                          href={`/dss/roleplay?scenarioId=${matchingScenario.id}&lessonId=${activeLesson.id}&moduleId=${moduleData.id}`}
-                          className={`px-4 py-2.5 font-bold rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all text-xs ${
-                            latestEvaluation?.passedThreshold
-                              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
-                              : latestEvaluation
-                              ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25'
-                              : 'bg-accent-deep text-white hover:bg-accent-deep-hover shadow-accent-deep/20'
-                          }`}
-                          title="Practice this skill with realistic AI buyer simulation"
-                        >
-                          <Sparkles size={15} className="text-brand-teal" />
-                          <span>
-                            {latestEvaluation?.passedThreshold
-                              ? `Demonstrated Competence (${latestEvaluation.totalScore}/16 pts)`
-                              : latestEvaluation
-                              ? `Retry Practice (${latestEvaluation.totalScore}/16 pts)`
-                              : 'Practise this skill'}
-                          </span>
-                        </Link>
-                      )}
-
-                      <form action={completeLesson}>
-                        <input type="hidden" name="lessonId" value={activeLesson.id} />
-                        <input type="hidden" name="moduleId" value={moduleData.id} />
-                        <button 
-                          type="submit" 
-                          disabled={completedLessonIds.has(activeLesson.id)}
-                          className={`px-6 py-2.5 font-bold rounded-xl shadow-lg flex items-center gap-2 transition-all text-xs ${
-                            completedLessonIds.has(activeLesson.id) 
-                              ? 'bg-white/5 text-brand-teal cursor-default border border-white/5' 
-                              : 'bg-brand-teal text-dss-panel hover:bg-brand-teal-light'
-                          }`}
-                        >
-                          <CheckCircle size={15} /> 
-                          {completedLessonIds.has(activeLesson.id) ? 'Completed' : 'Mark as Complete'}
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-
-                  {/* Watch Block: curated videos for this workshop */}
-                  <WatchBlock workshopNumber={workshopNum} />
-
-                  {/* Transcript Content */}
-                  <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 font-sans leading-relaxed">
-                    <p>
-                      {activeLesson.transcript || 'No transcript available for this lesson yet. Watch the video above to master this concept.'}
-                    </p>
-                  </div>
-
-                  {/* Attached Materials Card */}
-                  <div className="p-6 bg-dss-card rounded-2xl border border-accent-deep/20 shadow-xl space-y-4">
-                    <h4 className="font-bold text-white flex items-center gap-2 text-sm md:text-base">
-                      <BookOpen size={18} className="text-brand-teal" /> Attached Playbooks & Guides
-                    </h4>
-
-                    {activeLesson.contentUrl ? (
-                      <a 
-                        href={activeLesson.contentUrl} 
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-3 p-3.5 bg-white/5 hover:bg-white/10 rounded-xl transition-colors border border-white/5 text-xs font-bold text-brand-teal"
-                      >
-                        <Download size={16} />
-                        <span>Download Playbook / PDF Reference Guide</span>
-                      </a>
-                    ) : (
-                      <div className="text-xs text-gray-500 font-medium">
-                        No supplementary attachments required for this lesson.
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="flex-1 flex items-center justify-center text-gray-500">
-              No lessons available in this module.
-            </div>
-          )}
-        </div>
+              </>
+            ) : (
+              <p className="mt-2 text-student-body">
+                The practice chat for this workshop (“{matchingScenario.title}”) unlocks when you
+                finish all {totalLessons} lessons here ({completedCount} done). First learn it,
+                then practise it — nobody should be tested on what they were not taught.
+              </p>
+            )}
+          </Card>
+        )}
       </div>
-    </div>
+    </StudentPage>
   );
 }

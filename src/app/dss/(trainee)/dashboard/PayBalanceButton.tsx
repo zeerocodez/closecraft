@@ -52,13 +52,13 @@ export default function PayBalanceButton({
         type="button"
         onClick={handlePay}
         disabled={loading}
-        className="px-6 py-3.5 bg-brand-teal hover:bg-brand-teal-light text-dss-panel font-bold rounded-xl transition-all shadow-lg shadow-accent-deep/20 flex items-center justify-center gap-2 group text-sm disabled:opacity-60 min-h-[48px]"
+        className="px-6 py-3.5 bg-student-navy hover:bg-[#0d3a8a] text-white font-bold rounded-xl transition-all shadow-lg shadow-accent-deep/20 flex items-center justify-center gap-2 group text-sm disabled:opacity-60 min-h-[48px]"
       >
         <span>{loading ? 'Preparing secure payment…' : `Pay Balance — ${balanceLabel}`}</span>
         <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
       </button>
       {error && (
-        <p className="text-xs text-red-400 flex items-start gap-1.5">
+        <p className="text-xs text-student-danger flex items-start gap-1.5">
           <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </p>

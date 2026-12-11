@@ -15,7 +15,7 @@ export default function AITutorPage() {
       id: '1',
       role: 'assistant',
       content:
-        "Welcome to the DSS AI Tutor. I'm here to help you master B2B SaaS sales. You can ask me about MEDDPICC, objection handling, pricing negotiations, or any part of the curriculum. How can I help you today?",
+        "Hello! Ask me anything about your lessons — for example, how to answer a client enquiry, what to say when a buyer says the price is too high, or how to write clear notes after a chat. What would you like help with?",
     },
   ]);
   const [input, setInput] = useState('');
@@ -97,7 +97,7 @@ export default function AITutorPage() {
             ? {
                 ...msg,
                 content:
-                  'Sorry, I encountered an error while processing your request. Please try again.',
+                  'Sorry — that did not go through. Your question is not lost; please send it again.',
               }
             : msg
         )
@@ -108,18 +108,18 @@ export default function AITutorPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-5xl mx-auto w-full p-4 md:p-8">
+    <div className="flex flex-col h-full max-w-5xl mx-auto w-full px-4 pb-24 pt-4 md:px-8 md:pt-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 rounded-xl bg-accent-deep/20 border border-accent-deep/30 flex items-center justify-center text-brand-teal shadow-lg">
+        <div className="w-12 h-12 rounded-xl bg-student-blue-soft border border-student-line flex items-center justify-center text-student-blue shadow-lg">
           <Sparkles size={24} />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-white">AI Tutor & Coach</h1>
-          <p className="text-sm text-gray-400">Ask questions, roleplay mini-scenarios, or review curriculum concepts.</p>
+          <h1 className="text-2xl font-bold text-student-navy">Ask for help</h1>
+          <p className="text-sm text-student-muted">Ask about a lesson, a practice chat, or anything you did not understand. Plain words, no question is too basic.</p>
         </div>
       </div>
 
-      <div className="flex-1 bg-dss-card border border-accent-deep/30 rounded-2xl shadow-xl flex flex-col overflow-hidden relative">
+      <div className="flex-1 bg-student-surface border border-student-line rounded-2xl shadow-[0_1px_2px_rgba(10,46,110,0.06)] flex flex-col overflow-hidden relative">
         <div className="bg-dot-grid absolute inset-0 opacity-[0.02]"></div>
         
         {/* Messages Area */}
@@ -128,16 +128,16 @@ export default function AITutorPage() {
             <div key={m.id} className={`flex items-start gap-4 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
               <div className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center border shadow-sm ${
                 m.role === 'user' 
-                  ? 'bg-white/10 border-white/20 text-white' 
-                  : 'bg-accent-deep/20 border-accent-deep/40 text-brand-teal'
+                  ? 'bg-student-raised border-white/20 text-student-navy' 
+                  : 'bg-student-blue-soft border-student-blue/40 text-student-blue'
               }`}>
                 {m.role === 'user' ? <User size={18} /> : <Bot size={18} />}
               </div>
               
               <div className={`max-w-[80%] rounded-2xl p-4 shadow-sm ${
                 m.role === 'user'
-                  ? 'bg-white/10 text-white rounded-tr-sm border border-white/10'
-                  : 'bg-dss-inset text-gray-200 rounded-tl-sm border border-accent-deep/20 prose prose-invert prose-sm max-w-none'
+                  ? 'bg-student-raised text-student-navy rounded-tr-sm border border-student-line'
+                  : 'bg-student-raised text-student-body rounded-tl-sm border border-student-line '
               }`}>
                 {m.role === 'assistant' ? (
                   <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
@@ -149,13 +149,13 @@ export default function AITutorPage() {
           ))}
           {isLoading && messages[messages.length - 1]?.role === 'user' && (
             <div className="flex items-start gap-4">
-              <div className="shrink-0 w-10 h-10 rounded-full bg-accent-deep/20 border border-accent-deep/40 text-brand-teal flex items-center justify-center shadow-sm">
+              <div className="shrink-0 w-10 h-10 rounded-full bg-student-blue-soft border border-student-blue/40 text-student-blue flex items-center justify-center shadow-sm">
                 <Bot size={18} />
               </div>
-              <div className="bg-dss-inset text-gray-200 rounded-2xl rounded-tl-sm border border-accent-deep/20 p-4 flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-brand-teal animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                <div className="w-2 h-2 rounded-full bg-brand-teal animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                <div className="w-2 h-2 rounded-full bg-brand-teal animate-bounce" style={{ animationDelay: '300ms' }}></div>
+              <div className="bg-student-raised text-student-body rounded-2xl rounded-tl-sm border border-student-line p-4 flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-student-navy animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                <div className="w-2 h-2 rounded-full bg-student-navy animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                <div className="w-2 h-2 rounded-full bg-student-navy animate-bounce" style={{ animationDelay: '300ms' }}></div>
               </div>
             </div>
           )}
@@ -163,25 +163,25 @@ export default function AITutorPage() {
         </div>
 
         {/* Input Area */}
-        <div className="p-4 bg-canvas border-t border-white/5 z-10">
+        <div className="p-4 bg-student-canvas border-t border-student-line z-10">
           <form onSubmit={handleSubmit} className="relative max-w-4xl mx-auto flex items-center gap-3">
             <input
-              className="flex-1 bg-dss-field border border-white/10 rounded-xl py-4 pl-5 pr-12 text-white placeholder-gray-500 focus:outline-none focus:border-brand-teal transition-colors shadow-inner"
+              className="flex-1 bg-student-canvas border border-student-line rounded-xl py-4 pl-5 pr-12 text-student-navy placeholder-gray-500 focus:outline-none focus:border-student-blue transition-colors shadow-inner"
               value={input}
-              placeholder="Ask about objection handling, MEDDPICC, etc..."
+              placeholder="Type your question… e.g. How do I answer a price question?"
               onChange={handleInputChange}
               disabled={isLoading}
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 bg-brand-teal hover:bg-brand-teal-light text-dss-panel rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 bg-student-navy hover:bg-[#0d3a8a] text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
             >
               <Send size={18} />
             </button>
           </form>
-          <div className="text-center text-[10px] text-gray-500 uppercase tracking-widest mt-3 font-bold">
-            AI Tutor can make mistakes. Verify critical methodologies with the curriculum.
+          <div className="text-center text-[10px] text-student-muted uppercase tracking-widest mt-3 font-bold">
+            This helper can make mistakes. If an answer disagrees with your lesson, trust the lesson and ask a teacher.
           </div>
         </div>
       </div>

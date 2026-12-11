@@ -1,185 +1,187 @@
 import React from 'react';
 import Link from 'next/link';
+import { ArrowRight, Award, CheckCircle2, Lock } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
-import { 
-  ShieldCheck, 
-  Lock, 
-  Award, 
-  BrainCircuit, 
-  ArrowRight, 
-  CheckCircle2, 
-  Clock, 
-  FileCheck,
-  UserCheck
-} from 'lucide-react';
+import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
+import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { PLAIN_CRITERIA, SCORE_STORY } from '@/lib/dss/student-copy';
+import { StudentPage, Card, ProgressBar, btnPrimary, btnQuiet } from '../student-ui';
 
 export const metadata = {
-  title: 'Certification Exams & AI Assessor | Digital Sales School',
-  description: 'High-stakes AI roleplay examination and verified digital credentials for sales professionals.',
+  title: 'Final exam & certificate | Digital Sales School',
+  description: 'How the final exam works, what you need first, and how your certificate is issued.',
 };
 
+/**
+ * Final exam page (11 Dec 2026 rebuild): gates in plain words, exact
+ * next step when locked, guided practice before the scored exam.
+ */
 export default async function ExaminationsPage() {
   const session = await auth();
   const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
-  const studentId = session?.user?.id;
-  
-  if (!organizationId || !studentId) {
-    return <div className="p-8 text-center text-gray-400">Error: Unable to load examination portal.</div>;
+  const userId = session?.user?.id;
+  if (!organizationId || !userId) {
+    return (
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">Please sign in again</h1>
+          <p className="mt-2 text-student-body">Your progress is saved.</p>
+          <Link href="/login" className={`${btnPrimary} mt-5`}>Sign in</Link>
+        </Card>
+      </StudentPage>
+    );
   }
 
-  // Check how many modules exist vs how many are completed
-  const totalModules = await db.module.count({ where: { organizationId } });
-  const completedModules = await db.moduleProgress.count({
-    where: { studentId, status: 'COMPLETED' }
+  const sprintCourse = await db.course.findUnique({ where: { slug: SPRINT_COURSE_SLUG } });
+  const sprintModules = sprintCourse
+    ? await db.module.findMany({
+        where: { courseId: sprintCourse.id },
+        include: { lessons: { orderBy: { orderIndex: 'asc' } } },
+        orderBy: { orderIndex: 'asc' },
+      })
+    : [];
+  const allLessons = sprintModules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleId: m.id })));
+  const progressIds = await studentProgressIds(db, userId);
+  const progress = allLessons.length
+    ? await db.lessonProgress.findMany({
+        where: { studentId: { in: progressIds }, lessonId: { in: allLessons.map((l) => l.id) } },
+      })
+    : [];
+  const completedIds = new Set(
+    progress.filter((p) => p.status === 'COMPLETED').map((p) => p.lessonId),
+  );
+  const lessonsDone = allLessons.filter((l) => completedIds.has(l.id)).length;
+  const nextLesson = allLessons.find((l) => !completedIds.has(l.id)) || null;
+  const lessonsComplete = allLessons.length > 0 && !nextLesson;
+
+  const capstone = await (db as any).practiceScenario.findFirst({
+    where: { isCapstone: true, isPublished: true },
+    select: { id: true, title: true },
   });
-
-  const isEligible = totalModules > 0 && completedModules >= totalModules;
-
-  // Check if student already passed the capstone drill or exam
-  const capstoneSession = await (db as any).practiceSession.findFirst({
-    where: {
-      userId: studentId,
-      scenario: { isCapstone: true }
-    },
-    include: {
-      evaluations: {
+  const capstoneAttempts = capstone
+    ? await (db as any).practiceSession.findMany({
+        where: { userId, scenarioId: capstone.id },
+        include: { evaluations: { orderBy: { evaluationVersion: 'desc' } } },
         orderBy: { createdAt: 'desc' },
-        take: 1
-      }
-    },
-    orderBy: { createdAt: 'desc' }
-  });
-
-  const capstoneEval = capstoneSession?.evaluations?.[0];
-  const isPassed = Boolean(capstoneEval?.passedThreshold);
+      })
+    : [];
+  const guidedDone = capstoneAttempts.some(
+    (a: any) => a.mode === GUIDED_MODE && ['COMPLETED', 'AWAITING_EVALUATION'].includes(a.status),
+  );
+  const passedEval = capstoneAttempts
+    .filter((a: any) => a.mode !== GUIDED_MODE)
+    .flatMap((a: any) => a.evaluations || [])
+    .find((e: any) => (e.state || 'COMPLETED') === 'COMPLETED' && e.passedThreshold);
+  const credential = await (db as any).verifiableCredential
+    .findFirst({ where: { userId, status: 'ACTIVE' }, orderBy: { issuedAt: 'desc' } })
+    .catch(() => null);
 
   return (
-    <div className="max-w-5xl mx-auto w-full p-6 md:p-10 space-y-8">
-      {/* Header */}
-      <div className="border-b border-white/5 pb-8">
-        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-3">
-          <BrainCircuit size={14} /> AI Assessor & Credentialing
-        </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
-          Certification Examinations
-        </h1>
-        <p className="text-gray-400 text-sm md:text-base max-w-2xl mt-2 leading-relaxed">
-          The final proving ground. Complete all required curriculum workshops to unlock your live AI-graded assessment and earn your verified digital credential.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Main Certification Exam Card */}
-        <div className={`relative overflow-hidden rounded-2xl p-6 md:p-8 border transition-all ${
-          isEligible 
-            ? 'bg-dss-card border-accent-deep/50 shadow-[0_0_40px_rgba(36,130,119,0.15)]' 
-            : 'bg-dss-inset border-white/10 opacity-80'
-        }`}>
-          {!isEligible && (
-            <div className="absolute inset-0 bg-canvas/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-14 h-14 rounded-full bg-black/80 border border-white/10 flex items-center justify-center text-gray-400 mb-4 shadow-xl">
-                <Lock size={22} />
-              </div>
-              <h3 className="font-bold text-white text-lg mb-2">Assessment Locked</h3>
-              <p className="text-gray-400 text-xs max-w-xs leading-relaxed">
-                You must complete all {totalModules} curriculum modules before taking the final certification exam. Currently completed: {completedModules} of {totalModules}.
-              </p>
-              <Link
-                href="/dss/courses"
-                className="mt-4 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold text-xs border border-white/10 transition-colors"
-              >
-                Resume Learning &rarr;
-              </Link>
-            </div>
-          )}
-          
-          <div className="flex justify-between items-start mb-6">
-            <div className="w-14 h-14 rounded-2xl bg-accent-deep/20 border border-accent-deep/30 flex items-center justify-center text-brand-teal">
-              <Award size={28} />
-            </div>
-            <span className="px-3 py-1 bg-white/5 text-gray-400 font-bold uppercase tracking-widest text-[10px] rounded-full border border-white/10">
-              High Stakes
-            </span>
-          </div>
-          
-          <h2 className="text-xl md:text-2xl font-bold text-white mb-3">
-            Certified Digital Sales Professional (CDSP)
-          </h2>
-          <p className="text-gray-400 text-xs md:text-sm mb-6 leading-relaxed">
-            A comprehensive multi-turn live AI roleplay assessment. Evaluated across discovery frameworks, MEDDPICC qualification, objection diagnosis, and closing velocity.
+    <StudentPage>
+      <div className="space-y-5">
+        <header>
+          <h1 className="flex items-center gap-2 text-3xl font-bold text-student-navy">
+            <Award size={30} className="text-student-blue" /> Final exam & certificate
+          </h1>
+          <p className="mt-2 max-w-2xl text-student-body">
+            The final exam is one scored chat with an AI buyer that checks all 8 skills.
+            Pass mark: <strong className="text-student-navy">12 of 16 points</strong>. A teacher
+            reviews your exam before your certificate is issued — the AI proposes the score,
+            a human confirms it.
           </p>
-          
-          <div className="space-y-3 mb-8">
-            <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <ShieldCheck size={16} className="text-brand-teal" /> AI-Graded in Real Time (8 Rubrics)
-            </div>
-            <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <ShieldCheck size={16} className="text-brand-teal" /> Requires 12/16 Passing Score
-            </div>
-            <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <UserCheck size={16} className="text-brand-teal" /> Authoritative Faculty Review & Oversight
-            </div>
-            <div className="flex items-center gap-3 text-xs md:text-sm text-gray-300">
-              <FileCheck size={16} className="text-brand-teal" /> Generates Verifiable DSS Public Credential
-            </div>
+          <p className="mt-2 text-sm text-student-muted">{SCORE_STORY}</p>
+        </header>
+
+        <Card>
+          <h2 className="text-xl font-bold text-student-navy">What you need first</h2>
+          <ol className="mt-3 space-y-3">
+            <li className="flex items-start gap-3">
+              {lessonsComplete ? (
+                <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-student-success" />
+              ) : (
+                <Lock size={22} className="mt-0.5 shrink-0 text-student-warn" />
+              )}
+              <span className="text-student-body">
+                <strong className="text-student-navy">Finish every Sprint lesson</strong> —{' '}
+                {lessonsDone} of {allLessons.length} done.
+                {!lessonsComplete && nextLesson && (
+                  <>
+                    {' '}Next: “{nextLesson.title}”.
+                  </>
+                )}
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              {guidedDone ? (
+                <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-student-success" />
+              ) : (
+                <Lock size={22} className="mt-0.5 shrink-0 text-student-warn" />
+              )}
+              <span className="text-student-body">
+                <strong className="text-student-navy">One guided practice of the exam chat</strong>{' '}
+                — hints on, worked example first, does not count. So the scored exam is never
+                your first try.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              {passedEval ? (
+                <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-student-success" />
+              ) : (
+                <Lock size={22} className="mt-0.5 shrink-0 text-student-warn" />
+              )}
+              <span className="text-student-body">
+                <strong className="text-student-navy">Pass the scored exam: 12 of 16.</strong>{' '}
+                {passedEval
+                  ? `You scored ${passedEval.totalScore} of ${passedEval.maxPossibleScore}.`
+                  : 'You can retry after feedback.'}
+              </span>
+            </li>
+          </ol>
+          <div className="mt-5">
+            <ProgressBar done={lessonsDone} total={allLessons.length} label="Sprint lessons finished" />
           </div>
-          
-          {isPassed ? (
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-2">
-              <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center justify-center gap-1.5">
-                <CheckCircle2 size={16} /> Certified & Verified
-              </div>
-              <p className="text-xs text-gray-300">
-                You passed your capstone assessment with a score of {capstoneEval?.totalScore}/16 pts.
-              </p>
-              <Link
-                href="/dss/certificates"
-                className="inline-block mt-2 px-5 py-2 rounded-lg bg-emerald-500 text-black font-bold text-xs hover:bg-emerald-400 transition-colors"
-              >
-                View Credential in Vault &rarr;
+          <div className="mt-5 flex flex-wrap gap-3">
+            {!lessonsComplete && nextLesson ? (
+              <Link href={`/dss/module/${nextLesson.moduleId}?lesson=${nextLesson.id}`} className={btnPrimary}>
+                Continue lessons: {nextLesson.title} <ArrowRight size={18} />
               </Link>
-            </div>
-          ) : (
-            <Link
-              href={isEligible ? "/dss/roleplay?sprint=4" : "#"}
-              className={`w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all text-sm ${
-                isEligible 
-                  ? 'bg-brand-teal text-dss-panel hover:bg-brand-teal-light shadow-lg hover:shadow-[0_0_20px_rgba(69,191,174,0.3)]' 
-                  : 'bg-white/5 text-gray-500 cursor-not-allowed border border-white/5'
-              }`}
-            >
-              <span>Start Final AI Assessment</span>
-              <ArrowRight size={16} />
-            </Link>
+            ) : capstone ? (
+              <Link href={`/dss/roleplay/briefing/${capstone.id}`} className={btnPrimary}>
+                {guidedDone ? 'Open exam briefing & scored attempt' : 'Start guided exam practice'}
+                <ArrowRight size={18} />
+              </Link>
+            ) : (
+              <p className="text-student-body">The exam chat is being prepared. Continue your lessons meanwhile.</p>
+            )}
+            {credential && (
+              <Link href="/dss/certificates" className={btnQuiet}>See my certificate</Link>
+            )}
+          </div>
+          {passedEval && !credential && (
+            <p className="mt-4 rounded-xl bg-student-success-soft p-4 font-medium text-student-success">
+              You passed the exam. A teacher reviews it and issues your certificate — check “My
+              certificate” for it. If it takes more than a few days, ask for help.
+            </p>
           )}
-        </div>
+        </Card>
 
-        {/* Info & Rubric Panel */}
-        <div className="flex flex-col gap-6">
-          <div className="bg-dss-card border border-accent-deep/20 p-6 rounded-2xl space-y-3">
-            <h3 className="font-bold text-white text-base">How AI Assessor Works</h3>
-            <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-              The AI Assessor evaluates your conversation dynamically against an 8-criterion rubric formulated by experienced revenue leaders. It analyzes your messages for offer accuracy, diagnostic questions, active listening, and objection composure without bias.
-            </p>
-          </div>
-          
-          <div className="bg-dss-inset border border-white/5 p-6 rounded-2xl space-y-3">
-            <h3 className="font-bold text-white text-base">Authoritative Human Oversight</h3>
-            <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-              In accordance with DSS quality standards, high-stakes certifications are reviewed and endorsed by human faculty. The AI provides fast, unvarnished scoring; human trainers verify edge-case evidence before issuing official credentials.
-            </p>
-          </div>
-
-          <div className="bg-dss-inset border border-white/5 p-6 rounded-2xl space-y-3">
-            <h3 className="font-bold text-white text-base">Verifiable Digital Badging</h3>
-            <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-              Upon passing, a cryptographic credential record is created at <code className="text-brand-teal">/dss/verify/[code]</code>, allowing potential hiring partners, remote sales agencies, and SaaS founders to independently verify your competence.
-            </p>
-          </div>
-        </div>
+        <Card>
+          <h2 className="text-xl font-bold text-student-navy">The 8 skills the exam checks</h2>
+          <ul className="mt-3 space-y-2">
+            {Object.values(PLAIN_CRITERIA).map((skill) => (
+              <li key={skill.key} className="text-student-body">
+                <strong className="text-student-navy">{skill.name}.</strong> {skill.whatGoodLooksLike}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-student-muted">
+            Each skill is worth 2 points. Honest boundaries score well: refusing a sale that is
+            not a fit can pass. Invented promises do not.
+          </p>
+        </Card>
       </div>
-    </div>
+    </StudentPage>
   );
 }

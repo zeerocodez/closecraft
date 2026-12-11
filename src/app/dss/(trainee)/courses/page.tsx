@@ -1,135 +1,159 @@
 import React from 'react';
 import Link from 'next/link';
+import { ArrowRight, BookOpen, CheckCircle2, Lock } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
-import { BookOpen, ShieldCheck, ArrowRight, Layers, Clock, Sparkles } from 'lucide-react';
+import { studentProgressIds } from '@/lib/dss/teach-first';
+import { StudentPage, Card, ProgressBar, btnPrimary } from '../student-ui';
 
 export const metadata = {
-  title: 'Training Programs & Courses | Digital Sales School',
-  description: 'Explore verified digital sales curriculum pathways, workshops, and high-stakes certifications.',
+  title: 'My lessons | Digital Sales School',
+  description: 'Your courses, workshops and lessons in order.',
 };
 
+/** My lessons (11 Dec 2026 rebuild): enrolled courses, real progress,
+ * lessons unlock one at a time, next step always obvious. */
 export default async function CoursesPage() {
   const session = await auth();
   const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
-
-  if (!organizationId) {
+  if (!organizationId || !session?.user?.id) {
     return (
-      <div className="p-8 text-center text-gray-400">
-        No organization found for LMS. Please contact support.
-      </div>
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">Please sign in again</h1>
+          <p className="mt-2 text-student-body">Your progress is saved.</p>
+          <Link href="/login" className={`${btnPrimary} mt-5`}>Sign in</Link>
+        </Card>
+      </StudentPage>
     );
   }
+  const userId = session.user.id;
+  const profile = await db.studentProfile.findFirst({
+    where: { userId },
+    include: { enrollments: true },
+  });
+  const enrolledCourseIds = Array.from(
+    new Set(
+      (profile?.enrollments || [])
+        .filter((e: any) => e.status === 'ACTIVE' && e.courseId)
+        .map((e: any) => e.courseId as string),
+    ),
+  );
 
   const courses = await db.course.findMany({
-    where: { organizationId },
-    include: { 
+    where: enrolledCourseIds.length
+      ? { organizationId, id: { in: enrolledCourseIds } }
+      : { organizationId },
+    include: {
       modules: {
-        include: { lessons: true },
-        orderBy: { orderIndex: 'asc' }
+        include: { lessons: { orderBy: { orderIndex: 'asc' } } },
+        orderBy: { orderIndex: 'asc' },
       },
-      enrollments: {
-        where: { studentId: session?.user?.id || '' }
-      }
     },
-    orderBy: { createdAt: 'desc' }
+    orderBy: { createdAt: 'asc' },
   });
 
-  return (
-    <div className="max-w-6xl mx-auto w-full p-6 md:p-10 space-y-8">
-      {/* Editorial Header */}
-      <div className="border-b border-white/5 pb-8">
-        <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/10 px-3 py-1.5 rounded-full border border-accent-deep/20 mb-3">
-          <BookOpen size={14} /> Curriculum Tracks
-        </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
-          Training Programs & Courses
-        </h1>
-        <p className="text-gray-400 text-sm md:text-base max-w-2xl mt-2 leading-relaxed">
-          Structured sequential learning designed to build measurable remote sales competency. Every program includes practical workshop topics, AI buyer roleplays, and formal certification.
-        </p>
-      </div>
+  const progressIds = await studentProgressIds(db, userId);
+  const progress = await db.lessonProgress.findMany({
+    where: { studentId: { in: progressIds }, status: 'COMPLETED' },
+    select: { lessonId: true },
+  });
+  const completedIds = new Set(progress.map((p) => p.lessonId));
 
-      {/* Courses Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  return (
+    <StudentPage>
+      <div className="space-y-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-3xl font-bold text-student-navy">
+            <BookOpen size={30} className="text-student-blue" /> My lessons
+          </h1>
+          <p className="mt-2 max-w-2xl text-student-body">
+            Learn first, then practise. Lessons unlock one at a time, and finishing a
+            workshop’s lessons unlocks its practice chat.
+          </p>
+        </header>
+
         {courses.length === 0 ? (
-          <div className="col-span-full p-12 bg-dss-card border border-accent-deep/30 border-dashed rounded-2xl text-center shadow-xl">
-            <div className="w-16 h-16 rounded-full bg-accent-deep/10 flex items-center justify-center mx-auto mb-4 text-brand-teal">
-              <BookOpen size={28} />
-            </div>
-            <h3 className="font-bold text-white text-xl mb-2">No Courses Available</h3>
-            <p className="text-gray-400 text-sm max-w-md mx-auto">
-              Your organization has not published any training courses yet. Please check back shortly or speak with your cohort lead.
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">No lessons on your account yet</h2>
+            <p className="mt-2 text-student-body">
+              If you have enrolled or paid, contact admissions and we will switch your lessons on.
             </p>
-          </div>
+            <Link href="/dss/ask" className={`${btnPrimary} mt-4`}>Ask admissions</Link>
+          </Card>
         ) : (
           courses.map((course) => {
-            const isEnrolled = course.enrollments.length > 0;
-            const totalModules = course.modules.length;
-            const totalLessons = course.modules.reduce((acc, mod) => acc + mod.lessons.length, 0);
-            
-            const priceDisplay = course.isFree 
-              ? 'Free Access'
-              : course.currency === 'NGN'
-                ? `₦${(course.price || 0).toLocaleString()}`
-                : `$${course.price || 0}`;
-
+            const lessons = course.modules.flatMap((m) => m.lessons);
+            const done = lessons.filter((l) => completedIds.has(l.id)).length;
+            const isEnrolled = enrolledCourseIds.includes(course.id);
             return (
-              <div 
-                key={course.id} 
-                className="group relative bg-dss-card border border-accent-deep/30 hover:border-accent-deep/60 rounded-2xl p-6 shadow-xl flex flex-col h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-teal">
-                    Flagship Program
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-brand-teal/10 px-2.5 py-1 rounded-md border border-brand-teal/20">
-                      {priceDisplay}
-                    </span>
-                    {isEnrolled && (
-                      <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-md border border-emerald-500/20">
-                        Enrolled
-                      </span>
-                    )}
+              <Card key={course.id}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-bold text-student-navy">{course.title}</h2>
+                    <p className="mt-1 text-sm text-student-muted">
+                      {course.modules.length} workshops · {lessons.length} lessons
+                      {isEnrolled ? ' · You are enrolled' : ''}
+                    </p>
                   </div>
                 </div>
-
-                <h2 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-brand-teal-light transition-colors line-clamp-2">
-                  {course.title}
-                </h2>
-
-                <p className="text-xs md:text-sm text-gray-400 mb-6 line-clamp-3 flex-1 leading-relaxed">
-                  {course.description || "Master foundational and advanced digital sales techniques, MEDDPICC discovery, and multi-channel closing."}
-                </p>
-
-                <div className="flex items-center gap-4 py-3 border-y border-white/5 mb-6 text-xs text-gray-400">
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <Layers size={14} className="text-brand-teal" /> {totalModules} Modules
-                  </span>
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <BookOpen size={14} className="text-brand-teal" /> {totalLessons} Lessons
-                  </span>
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <Sparkles size={14} className="text-brand-teal" /> AI Roleplay
-                  </span>
+                <div className="mt-4">
+                  <ProgressBar done={done} total={lessons.length} label="Lessons finished" />
                 </div>
-
-                <Link 
-                  href={`/dss/courses/${course.slug}`} 
-                  className="mt-auto inline-flex items-center justify-between w-full px-4 py-3 bg-brand-teal hover:bg-brand-teal-light text-dss-panel font-bold rounded-xl transition-all shadow-lg text-sm group"
-                >
-                  <span>
-                    {isEnrolled ? 'Continue Course' : (course.isFree ? 'Enroll for Free' : `View Curriculum`)}
-                  </span>
-                  <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
+                <ol className="mt-5 space-y-2">
+                  {course.modules.map((mod, mi) => {
+                    const modDone = mod.lessons.filter((l) => completedIds.has(l.id)).length;
+                    const modComplete = mod.lessons.length > 0 && modDone >= mod.lessons.length;
+                    const firstOpen = mod.lessons.find((l) => !completedIds.has(l.id));
+                    const previousComplete =
+                      mi === 0 ||
+                      course.modules[mi - 1].lessons.every((l) => completedIds.has(l.id));
+                    return (
+                      <li
+                        key={mod.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-student-line p-4"
+                      >
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-2 font-bold text-student-navy">
+                            {modComplete ? (
+                              <CheckCircle2 size={20} className="shrink-0 text-student-success" />
+                            ) : !previousComplete ? (
+                              <Lock size={20} className="shrink-0 text-student-muted" />
+                            ) : (
+                              <BookOpen size={20} className="shrink-0 text-student-blue" />
+                            )}
+                            Workshop {mi + 1}: {mod.title}
+                          </span>
+                          <span className="mt-0.5 block text-sm text-student-muted">
+                            {modDone} of {mod.lessons.length} lessons done
+                            {!previousComplete
+                              ? ` — finish Workshop ${mi} first`
+                              : modComplete
+                                ? ' — practice chat unlocked'
+                                : firstOpen
+                                  ? ` — next: “${firstOpen.title}”`
+                                  : ''}
+                          </span>
+                        </span>
+                        {previousComplete && (
+                          <Link
+                            href={`/dss/module/${mod.id}${firstOpen ? `?lesson=${firstOpen.id}` : ''}`}
+                            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-student-navy px-4 py-2 font-bold text-white hover:bg-[#0d3a8a]"
+                          >
+                            {modComplete ? 'Read again' : modDone > 0 ? 'Continue' : 'Start'}
+                            <ArrowRight size={16} />
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </Card>
             );
           })
         )}
       </div>
-    </div>
+    </StudentPage>
   );
 }

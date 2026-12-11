@@ -1,70 +1,91 @@
 import React from 'react';
 import Link from 'next/link';
+import { ArrowRight, Award, BadgeCheck } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
-import { Award, Share2, Download, CheckCircle } from 'lucide-react';
+import { StudentPage, Card, btnPrimary, btnQuiet } from '../student-ui';
 
+export const metadata = {
+  title: 'My certificate | Digital Sales School',
+  description: 'Your DSS certificate and its public verification link.',
+};
+
+/** Real credentials only — no mock state (11 Dec 2026 rebuild). */
 export default async function CertificatesPage() {
- const session = await auth();
- if (!session?.user?.id) return null;
+  const session = await auth();
+  if (!session?.user?.id) {
+    return (
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">Please sign in again</h1>
+          <Link href="/login" className={`${btnPrimary} mt-5`}>Sign in</Link>
+        </Card>
+      </StudentPage>
+    );
+  }
 
- // In a real app, this would query a Certificates model.
- // We'll mock the state based on module progress for now.
- const hasCredential = false; 
+  const credentials = await (db as any).verifiableCredential
+    .findMany({
+      where: { userId: session.user.id },
+      orderBy: { issuedAt: 'desc' },
+    })
+    .catch(() => []);
 
- return (
- <div className="max-w-5xl mx-auto w-full p-8 md:p-12 relative">
- <div className="mb-12">
- <h1 className="text-4xl font-bold text-white tracking-tight mb-4">
- Credentials Vault
- </h1>
- <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
- Manage your verified DSS credentials. You can download your certificates in high resolution or share the verification link directly to your LinkedIn profile.
- </p>
- </div>
+  return (
+    <StudentPage>
+      <div className="space-y-5">
+        <header>
+          <h1 className="flex items-center gap-2 text-3xl font-bold text-student-navy">
+            <Award size={30} className="text-student-blue" /> My certificate
+          </h1>
+          <p className="mt-2 max-w-2xl text-student-body">
+            When you pass the final exam and a teacher confirms it, your certificate appears
+            here with a public link anyone can use to check it is real — employers included.
+          </p>
+        </header>
 
- {hasCredential ? (
- <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-8 shadow-2xl flex flex-col md:flex-row gap-8 items-start md:items-center relative overflow-hidden">
- <div className="absolute top-0 right-0 w-32 h-32 bg-brand-teal/5 rounded-full blur-3xl"></div>
- 
- <div className="w-full md:w-64 aspect-[4/3] bg-dss-inset rounded-xl border border-white/5 flex flex-col items-center justify-center p-4 relative">
- <Award size={48} className="text-brand-teal mb-2 opacity-80" />
- <div className="text-[10px] font-bold text-white uppercase tracking-widest text-center">Certified Digital Sales Professional</div>
- </div>
- 
- <div className="flex-1 z-10">
- <div className="flex items-center gap-2 text-brand-teal font-bold text-xs uppercase tracking-widest mb-2">
- <CheckCircle size={14} /> Verified Active
- </div>
- <h2 className="text-2xl font-bold text-white mb-2">Digital Sales Professional</h2>
- <p className="text-gray-400 text-sm mb-6">
- Issued on {new Date().toLocaleDateString()} • Credential ID: DSS-A792-B41X
- </p>
- 
- <div className="flex flex-wrap items-center gap-3">
- <Link href="/dss/verify/DSS-A792-B41X" target="_blank" className="px-5 py-2.5 bg-brand-teal text-dss-panel hover:bg-brand-teal-light font-bold text-sm rounded-xl transition-colors shadow-lg flex items-center gap-2">
- <Share2 size={16} /> Share Credential
- </Link>
- <button className="px-5 py-2.5 bg-white/5 text-white hover:bg-white/10 font-bold text-sm rounded-xl border border-white/10 transition-colors flex items-center gap-2">
- <Download size={16} /> Download PDF
- </button>
- </div>
- </div>
- </div>
- ) : (
- <div className="bg-dss-inset border border-white/5 border-dashed rounded-2xl p-12 text-center flex flex-col items-center justify-center">
- <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center text-gray-600 mb-6">
- <Award size={32} />
- </div>
- <h2 className="text-xl font-bold text-white mb-2">No Credentials Yet</h2>
- <p className="text-gray-500 max-w-md mx-auto mb-8">
- You have not earned any verifiable credentials. Complete the curriculum and pass the AI Assessment to unlock your certificate.
- </p>
- <Link href="/dss/examinations" className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl transition-colors border border-white/10">
- Go to Examinations
- </Link>
- </div>
- )}
- </div>
- );
+        {credentials.length === 0 ? (
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">No certificate yet</h2>
+            <p className="mt-2 text-student-body">
+              That is normal — it comes at the end. Your path: finish the lessons, guided
+              practice, scored practice chats, then pass the final exam (12 of 16).
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/dss/dashboard" className={btnPrimary}>
+                See my next step <ArrowRight size={18} />
+              </Link>
+              <Link href="/dss/examinations" className={btnQuiet}>How the final exam works</Link>
+            </div>
+          </Card>
+        ) : (
+          credentials.map((cred: any) => (
+            <Card key={cred.id} className="border-student-success/50">
+              <p className="inline-flex items-center gap-2 rounded-full bg-student-success-soft px-3 py-1.5 font-bold text-student-success">
+                <BadgeCheck size={18} />
+                {cred.status === 'ACTIVE' ? 'Verified certificate' : 'Certificate revoked'}
+              </p>
+              <h2 className="mt-3 text-2xl font-bold text-student-navy">{cred.trackTitle}</h2>
+              <p className="mt-1 text-student-body">
+                Exam score: {cred.verifiedScore} of 16 · Issued{' '}
+                {new Date(cred.issuedAt).toLocaleDateString('en-GB', {
+                  day: 'numeric', month: 'long', year: 'numeric',
+                })}
+              </p>
+              {cred.status === 'ACTIVE' && (
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Link href={`/dss/verify/${cred.uniqueCode}`} target="_blank" className={btnPrimary}>
+                    Open public verification page
+                  </Link>
+                </div>
+              )}
+              {cred.status !== 'ACTIVE' && cred.revocationReason && (
+                <p className="mt-2 text-student-body">Reason: {cred.revocationReason}</p>
+              )}
+            </Card>
+          ))
+        )}
+      </div>
+    </StudentPage>
+  );
 }

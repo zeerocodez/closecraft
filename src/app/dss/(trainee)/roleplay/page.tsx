@@ -1,434 +1,337 @@
 import React from 'react';
 import Link from 'next/link';
-import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import { ArrowRight, CheckCircle2, Lock, MessagesSquare } from 'lucide-react';
+import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { listAuthorisedScenarios } from '@/lib/practice/scenarios';
-import LaunchDrillButton from '@/components/practice/LaunchDrillButton';
-import { 
-  Sparkles, 
-  BookOpen, 
-  ShieldCheck, 
-  CheckCircle2, 
-  Clock, 
-  ArrowRight, 
-  Target, 
-  AlertCircle,
-  Award,
-  Layers,
-  ChevronRight,
-  TrendingUp,
-  RotateCcw
-} from 'lucide-react';
+import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
+import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import {
+  honestDrillCounters, plainDifficulty, plainChannel, plainRole,
+  scoreSentence, SCORE_STORY, passMarkFor,
+} from '@/lib/dss/student-copy';
+import { StudentPage, Card, btnPrimary, btnQuiet } from '../student-ui';
 
 export const metadata = {
-  title: 'DSS Practice Studio | Digital Sales School',
-  description: 'AI-powered realistic buyer simulations and 8-criterion rubric coaching.',
+  title: 'Practice chats | Digital Sales School',
+  description: 'Guided practice and scored chats with AI buyers, unlocked by the lessons that teach them.',
 };
 
+const GROUPS = [
+  { key: 0, label: 'All workshops' },
+  { key: 1, label: 'Workshops 1–3' },
+  { key: 2, label: 'Workshops 4–6' },
+  { key: 3, label: 'Workshops 7–9' },
+  { key: 4, label: 'Workshops 10–12 & final exam' },
+];
+
+/**
+ * Practice chats (11 Dec 2026 rebuild): teach → guided practice →
+ * scored attempt, visible on every card. Tabs wrap and always work;
+ * locked chats say exactly which lesson teaches them; counters are
+ * honest (guided rehearsal never counts as completed).
+ */
 export default async function DSSPracticeStudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    sprint?: string;
-    scenarioId?: string;
-    lessonId?: string;
-    moduleId?: string;
-  }>;
+  searchParams: Promise<{ sprint?: string; scenarioId?: string; lessonId?: string; moduleId?: string }>;
 }) {
   const session = await auth();
   if (!session?.user?.id) redirect('/login');
-
+  const userId = session.user.id;
   const params = await searchParams;
-  const activeSprint = params?.sprint ? parseInt(params.sprint, 10) : 0; // 0 = all
+  const activeGroup = params?.sprint ? parseInt(params.sprint, 10) : 0;
 
-  // Fetch all DSS curriculum scenarios (sanitized projections)
-  const allScenarios = await listAuthorisedScenarios({
-    organizationId: null, // Global DSS curriculum
-  });
-
-  // Filter by sprint if selected
-  const filteredScenarios = allScenarios.filter((s) => {
-    if (!activeSprint) return true;
-    if (activeSprint === 1) return s.workshopNumber && s.workshopNumber >= 1 && s.workshopNumber <= 3;
-    if (activeSprint === 2) return s.workshopNumber && s.workshopNumber >= 4 && s.workshopNumber <= 6;
-    if (activeSprint === 3) return s.workshopNumber && s.workshopNumber >= 7 && s.workshopNumber <= 9;
-    if (activeSprint === 4) return (s.workshopNumber && s.workshopNumber >= 10 && s.workshopNumber <= 12) || s.isCapstone;
+  const allScenarios = await listAuthorisedScenarios({ organizationId: null });
+  const scenarios = allScenarios.filter((s) => {
+    if (!activeGroup) return true;
+    const w = s.workshopNumber || 0;
+    if (activeGroup === 1) return w >= 1 && w <= 3;
+    if (activeGroup === 2) return w >= 4 && w <= 6;
+    if (activeGroup === 3) return w >= 7 && w <= 9;
+    if (activeGroup === 4) return w >= 10 || s.isCapstone;
     return true;
   });
 
-  // Fetch student's recent practice sessions and scores
-  const studentSessionsRaw = await (prisma as any).practiceSession.findMany({
-    where: { userId: session.user.id },
+  // Teaching status per workshop, from the Sprint modules.
+  const sprintCourse = await prisma.course.findUnique({ where: { slug: SPRINT_COURSE_SLUG } });
+  const sprintModules = sprintCourse
+    ? await prisma.module.findMany({
+        where: { courseId: sprintCourse.id },
+        include: { lessons: { orderBy: { orderIndex: 'asc' } } },
+        orderBy: { orderIndex: 'asc' },
+      })
+    : [];
+  const progressIds = await studentProgressIds(prisma, userId);
+  const allSprintLessonIds = sprintModules.flatMap((m) => m.lessons.map((l) => l.id));
+  const progress = allSprintLessonIds.length
+    ? await prisma.lessonProgress.findMany({
+        where: { studentId: { in: progressIds }, lessonId: { in: allSprintLessonIds } },
+      })
+    : [];
+  const completedIds = new Set(
+    progress.filter((p) => p.status === 'COMPLETED').map((p) => p.lessonId),
+  );
+  const teachByWorkshop = new Map<number, { complete: boolean; nextLesson: any; moduleId: string | null }>();
+  for (const mod of sprintModules) {
+    const workshop = mod.orderIndex + 1;
+    const relevant = workshop >= 12 ? sprintModules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleId: m.id }))) : mod.lessons.map((l) => ({ ...l, moduleId: mod.id }));
+    const next = relevant.find((l) => !completedIds.has(l.id)) || null;
+    teachByWorkshop.set(workshop, {
+      complete: relevant.length > 0 && !next,
+      nextLesson: next,
+      moduleId: mod.id,
+    });
+  }
+
+  const studentSessions = await (prisma as any).practiceSession.findMany({
+    where: { userId },
     include: {
-      scenario: {
-        select: {
-          id: true,
-          title: true,
-          workshopNumber: true,
-          workshopTitle: true,
-          difficulty: true,
-          channel: true,
-        },
-      },
-      evaluations: {
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-        select: {
-          id: true,
-          totalScore: true,
-          passedThreshold: true,
-          objectiveOutcome: true,
-          strongestBehaviour: true,
-          prioritisedCorrection: true,
-          createdAt: true,
-        },
-      },
+      scenario: { select: { id: true, title: true, workshopNumber: true } },
+      evaluations: { orderBy: { evaluationVersion: 'desc' } },
     },
     orderBy: { createdAt: 'desc' },
-    take: 8,
+    take: 100,
   });
-
-  const studentSessions = studentSessionsRaw as Array<{
-    id: string;
-    scenarioId: string;
-    status: string;
-    mode: string;
-    currentTurnCount: number;
-    createdAt: Date;
-    scenario: {
-      id: string;
-      title: string;
-      workshopNumber?: number | null;
-      workshopTitle?: string | null;
-      difficulty: string;
-      channel: string;
-    };
-    evaluations: Array<{
-      id: string;
-      totalScore: number;
-      passedThreshold: boolean;
-      objectiveOutcome: string;
-      strongestBehaviour: string;
-      prioritisedCorrection: string;
-      createdAt: Date;
-    }>;
-  }>;
-
-  // Check for any in-progress attempt that can be resumed
-  const inProgressAttempt = studentSessions.find((s) => s.status === 'IN_PROGRESS');
-
-  // Highlight specific scenario if requested via query (e.g. from a lesson "Practise this skill" button)
+  const counters = honestDrillCounters(studentSessions);
+  const inProgress = studentSessions.find((s: any) => s.status === 'IN_PROGRESS');
+  const waiting = studentSessions.find(
+    (s: any) =>
+      s.status === 'AWAITING_EVALUATION' ||
+      (s.status === 'COMPLETED' &&
+        !(s.evaluations || []).some((e: any) => (e.state || 'COMPLETED') === 'COMPLETED')),
+  );
   const targetScenario = params?.scenarioId
     ? allScenarios.find((s) => s.id === params.scenarioId || s.slug === params.scenarioId)
     : null;
 
+  const stateFor = (scenarioId: string) => {
+    const attempts = studentSessions.filter((s: any) => s.scenarioId === scenarioId);
+    const guidedDone = attempts.some(
+      (a: any) => a.mode === GUIDED_MODE && ['COMPLETED', 'AWAITING_EVALUATION'].includes(a.status),
+    );
+    const scoredEval = attempts
+      .filter((a: any) => a.mode !== GUIDED_MODE)
+      .flatMap((a: any) => a.evaluations || [])
+      .find((e: any) => (e.state || 'COMPLETED') === 'COMPLETED');
+    return { guidedDone, scoredEval };
+  };
+
   return (
-    <div className="max-w-6xl mx-auto w-full p-6 md:p-10 space-y-8">
-      {/* Hero Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-white/5 pb-8">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-deep/10 border border-accent-deep/30 text-xs font-bold text-brand-teal mb-3">
-            <Sparkles size={14} />
-            <span>Digital Sales School Practice Studio</span>
-            <span className="text-gray-500">•</span>
-            <span className="text-gray-400 font-normal">Powered by Closecraft Engine</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
-            Sales Buyer Simulator & Role-Play
+    <StudentPage>
+      <div className="space-y-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-3xl font-bold text-student-navy">
+            <MessagesSquare size={30} className="text-student-blue" /> Practice chats
           </h1>
-          <p className="text-gray-400 text-sm md:text-base mt-2 max-w-2xl leading-relaxed">
-            Practice real multi-turn sales scenarios with realistic buyer personas. Receive immediate 8-criterion rubric scoring, evidence quotes, and coaching sentence upgrades before live certification.
+          <p className="mt-2 max-w-2xl text-student-body">
+            Chat with AI buyers to practise selling — safe to make mistakes. The order is always:
+            <strong className="text-student-navy"> learn the lesson → guided practice with hints → scored attempt</strong>.
+            You are never tested on what you were not taught.
           </p>
+          <p className="mt-2 text-sm text-student-muted">{SCORE_STORY}</p>
+        </header>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Card>
+            <p className="text-sm font-semibold text-student-muted">Scored chats finished</p>
+            <p className="mt-1 text-3xl font-bold text-student-navy">{counters.completed}</p>
+            <p className="text-sm text-student-muted">{counters.passed} passed the pass mark</p>
+          </Card>
+          <Card>
+            <p className="text-sm font-semibold text-student-muted">Guided practice done</p>
+            <p className="mt-1 text-3xl font-bold text-student-navy">{counters.guided}</p>
+            <p className="text-sm text-student-muted">Rehearsal only — never counts toward your certificate</p>
+          </Card>
+          <Card>
+            <p className="text-sm font-semibold text-student-muted">Waiting for a score</p>
+            <p className="mt-1 text-3xl font-bold text-student-navy">{counters.waitingForScore}</p>
+            <p className="text-sm text-student-muted">Saved chats whose score is not finished yet</p>
+          </Card>
         </div>
 
-        {/* Quick Stats Pill */}
-        <div className="flex items-center gap-4 p-4 rounded-2xl bg-dss-card border border-accent-deep/30 shadow-xl shrink-0">
-          <div className="text-center px-3 border-r border-white/10">
-            <div className="text-2xl font-bold text-white">{studentSessions.length}</div>
-            <div className="text-[11px] text-gray-400 font-medium">Drills Completed</div>
-          </div>
-          <div className="text-center px-3">
-            <div className="text-2xl font-bold text-brand-teal">
-              {studentSessions.filter(s => s.evaluations[0]?.passedThreshold).length}
-            </div>
-            <div className="text-[11px] text-gray-400 font-medium">Passed Rubrics</div>
-          </div>
-        </div>
-      </div>
+        {waiting && (
+          <Card className="border-student-warn/40 bg-student-warn-soft">
+            <h2 className="text-lg font-bold text-student-navy">One score is not finished yet</h2>
+            <p className="mt-1 text-student-body">
+              “{waiting.scenario?.title}” is saved. Get your score without redoing the chat.
+            </p>
+            <Link href={`/dss/roleplay/review/${waiting.id}`} className={`${btnPrimary} mt-4`}>
+              Get my score <ArrowRight size={18} />
+            </Link>
+          </Card>
+        )}
 
-      {/* Target Scenario Banner (If redirected from a lesson) */}
-      {targetScenario && (
-        <div className="p-6 rounded-2xl bg-gradient-to-r from-accent-deep/20 via-dss-card to-emerald-950/30 border border-brand-teal/40 shadow-2xl relative overflow-hidden">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">
-                <Target size={15} />
-                <span>Assigned Lesson Exercise</span>
-                {targetScenario.workshopNumber && (
-                  <span className="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[10px]">
-                    Workshop {targetScenario.workshopNumber}
-                  </span>
-                )}
-              </div>
-              <h3 className="text-xl font-bold text-white">{targetScenario.title}</h3>
-              <p className="text-sm text-gray-300 mt-1 max-w-2xl">{targetScenario.studentBrief}</p>
-            </div>
-            <div className="shrink-0 flex items-center gap-3">
-              {params?.lessonId && (
-                <Link
-                  href={`/dss/module/${params.moduleId || ''}?lesson=${params.lessonId}`}
-                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white font-medium text-xs transition-colors border border-white/10"
-                >
-                  &larr; Return to Lesson
+        {inProgress && !targetScenario && (
+          <Card>
+            <h2 className="text-lg font-bold text-student-navy">You have an unfinished chat</h2>
+            <p className="mt-1 text-student-body">
+              “{inProgress.scenario?.title}” — pick up where you left off. Nothing is lost.
+            </p>
+            <Link href={`/dss/roleplay/session/${inProgress.id}`} className={`${btnPrimary} mt-4`}>
+              Continue that chat <ArrowRight size={18} />
+            </Link>
+          </Card>
+        )}
+
+        {targetScenario && (
+          <Card className="border-student-blue/40">
+            <p className="text-sm font-bold uppercase tracking-wide text-student-blue">
+              Practice for your lesson
+            </p>
+            <h2 className="mt-1 text-xl font-bold text-student-navy">{targetScenario.title}</h2>
+            <p className="mt-1 text-student-body">{targetScenario.studentBrief}</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                href={`/dss/roleplay/briefing/${targetScenario.id}${params?.lessonId ? `?lessonId=${params.lessonId}` : ''}${params?.moduleId ? `${params?.lessonId ? '&' : '?'}moduleId=${params.moduleId}` : ''}`}
+                className={btnPrimary}
+              >
+                See briefing & start <ArrowRight size={18} />
+              </Link>
+              {params?.moduleId && (
+                <Link href={`/dss/module/${params.moduleId}${params?.lessonId ? `?lesson=${params.lessonId}` : ''}`} className={btnQuiet}>
+                  Back to the lesson
                 </Link>
               )}
-              <LaunchDrillButton
-                scenarioId={targetScenario.id}
-                assignmentId={params?.lessonId}
-                lessonId={params?.lessonId}
-                moduleId={params?.moduleId}
-                variant="dss"
-                label="Launch Assigned Drill"
-                className="px-6 py-2.5 text-sm"
-              />
             </div>
-          </div>
-        </div>
-      )}
+          </Card>
+        )}
 
-      {/* Resumable Session Alert */}
-      {inProgressAttempt && !targetScenario && (
-        <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <RotateCcw className="text-amber-400 shrink-0" size={20} />
-            <div>
-              <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">Unfinished Drill Available</div>
-              <div className="text-sm font-medium text-white">
-                You have an in-progress session on: <strong>{inProgressAttempt.scenario.title}</strong>
-              </div>
-            </div>
-          </div>
-          <Link
-            href={`/dss/roleplay/session/${inProgressAttempt.id}`}
-            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-colors shrink-0 shadow-md"
-          >
-            Resume Attempt &rarr;
-          </Link>
-        </div>
-      )}
-
-      {/* Sprint Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/5">
-        <Link
-          href="/dss/roleplay"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
-            activeSprint === 0
-              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
-              : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
-          }`}
-        >
-          All 12 Workshops
-        </Link>
-        <Link
-          href="/dss/roleplay?sprint=1"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
-            activeSprint === 1
-              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
-              : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
-          }`}
-        >
-          Sprint 1: Positioning & Diagnosis (1-3)
-        </Link>
-        <Link
-          href="/dss/roleplay?sprint=2"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
-            activeSprint === 2
-              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
-              : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
-          }`}
-        >
-          Sprint 2: Objection Handling (4-6)
-        </Link>
-        <Link
-          href="/dss/roleplay?sprint=3"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
-            activeSprint === 3
-              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
-              : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
-          }`}
-        >
-          Sprint 3: High-Value Negotiation (7-9)
-        </Link>
-        <Link
-          href="/dss/roleplay?sprint=4"
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
-            activeSprint === 4
-              ? 'bg-brand-teal text-dss-panel shadow-md shadow-accent-deep/20'
-              : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
-          }`}
-        >
-          Sprint 4: Closing & Capstone (10-12)
-        </Link>
-      </div>
-
-      {/* Workshop Scenarios Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredScenarios.map((s) => {
-          // Check if learner has completed this scenario before
-          const priorAttempt = studentSessions.find((sess) => sess.scenarioId === s.id);
-          const latestEval = priorAttempt?.evaluations?.[0];
-
-          return (
-            <div
-              key={s.id}
-              className="bg-dss-card border border-accent-deep/30 hover:border-brand-teal/50 rounded-2xl p-6 shadow-xl flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 group"
-            >
-              <div>
-                {/* Card Top: Workshop Tag + Difficulty */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-teal bg-accent-deep/10 px-2.5 py-1 rounded-md border border-accent-deep/20">
-                    {s.isCapstone ? 'Capstone Exam' : `Workshop ${s.workshopNumber || 1}`}
-                  </span>
-                  <span className="text-[10px] font-mono text-gray-400 px-2 py-0.5 rounded bg-white/5">
-                    {s.difficulty}
-                  </span>
-                </div>
-
-                {/* Scenario Title */}
-                <h3 className="text-lg font-bold text-white group-hover:text-brand-teal-light transition-colors mb-2">
-                  {s.title}
-                </h3>
-
-                {/* Persona & Role Info */}
-                <div className="text-xs text-gray-400 mb-4 flex items-center gap-2">
-                  <span className="text-brand-teal font-medium">{s.targetRole}</span>
-                  <span>•</span>
-                  <span>{s.channel}</span>
-                  <span>•</span>
-                  <span>~{s.estimatedMinutes}m</span>
-                </div>
-
-                {/* Brief excerpt */}
-                <p className="text-xs text-gray-300 line-clamp-3 leading-relaxed mb-4">
-                  {s.studentBrief}
-                </p>
-
-                {/* Tested Buyer Persona */}
-                <div className="p-3 rounded-xl bg-black/30 border border-white/5 mb-4 text-[11px] space-y-1">
-                  <div className="text-gray-400">
-                    <strong className="text-gray-300">Buyer:</strong> {s.buyerPersona.name} ({s.buyerPersona.title})
-                  </div>
-                  <div className="text-gray-400 truncate">
-                    <strong className="text-gray-300">Company:</strong> {s.buyerPersona.company}
-                  </div>
-                </div>
-
-                {/* Prior Evaluation Result if any */}
-                {latestEval && (
-                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 border border-white/5 mb-4 text-xs">
-                    <span className="text-gray-400 font-medium">Previous Result:</span>
-                    <span className={`font-bold font-mono ${latestEval.passedThreshold ? 'text-brand-teal' : 'text-amber-400'}`}>
-                      {latestEval.totalScore}/16 ({latestEval.passedThreshold ? 'PASSED' : 'RETRY SUGGESTED'})
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Action Button */}
-              <div className="pt-4 border-t border-white/5 mt-2 flex items-center justify-between gap-3">
-                <span className="text-[11px] text-gray-500 font-mono">
-                  {s.maxTurns} turns max
-                </span>
-                <LaunchDrillButton
-                  scenarioId={s.id}
-                  variant="dss"
-                  label={latestEval ? 'Practise Again' : 'Start Simulation'}
-                  className="px-4 py-2 text-xs font-bold rounded-xl"
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Recent Practice Evidence & Rubric Submissions */}
-      {studentSessions.length > 0 && (
-        <div className="mt-12 bg-dss-panel border border-white/5 rounded-2xl p-6 md:p-8 shadow-2xl">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-brand-teal mb-1">Evidence Portfolio</div>
-              <h2 className="text-xl font-bold text-white">Your Saved Practice Attempts & Feedback</h2>
-            </div>
+        <nav aria-label="Workshop groups" className="flex flex-wrap gap-2">
+          {GROUPS.map((g) => (
             <Link
-              href="/dss/analytics"
-              className="text-xs text-gray-400 hover:text-white transition-colors flex items-center gap-1"
+              key={g.key}
+              href={g.key === 0 ? '/dss/roleplay' : `/dss/roleplay?sprint=${g.key}`}
+              aria-current={activeGroup === g.key ? 'page' : undefined}
+              className={`inline-flex min-h-[48px] items-center rounded-xl px-4 py-2 font-bold ${
+                activeGroup === g.key
+                  ? 'bg-student-navy text-white'
+                  : 'border border-student-line bg-student-surface text-student-navy hover:bg-student-raised'
+              }`}
             >
-              <span>Full Performance Intelligence</span>
-              <ChevronRight size={14} />
+              {g.label}
             </Link>
-          </div>
+          ))}
+        </nav>
 
-          <div className="divide-y divide-white/5 overflow-x-auto">
-            {studentSessions.map((attempt) => {
-              const evalResult = attempt.evaluations[0];
-              const dateStr = new Intl.DateTimeFormat('en-GB', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              }).format(new Date(attempt.createdAt));
-
+        {scenarios.length === 0 ? (
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">No practice chats here yet</h2>
+            <p className="mt-2 text-student-body">
+              Try another workshop group above, or continue your lessons — practice unlocks after
+              the lessons that teach it.
+            </p>
+            <Link href="/dss/courses" className={`${btnPrimary} mt-4`}>Go to my lessons</Link>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {scenarios.map((s) => {
+              const teach = s.workshopNumber ? teachByWorkshop.get(s.workshopNumber) : undefined;
+              const lessonsComplete = Boolean(teach?.complete);
+              const { guidedDone, scoredEval } = stateFor(s.id);
+              const maxScore = s.applicableRubricKeys.length * 2;
               return (
-                <div key={attempt.id} className="py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-bold text-white">{attempt.scenario.title}</span>
-                      <span className="text-[10px] font-mono text-gray-400 px-2 py-0.5 rounded bg-white/5">
-                        {attempt.mode}
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-400 flex items-center gap-3">
-                      <span>{dateStr}</span>
-                      <span>•</span>
-                      <span>{attempt.currentTurnCount} turns recorded</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-4 shrink-0">
-                    {evalResult ? (
-                      <div className="text-right">
-                        <div className={`text-sm font-bold font-mono ${evalResult.passedThreshold ? 'text-brand-teal' : 'text-amber-400'}`}>
-                          {evalResult.totalScore}/16
-                        </div>
-                        <div className="text-[10px] text-gray-500 uppercase font-medium">
-                          {evalResult.objectiveOutcome}
-                        </div>
+                <Card key={s.id} className="flex flex-col">
+                  <p className="text-sm font-bold text-student-blue">
+                    {s.isCapstone ? 'Final exam chat' : `Workshop ${s.workshopNumber} practice`} ·{' '}
+                    {plainDifficulty(s.difficulty)}
+                  </p>
+                  <h2 className="mt-1 text-lg font-bold leading-snug text-student-navy">{s.title}</h2>
+                  <p className="mt-1 text-sm text-student-muted">
+                    {plainChannel(s.channel)} · about {s.estimatedMinutes} minutes ·{' '}
+                    {plainRole(s.targetRole)}
+                  </p>
+                  <p className="mt-3 text-student-body">{s.studentBrief}</p>
+                  <p className="mt-3 rounded-xl bg-student-raised p-3 text-sm text-student-body">
+                    Buyer: <strong className="text-student-navy">{s.buyerPersona.name}</strong>,{' '}
+                    {s.buyerPersona.title} at {s.buyerPersona.company}
+                  </p>
+                  <p className="mt-3 text-sm text-student-muted">
+                    Checks {s.applicableRubricKeys.length} skills · scored out of {maxScore} ·
+                    pass mark {passMarkFor(maxScore)}
+                  </p>
+                  {scoredEval && (
+                    <p className="mt-2 inline-flex items-center gap-2 font-semibold text-student-navy">
+                      <CheckCircle2 size={18} className={scoredEval.passedThreshold ? 'text-student-success' : 'text-student-warn'} />
+                      Latest scored attempt: {scoreSentence(scoredEval.totalScore, scoredEval.maxPossibleScore)}
+                    </p>
+                  )}
+                  <div className="mt-auto pt-4">
+                    {!lessonsComplete ? (
+                      <div className="rounded-xl bg-student-warn-soft p-4 text-student-warn">
+                        <p className="flex items-start gap-2 text-sm leading-relaxed">
+                          <Lock size={18} className="mt-0.5 shrink-0" />
+                          <span>
+                            Locked until you finish Workshop {s.workshopNumber}’s lessons
+                            {teach?.nextLesson ? <> — next: “{teach.nextLesson.title}”</> : ''}.
+                            First learn it, then practise it.
+                          </span>
+                        </p>
+                        {teach?.nextLesson && (
+                          <Link
+                            href={`/dss/module/${teach.nextLesson.moduleId}?lesson=${teach.nextLesson.id}`}
+                            className={`${btnPrimary} mt-3 w-full`}
+                          >
+                            Go to that lesson
+                          </Link>
+                        )}
                       </div>
                     ) : (
-                      <span className="text-xs text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-md font-medium">
-                        In Progress
-                      </span>
+                      <>
+                        <p className="mb-3 text-sm font-semibold text-student-navy">
+                          {guidedDone
+                            ? 'Guided practice done — scored attempt is open.'
+                            : 'Start with guided practice (hints on, does not count).'}
+                        </p>
+                        <Link href={`/dss/roleplay/briefing/${s.id}`} className={`${btnPrimary} w-full`}>
+                          {guidedDone ? 'Open briefing & scored attempt' : 'See briefing & guided practice'}
+                          <ArrowRight size={18} />
+                        </Link>
+                      </>
                     )}
-
-                    <Link
-                      href={
-                        attempt.status === 'COMPLETED' && evalResult
-                          ? `/dss/roleplay/review/${attempt.id}`
-                          : `/dss/roleplay/session/${attempt.id}`
-                      }
-                      className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-200 hover:text-white font-semibold text-xs transition-colors border border-white/5"
-                    >
-                      {attempt.status === 'COMPLETED' ? 'View Feedback & Rubric' : 'Continue'}
-                    </Link>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
-        </div>
-      )}
-    </div>
+        )}
+
+        {studentSessions.length > 0 && (
+          <Card>
+            <h2 className="text-xl font-bold text-student-navy">Your past chats & feedback</h2>
+            <ul className="mt-3 divide-y divide-student-line">
+              {studentSessions.slice(0, 8).map((attempt: any) => {
+                const ev = (attempt.evaluations || []).find(
+                  (e: any) => (e.state || 'COMPLETED') === 'COMPLETED',
+                );
+                return (
+                  <li key={attempt.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-student-navy">{attempt.scenario?.title}</span>
+                      <span className="block text-sm text-student-muted">
+                        {attempt.mode === GUIDED_MODE
+                          ? 'Guided practice — rehearsal only'
+                          : ev
+                            ? scoreSentence(ev.totalScore, ev.maxPossibleScore)
+                            : attempt.status === 'IN_PROGRESS'
+                              ? 'Started, not finished'
+                              : 'Score not finished yet'}
+                      </span>
+                    </span>
+                    <Link
+                      href={ev || attempt.status !== 'IN_PROGRESS' ? `/dss/roleplay/review/${attempt.id}` : `/dss/roleplay/session/${attempt.id}`}
+                      className="font-bold text-student-blue hover:underline"
+                    >
+                      {ev ? 'See feedback' : attempt.status === 'IN_PROGRESS' ? 'Continue' : 'Get my score'}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        )}
+      </div>
+    </StudentPage>
   );
 }
