@@ -190,8 +190,8 @@ export default async function ModulePage({
               {activeLesson.title}
             </h2>
             <p className="mt-2 text-student-body">
-              Read or watch this lesson, do the practice task inside it, then tap “Mark lesson
-              done” at the bottom. {nextLesson
+              Read or watch this lesson, do the practice task inside it, then tap “Mark
+              complete” at the end of the class. {nextLesson
                 ? `Next after this: “${nextLesson.title}”.`
                 : 'This is the last lesson in this workshop.'}
             </p>
@@ -220,8 +220,8 @@ export default async function ModulePage({
             <div className="mt-8 border-t border-student-line pt-5">
               {activeDone ? (
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center gap-2 font-bold text-student-success">
-                    <CheckCircle2 size={20} /> Lesson done
+                  <span className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-student-success-soft px-4 py-2 font-bold text-student-success">
+                    <CheckCircle2 size={20} /> Lesson complete
                   </span>
                   {nextLesson && (
                     <Link href={`/dss/module/${moduleData.id}?lesson=${nextLesson.id}`} className={btnPrimary}>
@@ -234,10 +234,18 @@ export default async function ModulePage({
                   <input type="hidden" name="lessonId" value={activeLesson.id} />
                   <input type="hidden" name="moduleId" value={moduleData.id} />
                   <button type="submit" className={`${btnPrimary} w-full sm:w-auto`}>
-                    <CheckCircle2 size={20} /> Mark lesson done
+                    <CheckCircle2 size={20} />{' '}
+                    {nextLesson
+                      ? `Mark complete — Lesson ${activeLessonIndex + 2} unlocks`
+                      : matchingScenario
+                        ? 'Mark complete — workshop finished, practice chat unlocks'
+                        : 'Mark complete — workshop finished'}
                   </button>
                   <p className="mt-2 text-sm text-student-muted">
-                    Only tap this when you have read or watched the lesson and done its practice task.
+                    Only tap this when you have read or watched the lesson and done its practice
+                    task. {nextLesson
+                      ? `Next: “${nextLesson.title}”.`
+                      : 'After this, your next step is the practice chat below.'}
                   </p>
                 </form>
               )}

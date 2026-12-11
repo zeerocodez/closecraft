@@ -38,7 +38,7 @@ export default function TraineeNavClient({
   ];
   const moreLinks = [
     { href: '/dss/certificates', label: 'My certificate', icon: BadgeCheck },
-    { href: '/dss/placement', label: 'Work placement', icon: Briefcase },
+    { href: '/dss/placement', label: 'Work Placement', icon: Briefcase },
     { href: '/dss/resources', label: 'Guides & scripts', icon: FileText },
     { href: '/dss/ask', label: 'Ask for help', icon: LifeBuoy },
     { href: '/dss/settings', label: 'Settings', icon: Settings },
@@ -63,7 +63,7 @@ export default function TraineeNavClient({
 
       {menuOpen && (
         <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-[#0A2E6E]/40 md:hidden" />
+          className="fixed inset-0 z-40 bg-student-navy/40 md:hidden" />
       )}
 
       <aside className={`fixed inset-y-0 left-0 z-50 flex h-full w-[280px] shrink-0 flex-col overflow-y-auto border-r border-student-line bg-student-surface transition-transform duration-200 md:static md:translate-x-0 ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
@@ -113,7 +113,7 @@ export default function TraineeNavClient({
       <main className="relative min-w-0 flex-1 overflow-y-auto">{children}</main>
 
       <Link href="/dss/ask"
-        className="fixed bottom-4 right-4 z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-student-navy px-5 py-3 font-bold text-white shadow-lg hover:bg-[#0d3a8a]">
+        className="fixed bottom-4 right-4 z-30 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-student-navy px-5 py-3 font-bold text-white shadow-lg hover:bg-student-blue">
         <LifeBuoy size={20} /> Ask for help
       </Link>
     </div>

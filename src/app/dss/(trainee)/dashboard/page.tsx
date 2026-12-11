@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Award, BookOpen, CheckCircle2, MessagesSquare } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, BookOpen, Briefcase, CheckCircle2, FileText, LifeBuoy, MessagesSquare } from 'lucide-react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
@@ -233,6 +233,33 @@ export default async function DSSDashboardPage() {
           )}
         </Card>
 
+        {/* Dashboard links as clear tappable buttons (Emmanuel, 11 Dec
+            2026) — a newbie should never have to guess what is a link.
+            The dominant next action above stays visually first. */}
+        <nav aria-label="Go to" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { href: '/dss/courses', label: 'My lessons', hint: 'Learn, one lesson at a time', icon: BookOpen },
+            { href: '/dss/roleplay', label: 'Practice drills', hint: 'Guided practice, then scored chats', icon: MessagesSquare },
+            { href: '/dss/certificates', label: 'My scores & certificate', hint: 'Your results and certificate', icon: BadgeCheck },
+            { href: '/dss/placement', label: 'Work Placement', hint: 'Stage 5 live practice with employers', icon: Briefcase },
+            { href: '/dss/resources', label: 'Guides & scripts', hint: 'Words you can use, ready to copy', icon: FileText },
+            { href: '/dss/ask', label: 'Ask for help', hint: 'Stuck? Ask us anything', icon: LifeBuoy },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-student-line bg-student-surface px-5 py-3 shadow-[0_1px_2px_rgba(10,46,110,0.06)] transition-colors hover:border-student-blue hover:bg-student-blue-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-student-blue"
+            >
+              <item.icon size={24} className="shrink-0 text-student-blue" />
+              <span className="min-w-0">
+                <span className="block text-base font-bold text-student-navy">{item.label}</span>
+                <span className="block text-sm text-student-muted">{item.hint}</span>
+              </span>
+              <ArrowRight size={18} className="ml-auto shrink-0 text-student-muted" />
+            </Link>
+          ))}
+        </nav>
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Card>
             <p className="text-sm font-semibold text-student-muted">Practice chats scored</p>
@@ -296,7 +323,7 @@ export default async function DSSDashboardPage() {
                     </span>
                     <Link
                       href={ev ? `/dss/roleplay/review/${s.id}` : `/dss/roleplay/session/${s.id}`}
-                      className="font-bold text-student-blue hover:underline"
+                      className="inline-flex min-h-[48px] items-center rounded-xl border border-student-line bg-student-surface px-4 py-2 font-bold text-student-blue hover:bg-student-blue-soft"
                     >
                       {ev ? 'See feedback' : 'Continue'}
                     </Link>

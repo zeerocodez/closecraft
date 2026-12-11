@@ -139,7 +139,7 @@ export default async function CoursesPage() {
                         {previousComplete && (
                           <Link
                             href={`/dss/module/${mod.id}${firstOpen ? `?lesson=${firstOpen.id}` : ''}`}
-                            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-student-navy px-4 py-2 font-bold text-white hover:bg-[#0d3a8a]"
+                            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-student-navy px-4 py-2 font-bold text-white hover:bg-student-blue"
                           >
                             {modComplete ? 'Read again' : modDone > 0 ? 'Continue' : 'Start'}
                             <ArrowRight size={16} />

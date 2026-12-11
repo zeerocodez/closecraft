@@ -36,7 +36,7 @@ export default function RetryScoreButton({ sessionId }: { sessionId: string }) {
         type="button"
         onClick={retry}
         disabled={busy}
-        className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-student-navy px-6 py-3 text-base font-bold text-white hover:bg-[#0d3a8a] disabled:opacity-60"
+        className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-student-navy px-6 py-3 text-base font-bold text-white hover:bg-student-blue disabled:opacity-60"
       >
         {busy && <Loader2 size={20} className="animate-spin" />}
         {busy ? 'Scoring your chat…' : 'Get my score'}

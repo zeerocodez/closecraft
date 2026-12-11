@@ -191,8 +191,11 @@ test('shells sit on tokens', () => {
   assert.ok(footer.includes('bg-mk-surface'), 'MarketingFooter must use the mk surface token');
   assert.ok(footer.includes('border-mk-line'), 'MarketingFooter must use the mk-line token');
 
+  // RE-PINNED (DSS student-experience rebuild, 2026-12-11): Emmanuel's
+  // almost-clear directive moved the trainee shell onto the student
+  // token set (near-white canvas, logo navy, sparing electric blue).
   const trainee = read('src/app/dss/(trainee)/TraineeNavClient.tsx');
-  for (const cls of ['bg-dss-canvas', 'bg-dss-panel', 'bg-accent-deep', 'text-brand-teal', 'shadow-glow-teal']) {
+  for (const cls of ['dss-student', 'bg-student-surface', 'bg-student-blue-soft', 'text-student-navy', 'border-student-line']) {
     assert.ok(trainee.includes(cls), `TraineeNavClient must use ${cls}`);
   }
   assert.ok(!trainee.includes('font-serif'), 'trainee shell brand text must not use the off-system serif');

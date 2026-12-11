@@ -38,9 +38,11 @@ export interface TeachStatus {
  * Resolve the profile id; read both ids so no recorded progress is lost.
  */
 export async function studentProgressIds(db: any, userId: string): Promise<string[]> {
-  const profile = await db.studentProfile
-    .findFirst({ where: { userId }, select: { id: true } })
-    .catch(() => null);
+  const profile = db.studentProfile?.findFirst
+    ? await db.studentProfile
+        .findFirst({ where: { userId }, select: { id: true } })
+        .catch(() => null)
+    : null;
   return profile ? Array.from(new Set([profile.id, userId])) : [userId];
 }
 

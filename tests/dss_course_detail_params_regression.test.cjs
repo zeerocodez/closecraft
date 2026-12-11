@@ -194,6 +194,13 @@ function collectText(node, out = []) {
   }
   if (typeof node === 'object' && node.props) {
     if (typeof node.props.href === 'string') out.push(`href:${node.props.href}`);
+    // 11 Dec 2026 rebuild: the lesson list lives inside the client
+    // CurriculumPanel, receiving lessons as props — collect their
+    // titles so the "lesson listed" assertion keeps its intent.
+    if (typeof node.props.text === 'string') out.push(node.props.text);
+    if (Array.isArray(node.props.lessons)) {
+      node.props.lessons.forEach((l) => l && l.title && out.push(l.title));
+    }
     collectText(node.props.children, out);
   }
   return out;

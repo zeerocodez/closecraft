@@ -175,7 +175,7 @@ export default function AITutorPage() {
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 bg-student-navy hover:bg-[#0d3a8a] text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 bg-student-navy hover:bg-student-blue text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
             >
               <Send size={18} />
             </button>

@@ -2,7 +2,7 @@ import React from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { getPracticeAttemptReview, startPracticeSession } from '@/app/(saas)/practice-actions';
 import SessionClient from '@/app/(saas)/practice/session/[id]/SessionClient';
-import { StudentPage, Card, btnPrimary } from '../../student-ui';
+import { StudentPage, Card, btnPrimary } from '../../../student-ui';
 import Link from 'next/link';
 
 export const metadata = {

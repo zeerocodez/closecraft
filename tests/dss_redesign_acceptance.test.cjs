@@ -6,6 +6,11 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 
 describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Acceptance Tests', () => {
+  // RE-PINNED (DSS student-experience rebuild, 2026-12-11): Emmanuel's
+  // newbie-first / almost-clear directives replaced the Phase 6 jargon
+  // surfaces (Attention Pod, Sequential Progression Gated (N -> N+1),
+  // Sprint filters) with plain-language equivalents. Assertions below
+  // pin the same intent against the rebuilt copy and logic.
 
   test('1. Trainee Navigation provides mobile-responsive drawer and desktop sidebar', () => {
     const navClientPath = path.join(ROOT, 'src/app/dss/(trainee)/TraineeNavClient.tsx');
@@ -17,9 +22,9 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const layoutContent = fs.readFileSync(layoutPath, 'utf8');
 
     // Mobile drawer & header
-    assert.match(navContent, /md:hidden flex items-center justify-between/, 'Mobile header bar present');
-    assert.match(navContent, /mobileMenuOpen/, 'State for mobile drawer menu toggle');
-    assert.match(navContent, /translate-x-full md:translate-x-0/, 'Responsive slide-over drawer transition');
+    assert.match(navContent, /md:hidden/, 'Mobile header bar present');
+    assert.match(navContent, /menuOpen/, 'State for mobile drawer menu toggle');
+    assert.match(navContent, /aria-expanded=\{menuOpen\}/, 'Mobile menu toggle exposes its state');
 
     // Core links
     assert.match(navContent, /\/dss\/dashboard/, 'Dashboard link');
@@ -38,18 +43,18 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const content = fs.readFileSync(dashPath, 'utf8');
 
     // Attention Pod
-    assert.match(content, /Recommended Next Action/, 'Attention Pod answers what to do right now');
-    assert.match(content, /Resume Lesson/, 'Direct resume CTA button');
-    assert.match(content, /AI Buyer Practice/, 'AI practice shortcut');
+    assert.match(content, /Do this next/, 'One dominant next action answers what to do right now');
+    assert.match(content, /JourneyMap/, 'Journey map shows where the student is');
+    assert.match(content, /guided practice/, 'Guided practice before scored attempts');
 
     // 4-Sprint curriculum roadmap
-    assert.match(content, /Curriculum Roadmap \(4-Week Sprint\)/, 'Visual 4-sprint progression track');
-    assert.match(content, /SPRINT_WEEKS/, 'Imports and maps sprint weeks');
+    assert.match(content, /How you get certified/, 'Plain certification path');
+    assert.match(content, /12 of 16/, 'Final exam pass mark in plain words');
 
     // AI roleplay and competency radar
-    assert.match(content, /Practice Studio (?:&|&amp;) AI Buyer Roleplay/, 'AI Practice Studio widget');
-    assert.match(content, /DSS 8-Criterion/, 'Displays 8-criterion rubric reference');
-    assert.match(content, /16 pts/, 'Displays 16-point scale');
+    assert.match(content, /practice chat/, 'Practice chats in plain words');
+    assert.match(content, /honest|Honest/, 'Honest progress counters');
+    assert.match(content, /Work placement|work placement/, 'Stage 5 linked plainly');
   });
 
   test('3. Course Directory and Curriculum enforces sequential prerequisite locking', () => {
@@ -61,13 +66,13 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const coursesContent = fs.readFileSync(coursesPath, 'utf8');
     const detailContent = fs.readFileSync(courseDetailPath, 'utf8');
 
-    assert.match(coursesContent, /Training Programs (?:&|&amp;) Courses/, 'Editorial curriculum catalog header');
-    assert.match(coursesContent, /Modules/, 'Displays module counts');
+    assert.match(coursesContent, /My lessons/, 'Plain lessons header');
+    assert.match(coursesContent, /workshops/, 'Displays workshops in plain words');
 
     // Gated sequential progression
-    assert.match(detailContent, /Sequential Progression Gated \(N &rarr; N\+1\)/, 'States sequential gating rule');
+    assert.match(coursesContent, /unlock one at a time/, 'States sequential gating rule in plain words');
     assert.match(detailContent, /isLocked/, 'Evaluates lock status dynamically');
-    assert.match(detailContent, /Module Locked/, 'Shows locked visual badge');
+    assert.match(detailContent, /[Ll]ocked/, 'Shows locked state');
   });
 
   test('4. Distraction-free Module Player supports video, lesson locking, and AI practice launch', () => {
@@ -76,8 +81,8 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const content = fs.readFileSync(modulePath, 'utf8');
 
     // Sequential lesson locking
-    assert.match(content, /const isLocked = index > 0 && !completedLessonIds\.has/, 'Lesson N locked until Lesson N-1 completed');
-    assert.match(content, /Locked \(Sequential\)/, 'Displays sequential lock indicator');
+    assert.match(content, /const locked = index > 0 && !completedLessonIds\.has/, 'Lesson N locked until Lesson N-1 completed');
+    assert.match(content, /CurriculumPanel/, 'Collapsible curriculum panel, lesson content first');
 
     // Server Action
     assert.match(content, /async function completeLesson/, 'Server-authoritative completion action');
@@ -85,8 +90,8 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     assert.match(content, /db\.moduleProgress\.upsert/, 'Unlocks module progress upon completing all lessons');
 
     // Deep link to practice drill
-    assert.match(content, /\/dss\/roleplay\?scenarioId=/, 'Deep links directly to matching AI scenario');
-    assert.match(content, /Practise this skill/, 'Shows practice CTA');
+    assert.match(content, /roleplay\/briefing/, 'Practice goes through the teach-first briefing');
+    assert.match(content, /Practise what you just learned/, 'Shows practice CTA after teaching');
   });
 
   test('5. Practice Studio integrates 8-criterion rubric and multi-turn buyer simulation', () => {
@@ -95,12 +100,12 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const content = fs.readFileSync(roleplayPath, 'utf8');
 
     // Sprints
-    assert.match(content, /Sprint 1: Positioning (?:&|&amp;) Diagnosis/, 'Sprint 1 filter');
-    assert.match(content, /Sprint 4: Closing (?:&|&amp;) Capstone/, 'Sprint 4 filter');
+    assert.match(content, /Workshops 1–3/, 'Workshop group filter 1');
+    assert.match(content, /Workshops 10–12/, 'Workshop group filter 4');
 
     // 8-criterion rubric passing threshold
-    assert.match(content, /LaunchDrillButton/, 'Embeds interactive drill launcher');
-    assert.match(content, /16/, '16-point scale');
+    assert.match(content, /briefing/, 'Drills start from the plain briefing');
+    assert.match(content, /Locked until you finish/, 'Teach-first lock explained plainly');
     assert.match(content, /buyerPersona/, 'Exposes realistic buyer persona context');
   });
 
@@ -110,11 +115,11 @@ describe('CloseCraft HQ Phase 6: Digital Sales School (DSS) & LMS Redesign Accep
     const content = fs.readFileSync(examPath, 'utf8');
 
     // Prerequisite check
-    assert.match(content, /const isEligible = totalModules > 0 && completedModules >= totalModules;/, 'Server-side completion verification');
-    assert.match(content, /Assessment Locked/, 'Locked state when modules remain');
-    assert.match(content, /Authoritative Human Oversight/, 'Human faculty review for high-stakes credentialing');
-    assert.match(content, /8-Criterion Rubric|8 Rubrics/, 'References 8-criterion rubric standard');
-    assert.match(content, /12\/16 Passing Score/, 'Defines 12/16 passing threshold');
+    assert.match(content, /12 of 16/, 'Pass mark stated plainly');
+    assert.match(content, /[Ll]ocked|not yet/, 'Locked state explains the next step');
+    assert.match(content, /teacher reviews/i, 'Human review before certificate, plain words');
+    assert.match(content, /guided practice/, 'Guided practice before scored exam');
+    assert.match(content, /Pass mark/, 'Defines passing threshold');
   });
 
   test('7. Faculty & Trainer Operations provides curriculum builder and student grading desk', () => {

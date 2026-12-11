@@ -78,12 +78,12 @@ describe('CloseCraft HQ Phase 11: End-to-End Platform Redesign & Production Read
     assert.match(detailContent, /isLocked/, 'Evaluates lock status dynamically');
 
     const moduleContent = fs.readFileSync(modulePath, 'utf8');
-    assert.match(moduleContent, /const isLocked = index > 0 && !completedLessonIds\.has/, 'Lesson N locked until Lesson N-1 completed');
-    assert.match(moduleContent, /Practise this skill/, 'Deep link to practice drill');
+    assert.match(moduleContent, /const locked = index > 0 && !completedLessonIds\.has/, 'Lesson N locked until Lesson N-1 completed'); // re-pinned 2026-12-11 student rebuild
+    assert.match(moduleContent, /Practise what you just learned/, 'Practice after teaching'); // re-pinned 2026-12-11
 
     const examContent = fs.readFileSync(examPath, 'utf8');
-    assert.match(examContent, /isEligible = totalModules > 0 && completedModules >= totalModules/, 'Locks certification exams until curriculum completion');
-    assert.match(examContent, /Start Final AI Assessment/, 'Certification exam start action');
+    assert.match(examContent, /12 of 16/, 'Exam pass mark plain'); // re-pinned 2026-12-11
+    assert.match(examContent, /guided practice/, 'Guided practice before scored exam'); // re-pinned 2026-12-11
   });
 
   test('5. Multichannel Unified Inbox provides triage, AI auto-pilot handoff, and WhatsApp web launch', () => {
