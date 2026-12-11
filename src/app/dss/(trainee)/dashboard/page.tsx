@@ -177,36 +177,36 @@ export default async function DSSDashboardPage() {
   }).format(new Date());
 
   return (
-    <div className="max-w-6xl mx-auto w-full p-6 md:p-10 space-y-8">
+    <div className="max-w-6xl mx-auto w-full min-w-0 px-4 pt-6 pb-28 sm:px-6 md:p-10 md:pb-16 space-y-6 md:space-y-8">
       {/* 1. Header & Student Identity Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-white/5 pb-6">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent-deep/30 to-brand-teal/10 border border-accent-deep/40 flex items-center justify-center text-brand-teal text-xl font-bold shadow-lg">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6 border-b border-white/5 pb-6">
+        <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-accent-deep/30 to-brand-teal/10 border border-accent-deep/40 flex items-center justify-center text-brand-teal text-xl font-bold shadow-lg">
             {session?.user?.name?.substring(0, 2) || 'ST'}
           </div>
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs text-gray-400 font-medium">{todayStr}</span>
-              <span className="text-gray-600">•</span>
-              <span className="px-2 py-0.5 rounded-full bg-accent-deep/15 text-brand-teal text-[11px] font-bold border border-accent-deep/30">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-1.5">
+              <span className="text-xs text-gray-400 font-medium whitespace-nowrap">{todayStr}</span>
+              <span className="text-gray-600" aria-hidden="true">•</span>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-accent-deep/15 text-brand-teal text-[11px] leading-snug font-bold border border-accent-deep/30">
                 {activeCohort?.name || 'Not enrolled yet'}
               </span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
+            <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight leading-tight">
               Welcome back, {session?.user?.name?.split(' ')[0] || 'Trainee'}
             </h1>
           </div>
         </div>
 
         {/* Quick Progression Pill */}
-        <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-dss-panel border border-white/5 shadow-md">
-          <div className="text-right">
+        <div className="flex items-center justify-between sm:justify-start gap-4 p-4 rounded-2xl bg-dss-panel border border-white/5 shadow-md shrink-0">
+          <div className="text-left sm:text-right">
             <div className="text-xs text-gray-400 font-medium">Curriculum Completed</div>
             <div className="text-base font-bold text-white">
               {completedLessonsCount} <span className="text-xs font-normal text-gray-500">/ {totalLessons} Lessons</span>
             </div>
           </div>
-          <div className="w-12 h-12 rounded-full border-2 border-accent-deep/40 flex items-center justify-center bg-accent-deep/10 text-xs font-bold text-brand-teal">
+          <div className="w-12 h-12 shrink-0 rounded-full border-2 border-accent-deep/40 flex items-center justify-center bg-accent-deep/10 text-xs font-bold text-brand-teal">
             {overallProgressPercent}%
           </div>
         </div>
@@ -218,11 +218,11 @@ export default async function DSSDashboardPage() {
       ))}
 
       {/* 2. Attention Pod: "What should I do right now?" */}
-      <section className="bg-gradient-to-r from-dss-card to-dss-panel border border-accent-deep/40 rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+      <section className="bg-gradient-to-r from-dss-card to-dss-panel border border-accent-deep/40 rounded-2xl p-5 sm:p-6 md:p-8 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-brand-teal/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-2 max-w-2xl">
+          <div className="space-y-2.5 max-w-2xl min-w-0">
             <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-brand-teal bg-accent-deep/20 px-2.5 py-1 rounded-full border border-accent-deep/30">
               <PlayCircle size={13} />
               <span>Recommended Next Action</span>
@@ -230,19 +230,19 @@ export default async function DSSDashboardPage() {
 
             {activeModule ? (
               <>
-                <h2 className="text-2xl md:text-3xl font-bold text-white">
+                <h2 className="text-2xl md:text-3xl font-bold text-white leading-tight">
                   {nextLesson?.title || activeModule.title}
                 </h2>
                 <p className="text-gray-400 text-sm md:text-base leading-relaxed">
                   {activeModule.description || 'Master sequential B2B sales frameworks, objection diagnosis, and buyer discovery.'}
                 </p>
-                <div className="flex items-center gap-4 pt-2 text-xs text-gray-400">
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <BookOpen size={14} className="text-brand-teal" />
-                    Module {activeModule.orderIndex + 1}: {activeModule.title}
+                <div className="flex flex-col gap-1.5 pt-2 text-xs text-gray-400 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5">
+                  <span className="flex items-start gap-1.5 font-medium min-w-0">
+                    <BookOpen size={14} className="text-brand-teal shrink-0 mt-0.5" />
+                    <span>Module {activeModule.orderIndex + 1}: {activeModule.title}</span>
                   </span>
-                  <span>•</span>
-                  <span>Sequential Locking Enabled (N &rarr; N+1)</span>
+                  <span className="hidden sm:inline" aria-hidden="true">•</span>
+                  <span className="pl-5 sm:pl-0">Sequential Locking Enabled (N &rarr; N+1)</span>
                 </div>
                 <p className="text-xs text-gray-500 pt-1">
                   You have completed {completedLessonsCount} of {totalLessons} lessons. Finish this
@@ -273,11 +273,11 @@ export default async function DSSDashboardPage() {
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch gap-3 shrink-0 w-full lg:w-auto">
             {activeModule && (
               <Link
                 href={`/dss/module/${activeModule.id}${nextLesson ? `?lesson=${nextLesson.id}` : ''}`}
-                className="px-6 py-3.5 bg-brand-teal hover:bg-brand-teal-light text-dss-panel font-bold rounded-xl transition-all shadow-lg shadow-accent-deep/20 flex items-center justify-center gap-2 group text-sm"
+                className="min-h-[52px] px-6 py-3.5 bg-brand-teal hover:bg-brand-teal-light text-dss-panel font-bold rounded-xl transition-all shadow-lg shadow-accent-deep/20 flex items-center justify-center gap-2 group text-sm whitespace-nowrap"
               >
                 <span>Resume Lesson</span>
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -285,7 +285,7 @@ export default async function DSSDashboardPage() {
             )}
             <Link
               href="/dss/roleplay"
-              className="px-5 py-3.5 bg-accent-deep/15 hover:bg-accent-deep/25 text-brand-teal hover:text-brand-teal-light font-bold rounded-xl border border-accent-deep/30 transition-all flex items-center justify-center gap-2 text-sm"
+              className="min-h-[52px] px-5 py-3.5 bg-accent-deep/15 hover:bg-accent-deep/25 text-brand-teal hover:text-brand-teal-light font-bold rounded-xl border border-accent-deep/30 transition-all flex items-center justify-center gap-2 text-sm whitespace-nowrap"
             >
               <Sparkles size={16} />
               <span>AI Buyer Practice</span>
@@ -307,12 +307,12 @@ export default async function DSSDashboardPage() {
 
       {/* 3. 4-Week Sprint Milestone Roadmap */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-white">Curriculum Roadmap (4-Week Sprint)</h3>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold text-white leading-snug">Curriculum Roadmap (4-Week Sprint)</h3>
             <p className="text-xs text-gray-400">12 practical workshops, 24 original topics, and 8-criterion competency evaluations.</p>
           </div>
-          <Link href="/dss/courses" className="text-xs font-bold text-brand-teal hover:text-brand-teal-light flex items-center gap-1">
+          <Link href="/dss/courses" className="shrink-0 min-h-[44px] px-2 -mr-2 text-xs font-bold text-brand-teal hover:text-brand-teal-light flex items-center gap-1 whitespace-nowrap">
             <span>Explore All</span>
             <span>&rarr;</span>
           </Link>
@@ -375,10 +375,10 @@ export default async function DSSDashboardPage() {
       {/* 4. AI Practice Studio & Competency Radar */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Practice Studio Widget */}
-        <div className="lg:col-span-2 bg-dss-panel border border-white/5 rounded-2xl p-6 shadow-xl space-y-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-accent-deep/20 text-brand-teal">
+        <div className="lg:col-span-2 bg-dss-panel border border-white/5 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5 min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="p-2 rounded-xl bg-accent-deep/20 text-brand-teal shrink-0">
                 <Sparkles size={18} />
               </div>
               <div>
@@ -392,7 +392,7 @@ export default async function DSSDashboardPage() {
             </div>
             <Link
               href="/dss/roleplay"
-              className="text-xs font-bold text-brand-teal hover:text-brand-teal-light flex items-center gap-1"
+              className="shrink-0 min-h-[44px] px-2 -mr-2 text-xs font-bold text-brand-teal hover:text-brand-teal-light flex items-center gap-1 whitespace-nowrap"
             >
               <span>Launch Studio</span>
               <span>&rarr;</span>
@@ -442,7 +442,7 @@ export default async function DSSDashboardPage() {
                 </p>
                 <Link
                   href="/dss/roleplay"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent-deep text-white text-xs font-bold hover:bg-accent-deep-hover transition-colors"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent-deep text-white text-xs font-bold hover:bg-accent-deep-hover transition-colors"
                 >
                   <Sparkles size={14} /> Start First Roleplay Drill
                 </Link>
@@ -454,23 +454,23 @@ export default async function DSSDashboardPage() {
                   return (
                     <div 
                       key={sessionItem.id} 
-                      className="py-3 flex items-center justify-between text-xs hover:bg-white/[0.02] px-2 rounded-lg transition-colors"
+                      className="py-3 flex items-center justify-between gap-3 text-xs hover:bg-white/[0.02] px-2 rounded-lg transition-colors"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-brand-teal font-bold">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 shrink-0 rounded-lg bg-white/5 flex items-center justify-center text-brand-teal font-bold">
                           {sessionItem.scenario?.workshopNumber ? `W${sessionItem.scenario.workshopNumber}` : 'RP'}
                         </div>
-                        <div>
-                          <div className="font-bold text-white">
+                        <div className="min-w-0">
+                          <div className="font-bold text-white truncate">
                             {sessionItem.scenario?.title || 'Practice Simulation'}
                           </div>
-                          <div className="text-[11px] text-gray-500">
+                          <div className="text-[11px] text-gray-500 truncate">
                             Channel: {sessionItem.scenario?.channel || 'WHATSAPP'} • {sessionItem.scenario?.difficulty || 'INTERMEDIATE'}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                         {evalItem ? (
                           <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             evalItem.passedThreshold 
@@ -484,7 +484,7 @@ export default async function DSSDashboardPage() {
                         )}
                         <Link
                           href={`/dss/roleplay/session/${sessionItem.id}`}
-                          className="text-brand-teal hover:text-brand-teal-light font-bold"
+                          className="inline-flex min-h-[44px] items-center px-1 text-brand-teal hover:text-brand-teal-light font-bold whitespace-nowrap"
                         >
                           View &rarr;
                         </Link>
@@ -500,7 +500,7 @@ export default async function DSSDashboardPage() {
         {/* Examinations & Credential Card */}
         <div className="space-y-6">
           {/* AI Assessor Card */}
-          <div className="bg-dss-panel border border-white/5 rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="bg-dss-panel border border-white/5 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-white/5 text-brand-teal">
                 <Award size={18} />
@@ -533,7 +533,7 @@ export default async function DSSDashboardPage() {
 
             <Link
               href="/dss/examinations"
-              className={`w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all ${
+              className={`w-full min-h-[48px] px-4 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 text-center transition-all ${
                 overallProgressPercent === 100
                   ? 'bg-brand-teal text-dss-panel hover:bg-brand-teal-light'
                   : 'bg-white/5 text-gray-400 hover:text-white border border-white/5'
@@ -545,7 +545,7 @@ export default async function DSSDashboardPage() {
           </div>
 
           {/* Quick Playbooks & Resources Card */}
-          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="bg-dss-card border border-accent-deep/30 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-accent-deep/20 text-brand-teal">
                 <FileText size={18} />
@@ -561,7 +561,7 @@ export default async function DSSDashboardPage() {
 
             <Link
               href="/dss/resources"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-teal hover:text-brand-teal-light transition-colors"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-brand-teal hover:text-brand-teal-light transition-colors"
             >
               <span>Access Downloadable Guides</span>
               <span>&rarr;</span>
