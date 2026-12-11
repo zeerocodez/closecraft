@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import crypto from 'crypto';
 import { timingSafeEqualString } from '@/lib/apiSecurity';
-import { confirmDiscountRedemption, releaseDiscountReservation } from '@/lib/dss/early-bird';
+import {
+  confirmStarterCredit,
+  grantStarterCredit,
+  releaseStarterCredit,
+} from '@/lib/dss/starter-credit';
+import { DSS_STARTER_SLUG } from '@/lib/dss/products';
 import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 
@@ -46,17 +51,23 @@ export async function POST(request: Request) {
       console.log(`[Paystack Webhook] Successful charge of ₦${amount} for ${email} (${reference})`);
 
       // A: DSS Programme Payment
-      if (metadata.orderReference || metadata.productSlug || metadata.reservationId) {
-        // Confirm Early Bird Discount Redemption if reserved
-        if (metadata.orderReference || metadata.reservationId) {
-          try {
-            await confirmDiscountRedemption({
-              orderReference: metadata.orderReference || reference,
-              paymentReference: reference,
+      if (metadata.orderReference || metadata.productSlug) {
+        // Starter credit (pricing ladder): a verified Starter payment
+        // grants the ₦20,000 upgrade credit; a verified upgrade payment
+        // applies any credit reserved against that order.
+        try {
+          if (metadata.productSlug === DSS_STARTER_SLUG && email) {
+            await grantStarterCredit(db as any, {
+              learnerEmail: email,
+              sourceOrderReference: metadata.orderReference || reference,
             });
-          } catch (resErr) {
-            console.error('[Discount Confirmation Error]', resErr);
+          } else if (metadata.orderReference) {
+            await confirmStarterCredit(db as any, {
+              orderReference: metadata.orderReference,
+            });
           }
+        } catch (creditErr) {
+          console.error('[Starter Credit Error]', creditErr);
         }
 
         // Activate the paid enrolment (DSS LMS readiness build): a
@@ -96,7 +107,7 @@ export async function POST(request: Request) {
             data: {
               first_name: (metadata.learnerName || '').split(' ')[0] || 'there',
               programme_name: metadata.programmeName || 'DSS Programme',
-              cohort_name: 'Cohort 001',
+              cohort_name: 'January 2027 cohort',
               original_fee: `₦${(metadata.originalFeeNGN || amount).toLocaleString()}`,
               discount_amount: metadata.discountNGN ? `₦${metadata.discountNGN.toLocaleString()}` : undefined,
               amount_paid: `₦${amount.toLocaleString()}`,
@@ -121,7 +132,7 @@ export async function POST(request: Request) {
             data: {
               first_name: (metadata.learnerName || '').split(' ')[0] || 'there',
               programme_name: metadata.programmeName || 'DSS Programme',
-              cohort_name: 'Cohort 001',
+              cohort_name: 'January 2027 cohort',
               dashboard_url: `${baseUrl}/dss/dashboard`,
             },
             deduplicationKey: `dss-enrolment-${reference}`,
@@ -197,12 +208,14 @@ export async function POST(request: Request) {
 
       console.warn(`[Paystack Webhook] Charge failed of ₦${amount} for ${email} (${reference})`);
 
-      // Release Early Bird reservation if one was pending
+      // Release any starter credit reserved against the failed order.
       if (metadata.orderReference) {
         try {
-          await releaseDiscountReservation(metadata.orderReference);
-        } catch (resErr) {
-          console.error('[Discount Release Error]', resErr);
+          await releaseStarterCredit(db as any, {
+            orderReference: metadata.orderReference,
+          });
+        } catch (creditErr) {
+          console.error('[Starter Credit Release Error]', creditErr);
         }
       }
 

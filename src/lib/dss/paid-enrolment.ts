@@ -33,11 +33,14 @@
 
 import { FLAGSHIP_COURSE_SLUG } from './flagship-content';
 import { loadFlagshipCourse } from './flagship-loader';
+import { SPRINT_COURSE_SLUG } from './sprint-content';
+import { loadSprintCourse } from './sprint-loader';
 import { resolveDssOrganizationId } from './home-org';
 import { dssTrackForProductSlug } from './student-account';
 
 /** DSS checkout product → LMS course that delivers it. */
 export const DSS_PRODUCT_COURSE_SLUGS: Record<string, string> = {
+  'dss-career-sprint': SPRINT_COURSE_SLUG,
   'dss-setters-route': FLAGSHIP_COURSE_SLUG,
   'dss-closers-route': FLAGSHIP_COURSE_SLUG,
   'dss-live-roleplay-internship': FLAGSHIP_COURSE_SLUG,
@@ -46,6 +49,8 @@ export const DSS_PRODUCT_COURSE_SLUGS: Record<string, string> = {
 
 export const PAID_FLAGSHIP_COHORT_NAME =
   'Digital Sales School — 8-Week Flagship — Open Cohort';
+export const PAID_SPRINT_COHORT_NAME =
+  'Digital Sales School — 4-Week Career Sprint — Open Cohort';
 
 export type PaidEnrolmentDb = {
   course: {
@@ -150,10 +155,10 @@ export async function activatePaidEnrolment(
   }
 
   // Ensure the school is loaded before enrolling anyone into it.
-  const { courseId } = await loadFlagshipCourse(db as any, {
-    organizationId,
-    actorUserId: user.id,
-  });
+  const { courseId } =
+    courseSlug === SPRINT_COURSE_SLUG
+      ? await loadSprintCourse(db as any, { organizationId, actorUserId: user.id })
+      : await loadFlagshipCourse(db as any, { organizationId, actorUserId: user.id });
 
   let profile = await db.studentProfile.findUnique({ where: { userId: user.id } });
   if (!profile) {
@@ -181,12 +186,14 @@ export async function activatePaidEnrolment(
     };
   }
 
+  const cohortName =
+    courseSlug === SPRINT_COURSE_SLUG ? PAID_SPRINT_COHORT_NAME : PAID_FLAGSHIP_COHORT_NAME;
   let cohort = await db.cohort.findFirst({
-    where: { organizationId, name: PAID_FLAGSHIP_COHORT_NAME },
+    where: { organizationId, name: cohortName },
   });
   if (!cohort) {
     cohort = await db.cohort.create({
-      data: { name: PAID_FLAGSHIP_COHORT_NAME, organizationId, startDate: new Date() },
+      data: { name: cohortName, organizationId, startDate: new Date() },
     });
   }
 

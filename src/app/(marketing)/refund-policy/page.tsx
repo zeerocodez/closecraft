@@ -16,7 +16,7 @@ export default function RefundPolicyPage() {
       <MarketingHeader />
       <div className="max-w-4xl mx-auto w-full px-4 pt-32 pb-20 flex-1">
         <div className="mb-8 flex items-center justify-end">
-          <span className="text-xs text-on-surface-variant">Effective Date: October 28, 2026</span>
+          <span className="text-xs text-on-surface-variant">Effective Date: December 11, 2026</span>
         </div>
 
         <div className="mb-10">
@@ -99,6 +99,27 @@ export default function RefundPolicyPage() {
             <p className="text-on-surface-variant">
               Approved refunds are credited back to the original source account via <strong>Bachs</strong> within 5 to 10 Nigerian banking business days. Cash or third-party bank account diversions are strictly prohibited for anti-money laundering compliance.
             </p>
+          </section>
+
+          {/* Section 6 — DSS */}
+          <section className="bg-surface-container-lowest p-6 sm:p-8 rounded-2xl border border-outline-variant/20 shadow-sm">
+            <h2 className="text-xl font-bold text-on-surface mb-3 flex items-center gap-2">
+              <span className="text-primary font-mono text-sm">06.</span> Digital Sales School (DSS) Fees &amp; the Sprint Guarantee
+            </h2>
+            <ul className="space-y-3 text-on-surface-variant list-disc pl-5 text-sm">
+              <li>
+                <strong className="text-on-surface">4-Week Career Sprint — 30-day money-back guarantee:</strong> If the Sprint is not right for you, email <a href="mailto:info@closecrafthq.com" className="text-primary hover:underline">info@closecrafthq.com</a> within 30 days of your enrolment payment and we will refund the Sprint fee you paid, back to your original payment method. No forms, no exit interview. Access ends when the refund is processed.
+              </li>
+              <li>
+                <strong className="text-on-surface">Starter credit:</strong> The ₦20,000 DSS Starter fee is credited in full toward the Career Sprint or Flagship when you upgrade. If you use the Sprint guarantee after applying starter credit, the refund is the amount you actually paid for the Sprint; the starter credit is not refunded separately.
+              </li>
+              <li>
+                <strong className="text-on-surface">Other DSS programmes:</strong> Flagship routes and the Both Routes bundle do not carry a money-back guarantee. Instalment balances remain payable as agreed; your access is never blocked while a balance is outstanding, and there is no late fee.
+              </li>
+              <li>
+                <strong className="text-on-surface">Billing errors:</strong> Duplicate or erroneous DSS charges are refunded in full, as in Section 03.
+              </li>
+            </ul>
           </section>
         </div>
       </div>

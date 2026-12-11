@@ -27,7 +27,11 @@ describe('Phase 2: pricing / trial / RC consistency', () => {
   ]) {
     it(`${rel} has no superseded ₦20,000/₦45,000 offer`, () => {
       const src = read(rel);
-      assert.ok(!src.includes('₦20,000'), `${rel} still quotes old Starter price`);
+      // 11 Dec 2026: ₦20,000 on the refund page is the DSS Starter fee
+      // (pricing ladder), not the superseded CloseCraft Starter price.
+      if (!rel.includes('refund-policy')) {
+        assert.ok(!src.includes('₦20,000'), `${rel} still quotes old Starter price`);
+      }
       assert.ok(!src.includes('₦45,000'), `${rel} still quotes old Pro price`);
     });
   }
