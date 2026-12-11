@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { assessReadiness } from "@/lib/dss/cohort-system";
 import { recordFunnelEvent } from "@/lib/dss/cohort-service";
 import { resolveDssOrganizationId } from "@/lib/dss/home-org";
+import { processApplicant } from "@/lib/dss/auto-admissions";
+import { programmeForApplicant } from "@/lib/dss/admin-accept-shared";
 
 export async function submitDSSApplication(formData: FormData) {
   const name = formData.get("name") as string;
@@ -95,9 +97,26 @@ export async function submitDSSApplication(formData: FormData) {
 
     await recordFunnelEvent(db as any, { organizationId: org.id, event: "DSS_FUNNEL_APPLY", resourceId: lead.id, metadata: { readiness: readiness.result, sponsoredInterest: readinessAnswers.sponsoredInterest } });
 
+    // Automatic admissions: readiness decides, system accepts,
+    // Emmanuel handles exceptions only (11 Dec 2026).
+    let admissionOutcome = "";
+    try {
+      const admission = await processApplicant(db as any, {
+        lead: { id: lead.id, name, email: String(email || "").trim().toLowerCase() },
+        organizationId: org.id,
+        programme: programmeForApplicant(preferredRoute, preferredRoute),
+        readinessResult: readiness.result,
+        sponsoredInterest: readinessAnswers.sponsoredInterest,
+      });
+      admissionOutcome = admission.outcome;
+    } catch (err) { console.warn("[DSS auto-admissions]", err); }
+
     // Applicant confirmation + team alert (non-blocking, logged on failure).
+    // Auto-accepted / not-yet applicants already got their specific
+    // email from the pipeline — no duplicate generic confirmation.
     // This path previously sent neither, so applications could sit unseen.
     try {
+      if (!["ACCEPTED_SCHOLARSHIP", "ACCEPTED_STANDARD", "ALREADY_ACCEPTED", "NOT_YET_SUPPORT"].includes(admissionOutcome)) {
       const { sendTransactionalEmailEvent } = await import("@/lib/email/service");
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.closecrafthq.com";
       await sendTransactionalEmailEvent({
@@ -116,13 +135,14 @@ export async function submitDSSApplication(formData: FormData) {
         sourceEvent: "DSS_APPLICATION_SUBMITTED",
         organizationId: org.id,
       });
+      }
     } catch (err) { console.warn("[DSS-01 confirmation]", err); }
     try {
       const { dispatchNotificationAlert } = await import("@/lib/notifications/router");
       const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       await dispatchNotificationAlert({
         category: "DSS",
-        subject: `New DSS application: ${name} (${preferredRoute})`,
+        subject: `New DSS application: ${name} (${preferredRoute}) — ${admissionOutcome || 'manual review'}`,
         text: `New Digital Sales School application received.\n\nApplicant: ${name} (${email})\nPhone: ${phone}\nRoute: ${preferredRoute}\nReadiness: ${readiness.result}\nGoal: ${handleBetter}\n\nReview in DSS Admin: https://www.closecrafthq.com/dss/admin/applications`,
         html: `<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;"><h2 style="color: #0A2E6E;">New DSS application</h2><p><strong>${esc(name)}</strong> (${esc(email)})</p><p>Phone: ${esc(phone)}<br>Route: ${esc(preferredRoute)}<br>Readiness: ${esc(readiness.result)}</p><p>Goal: <em>${esc(handleBetter)}</em></p><p><a href="https://www.closecrafthq.com/dss/admin/applications">Open Admissions Queue</a> — the application is waiting for review.</p></div>`,
       });

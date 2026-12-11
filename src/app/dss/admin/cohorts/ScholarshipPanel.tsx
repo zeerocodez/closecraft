@@ -1,8 +1,8 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
+import DssButton from '@/components/dss/DssButton';
 
 const card = 'rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-sm';
-const btn = 'inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0A2E6E] px-4 font-bold text-white disabled:opacity-60';
 const input = 'min-h-[48px] w-full rounded-xl border border-[#DCE8F5] bg-[#F7FAFC] px-3 text-[#10233F]';
 
 /**
@@ -17,6 +17,8 @@ export default function ScholarshipPanel() {
   const [seats, setSeats] = useState(0);
   const [open, setOpen] = useState(false);
   const [award, setAward] = useState({ learnerEmail: '', learnerName: '', productSlug: 'dss-career-sprint' });
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [doneAction, setDoneAction] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch('/api/dss/admin/scholarship');
@@ -29,13 +31,18 @@ export default function ScholarshipPanel() {
   useEffect(() => { load(); }, [load]);
 
   async function act(body: any) {
-    setNotice(''); setError('');
-    const res = await fetch('/api/dss/admin/scholarship', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) { setError(json.error || 'That did not save. Please try again.'); return; }
-    setNotice(json.message || 'Saved.'); await load();
+    if (busyAction) return;
+    setBusyAction(body.action); setDoneAction(null); setNotice(''); setError('');
+    try {
+      const res = await fetch('/api/dss/admin/scholarship', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(json.error || 'That did not save. Please try again.'); return; }
+      setNotice(json.message || 'Saved.'); setDoneAction(body.action);
+      window.setTimeout(() => setDoneAction(null), 2500);
+      await load();
+    } finally { setBusyAction(null); }
   }
 
   return (
@@ -62,10 +69,11 @@ export default function ScholarshipPanel() {
               <input type="checkbox" className="h-5 w-5" checked={open}
                 onChange={(e) => setOpen(e.target.checked)} /> Drive open
             </label>
-            <button type="button" className={btn}
+            <DssButton loading={busyAction === 'config'} loadingLabel="Saving…"
+              success={doneAction === 'config'} successLabel="Saved"
               onClick={() => act({ action: 'config', scholarshipSeats: seats, scholarshipOpen: open })}>
               Save drive settings
-            </button>
+            </DssButton>
           </div>
           <h3 className="mt-6 font-bold text-[#0A2E6E]">Accept an applicant with scholarship</h3>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -87,10 +95,11 @@ export default function ScholarshipPanel() {
                 ))}
               </select>
             </label>
-            <button type="button" className={btn} disabled={!award.learnerEmail}
+            <DssButton disabled={!award.learnerEmail} loading={busyAction === 'award'} loadingLabel="Awarding…"
+              success={doneAction === 'award'} successLabel="Awarded"
               onClick={() => act({ action: 'award', ...award })}>
               Award 50% scholarship
-            </button>
+            </DssButton>
           </div>
           {data.awards.length > 0 && (
             <ul className="mt-4 space-y-1 text-sm">

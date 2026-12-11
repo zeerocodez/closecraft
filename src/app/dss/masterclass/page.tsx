@@ -159,7 +159,7 @@ export default function DSSMasterclassPage() {
   ] as const;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F8FBFF] font-sans text-slate-900 antialiased selection:bg-[#036DFF]/15">
+    <div className="dss-public min-h-screen overflow-x-clip bg-[#F8FBFF] font-sans text-slate-900 antialiased selection:bg-[#036DFF]/15">
       {/* Header */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <DSSLogo theme="dark" size="md" href="/dss" priority />

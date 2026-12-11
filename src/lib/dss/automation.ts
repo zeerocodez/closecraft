@@ -199,7 +199,7 @@ export async function runDssAutomation(db: any, now: Date = new Date()): Promise
         if (!step) continue;
         if (await isEmailOptedOut(db, plan.learnerEmail)) continue;
         const res = await send({
-          templateId: 'DSS-26',
+          templateId: 'DSS-30',
           recipientEmail: plan.learnerEmail,
           recipientName: plan.learnerName || '',
           data: {
@@ -244,7 +244,7 @@ export async function runDssAutomation(db: any, now: Date = new Date()): Promise
         counts.scholarshipExpired++;
         await audit(db, orgId, 'DSS_SCHOLARSHIP_EXPIRED', 'DssScholarshipAward', award.id, { learnerEmail: award.learnerEmail });
         await send({
-          templateId: 'DSS-27',
+          templateId: 'DSS-31',
           recipientEmail: award.learnerEmail,
           recipientName: award.learnerName || '',
           data: {
@@ -294,7 +294,7 @@ export async function runDssAutomation(db: any, now: Date = new Date()): Promise
           continue;
         }
         const res = await send({
-          templateId: 'DSS-28',
+          templateId: 'DSS-32',
           recipientEmail: plan.learnerEmail,
           recipientName: plan.learnerName || '',
           data: {
@@ -376,7 +376,7 @@ export async function runDssAutomation(db: any, now: Date = new Date()): Promise
         if (await isEmailOptedOut(db, user.email)) continue;
         const weekKey = Math.floor(now.getTime() / (7 * DAY));
         const res = await send({
-          templateId: 'DSS-30',
+          templateId: 'DSS-34',
           recipientEmail: user.email,
           recipientName: user.name || '',
           data: {
@@ -524,7 +524,7 @@ export async function runDssAutomation(db: any, now: Date = new Date()): Promise
       const recipients = getNotificationRecipients('DSS').all;
       for (const recipient of recipients) {
         const res = await send({
-          templateId: 'DSS-29',
+          templateId: 'DSS-33',
           recipientEmail: recipient,
           recipientName: 'Emmanuel',
           data: {

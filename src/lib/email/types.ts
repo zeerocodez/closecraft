@@ -45,7 +45,11 @@ export type DSSTemplateId =
   | 'DSS-27'
   | 'DSS-28'
   | 'DSS-29'
-  | 'DSS-30';
+  | 'DSS-30'
+  | 'DSS-31'
+  | 'DSS-32'
+  | 'DSS-33'
+  | 'DSS-34';
 
 export type TemplateId = ClosecraftTemplateId | DSSTemplateId;
 
@@ -275,9 +279,23 @@ export type DSS23Data = DSSScholarshipData;
 export type DSS24Data = DSSScholarshipData;
 export type DSS25Data = DSSScholarshipData;
 
-// Automation templates (11 Dec 2026)
-export type DSS26Data = BaseEmailData & { programme_name: string; amount_line: string; step_line: string; pay_url: string; unsubscribe_url: string };
-export type DSS27Data = BaseEmailData & { price_line: string; apply_url: string };
-export type DSS28Data = BaseEmailData & { programme_name: string; balance_amount: string; pay_url: string };
-export type DSS29Data = BaseEmailData & { date_label: string; digest_lines: string[]; dashboard_url: string };
-export type DSS30Data = BaseEmailData & { dashboard_url: string; unsubscribe_url: string };
+// Automatic admissions (11 Dec 2026)
+export type DSSAdmissionData = BaseEmailData & {
+  programme_name: string;
+  cohort_name: string;
+  /** Full/scholarship/saved line — never the discounted price alone. */
+  price_line: string;
+  full_tuition?: string;
+  claim_line: string;
+  cta_url: string;
+};
+export type DSS26Data = DSSAdmissionData;
+export type DSS27Data = DSSAdmissionData;
+export type DSS28Data = BaseEmailData & { cta_url: string; apply_url: string };
+export type DSS29Data = BaseEmailData & { apply_url: string };
+
+export type DSS30Data = BaseEmailData & { programme_name: string; amount_line: string; step_line: string; pay_url: string; unsubscribe_url: string };
+export type DSS31Data = BaseEmailData & { price_line: string; apply_url: string };
+export type DSS32Data = BaseEmailData & { programme_name: string; balance_amount: string; pay_url: string };
+export type DSS33Data = BaseEmailData & { date_label: string; digest_lines: string[]; dashboard_url: string };
+export type DSS34Data = BaseEmailData & { dashboard_url: string; unsubscribe_url: string };

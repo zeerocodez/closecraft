@@ -65,11 +65,15 @@ export const ALL_TEMPLATES: TemplateMeta[] = [
   { id: 'DSS-23', name: 'Scholarship drive — value & proof', brand: 'DSS by Closecraft', trigger: 'Daily cron: enquiry age 2+ days' },
   { id: 'DSS-24', name: 'Scholarship drive — objections', brand: 'DSS by Closecraft', trigger: 'Daily cron: enquiry age 5+ days' },
   { id: 'DSS-25', name: 'Scholarship drive — seats update', brand: 'DSS by Closecraft', trigger: 'Daily cron: enquiry age 9+ days / real deadline near' },
-  { id: 'DSS-26', name: 'Automation — abandoned checkout recovery', brand: 'DSS by Closecraft', trigger: 'Daily cron: checkout unpaid day 1/3/7, then stops' },
-  { id: 'DSS-27', name: 'Automation — scholarship seat released', brand: 'DSS by Closecraft', trigger: 'Daily cron: award unpaid 14+ days, seat returns to pool' },
-  { id: 'DSS-28', name: 'Automation — instalment escalation', brand: 'DSS by Closecraft', trigger: 'Daily cron: balance outstanding 35+ days (45+ = Emmanuel exception)' },
-  { id: 'DSS-29', name: 'Automation — daily digest to Emmanuel', brand: 'DSS by Closecraft', trigger: 'Daily cron: exception-first school digest + Monday snapshot' },
-  { id: 'DSS-30', name: 'Automation — at-risk outreach', brand: 'DSS by Closecraft', trigger: 'Daily cron: student idle 7+ days, weekly, opt-out respected' },
+  { id: 'DSS-26', name: 'Auto-accepted with 50% scholarship', brand: 'DSS by Closecraft', trigger: 'Automatic admissions: readiness passed, scholarship seat awarded' },
+  { id: 'DSS-27', name: 'Auto-accepted, scholarship waitlist', brand: 'DSS by Closecraft', trigger: 'Automatic admissions: readiness passed, seats full/closed' },
+  { id: 'DSS-28', name: 'Not-yet readiness — supportive path', brand: 'DSS by Closecraft', trigger: 'Automatic admissions: readiness NOT_YET, no rejection' },
+  { id: 'DSS-29', name: 'Readiness check invite', brand: 'DSS by Closecraft', trigger: 'Automatic admissions: application without readiness check' },
+  { id: 'DSS-30', name: 'Automation — abandoned checkout recovery', brand: 'DSS by Closecraft', trigger: 'Daily cron: checkout unpaid day 1/3/7, then stops' },
+  { id: 'DSS-31', name: 'Automation — scholarship seat released', brand: 'DSS by Closecraft', trigger: 'Daily cron: award unpaid 14+ days, seat returns to pool' },
+  { id: 'DSS-32', name: 'Automation — instalment escalation', brand: 'DSS by Closecraft', trigger: 'Daily cron: balance outstanding 35+ days (45+ = Emmanuel exception)' },
+  { id: 'DSS-33', name: 'Automation — daily digest to Emmanuel', brand: 'DSS by Closecraft', trigger: 'Daily cron: exception-first school digest + Monday snapshot' },
+  { id: 'DSS-34', name: 'Automation — at-risk outreach', brand: 'DSS by Closecraft', trigger: 'Daily cron: student idle 7+ days, weekly, opt-out respected' },
 ];
 
 export default function EmailPreviewClient({

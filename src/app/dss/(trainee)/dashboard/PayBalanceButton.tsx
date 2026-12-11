@@ -52,8 +52,10 @@ export default function PayBalanceButton({
         type="button"
         onClick={handlePay}
         disabled={loading}
+        aria-busy={loading || undefined}
         className="w-full sm:w-auto whitespace-nowrap px-6 py-3.5 bg-student-navy hover:bg-student-blue text-white font-bold rounded-xl transition-all shadow-lg shadow-accent-deep/20 flex items-center justify-center gap-2 group text-sm disabled:opacity-60 min-h-[48px]"
       >
+        {loading && <span className="dss-btn__spinner" aria-hidden="true" />}
         <span>{loading ? 'Preparing secure payment…' : `Pay Balance — ${balanceLabel}`}</span>
         <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
       </button>

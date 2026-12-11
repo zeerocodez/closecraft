@@ -76,7 +76,7 @@ export default function HelpRoomClient({
         <textarea id="hr-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} rows={4}
           placeholder="Tell the story in plain words. The more honest detail, the better the help."
           className="mt-1 w-full rounded-xl border border-student-line bg-student-canvas px-4 py-3 text-base text-student-navy" />
-        <button type="button" disabled={busy}
+        <button type="button" disabled={busy} aria-busy={busy || undefined}
           onClick={async () => { if (await run({ action: 'create-post', cohortId, title, body }, 'Posted. Classmates in your cohort can now reply.')) { setTitle(''); setBody(''); } }}
           className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-student-navy px-5 text-base font-extrabold text-white disabled:opacity-60 sm:w-auto">
           <Send size={18} /> Post my question
@@ -114,7 +114,7 @@ export default function HelpRoomClient({
             )}
             <span className="text-xs text-student-muted">{new Date(post.createdAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}</span>
             {post.kind === 'QUESTION' && post.authorStudentId !== myStudentId && (
-              <button type="button" aria-label="Report this post" disabled={busy}
+              <button type="button" aria-label="Report this post" disabled={busy} aria-busy={busy || undefined}
                 onClick={() => run({ action: 'report', postId: post.id }, 'Thank you. The DSS team will look at this.')}
                 className="ml-auto inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-xs font-bold text-student-muted">
                 <Flag size={14} /> Report
@@ -134,14 +134,14 @@ export default function HelpRoomClient({
                 <p className="mt-1 whitespace-pre-wrap text-base text-student-navy">{reply.body}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {post.authorStudentId === myStudentId && reply.authorStudentId !== myStudentId && !reply.helpful && (
-                    <button type="button" disabled={busy}
+                    <button type="button" disabled={busy} aria-busy={busy || undefined}
                       onClick={() => run({ action: 'mark-helpful', replyId: reply.id }, 'Marked as the helpful answer. Thank you for closing the loop.')}
                       className="min-h-[44px] rounded-lg bg-emerald-700 px-3 text-sm font-bold text-white">
                       This helped me
                     </button>
                   )}
                   {reply.authorStudentId !== myStudentId && (
-                    <button type="button" aria-label="Report this reply" disabled={busy}
+                    <button type="button" aria-label="Report this reply" disabled={busy} aria-busy={busy || undefined}
                       onClick={() => run({ action: 'report', replyId: reply.id }, 'Thank you. The DSS team will look at this.')}
                       className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-xs font-bold text-student-muted">
                       <Flag size={14} /> Report
@@ -161,7 +161,7 @@ export default function HelpRoomClient({
             placeholder="Explain the idea in plain words. Help them learn — do not hand over answers for scored work."
             className="mt-1 w-full rounded-xl border border-student-line bg-student-canvas px-4 py-3 text-base text-student-navy" />
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" disabled={busy}
+            <button type="button" disabled={busy} aria-busy={busy || undefined}
               onClick={async () => {
                 if (await run({ action: 'create-reply', postId: post.id, body: replyDrafts[post.id] || '' }, 'Reply posted.')) {
                   setReplyDrafts((d) => ({ ...d, [post.id]: '' }));
@@ -171,7 +171,7 @@ export default function HelpRoomClient({
               Post reply
             </button>
             {post.authorStudentId === myStudentId && post.status !== 'ANSWERED' && (
-              <button type="button" disabled={busy}
+              <button type="button" disabled={busy} aria-busy={busy || undefined}
                 onClick={() => run({ action: 'mark-answered', postId: post.id }, 'Marked answered.')}
                 className="min-h-[48px] rounded-xl border border-student-line bg-student-surface px-5 text-sm font-bold text-student-navy">
                 Mark answered

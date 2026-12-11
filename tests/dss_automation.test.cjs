@@ -1,6 +1,6 @@
 /**
  * DSS full automation (11 Dec 2026): registry/kill switches, decision
- * helpers, templates DSS-26..30, digest exception-first, cron wiring.
+ * helpers, templates DSS-30..30, digest exception-first, cron wiring.
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -96,7 +96,7 @@ test('digest is exception-first and honest when quiet', () => {
   assert.match(busy.join(' '), /intro sends stay your approval/);
 });
 
-test('templates DSS-26..30 render, plain copy, no fake claims', () => {
+test('templates DSS-30..30 render, plain copy, no fake claims', () => {
   const data = {
     first_name: 'Adeola', programme_name: '4-Week Career Sprint',
     amount_line: 'First instalment ₦25,000 of ₦50,000 total',
@@ -109,17 +109,17 @@ test('templates DSS-26..30 render, plain copy, no fake claims', () => {
     dashboard_url: 'https://www.closecrafthq.com/dss/dashboard',
     unsubscribe_url: 'https://www.closecrafthq.com/dss/help',
   };
-  for (const id of ['DSS-26', 'DSS-27', 'DSS-28', 'DSS-29', 'DSS-30']) {
+  for (const id of ['DSS-30', 'DSS-31', 'DSS-32', 'DSS-33', 'DSS-34']) {
     const r = renderDSSEmail(id, data);
     assert.equal(r.templateId, id);
     assert.ok(r.subject.length > 10 && r.html.length > 100 && r.text.length > 50, id);
     assert.ok(!r.text.includes('undefined'), `${id} no undefined`);
     assert.ok(!/guaranteed job|guarantee you a job/i.test(r.text), `${id} no fake claims`);
   }
-  assert.match(renderDSSEmail('DSS-26', data).text, /Stop these emails/);
-  assert.match(renderDSSEmail('DSS-27', data).text, /Full tuition ₦100,000/);
-  assert.match(renderDSSEmail('DSS-27', data).text, /not a rejection/);
-  assert.match(renderDSSEmail('DSS-30', data).text, /not failed/);
+  assert.match(renderDSSEmail('DSS-30', data).text, /Stop these emails/);
+  assert.match(renderDSSEmail('DSS-31', data).text, /Full tuition ₦100,000/);
+  assert.match(renderDSSEmail('DSS-31', data).text, /not a rejection/);
+  assert.match(renderDSSEmail('DSS-34', data).text, /not failed/);
 });
 
 test('wiring: cron runs automation failure-isolated, gallery lists templates, opt-out respected', () => {
@@ -127,7 +127,7 @@ test('wiring: cron runs automation failure-isolated, gallery lists templates, op
   assert.match(cron, /runDssAutomation/);
   assert.match(cron, /dispatchNotificationAlert/);
   const gallery = read('src/app/dss/admin/emails/EmailPreviewClient.tsx');
-  for (const id of ['DSS-26', 'DSS-27', 'DSS-28', 'DSS-29', 'DSS-30']) assert.ok(gallery.includes(id), id);
+  for (const id of ['DSS-30', 'DSS-31', 'DSS-32', 'DSS-33', 'DSS-34']) assert.ok(gallery.includes(id), id);
   const src = read('src/lib/dss/automation.ts');
   assert.match(src, /isEmailOptedOut/);
   assert.match(src, /deduplicationKey: `dss-abandoned-/);
