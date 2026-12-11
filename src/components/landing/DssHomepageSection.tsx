@@ -66,8 +66,11 @@ const WAYS_IN = [
   {
     name: '8-Week Flagship',
     who: 'Starting from zero? Go complete.',
-    price: '₦150,000',
-    terms: 'both routes · ₦100,000 per route · instalments available',
+    // Charged price (11 Dec 2026 audit): checkout charges the
+    // founding-cohort ₦130,000 for both routes, not the ₦150,000
+    // list tuition — quote what is charged, full/pay/saved shown.
+    price: '₦130,000',
+    terms: 'both routes, founding cohort · full tuition ₦150,000 · you save ₦20,000 · ₦100,000 per route · instalments available',
     points: ['Foundations → Setter → Closer Core → Closer Professional', 'Stage 5 live practice and placement', 'The full journey, scored at every stage'],
   },
 ];
@@ -123,6 +126,14 @@ export default function DssHomepageSection() {
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
+          <p className="text-sm leading-relaxed text-mk-muted">
+            <strong className="text-mk-ink">First-cohort 50% scholarship:</strong> Sprint full
+            tuition ₦100,000 · you pay ₦50,000 · you save ₦50,000. Both routes full tuition
+            ₦150,000 · you pay ₦75,000 · you save ₦75,000.{' '}
+            <Link href="/dss/scholarship" className="font-semibold underline" style={{ color: DSS_BLUE }}>
+              How the scholarship works
+            </Link>
+          </p>
         </div>
 
         <div className="relative">

@@ -6,6 +6,7 @@ import { db } from '@/lib/db';
 import DSSLogo from '@/components/ui/DSSLogo';
 import DSSAdminNav from './DSSAdminNav';
 import { getAdminNavBadges, type AdminNavBadges, type NavBadgesDb } from '@/lib/dss/admin-nav-badges';
+import { requireDssAdminPage } from '@/lib/dss/admin-guard';
 
 /**
  * DSS admin surfaces are operator-only. Keep them out of search indexes
@@ -22,6 +23,11 @@ export const metadata: Metadata = {
 // variables the overview cards use — outside that scope they were
 // undefined and card numbers rendered near-white on white.
 export default async function DSSAdminLayout({ children }: { children: ReactNode }) {
+  // Role guard first (11 Dec 2026 audit): signed-out → /login,
+  // signed-in non-admin (e.g. a student) → /dss/dashboard. Runs
+  // before badges or any child page data renders; covers the client
+  // cohorts/courses pages too because the layout wraps them.
+  await requireDssAdminPage();
   const session = await auth();
   // Nav badges (new applications / reports / overdue feedback). Every
   // count is failure-isolated in getAdminNavBadges — a missing table
