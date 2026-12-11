@@ -95,9 +95,20 @@ export default async function DrillBriefingPage({
 
         <Card>
           <h2 className="text-xl font-bold text-student-navy">
-            In Workshop {workshopNumber} you learned…
+            {teach?.path === 'flagship'
+              ? 'In your Flagship lessons you learned…'
+              : `In Workshop ${workshopNumber} you learned…`}
           </h2>
-          {recap.learned.length > 0 ? (
+          {teach?.path === 'flagship' && teach.lessons.length > 0 ? (
+            <ul className="mt-3 space-y-2">
+              {teach.lessons.map((lesson) => (
+                <li key={lesson.id} className="flex items-start gap-2 text-student-body">
+                  <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-student-success" />
+                  <span>{lesson.title}</span>
+                </li>
+              ))}
+            </ul>
+          ) : recap.learned.length > 0 ? (
             <ul className="mt-3 space-y-2">
               {recap.learned.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-student-body">

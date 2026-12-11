@@ -1,5 +1,6 @@
 import { SPRINT_WORKSHOPS } from './sprint-curriculum';
 import { SPRINT_COURSE_SLUG } from './sprint-content';
+import { FLAGSHIP_COURSE_SLUG, WORKSHOP_FLAGSHIP_LESSONS } from './flagship-content';
 import { plainCriterion } from './student-copy';
 
 /**
@@ -22,6 +23,9 @@ export const GUIDED_MODE = 'GUIDED_PRACTICE';
 
 export interface TeachStatus {
   workshopNumber: number;
+  /** Which programme's lessons teach this drill for this student. */
+  path?: 'sprint' | 'flagship';
+  courseSlug?: string;
   /** Teaching module, or null when the Sprint curriculum is not published. */
   module: { id: string; title: string } | null;
   lessons: Array<{ id: string; title: string; completed: boolean }>;
@@ -46,13 +50,133 @@ export async function studentProgressIds(db: any, userId: string): Promise<strin
   return profile ? Array.from(new Set([profile.id, userId])) : [userId];
 }
 
+/**
+ * Which DSS programmes this student is enrolled in, by course slug.
+ * Returns null when enrolment cannot be determined (legacy callers /
+ * test doubles) — getTeachStatus then keeps the original Sprint path.
+ */
+async function enrolledCourseSlugs(db: any, userId: string): Promise<string[] | null> {
+  try {
+    if (!db.studentProfile?.findFirst) return null;
+    const profile = await db.studentProfile.findFirst({
+      where: { userId },
+      include: { enrollments: true },
+    });
+    if (!profile || !Array.isArray(profile.enrollments)) return null;
+    const courseIds = Array.from(
+      new Set(
+        profile.enrollments
+          .filter((e: any) => e.status === 'ACTIVE' && e.courseId)
+          .map((e: any) => e.courseId as string),
+      ),
+    );
+    if (courseIds.length === 0) return [];
+    if (!db.course?.findMany) return null;
+    const courses = await db.course.findMany({
+      where: { id: { in: courseIds } },
+      select: { slug: true },
+    });
+    return courses.map((c: any) => c.slug as string);
+  } catch {
+    return null;
+  }
+}
+
+interface TeachPath {
+  path: 'sprint' | 'flagship';
+  courseSlug: string;
+  module: { id: string; title: string } | null;
+  lessons: Array<{ id: string; title: string; moduleId: string; completed: boolean }>;
+  lessonsComplete: boolean;
+  nextLesson: { id: string; title: string; moduleId: string } | null;
+}
+
+async function loadTeachPath(
+  db: any,
+  userId: string,
+  workshopNumber: number,
+  path: 'sprint' | 'flagship',
+): Promise<TeachPath | null> {
+  const slug = path === 'sprint' ? SPRINT_COURSE_SLUG : FLAGSHIP_COURSE_SLUG;
+  const course = await db.course.findUnique({ where: { slug } });
+  if (!course) return null;
+  const modules = await db.module.findMany({
+    where: { courseId: course.id },
+    include: { lessons: { orderBy: { orderIndex: 'asc' } } },
+    orderBy: { orderIndex: 'asc' },
+  });
+  if (!modules.length) return null;
+
+  let teachingLessons: Array<{ id: string; title: string; moduleId: string }> = [];
+  let moduleRow: any = null;
+  if (path === 'sprint') {
+    // Final exam (workshop 12) is taught by the whole Sprint.
+    const teachingModules =
+      workshopNumber >= 12
+        ? modules
+        : modules.filter((m: any) => m.orderIndex === workshopNumber - 1);
+    moduleRow = teachingModules[teachingModules.length - 1] || null;
+    teachingLessons = teachingModules.flatMap((m: any) =>
+      (m.lessons || []).map((l: any) => ({ id: l.id, title: l.title, moduleId: m.id })),
+    );
+  } else {
+    // Flagship lessons are numbered globally 1–26 in week order; the
+    // mapping names the lessons that teach this workshop's skill.
+    const wanted = new Set(WORKSHOP_FLAGSHIP_LESSONS[workshopNumber] || []);
+    let counter = 0;
+    for (const m of modules) {
+      for (const l of m.lessons || []) {
+        counter += 1;
+        if (wanted.has(counter)) {
+          teachingLessons.push({ id: l.id, title: l.title, moduleId: m.id });
+          moduleRow = m;
+        }
+      }
+    }
+  }
+  if (!teachingLessons.length) return null;
+
+  const progressIds = await studentProgressIds(db, userId);
+  const progress = await db.lessonProgress.findMany({
+    where: {
+      studentId: { in: progressIds },
+      lessonId: { in: teachingLessons.map((l) => l.id) },
+    },
+  });
+  const completedIds = new Set(
+    progress.filter((p: any) => p.status === 'COMPLETED').map((p: any) => p.lessonId),
+  );
+  const lessons = teachingLessons.map((l) => ({ ...l, completed: completedIds.has(l.id) }));
+  const nextLesson = lessons.find((l) => !l.completed) || null;
+  return {
+    path,
+    courseSlug: slug,
+    module: moduleRow ? { id: moduleRow.id, title: moduleRow.title } : null,
+    lessons,
+    lessonsComplete: lessons.length > 0 && !nextLesson,
+    nextLesson,
+  };
+}
+
 export async function getTeachStatus(
   db: any,
   userId: string,
   workshopNumber: number,
 ): Promise<TeachStatus> {
-  const course = await db.course.findUnique({ where: { slug: SPRINT_COURSE_SLUG } });
-  if (!course) {
+  const enrolled = await enrolledCourseSlugs(db, userId);
+  const pathsToTry: Array<'sprint' | 'flagship'> =
+    enrolled === null
+      ? ['sprint']
+      : (['sprint', 'flagship'] as const).filter((path) =>
+          enrolled.includes(path === 'sprint' ? SPRINT_COURSE_SLUG : FLAGSHIP_COURSE_SLUG),
+        );
+  const candidates: TeachPath[] = [];
+  for (const path of pathsToTry.length ? pathsToTry : (['sprint', 'flagship'] as const)) {
+    const loaded = await loadTeachPath(db, userId, workshopNumber, path).catch(() => null);
+    if (loaded) candidates.push(loaded);
+  }
+
+  if (!candidates.length) {
     return {
       workshopNumber,
       module: null,
@@ -64,56 +188,32 @@ export async function getTeachStatus(
     };
   }
 
-  // Final exam (workshop 12) is taught by the whole Sprint: every
-  // workshop's lessons must be complete, not just workshop 12's.
-  const modules = await db.module.findMany({
-    where: { courseId: course.id },
-    include: { lessons: { orderBy: { orderIndex: 'asc' } } },
-    orderBy: { orderIndex: 'asc' },
-  });
-  const teachingModules =
-    workshopNumber >= 12 ? modules : modules.filter((m: any) => m.orderIndex === workshopNumber - 1);
-  const moduleRow = teachingModules[teachingModules.length - 1] || null;
-  const allLessons = teachingModules.flatMap((m: any) =>
-    (m.lessons || []).map((l: any) => ({ ...l, moduleId: m.id })),
-  );
-
-  const progressIds = await studentProgressIds(db, userId);
-  const progress = allLessons.length
-    ? await db.lessonProgress.findMany({
-        where: {
-          studentId: { in: progressIds },
-          lessonId: { in: allLessons.map((l: any) => l.id) },
-        },
-      })
-    : [];
-  const completedIds = new Set(
-    progress.filter((p: any) => p.status === 'COMPLETED').map((p: any) => p.lessonId),
-  );
-
-  const lessons = allLessons.map((l: any) => ({
-    id: l.id,
-    title: l.title,
-    moduleId: l.moduleId,
-    completed: completedIds.has(l.id),
-  }));
-  const nextLesson = lessons.find((l: any) => !l.completed) || null;
-  const lessonsComplete = lessons.length > 0 && !nextLesson;
+  // Complete path wins; otherwise the path with fewest lessons left
+  // (both-routes students are pointed at whichever finish is closer).
+  const remaining = (c: TeachPath) => c.lessons.filter((l) => !l.completed).length;
+  candidates.sort((a, b) => remaining(a) - remaining(b));
+  const best = candidates[0];
   const workshop = SPRINT_WORKSHOPS.find((w) => w.workshopNumber === workshopNumber);
 
   return {
     workshopNumber,
-    module: moduleRow ? { id: moduleRow.id, title: moduleRow.title } : null,
-    lessons,
-    lessonsComplete,
-    nextLesson: nextLesson
-      ? { id: nextLesson.id, title: nextLesson.title, moduleId: nextLesson.moduleId } as any
+    path: best.path,
+    courseSlug: best.courseSlug,
+    module: best.module,
+    lessons: best.lessons,
+    lessonsComplete: best.lessonsComplete,
+    nextLesson: best.nextLesson
+      ? ({ id: best.nextLesson.id, title: best.nextLesson.title, moduleId: best.nextLesson.moduleId } as any)
       : null,
-    lockReason: lessonsComplete
+    lockReason: best.lessonsComplete
       ? ''
-      : `First learn it, then practise it. This chat is taught in Workshop ${workshopNumber}${
-          workshop ? ` — ${workshop.focus}` : ''
-        }. Finish ${nextLesson ? `“${nextLesson.title}”` : 'the lessons'} first, then this practice unlocks.`,
+      : best.path === 'flagship'
+        ? `First learn it, then practise it. This chat is taught in your Flagship lessons${
+            workshop ? ` (${workshop.focus.toLowerCase()})` : ''
+          }. Finish ${best.nextLesson ? `“${best.nextLesson.title}”` : 'the lessons'} first, then this practice unlocks.`
+        : `First learn it, then practise it. This chat is taught in Workshop ${workshopNumber}${
+            workshop ? ` — ${workshop.focus}` : ''
+          }. Finish ${best.nextLesson ? `“${best.nextLesson.title}”` : 'the lessons'} first, then this practice unlocks.`,
   };
 }
 

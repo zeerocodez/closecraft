@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: '/dss/admin/cohorts', label: 'Cohorts' },
   { href: '/dss/admin/assessments', label: 'Assessments' },
   { href: '/dss/admin/placement', label: 'Placement' },
+  { href: '/dss/admin/help-room', label: 'Help Room' },
   { href: '/dss/admin/resources', label: 'Resources' },
   { href: '/dss/admin/roleplays', label: 'AI Scenarios' },
   { href: '/dss/admin/campaigns', label: 'Pricing' },

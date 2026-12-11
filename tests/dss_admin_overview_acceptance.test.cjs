@@ -235,3 +235,57 @@ test('surface pins: bird\'s-eye page, plain labels, nav says Overview', () => {
   const nav = read('src/app/dss/admin/DSSAdminNav.tsx');
   assert.match(nav, /label: 'Overview'/);
 });
+
+test('failure isolation: unapplied-migration tables degrade, never crash the overview', async () => {
+  // 11 Dec 2026 incident: pricing-ladder migration (DssStarterCredit +
+  // new DssTuitionPlan columns) unapplied in production took
+  // /dss/admin down because Promise.all had no isolation.
+  const missingTable = async () => {
+    const e = new Error('The table `public.DssStarterCredit` does not exist in the current database.');
+    e.code = 'P2021';
+    throw e;
+  };
+  const db = fakeDb({
+    studentProfile: {
+      count: async () => 1,
+      findMany: async () => [{ id: 's1', userId: 'u1', createdAt: new Date('2026-12-10T10:00:00Z') }],
+    },
+    dssTuitionPlan: { findMany: missingTable },
+    dssStarterCredit: { groupBy: missingTable },
+    placement: { groupBy: missingTable, findMany: missingTable },
+    placementEmployer: { count: missingTable },
+    course: {
+      findMany: async () => [
+        { slug: 'dss-remote-sales-sprint', modules: [{ id: 'm1', lessons: [{ id: 'l1' }] }] },
+        { slug: 'dss-founding-cohort', modules: [{ id: 'm2', lessons: [{ id: 'l2' }] }] },
+      ],
+    },
+  });
+  const o = await getDssAdminOverview(db, 'org1', new Date('2026-12-11T12:00:00Z'));
+  assert.equal(o.students.total, 1); // healthy sections intact
+  assert.ok(o.unavailable.includes('money'));
+  assert.ok(o.unavailable.includes('outcomes'));
+  assert.equal(o.money.collectedKobo, 0);
+  assert.doesNotMatch(o.dominantAction.headline, /not published/);
+});
+
+test('failure isolation: even students/curriculum failure resolves with honest state', async () => {
+  const boom = async () => { throw new Error('connection reset'); };
+  const db = fakeDb({
+    studentProfile: { count: boom, findMany: boom },
+    course: { findMany: boom },
+  });
+  const o = await getDssAdminOverview(db, 'org1', new Date('2026-12-11T12:00:00Z'));
+  assert.ok(o.unavailable.includes('people'));
+  assert.ok(o.unavailable.includes('curriculum'));
+  // A failed curriculum query must not falsely claim "not published".
+  assert.doesNotMatch(o.dominantAction.headline, /not published/);
+});
+
+test('surface pins: unavailable cards degrade honestly, never raw errors', () => {
+  const page = read('src/app/dss/admin/page.tsx');
+  assert.match(page, /not available yet/);
+  assert.match(page, /unavailableSet\.has\('money'\)/);
+  const svc = read('src/lib/dss/admin-overview.ts');
+  assert.match(svc, /unavailableSet\.add\(section\)/);
+});

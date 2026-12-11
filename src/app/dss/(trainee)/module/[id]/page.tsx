@@ -13,6 +13,7 @@ import LessonText from './LessonText';
 import { StudentPage, Card, ProgressBar, btnPrimary, btnQuiet } from '../../student-ui';
 import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
 import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { FLAGSHIP_COURSE_SLUG, flagshipWeekWorkshops } from '@/lib/dss/flagship-content';
 import { scoreSentence } from '@/lib/dss/student-copy';
 
 /**
@@ -74,10 +75,17 @@ export default async function ModulePage({
   const activeDone = activeLesson ? completedLessonIds.has(activeLesson.id) : false;
 
   // Practice chat mapping: Sprint module N teaches workshop N's drill.
-  // Flagship modules have no defined drill mapping (flagged, not
-  // invented) — flagship students use the Sprint lessons for drills.
+  // Flagship weeks map to workshop drills BY SKILL (adopted 11 Dec
+  // 2026): the week's first mapped workshop is its practice chat, and
+  // teach-first gating checks the Flagship lessons for that skill.
   const isSprint = moduleData.course?.slug === SPRINT_COURSE_SLUG;
-  const workshopNum = isSprint ? moduleData.orderIndex + 1 : null;
+  const isFlagship = moduleData.course?.slug === FLAGSHIP_COURSE_SLUG;
+  const flagshipWeek = isFlagship ? moduleData.orderIndex + 1 : null;
+  const workshopNum = isSprint
+    ? moduleData.orderIndex + 1
+    : flagshipWeek
+      ? (flagshipWeekWorkshops(flagshipWeek)[0] ?? null)
+      : null;
   const matchingScenario = workshopNum
     ? await (db as any).practiceScenario.findFirst({
         where: { workshopNumber: workshopNum, isPublished: true },
@@ -201,7 +209,11 @@ export default async function ModulePage({
             <div className="mt-6 space-y-6">
               {workshopNum && <WatchBlock workshopNumber={workshopNum} />}
               {activeLesson.transcript ? (
-                <LessonText text={activeLesson.transcript} workshopNumber={workshopNum ?? undefined} />
+                <LessonText
+                  text={activeLesson.transcript}
+                  workshopNumber={isSprint ? (workshopNum ?? undefined) : flagshipWeek ?? undefined}
+                  bannerLabel={flagshipWeek ? `Flagship Week ${flagshipWeek} of 8` : undefined}
+                />
               ) : (
                 <div className="rounded-xl bg-student-warn-soft p-4 text-student-warn">
                   <p className="font-semibold">This lesson’s reading material is not loaded yet.</p>
@@ -212,7 +224,7 @@ export default async function ModulePage({
                   </p>
                 </div>
               )}
-              {(isSprint || activeLesson.contentUrl) && (
+              {(isSprint || isFlagship || activeLesson.contentUrl) && (
                 <div>
                   <h3 className="font-bold text-student-navy">Guides for this lesson</h3>
                   <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -223,6 +235,18 @@ export default async function ModulePage({
                         Download the Sprint Study Guide (all 24 lessons)
                       </a>
                       <a href="/dss-sprint-study-guide.html" target="_blank" rel="noreferrer" className={`${btnQuiet} w-full sm:w-auto`}>
+                        <Download size={18} className="shrink-0" />
+                        Read the colourful Study Guide online
+                      </a>
+                      </>
+                    )}
+                    {isFlagship && (
+                      <>
+                      <a href="/dss-flagship-study-guide.md" download className={`${btnQuiet} w-full sm:w-auto`}>
+                        <Download size={18} className="shrink-0" />
+                        Download the Flagship Study Guide (all 26 lessons)
+                      </a>
+                      <a href="/dss-flagship-study-guide.html" target="_blank" rel="noreferrer" className={`${btnQuiet} w-full sm:w-auto`}>
                         <Download size={18} className="shrink-0" />
                         Read the colourful Study Guide online
                       </a>
