@@ -9,6 +9,7 @@ import DSSPublicFooter from '@/components/dss/DSSPublicFooter';
 
 export default function DSSApplyPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [readiness, setReadiness] = useState<any>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -20,9 +21,18 @@ export default function DSSApplyPage() {
           <div className="max-w-lg rounded-2xl border border-white/5 bg-dss-field p-12 text-center">
             <ShieldCheck className="mx-auto mb-6 h-16 w-16 text-dss-green" />
             <h2 className="mb-4 text-2xl font-bold text-white">Application Received</h2>
-            <p className="mb-8 leading-relaxed text-gray-300">
+            <p className="mb-4 leading-relaxed text-gray-300">
               Your application has been received. We will contact you using the details provided with programme information and the next step.
             </p>
+            {readiness && (
+              <div className="mb-8 rounded-xl bg-white/5 p-4 text-left">
+                <p className="font-bold text-white">Your readiness check: {readiness.headline}</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-300">
+                  {(readiness.nextSteps || []).map((step: string) => <li key={step}>{step}</li>)}
+                </ul>
+                <p className="mt-2 text-xs text-gray-400">This check never rejects you by itself — it tells us how to support you. Admissions confirms your seat, pod and coach.</p>
+              </div>
+            )}
             <Link href="/dss" className="font-bold text-dss-sky hover:underline">
               Return to Digital Sales School
             </Link>
@@ -58,6 +68,7 @@ export default function DSSApplyPage() {
             try {
               const res = await submitDSSApplication(formData);
               if (res.success) {
+                setReadiness((res as any).readiness || null);
                 setSubmitted(true);
               } else {
                 setErrorMessage(res.error || "Failed to submit application. Please try again.");
@@ -208,6 +219,37 @@ export default function DSSApplyPage() {
                 <option>Yes, through booking link</option>
                 <option>Please review by my selected contact route first</option>
               </select>
+            </div>
+
+            {/* Readiness check — not pedigree (Jan cohort plan) */}
+            <div className="space-y-5 rounded-xl border border-white/10 p-4">
+              <p className="text-base font-bold text-white">Readiness check — 2 minutes, no wrong background</p>
+              <p className="text-xs text-gray-400">We do not ask for certificates or pedigree. This tells us how to support you so you finish. January cohort: 45 seats maximum, pods of 10–15, a named coach, feedback within 24 hours.</p>
+              <div>
+                <label className="block text-sm font-bold text-white mb-2">In your own words: what does a sales setter do? (2–3 short sentences)</label>
+                <textarea name="readinessComprehension" rows={3} className="w-full p-3 rounded-lg bg-canvas text-white border border-white/10 focus:border-dss-green focus:outline-none" placeholder="Example: A setter starts conversations with people who showed interest, asks short questions, and books a call with the closer." />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div><label className="block text-sm font-bold text-white mb-2">Device you will study on</label>
+                  <select name="readinessDevice" className="w-full h-12 px-3 rounded-lg bg-canvas text-white border border-white/10">
+                    <option value="">Select…</option><option value="smartphone">My smartphone</option><option value="laptop">My laptop</option>
+                    <option value="shared">Shared device</option><option value="none">No regular device yet</option></select></div>
+                <div><label className="block text-sm font-bold text-white mb-2">Internet / data</label>
+                  <select name="readinessInternet" className="w-full h-12 px-3 rounded-lg bg-canvas text-white border border-white/10">
+                    <option value="">Select…</option><option value="reliable">Reliable most days</option>
+                    <option value="sometimes">Sometimes — data runs out</option><option value="rarely">Rarely</option></select></div>
+                <div><label className="block text-sm font-bold text-white mb-2">Power plan for study days</label>
+                  <select name="readinessPower" className="w-full h-12 px-3 rounded-lg bg-canvas text-white border border-white/10">
+                    <option value="">Select…</option><option value="yes">Yes — charging/backup sorted</option>
+                    <option value="partial">Partial</option><option value="no">Not yet</option></select></div>
+                <div><label className="block text-sm font-bold text-white mb-2">Focused hours you can protect weekly</label>
+                  <input type="number" name="readinessHours" min={0} max={40} placeholder="e.g. 7" className="w-full h-12 px-3 rounded-lg bg-canvas text-white border border-white/10" /></div>
+              </div>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" name="sponsoredInterest" className="mt-1 w-4 h-4" />
+                <span className="text-sm text-gray-300">I would like to be considered for a sponsored seat if one is open.
+                  <span className="block text-xs text-gray-500 mt-1">Sponsored seats are limited and allocated by admissions. Asking is private and does not hurt your application. If none are open, you join the waitlist.</span></span>
+              </label>
             </div>
 
             {/* 13 & 14 */}

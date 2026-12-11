@@ -781,14 +781,71 @@ model Cohort {
   endDate        DateTime?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
+  // January-cohort system (11 Dec 2026): cap 30-45, pods of 10-15,
+  // sponsored inclusion seats config-driven (zero = closed, honest).
+  programme      String?
+  cap            Int          @default(45)
+  applicationDeadline DateTime?
+  status         String       @default("OPEN") // OPEN, RUNNING, ENDED, CLOSED
+  sponsoredSeats Int          @default(0)
 
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  
+
   enrollments    Enrollment[]
   practiceAssignments PracticeAssignment[]
+  pods           DssPod[]
 
   @@index([organizationId])
+}
+
+model DssPod {
+  id             String   @id @default(cuid())
+  name           String
+  coachName      String?
+  coachUserId    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  organizationId String
+  cohortId       String
+  cohort         Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  enrollments    Enrollment[]
+
+  @@index([organizationId])
+  @@index([cohortId])
+}
+
+model DssReadinessCheck {
+  id               String   @id @default(cuid())
+  organizationId   String?
+  leadId           String?
+  email            String
+  name             String?
+  result           String   // READY, READY_WITH_SUPPORT, NOT_YET
+  supportFlags     String   @default("[]") // JSON array
+  answers          String   @default("{}") // JSON
+  sponsoredInterest Boolean @default(false)
+  createdAt        DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+model DssCoachFeedback {
+  id             String   @id @default(cuid())
+  organizationId String?
+  sessionId      String
+  studentUserId  String
+  coachUserId    String?
+  coachName      String?
+  notes          String
+  submittedAt    DateTime
+  dueAt          DateTime
+  createdAt      DateTime @default(now())
+
+  @@unique([sessionId])
+  @@index([organizationId])
+  @@index([studentUserId])
 }
 
 model Enrollment {
@@ -807,7 +864,11 @@ model Enrollment {
 
   studentId      String
   student        StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  
+
+  podId          String?
+  pod            DssPod?        @relation(fields: [podId], references: [id], onDelete: SetNull)
+  funding        String         @default("SELF") // SELF, SPONSORED_FULL, SPONSORED_PARTIAL
+
   cohortId       String
   cohort         Cohort       @relation(fields: [cohortId], references: [id], onDelete: Cascade)
 

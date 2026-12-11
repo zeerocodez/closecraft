@@ -2,6 +2,8 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { assessReadiness } from "@/lib/dss/cohort-system";
+import { recordFunnelEvent } from "@/lib/dss/cohort-service";
 
 export async function submitDSSApplication(formData: FormData) {
   const name = formData.get("name") as string;
@@ -19,6 +21,16 @@ export async function submitDSSApplication(formData: FormData) {
   const payment = formData.get("payment") as string;
   const fitCall = formData.get("fitCall") as string;
   const wantReminders = formData.get("wantReminders") === "on";
+  const readinessAnswers = {
+    comprehension: (formData.get("readinessComprehension") as string) || "",
+    device: (formData.get("readinessDevice") as string) || "",
+    internet: (formData.get("readinessInternet") as string) || "",
+    powerPlan: (formData.get("readinessPower") as string) || "",
+    weeklyHours: Number(formData.get("readinessHours") || 0),
+    goal: handleBetter || "",
+    sponsoredInterest: formData.get("sponsoredInterest") === "on",
+  };
+  const readiness = assessReadiness(readinessAnswers);
 
   try {
     const org = await db.organization.findFirst(); // Using first org for now
@@ -67,8 +79,21 @@ export async function submitDSSApplication(formData: FormData) {
       }
     });
 
+    try {
+      await (db as any).dssReadinessCheck.create({
+        data: {
+          organizationId: org.id, leadId: lead.id, email, name,
+          result: readiness.result,
+          supportFlags: JSON.stringify(readiness.supportFlags),
+          answers: JSON.stringify(readinessAnswers),
+          sponsoredInterest: readinessAnswers.sponsoredInterest,
+        },
+      });
+    } catch (err) { console.warn("[DSS readiness] deferred (migration?)", err); }
+
+    await recordFunnelEvent(db as any, { organizationId: org.id, event: "DSS_FUNNEL_APPLY", resourceId: lead.id, metadata: { readiness: readiness.result, sponsoredInterest: readinessAnswers.sponsoredInterest } });
     revalidatePath("/(saas)/leads");
-    return { success: true };
+    return { success: true, readiness: { result: readiness.result, headline: readiness.headline, nextSteps: readiness.nextSteps } };
   } catch (error) {
     console.error("Failed to submit DSS application:", error);
     return { success: false, error: "Failed to submit application" };

@@ -37,6 +37,7 @@ import { SPRINT_COURSE_SLUG } from './sprint-content';
 import { loadSprintCourse } from './sprint-loader';
 import { resolveDssOrganizationId } from './home-org';
 import { dssTrackForProductSlug } from './student-account';
+import { placeEnrollment, recordFunnelEvent } from './cohort-service';
 
 /** DSS checkout product → LMS course that delivers it. */
 export const DSS_PRODUCT_COURSE_SLUGS: Record<string, string> = {
@@ -221,6 +222,22 @@ export async function activatePaidEnrolment(
       source: 'PAID',
     },
   });
+
+  // Digital product: self-serve cohort/pod placement on payment
+  // (cap/waitlist automatic). Failure never blocks access — it lands
+  // in the admin exception queue instead.
+  try {
+    await placeEnrollment(db as any, {
+      enrollmentId: enrollment.id, organizationId,
+      programme: courseSlug === SPRINT_COURSE_SLUG ? 'SPRINT' : 'FLAGSHIP',
+    });
+    await recordFunnelEvent(db as any, {
+      organizationId, event: 'DSS_FUNNEL_PAY', resourceId: enrollment.id,
+      metadata: { productSlug, amountKobo: input.amountKobo },
+    });
+  } catch (err) {
+    console.warn('[DSS] cohort placement deferred to admin exceptions', err);
+  }
 
   await db.auditLog.create({
     data: {

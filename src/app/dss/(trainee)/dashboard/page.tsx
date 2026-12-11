@@ -9,6 +9,7 @@ import { studentProgressIds } from '@/lib/dss/teach-first';
 import { honestDrillCounters, scoreSentence, SCORE_STORY } from '@/lib/dss/student-copy';
 import { StudentPage, Card, JourneyMap, ProgressBar, btnPrimary, btnQuiet } from '../student-ui';
 import TuitionPlanCard from './TuitionPlanCard';
+import { cohortPacing, WEEKLY_RHYTHM } from '@/lib/dss/cohort-system';
 
 export const metadata = {
   title: 'Your DSS home | Digital Sales School',
@@ -143,6 +144,15 @@ export default async function DSSDashboardPage() {
       ),
   );
 
+  const cohortEnrollment: any = (studentProfile.enrollments || []).find((e: any) => e.cohort) || null;
+  let pod: any = null;
+  if (cohortEnrollment?.podId) {
+    pod = await (db as any).dssPod.findUnique({ where: { id: cohortEnrollment.podId } }).catch(() => null);
+  }
+  const pacing = cohortEnrollment?.cohort
+    ? cohortPacing({ startDate: new Date(cohortEnrollment.cohort.startDate), endDate: cohortEnrollment.cohort.endDate ? new Date(cohortEnrollment.cohort.endDate) : null, completionPercent })
+    : null;
+
   const firstName = session?.user?.name?.split(' ')[0] || 'there';
   const journeyCurrent = credential || capstonePassed
     ? 'work'
@@ -169,6 +179,24 @@ export default async function DSSDashboardPage() {
         </header>
 
         <JourneyMap current={journeyCurrent as any} />
+
+        {cohortEnrollment?.cohort && pacing && (
+          <Card>
+            <p className="text-sm font-bold uppercase tracking-wide text-student-blue">Your cohort</p>
+            <h2 className="mt-1 text-xl font-bold text-student-navy">{cohortEnrollment.cohort.name}</h2>
+            <p className="mt-1 text-student-body">
+              {pod ? <>You are in <strong>{pod.name}</strong>{pod.coachName ? <> with coach <strong>{pod.coachName}</strong></> : ' — your coach will be confirmed by admissions'}.</>
+                : 'Your pod and coach will be confirmed by admissions — nothing for you to do.'}
+              {' '}Starts {new Date(cohortEnrollment.cohort.startDate).toLocaleDateString()}.
+              {cohortEnrollment.status === 'WAITLISTED' && ' You are on the waitlist because this cohort is full — we will contact you if a seat opens.'}
+            </p>
+            <p className="mt-2 font-semibold text-student-navy">{pacing.headline}</p>
+            <p className="text-student-body">{pacing.state}</p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-student-body">
+              {WEEKLY_RHYTHM.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          </Card>
+        )}
 
         {visibleTuitionPlans.map((plan) => (
           <TuitionPlanCard key={plan.id} plan={plan} />
