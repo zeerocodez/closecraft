@@ -263,6 +263,12 @@ export type DssAdminOverview = {
     flagship: { published: boolean; modules: number; lessons: number };
   };
   dominantAction: DominantAction;
+  // Sections whose aggregate query failed (e.g. a table/column whose
+  // migration has not been applied to production yet). Those cards
+  // degrade to an honest "not available yet" — one failed aggregate
+  // must never crash the whole admin page (11 Dec 2026 incident:
+  // pricing-ladder tables unapplied took /dss/admin down).
+  unavailable: string[];
 };
 
 const STALE_BALANCE_MS = 14 * 24 * 60 * 60 * 1000;
@@ -275,10 +281,26 @@ export async function getDssAdminOverview(
   const periods = lagosPeriods(now);
   const { weekStart, monthStart } = periods;
 
-  const students = await db.studentProfile.findMany({
-    where: { organizationId },
-    select: { id: true, userId: true, createdAt: true },
-  });
+  // Failure isolation: every aggregate is individually guarded. A
+  // missing table/column (unapplied migration) or any query error
+  // degrades only its section, recorded in `unavailable`.
+  const unavailableSet = new Set<string>();
+  async function safe<T>(section: string, fallback: T, run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
+    } catch (err) {
+      unavailableSet.add(section);
+      console.error(`[dss-admin-overview] ${section} aggregate unavailable:`, err);
+      return fallback;
+    }
+  }
+
+  const students = await safe('people', [] as any[], () =>
+    db.studentProfile.findMany({
+      where: { organizationId },
+      select: { id: true, userId: true, createdAt: true },
+    }),
+  );
   const studentIds = students.map((s: any) => s.id);
   const userIdToStudentId = new Map(students.map((s: any) => [s.userId, s.id]));
 
@@ -308,79 +330,79 @@ export async function getDssAdminOverview(
     sessionsThisWeek,
     allCompletedProgress,
   ] = await Promise.all([
-    db.enrollment.findMany({
+    safe('people', [] as any[], () => db.enrollment.findMany({
       where: { studentId: { in: studentIds }, status: 'ACTIVE' },
       select: { studentId: true, source: true, course: { select: { slug: true } } },
-    }),
-    db.lead.count({
+    })),
+    safe('admissions', 0, () => db.lead.count({
       where: { organizationId, status: 'NEW', source: { startsWith: 'DSS' } },
-    }),
-    db.lead.count({
+    })),
+    safe('admissions', 0, () => db.lead.count({
       where: {
         organizationId,
         status: 'NEW',
         source: { startsWith: 'DSS' },
         message: { contains: 'Free Masterclass' },
       },
-    }),
-    db.lead.count({
+    })),
+    safe('admissions', 0, () => db.lead.count({
       where: { organizationId, source: { startsWith: 'DSS' }, createdAt: { gte: monthStart } },
-    }),
-    db.application.count({ where: { studentId: { in: studentIds }, status: 'PENDING' } }),
-    db.dssTuitionPlan.findMany({}),
-    db.dssStarterCredit.groupBy({ by: ['status'], _count: { _all: true }, _sum: { amountKobo: true } }),
-    db.lessonProgress.count({ where: { studentId: { in: studentIds }, status: 'COMPLETED' } }),
-    db.lessonProgress.findMany({
+    })),
+    safe('admissions', 0, () => db.application.count({ where: { studentId: { in: studentIds }, status: 'PENDING' } })),
+    safe('money', [] as any[], () => db.dssTuitionPlan.findMany({})),
+    safe('money', [] as any[], () => db.dssStarterCredit.groupBy({ by: ['status'], _count: { _all: true }, _sum: { amountKobo: true } })),
+    safe('learning', 0, () => db.lessonProgress.count({ where: { studentId: { in: studentIds }, status: 'COMPLETED' } })),
+    safe('learning', [] as any[], () => db.lessonProgress.findMany({
       where: { studentId: { in: studentIds }, status: 'COMPLETED', completedAt: { gte: weekStart } },
       select: { studentId: true },
-    }),
-    db.practiceSession.count({ where: { organizationId } }),
-    db.practiceSession.count({ where: { organizationId, status: 'COMPLETED' } }),
-    db.practiceEvaluation.aggregate({
+    })),
+    safe('drills', 0, () => db.practiceSession.count({ where: { organizationId } })),
+    safe('drills', 0, () => db.practiceSession.count({ where: { organizationId, status: 'COMPLETED' } })),
+    safe('drills', { _avg: { percentage: null }, _count: { _all: 0 } } as any, () => db.practiceEvaluation.aggregate({
       where: { state: 'COMPLETED', session: { organizationId } },
       _avg: { percentage: true },
       _count: { _all: true },
-    }),
-    db.practiceEvaluation.count({
+    })),
+    safe('drills', 0, () => db.practiceEvaluation.count({
       where: { state: 'COMPLETED', passedThreshold: true, session: { organizationId } },
-    }),
-    db.practiceCriterionScore.groupBy({
+    })),
+    safe('drills', [] as any[], () => db.practiceCriterionScore.groupBy({
       by: ['criterionLabel'],
       where: { assessmentStatus: 'SCORED', score: { not: null }, evaluation: { session: { organizationId } } },
       _avg: { score: true },
       _count: { _all: true },
-    }),
-    db.verifiableCredential.count({ where: { status: 'ACTIVE', organizationId } }),
-    db.verifiableCredential.findMany({
+    })),
+    safe('outcomes', 0, () => db.verifiableCredential.count({ where: { status: 'ACTIVE', organizationId } })),
+    safe('outcomes', [] as any[], () => db.verifiableCredential.findMany({
       where: { status: 'ACTIVE', organizationId },
       select: { userId: true },
-    }),
-    db.certificationAttempt.count({ where: { studentId: { in: studentIds }, status: 'PASSED' } }),
-    db.certificationAttempt.findMany({
+    })),
+    safe('outcomes', 0, () => db.certificationAttempt.count({ where: { studentId: { in: studentIds }, status: 'PASSED' } })),
+    safe('outcomes', [] as any[], () => db.certificationAttempt.findMany({
       where: { studentId: { in: studentIds }, status: 'PASSED' },
       select: { studentId: true },
-    }),
-    db.placement.groupBy({ by: ['status'], where: { organizationId }, _count: { _all: true } }),
-    db.placement.findMany({
+    })),
+    safe('outcomes', [] as any[], () => db.placement.groupBy({ by: ['status'], where: { organizationId }, _count: { _all: true } })),
+    safe('outcomes', [] as any[], () => db.placement.findMany({
       where: { organizationId, status: { in: ['PROPOSED', 'ACTIVE'] } },
       select: { studentId: true },
-    }),
-    db.placementEmployer.count({ where: { organizationId, status: 'ACTIVE' } }),
-    db.course.findMany({
+    })),
+    safe('outcomes', 0, () => db.placementEmployer.count({ where: { organizationId, status: 'ACTIVE' } })),
+    safe('curriculum', [] as any[], () => db.course.findMany({
       where: { organizationId, slug: { in: [SPRINT_COURSE_SLUG, FLAGSHIP_COURSE_SLUG] } },
       select: {
         slug: true,
         modules: { select: { id: true, lessons: { select: { id: true } } } },
       },
-    }),
-    db.practiceSession.findMany({
+    })),
+    safe('learning', [] as any[], () => db.practiceSession.findMany({
       where: { organizationId, createdAt: { gte: weekStart } },
       select: { userId: true },
-    }),
-    db.lessonProgress.findMany({
+    })),
+    safe('learning', [] as any[], () => db.lessonProgress.findMany({
       where: { studentId: { in: studentIds }, status: 'COMPLETED' },
       select: { studentId: true, lessonId: true, completedAt: true },
-    }),
+    })),
   ]);
 
   // Students by programme (distinct students, active enrolments).
@@ -580,10 +602,11 @@ export async function getDssAdminOverview(
       outstandingKobo,
       certifiedReadyForPlacement: talentPoolReady,
       activeEmployers,
-      sprintPublished: sprint.published,
-      flagshipPublished: flagship.published,
+      sprintPublished: sprint.published || unavailableSet.has('curriculum'),
+      flagshipPublished: flagship.published || unavailableSet.has('curriculum'),
       totalStudents: students.length,
     }),
+    unavailable: [...unavailableSet],
   };
   return overview;
 }

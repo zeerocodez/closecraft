@@ -97,6 +97,8 @@ export default async function DSSAdminPage() {
     );
   }
 
+  // Resilience (11 Dec 2026): a failed aggregate or course query must
+  // degrade its card, never crash the whole admin page.
   const [overview, courses] = await Promise.all([
     getDssAdminOverview(db as unknown as DssAdminOverviewDb, organizationId),
     db.course.findMany({
@@ -108,11 +110,16 @@ export default async function DSSAdminPage() {
         },
       },
       orderBy: { createdAt: 'desc' },
+    }).catch((err) => {
+      console.error('[dss-admin] course list unavailable:', err);
+      return [] as any[];
     }),
   ]);
 
-  const { students, admissions, money, learning, drills, outcomes, curriculum, completion, dominantAction } =
+  const { students, admissions, money, learning, drills, outcomes, curriculum, completion, dominantAction, unavailable } =
     overview;
+  const unavailableSet = new Set(unavailable ?? []);
+  const notYet = 'Not available yet — this part of the school records is still being set up. Everything else below is live.';
 
   return (
     <div className="flex-1 bg-student-canvas text-student-navy">
@@ -125,6 +132,13 @@ export default async function DSSAdminPage() {
           People, money, learning and outcomes — live from school records. Periods run on Lagos
           time.
         </p>
+
+        {unavailableSet.size > 0 && (
+          <p role="status" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+            Some cards below are not available yet while their records finish setting up. The rest
+            of this page is live and accurate.
+          </p>
+        )}
 
         {/* One dominant next action */}
         <section
@@ -184,16 +198,18 @@ export default async function DSSAdminPage() {
             href="/dss/admin/campaigns"
             icon={<Wallet size={16} aria-hidden />}
             label="Collected"
-            value={formatNairaKobo(money.collectedKobo)}
-            meaning={`Tuition actually paid in. ${formatNairaKobo(money.collectedThisMonthKobo)} of it this month.`}
+            value={unavailableSet.has('money') ? '—' : formatNairaKobo(money.collectedKobo)}
+            meaning={unavailableSet.has('money') ? notYet : `Tuition actually paid in. ${formatNairaKobo(money.collectedThisMonthKobo)} of it this month.`}
           />
           <Card
             href="/dss/admin/campaigns"
             icon={<Coins size={16} aria-hidden />}
             label="Still to collect"
-            value={formatNairaKobo(money.outstandingKobo)}
+            value={unavailableSet.has('money') ? '—' : formatNairaKobo(money.outstandingKobo)}
             meaning={
-              money.outstandingPlans === 0
+              unavailableSet.has('money')
+                ? notYet
+                : money.outstandingPlans === 0
                 ? 'No instalment balances outstanding.'
                 : `Across ${money.outstandingPlans} instalment ${money.outstandingPlans === 1 ? 'plan' : 'plans'}${money.staleBalances > 0 ? ` — ${money.staleBalances} outstanding over two weeks` : ''}.`
             }
@@ -202,8 +218,8 @@ export default async function DSSAdminPage() {
             href="/dss/admin/campaigns"
             icon={<Coins size={16} aria-hidden />}
             label="Starter credits waiting"
-            value={String(money.starterCreditsAvailable)}
-            meaning={`${formatNairaKobo(money.starterCreditAvailableKobo)} of starter fees ready to credit on upgrade. ${money.starterCreditsApplied} already applied.`}
+            value={unavailableSet.has('money') ? '—' : String(money.starterCreditsAvailable)}
+            meaning={unavailableSet.has('money') ? notYet : `${formatNairaKobo(money.starterCreditAvailableKobo)} of starter fees ready to credit on upgrade. ${money.starterCreditsApplied} already applied.`}
           />
           <Card
             href="#curriculum"
@@ -297,21 +313,21 @@ export default async function DSSAdminPage() {
             href="/dss/admin/placement"
             icon={<Briefcase size={16} aria-hidden />}
             label="Ready for placement"
-            value={String(outcomes.talentPoolReady)}
+            value={unavailableSet.has('outcomes') ? '—' : String(outcomes.talentPoolReady)}
             meaning={`Certified and not yet placed. ${outcomes.activeEmployers} active ${outcomes.activeEmployers === 1 ? 'employer' : 'employers'} on the board.`}
           />
           <Card
             href="/dss/admin/placement"
             icon={<Briefcase size={16} aria-hidden />}
             label="Placements live"
-            value={String(outcomes.placementsActive)}
+            value={unavailableSet.has('outcomes') ? '—' : String(outcomes.placementsActive)}
             meaning={`${outcomes.placementsProposed} proposed · ${outcomes.placementsCompleted} completed. Employers pay students directly.`}
           />
           <Card
             href="/dss/admin/placement"
             icon={<Briefcase size={16} aria-hidden />}
             label="Employers"
-            value={String(outcomes.activeEmployers)}
+            value={unavailableSet.has('outcomes') ? '—' : String(outcomes.activeEmployers)}
             meaning="Businesses ready to take a certified graduate for paid live practice."
           />
         </div>
@@ -361,7 +377,7 @@ export default async function DSSAdminPage() {
                       <p className="text-sm text-slate-600">No modules in this course yet.</p>
                     ) : (
                       <ul className="space-y-2">
-                        {course.modules.map((mod, index) => (
+                        {course.modules.map((mod: any, index: number) => (
                           <li
                             key={mod.id}
                             className="flex items-center justify-between gap-3 rounded-xl bg-student-canvas px-4 py-3"
