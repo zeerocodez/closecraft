@@ -19,7 +19,7 @@ export default async function DSSAdminPlacementPage() {
       <p className="text-xs font-extrabold uppercase tracking-widest text-[#036DFF]">
         Stage 5 · Live practice &amp; placement
       </p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0A2E6E] sm:text-4xl">
         Place certified graduates with real businesses
       </h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-on-surface-variant">

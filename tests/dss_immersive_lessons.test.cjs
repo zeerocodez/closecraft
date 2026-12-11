@@ -24,8 +24,8 @@ const lessons = Object.entries(SPRINT_LESSON_BODIES).map(([n, body]) => ({
   sections: parseLesson(body),
 }));
 
-test('all 24 Sprint lessons parse with no raw markdown heading leaks', () => {
-  assert.equal(lessons.length, 24);
+test('all 28 Sprint lessons parse with no raw markdown heading leaks', () => {
+  assert.equal(lessons.length, 28);
   for (const { n, sections } of lessons) {
     const kinds = sections.map((s) => s.kind);
     for (const required of ['outcome', 'learn', 'microcheck', 'keypoints', 'practice', 'quickcheck', 'nextstep']) {
@@ -91,13 +91,13 @@ test('study guide parity: generated from the same bodies, callouts preserved', (
     assert.ok(md.includes(`## Lesson ${n}:`), `guide md lesson ${n}`);
     assert.ok(html.includes(`Lesson ${n}:`), `guide html lesson ${n}`);
   }
-  assert.equal((md.match(/\*\*Think first:\*\*/g) || []).length, 48); // hook + scenario judgement per lesson
-  assert.equal((html.match(/callout think/g) || []).length, 48);
-  assert.equal((md.match(/Pause and think/g) || []).length, 24);
+  assert.equal((md.match(/\*\*Think first:\*\*/g) || []).length, 56); // hook + scenario judgement per lesson
+  assert.equal((html.match(/callout think/g) || []).length, 56);
+  assert.equal((md.match(/Pause and think/g) || []).length, 28);
   assert.match(html, /<details><summary>Tap to see the answer<\/summary>/);
   const plan = buildSprintCoursePlan();
   const transcripts = plan.modules.flatMap((m) => m.lessons.map((l) => l.transcript));
-  assert.equal(transcripts.length, 24);
+  assert.equal(transcripts.length, 28);
   assert.ok(transcripts.every((t) => t.includes('**Think first:**')), 'loader transcripts carry hooks');
 });
 

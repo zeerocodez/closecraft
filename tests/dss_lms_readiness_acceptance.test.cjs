@@ -3,7 +3,7 @@
  * lessons and enrol students".
  *
  * Behavioural tests with an in-memory fake db for:
- * - the flagship content plan + loader (8 modules / 26 lessons,
+ * - the flagship content plan + loader (8 modules / 32 lessons,
  *   idempotent, adopts seed-script rows, org guard);
  * - paid enrolment activation (the webhook step that was missing:
  *   payment → ACTIVE PAID enrolment + published lessons; idempotent;
@@ -88,11 +88,11 @@ const ADMIN = 'user_admin';
 // ---------------------------------------------------------------------------
 // Flagship plan + loader
 // ---------------------------------------------------------------------------
-test('flagship plan: 8 modules, 26 lessons, bundle price, week order', () => {
+test('flagship plan: 8 modules, 32 lessons, bundle price, week order', () => {
   const plan = buildFlagshipCoursePlan();
   assert.equal(plan.slug, FLAGSHIP_COURSE_SLUG);
   assert.equal(plan.modules.length, 8);
-  assert.equal(plan.modules.reduce((a, m) => a + m.lessons.length, 0), 26);
+  assert.equal(plan.modules.reduce((a, m) => a + m.lessons.length, 0), 32);
   assert.equal(plan.priceNGN, 150000);
   plan.modules.forEach((m, i) => {
     assert.equal(m.orderIndex, i);
@@ -104,12 +104,12 @@ test('flagship plan: 8 modules, 26 lessons, bundle price, week order', () => {
 test('flagship loader publishes once, then refreshes without duplicates', async () => {
   const { db, tables } = makeFakeDb();
   const first = await loadFlagshipCourse(db, { organizationId: ORG, actorUserId: ADMIN });
-  assert.deepEqual(first.created, { courses: 1, modules: 8, lessons: 26, prerequisites: 7 });
+  assert.deepEqual(first.created, { courses: 1, modules: 8, lessons: 32, prerequisites: 7 });
   const second = await loadFlagshipCourse(db, { organizationId: ORG, actorUserId: ADMIN });
   assert.deepEqual(second.created, { courses: 0, modules: 0, lessons: 0, prerequisites: 0 });
   assert.equal(tables.courses.length, 1);
   assert.equal(tables.modules.length, 8);
-  assert.equal(tables.lessons.length, 26);
+  assert.equal(tables.lessons.length, 32);
   const status = await getFlagshipLoadStatus(db, ORG);
   assert.equal(status.loaded, true);
 });
@@ -136,7 +136,7 @@ test('flagship loader adopts seed-script rows instead of duplicating', async () 
   assert.equal(summary.created.modules, 0);
   assert.equal(summary.created.lessons, 0);
   assert.equal(tables.modules.length, 8);
-  assert.equal(tables.lessons.length, 26);
+  assert.equal(tables.lessons.length, 32);
   assert.equal(tables.courses[0].price, 150000, 'stale seed price refreshed');
   assert.deepEqual(
     tables.modules.map((m) => m.orderIndex).sort((a, b) => a - b),
@@ -178,7 +178,7 @@ test('paid bundle charge activates enrolment and publishes lessons', async () =>
   assert.equal(tables.enrollments[0].source, 'PAID');
   assert.equal(tables.enrollments[0].status, 'ACTIVE');
   assert.equal(tables.modules.length, 8, 'flagship lessons published by activation');
-  assert.equal(tables.lessons.length, 26);
+  assert.equal(tables.lessons.length, 32);
   assert.equal(tables.auditLogs.length, 1);
   assert.equal(tables.auditLogs[0].action, 'DSS_PAID_ENROLMENT_ACTIVATED');
 

@@ -232,7 +232,7 @@ export default async function ModulePage({
                       <>
                       <a href="/dss-sprint-study-guide.md" download className={`${btnQuiet} w-full sm:w-auto`}>
                         <Download size={18} className="shrink-0" />
-                        Download the Sprint Study Guide (all 24 lessons)
+                        Download the Sprint Study Guide (all 28 lessons)
                       </a>
                       <a href="/dss-sprint-study-guide.html" target="_blank" rel="noreferrer" className={`${btnQuiet} w-full sm:w-auto`}>
                         <Download size={18} className="shrink-0" />
@@ -244,7 +244,7 @@ export default async function ModulePage({
                       <>
                       <a href="/dss-flagship-study-guide.md" download className={`${btnQuiet} w-full sm:w-auto`}>
                         <Download size={18} className="shrink-0" />
-                        Download the Flagship Study Guide (all 26 lessons)
+                        Download the Flagship Study Guide (all 32 lessons)
                       </a>
                       <a href="/dss-flagship-study-guide.html" target="_blank" rel="noreferrer" className={`${btnQuiet} w-full sm:w-auto`}>
                         <Download size={18} className="shrink-0" />

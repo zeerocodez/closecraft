@@ -10,7 +10,7 @@ import { DssContentError } from '@/lib/dss/sprint-loader';
  *
  * GET  → read-only load status for the caller's organisation.
  * POST → publish/refresh the 8-week flagship curriculum (1 course /
- *        8 modules / 26 lessons + prerequisite chain) for the caller's
+ *        8 modules / 32 lessons + prerequisite chain) for the caller's
  *        organisation. Idempotent: safe to run repeatedly; never
  *        deletes content or touches student progress.
  *

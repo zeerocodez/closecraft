@@ -25,7 +25,7 @@ export default async function DSSAdminAssessmentsPage() {
   const organizationId = orgId || (await db.organization.findFirst())?.id;
 
   if (!organizationId) {
-    return <div className="p-8 text-white">Error: No organization found to manage LMS.</div>;
+    return <div className="p-8 text-[#0A2E6E]">Error: No organization found to manage LMS.</div>;
   }
 
   const submissions = await db.submission.findMany({
@@ -57,7 +57,7 @@ export default async function DSSAdminAssessmentsPage() {
         <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-dss-blue/30 bg-dss-blue/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-dss-sky">
           <ShieldCheck size={13} /> Faculty Review
         </div>
-        <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Assessment Reviews</h1>
+        <h1 className="text-2xl font-extrabold text-[#0A2E6E] sm:text-3xl">Assessment Reviews</h1>
         <p className="mt-1 max-w-2xl text-sm text-on-surface-variant">
           The AI assessor proposes a grade for each new submission. A proposal is not a grade:
           nothing is applied and no module unlocks until you confirm it here. Adjustments replace
@@ -67,11 +67,11 @@ export default async function DSSAdminAssessmentsPage() {
       </div>
 
       {queue.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-dss-inset p-12 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/5 text-gray-500">
+        <div className="rounded-2xl border border-dashed border-[#DCE6F2] bg-dss-inset p-12 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#EEF4FB] text-gray-500">
             <ClipboardCheck size={28} />
           </div>
-          <h2 className="mb-2 text-lg font-bold text-white">No assessments waiting for review</h2>
+          <h2 className="mb-2 text-lg font-bold text-[#0A2E6E]">No assessments waiting for review</h2>
           <p className="mx-auto max-w-md text-sm text-gray-500">
             When a student submits work, the AI proposal will appear here for your decision.
           </p>
@@ -87,11 +87,11 @@ export default async function DSSAdminAssessmentsPage() {
             return (
               <article
                 key={submission.id}
-                className="rounded-2xl border border-white/10 bg-dss-inset p-5 sm:p-6"
+                className="rounded-2xl border border-[#DCE6F2] bg-dss-inset p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-bold text-white">
+                    <h2 className="text-base font-bold text-[#0A2E6E]">
                       {submission.assignment?.title || 'Assignment'}
                     </h2>
                     <p className="mt-0.5 text-xs text-on-surface-variant">
@@ -103,7 +103,7 @@ export default async function DSSAdminAssessmentsPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {score !== null && (
-                      <span className="rounded-full bg-white/5 px-3 py-1 text-sm font-bold text-white">
+                      <span className="rounded-full bg-[#EEF4FB] px-3 py-1 text-sm font-bold text-[#0A2E6E]">
                         AI proposes {score}/100
                       </span>
                     )}
@@ -112,7 +112,7 @@ export default async function DSSAdminAssessmentsPage() {
                         className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
                           passed
                             ? 'bg-emerald-400/10 text-emerald-300'
-                            : 'bg-red-400/10 text-red-300'
+                            : 'bg-red-400/10 text-red-700'
                         }`}
                       >
                         {passed ? 'Proposed pass' : 'Proposed fail'}
@@ -122,7 +122,7 @@ export default async function DSSAdminAssessmentsPage() {
                 </div>
 
                 {feedback && (
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-300">
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
                     {feedback}
                   </p>
                 )}
@@ -131,7 +131,7 @@ export default async function DSSAdminAssessmentsPage() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                       Identified weaknesses
                     </p>
-                    <ul className="mt-1 list-inside list-disc text-sm text-gray-300">
+                    <ul className="mt-1 list-inside list-disc text-sm text-slate-600">
                       {proposal.identifiedWeaknesses.map((w) => (
                         <li key={w}>{w}</li>
                       ))}

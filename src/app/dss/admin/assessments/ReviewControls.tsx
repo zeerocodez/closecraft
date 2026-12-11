@@ -12,7 +12,7 @@ interface ReviewControlsProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-brand-teal focus:outline-none';
+  'w-full rounded-lg border border-[#DCE6F2] bg-[#EEF4FB] px-3 py-2 text-sm text-[#0A2E6E] placeholder:text-gray-500 focus:border-brand-teal focus:outline-none';
 
 export default function ReviewControls({
   submissionId,
@@ -42,7 +42,7 @@ export default function ReviewControls({
             setAdjusting((v) => !v);
             setRejecting(false);
           }}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-white/15 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/5"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-[#DCE6F2] px-4 text-sm font-semibold text-[#0A2E6E] transition-colors hover:bg-[#EEF4FB]"
         >
           <PencilLine size={16} /> Adjust &amp; confirm
         </button>
@@ -52,14 +52,14 @@ export default function ReviewControls({
             setRejecting((v) => !v);
             setAdjusting(false);
           }}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-red-400/30 px-4 text-sm font-semibold text-red-300 transition-colors hover:bg-red-400/10"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-red-400/30 px-4 text-sm font-semibold text-red-700 transition-colors hover:bg-red-400/10"
         >
           <XCircle size={16} /> Reject
         </button>
       </div>
 
       {adjusting && (
-        <form action={decideAssessmentAction} className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <form action={decideAssessmentAction} className="space-y-3 rounded-xl border border-[#DCE6F2] bg-white p-4">
           <input type="hidden" name="submissionId" value={submissionId} />
           <input type="hidden" name="decision" value="confirm" />
           <input type="hidden" name="adjusted" value="1" />

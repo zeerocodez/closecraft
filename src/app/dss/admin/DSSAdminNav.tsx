@@ -17,11 +17,19 @@ const NAV_ITEMS = [
   { href: '/dss/admin/emails', label: 'Email Previews' },
 ];
 
+/**
+ * Mobile-first admin nav (11 Dec 2026): tappable chips in one
+ * thumb-scrollable row — 44px targets, active chip filled navy.
+ * Desktop expands from the same chips; no cramped desktop tab row.
+ */
 export default function DSSAdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-3" aria-label="DSS admin sections">
+    <nav
+      className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0"
+      aria-label="DSS admin sections"
+    >
       {NAV_ITEMS.map((item) => {
         const active =
           item.href === '/dss/admin'
@@ -32,10 +40,10 @@ export default function DSSAdminNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={`inline-flex min-h-[48px] items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors ${
+            className={`inline-flex min-h-[48px] shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue ${
               active
-                ? 'border-b-2 border-brand-teal bg-white/5 font-semibold text-white'
-                : 'text-on-surface-variant hover:text-white'
+                ? 'bg-gradient-to-r from-student-navy to-student-blue font-bold text-white shadow-sm'
+                : 'bg-student-raised font-semibold text-student-navy hover:bg-student-blue-soft'
             }`}
           >
             {item.label}

@@ -47,37 +47,77 @@ function formatCoursePrice(price: number, currency: string | null | undefined) {
   }
 }
 
+type CardTone = 'people' | 'money' | 'learning' | 'completion' | 'outcomes';
+
+/**
+ * Colour-card system (11 Dec 2026, Emmanuel: "add colour cards").
+ * One rich gradient family per section, extended from the DSS logo
+ * palette; white text throughout, numbers legible at a glance.
+ * People blue · Money green · Learning violet · Completion teal ·
+ * Outcomes amber. Colour is the highlight on the almost-clear canvas.
+ */
+const CARD_TONES: Record<CardTone, string> = {
+  people: 'from-student-navy to-student-blue shadow-blue-900/20 focus-visible:ring-student-blue',
+  money: 'from-admin-money to-admin-money-bright shadow-emerald-900/20 focus-visible:ring-admin-money-bright',
+  learning: 'from-admin-learning to-admin-learning-bright shadow-violet-900/20 focus-visible:ring-admin-learning-bright',
+  completion: 'from-admin-completion to-admin-completion-bright shadow-cyan-900/20 focus-visible:ring-admin-completion-bright',
+  outcomes: 'from-admin-outcomes to-admin-outcomes-bright shadow-amber-900/20 focus-visible:ring-admin-outcomes-bright',
+};
+
 function Card({
   href,
   icon,
   label,
   value,
   meaning,
+  tone,
 }: {
   href: string;
   icon: React.ReactNode;
   label: string;
   value: string;
   meaning: string;
+  tone: CardTone;
 }) {
   return (
     <Link
       href={href}
-      className="block min-h-[44px] rounded-2xl border border-student-navy/10 bg-white p-4 shadow-sm transition hover:border-student-blue/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-student-blue sm:p-5"
+      className={`relative block min-h-[44px] overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${CARD_TONES[tone]}`}
     >
-      <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-student-navy/60">
-        <span className="text-student-blue">{icon}</span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-12 -right-2 h-24 w-24 rounded-full bg-white/10"
+      />
+      <span className="relative flex items-center gap-2.5 text-xs font-bold uppercase tracking-wide text-white/90">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
+          {icon}
+        </span>
         {label}
       </span>
-      <span className="mt-2 block text-3xl font-extrabold tracking-tight text-student-navy">{value}</span>
-      <span className="mt-1 block text-sm leading-relaxed text-slate-600">{meaning}</span>
+      <span className="relative mt-3 block break-words text-4xl font-extrabold tracking-tight text-white">
+        {value}
+      </span>
+      <span className="relative mt-1.5 block text-sm leading-relaxed text-white/90">{meaning}</span>
     </Link>
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+const SECTION_DOTS: Record<CardTone, string> = {
+  people: 'bg-student-blue',
+  money: 'bg-admin-money-bright',
+  learning: 'bg-admin-learning-bright',
+  completion: 'bg-admin-completion-bright',
+  outcomes: 'bg-admin-outcomes-bright',
+};
+
+function SectionTitle({ tone, children }: { tone: CardTone; children: React.ReactNode }) {
   return (
-    <h2 className="mt-8 text-sm font-extrabold uppercase tracking-widest text-student-navy/70">
+    <h2 className="mt-8 flex items-center gap-2.5 text-sm font-extrabold uppercase tracking-widest text-student-navy">
+      <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${SECTION_DOTS[tone]}`} />
       {children}
     </h2>
   );
@@ -143,7 +183,7 @@ export default async function DSSAdminPage() {
         {/* One dominant next action */}
         <section
           aria-label="What needs you now"
-          className="mt-6 rounded-3xl bg-student-navy p-5 text-white shadow-md sm:p-6"
+          className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-dss-ink via-student-navy to-student-blue p-5 text-white shadow-xl shadow-blue-900/25 sm:p-6"
         >
           <p className="text-xs font-extrabold uppercase tracking-widest text-white/70">
             What needs you now
@@ -154,15 +194,16 @@ export default async function DSSAdminPage() {
           </p>
           <Link
             href={dominantAction.href}
-            className="mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-student-blue px-5 py-3 font-bold text-white transition hover:bg-student-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-student-navy transition hover:bg-student-blue-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto"
           >
             {dominantAction.cta} <ArrowRight size={18} aria-hidden />
           </Link>
         </section>
 
-        <SectionTitle>People</SectionTitle>
+        <SectionTitle tone="people">People</SectionTitle>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
           <Card
+            tone="people"
             href="/dss/admin/students"
             icon={<Users size={16} aria-hidden />}
             label="Students"
@@ -170,6 +211,7 @@ export default async function DSSAdminPage() {
             meaning={`${students.sprint} Sprint · ${students.flagship} Flagship · ${students.both} in both. ${students.paid} paid, ${students.comp} free (comp).`}
           />
           <Card
+            tone="people"
             href="/dss/admin/students"
             icon={<CalendarCheck size={16} aria-hidden />}
             label="New this week"
@@ -177,6 +219,7 @@ export default async function DSSAdminPage() {
             meaning="Students who joined since Monday (Lagos time)."
           />
           <Card
+            tone="people"
             href="/dss/admin/students"
             icon={<Inbox size={16} aria-hidden />}
             label="Awaiting follow-up"
@@ -184,6 +227,7 @@ export default async function DSSAdminPage() {
             meaning={`${admissions.newMasterclass} masterclass registrations · ${admissions.newEnquiries} enquiries · ${admissions.pendingApplications} applications pending.`}
           />
           <Card
+            tone="people"
             href="/dss/admin/students"
             icon={<Inbox size={16} aria-hidden />}
             label="Enquiries this month"
@@ -192,9 +236,10 @@ export default async function DSSAdminPage() {
           />
         </div>
 
-        <SectionTitle>Money</SectionTitle>
+        <SectionTitle tone="money">Money</SectionTitle>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
           <Card
+            tone="money"
             href="/dss/admin/campaigns"
             icon={<Wallet size={16} aria-hidden />}
             label="Collected"
@@ -202,6 +247,7 @@ export default async function DSSAdminPage() {
             meaning={unavailableSet.has('money') ? notYet : `Tuition actually paid in. ${formatNairaKobo(money.collectedThisMonthKobo)} of it this month.`}
           />
           <Card
+            tone="money"
             href="/dss/admin/campaigns"
             icon={<Coins size={16} aria-hidden />}
             label="Still to collect"
@@ -215,6 +261,7 @@ export default async function DSSAdminPage() {
             }
           />
           <Card
+            tone="money"
             href="/dss/admin/campaigns"
             icon={<Coins size={16} aria-hidden />}
             label="Starter credits waiting"
@@ -222,6 +269,7 @@ export default async function DSSAdminPage() {
             meaning={unavailableSet.has('money') ? notYet : `${formatNairaKobo(money.starterCreditAvailableKobo)} of starter fees ready to credit on upgrade. ${money.starterCreditsApplied} already applied.`}
           />
           <Card
+            tone="money"
             href="#curriculum"
             icon={<BookOpen size={16} aria-hidden />}
             label="Curriculum live"
@@ -230,9 +278,10 @@ export default async function DSSAdminPage() {
           />
         </div>
 
-        <SectionTitle>Learning</SectionTitle>
+        <SectionTitle tone="learning">Learning</SectionTitle>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
           <Card
+            tone="learning"
             href="/dss/admin/students"
             icon={<GraduationCap size={16} aria-hidden />}
             label="Active this week"
@@ -240,6 +289,7 @@ export default async function DSSAdminPage() {
             meaning="Students who finished a lesson or practised with the AI buyer this week."
           />
           <Card
+            tone="learning"
             href="/dss/admin/students"
             icon={<BookOpen size={16} aria-hidden />}
             label="Lessons completed"
@@ -247,6 +297,7 @@ export default async function DSSAdminPage() {
             meaning={`${learning.lessonsThisWeek} completed this week, across all students.`}
           />
           <Card
+            tone="learning"
             href="/dss/admin/assessments"
             icon={<Target size={16} aria-hidden />}
             label="Practice drills"
@@ -254,6 +305,7 @@ export default async function DSSAdminPage() {
             meaning={`${drills.attempted} started · ${drills.passed} passed the bar${drills.averagePercent === null ? '' : ` · average score ${drills.averagePercent}%`}.`}
           />
           <Card
+            tone="learning"
             href="/dss/admin/assessments"
             icon={<Target size={16} aria-hidden />}
             label="Weakest skills"
@@ -268,9 +320,10 @@ export default async function DSSAdminPage() {
           />
         </div>
 
-        <SectionTitle>Completion — target 80%</SectionTitle>
+        <SectionTitle tone="completion">Completion — target 80%</SectionTitle>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
           <Card
+            tone="completion"
             href="/dss/admin/students"
             icon={<Target size={16} aria-hidden />}
             label="Completion rate"
@@ -278,6 +331,7 @@ export default async function DSSAdminPage() {
             meaning={`${completion.finishedLessons} of ${completion.enrolled} enrolled students finished every lesson. Target: ${completion.targetPercent}%.`}
           />
           <Card
+            tone="completion"
             href="/dss/admin/students"
             icon={<BookOpen size={16} aria-hidden />}
             label="Funnel"
@@ -285,6 +339,7 @@ export default async function DSSAdminPage() {
             meaning={`25%: ${completion.reached25} · 50%: ${completion.reached50} · 75%: ${completion.reached75} · finished: ${completion.finishedLessons} · certified: ${completion.certified}.`}
           />
           <Card
+            tone="completion"
             href="/dss/admin/students"
             icon={<GraduationCap size={16} aria-hidden />}
             label="Needs a nudge"
@@ -292,6 +347,7 @@ export default async function DSSAdminPage() {
             meaning={`Inactive 3+ days with lessons unfinished. ${completion.neverStarted} enrolled but never started. Reminder triggers prepared here for follow-up.`}
           />
           <Card
+            tone="completion"
             href="/dss/admin/students"
             icon={<Award size={16} aria-hidden />}
             label="Certified"
@@ -300,9 +356,10 @@ export default async function DSSAdminPage() {
           />
         </div>
 
-        <SectionTitle>Outcomes</SectionTitle>
+        <SectionTitle tone="outcomes">Outcomes</SectionTitle>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
           <Card
+            tone="outcomes"
             href="/dss/admin/assessments"
             icon={<Award size={16} aria-hidden />}
             label="Certified (12 of 16)"
@@ -310,6 +367,7 @@ export default async function DSSAdminPage() {
             meaning="Graduates who passed certification and hold a verifiable certificate."
           />
           <Card
+            tone="outcomes"
             href="/dss/admin/placement"
             icon={<Briefcase size={16} aria-hidden />}
             label="Ready for placement"
@@ -317,6 +375,7 @@ export default async function DSSAdminPage() {
             meaning={`Certified and not yet placed. ${outcomes.activeEmployers} active ${outcomes.activeEmployers === 1 ? 'employer' : 'employers'} on the board.`}
           />
           <Card
+            tone="outcomes"
             href="/dss/admin/placement"
             icon={<Briefcase size={16} aria-hidden />}
             label="Placements live"
@@ -324,6 +383,7 @@ export default async function DSSAdminPage() {
             meaning={`${outcomes.placementsProposed} proposed · ${outcomes.placementsCompleted} completed. Employers pay students directly.`}
           />
           <Card
+            tone="outcomes"
             href="/dss/admin/placement"
             icon={<Briefcase size={16} aria-hidden />}
             label="Employers"

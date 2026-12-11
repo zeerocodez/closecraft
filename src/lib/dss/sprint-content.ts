@@ -7,7 +7,7 @@
  * database. It is pure data — no database access — so it can be unit
  * tested and reused by the loader, scripts and admin tooling.
  *
- * Lesson topics: the curriculum defines 24 topics across 12 workshops but
+ * Lesson topics: the curriculum defines 28 topics across 12 workshops but
  * does not name each topic individually. The topic titles below decompose
  * each workshop's focus into its topics and map every topic to the
  * workshop's own published outcomes (by index) — the same split the
@@ -37,7 +37,8 @@ export const SPRINT_COURSE_SLUG = 'dss-remote-sales-sprint';
 export const SPRINT_COURSE_PRICE_NGN = 100000;
 
 export type SprintLessonPlan = {
-  /** Global topic number, 1–24, matching the curriculum's topic ranges. */
+  /** Stable body key in sprint-lesson-bodies.ts (1–28; 25–28 are the
+   * 11 Dec 2026 redo additions inside workshops 3/9/11/10). */
   topicNumber: number;
   /** 0-based position inside the module (seed-route convention). */
   orderIndex: number;
@@ -65,54 +66,63 @@ export type SprintCoursePlan = {
 
 /**
  * Topic decomposition per workshop: [title, indexes into publicOutcomes].
- * Counts per workshop must match the curriculum's lesson ranges:
- * WS1 3, WS2 3, WS3–WS10 2 each, WS11 1, WS12 1 — 24 topics in total.
+ * bodyKey is the EXPLICIT topic→body mapping: display order inside a
+ * workshop is not body-key order (WS3 runs 7, 25, 8 so compliance is
+ * taught before openings practice). Sequential assignment would
+ * mis-key lessons 25–28. Counts: WS1 3, WS2 3, WS3 3, WS4–WS8 2 each,
+ * WS9 3, WS10 3, WS11 2, WS12 1 — 28 topics in total.
  */
-export const SPRINT_LESSON_TOPICS: Record<number, { title: string; outcomeIndexes: number[] }[]> = {
+export const SPRINT_LESSON_TOPICS: Record<number, { bodyKey: number; title: string; outcomeIndexes: number[] }[]> = {
   1: [
-    { title: 'Professional boundaries for setters and closers', outcomeIndexes: [0] },
-    { title: 'Reading a B2B offer: deliverables you can verify', outcomeIndexes: [1] },
-    { title: 'Your 60-second value summary, grounded in approved facts', outcomeIndexes: [2] },
+    { bodyKey: 1, title: 'Professional boundaries for setters and closers', outcomeIndexes: [0] },
+    { bodyKey: 2, title: 'Reading a B2B offer: deliverables you can verify', outcomeIndexes: [1] },
+    { bodyKey: 3, title: 'Your 60-second value summary, grounded in approved facts', outcomeIndexes: [2] },
   ],
   2: [
-    { title: 'Finding decision-makers from observable signals', outcomeIndexes: [0] },
-    { title: 'The commercial cost of inaction', outcomeIndexes: [1] },
-    { title: 'Building a justified ideal customer profile', outcomeIndexes: [2] },
+    { bodyKey: 4, title: 'Finding decision-makers from observable signals', outcomeIndexes: [0] },
+    { bodyKey: 5, title: 'The commercial cost of inaction', outcomeIndexes: [1] },
+    { bodyKey: 6, title: 'Building a justified ideal customer profile', outcomeIndexes: [2] },
   ],
   3: [
-    { title: 'Build your prospect pipeline', outcomeIndexes: [0] },
-    { title: 'Relevant openings that earn replies', outcomeIndexes: [1, 2] },
+    { bodyKey: 7, title: 'Work inside a real CRM: GoHighLevel and HubSpot', outcomeIndexes: [0] },
+    { bodyKey: 25, title: 'Sell legally anywhere: consent, do-not-call and recording', outcomeIndexes: [1] },
+    { bodyKey: 8, title: 'Relevant openings on call, email, LinkedIn and WhatsApp', outcomeIndexes: [2] },
   ],
   4: [
-    { title: 'Adaptive follow-up', outcomeIndexes: [0] },
-    { title: 'Qualification without interrogation', outcomeIndexes: [1, 2] },
+    { bodyKey: 9, title: 'Adaptive follow-up', outcomeIndexes: [0] },
+    { bodyKey: 10, title: 'Qualification without interrogation', outcomeIndexes: [1, 2] },
   ],
   5: [
-    { title: 'Appointments with context', outcomeIndexes: [0] },
-    { title: 'Listening-led discovery', outcomeIndexes: [1, 2] },
+    { bodyKey: 11, title: 'Appointments with context', outcomeIndexes: [0] },
+    { bodyKey: 12, title: 'Listening-led discovery', outcomeIndexes: [1, 2] },
   ],
   6: [
-    { title: 'From discovery notes to diagnosis', outcomeIndexes: [0, 2] },
-    { title: 'A recommendation tied to what the buyer said', outcomeIndexes: [1] },
+    { bodyKey: 13, title: 'From discovery notes to diagnosis', outcomeIndexes: [0, 2] },
+    { bodyKey: 14, title: 'A recommendation tied to what the buyer said', outcomeIndexes: [1] },
   ],
   7: [
-    { title: 'Map the buying group', outcomeIndexes: [0] },
-    { title: 'Diagnose the real objection', outcomeIndexes: [1, 2] },
+    { bodyKey: 15, title: 'Map the buying group', outcomeIndexes: [0] },
+    { bodyKey: 16, title: 'Diagnose the real objection', outcomeIndexes: [1, 2] },
   ],
   8: [
-    { title: 'Negotiate within your authority', outcomeIndexes: [0] },
-    { title: 'Proposals and a documented decision', outcomeIndexes: [1, 2] },
+    { bodyKey: 17, title: 'Negotiate within your authority', outcomeIndexes: [0] },
+    { bodyKey: 18, title: 'Proposals and a documented decision', outcomeIndexes: [1, 2] },
   ],
   9: [
-    { title: 'Audit your pipeline', outcomeIndexes: [0] },
-    { title: 'Metrics and the weekly report', outcomeIndexes: [1, 2] },
+    { bodyKey: 19, title: 'Audit your pipeline', outcomeIndexes: [0] },
+    { bodyKey: 20, title: 'Metrics and the weekly report', outcomeIndexes: [1, 2] },
+    { bodyKey: 26, title: 'Your numbers: KPIs employers ask about', outcomeIndexes: [3] },
   ],
   10: [
-    { title: 'The onboarding handover', outcomeIndexes: [0] },
-    { title: 'Dependable remote communication', outcomeIndexes: [1, 2] },
+    { bodyKey: 21, title: 'The onboarding handover', outcomeIndexes: [0] },
+    { bodyKey: 22, title: 'Dependable remote communication', outcomeIndexes: [1, 2] },
+    { bodyKey: 28, title: 'Working for a US or UK team', outcomeIndexes: [3] },
   ],
-  11: [{ title: 'Assemble your route-specific portfolio', outcomeIndexes: [0, 1, 2] }],
-  12: [{ title: 'The capstone demonstration', outcomeIndexes: [0, 1, 2] }],
+  11: [
+    { bodyKey: 23, title: 'Assemble your proof pack: portfolio, CV, LinkedIn and recorded practice', outcomeIndexes: [0, 1] },
+    { bodyKey: 27, title: 'AI-assisted selling, with verification', outcomeIndexes: [2] },
+  ],
+  12: [{ bodyKey: 24, title: 'The capstone demonstration', outcomeIndexes: [0, 1, 2] }],
 };
 
 /**
@@ -153,22 +163,18 @@ function buildLessonTranscript(
 
 export function buildSprintCoursePlan(): SprintCoursePlan {
   const facts = DSS_SPRINT_FACTS;
-  let topicCounter = 0;
 
   const modules: SprintModulePlan[] = SPRINT_WORKSHOPS.map((workshop, moduleIndex) => {
     const topics = SPRINT_LESSON_TOPICS[workshop.workshopNumber];
     if (!topics || topics.length === 0) {
       throw new Error(`No lesson topics defined for workshop ${workshop.workshopNumber}`);
     }
-    const lessons: SprintLessonPlan[] = topics.map((topic, lessonIndex) => {
-      topicCounter += 1;
-      return {
-        topicNumber: topicCounter,
-        orderIndex: lessonIndex,
-        title: topic.title,
-        transcript: buildLessonTranscript(workshop, topic.title, topicCounter),
-      };
-    });
+    const lessons: SprintLessonPlan[] = topics.map((topic, lessonIndex) => ({
+      topicNumber: topic.bodyKey,
+      orderIndex: lessonIndex,
+      title: topic.title,
+      transcript: buildLessonTranscript(workshop, topic.title, topic.bodyKey),
+    }));
     return {
       workshopNumber: workshop.workshopNumber,
       orderIndex: moduleIndex,

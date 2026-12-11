@@ -157,18 +157,18 @@ export default function PlacementBoard() {
       )}
 
       <section className={panel} aria-label="Placement summary">
-        <div className="grid grid-cols-3 gap-3 text-center">
-          <div>
-            <p className="text-3xl font-extrabold">{waiting.length}</p>
-            <p className="text-xs font-semibold text-[#0A2E6E]/70">Certified, waiting for a match</p>
+        <div className="grid grid-cols-1 gap-3 text-center min-[480px]:grid-cols-3">
+          <div className="rounded-3xl bg-gradient-to-br from-[#92400E] to-[#B45309] p-5 text-white shadow-lg shadow-amber-900/20">
+            <p className="text-4xl font-extrabold">{waiting.length}</p>
+            <p className="mt-1 text-xs font-semibold text-white/90">Certified, waiting for a match</p>
           </div>
-          <div>
-            <p className="text-3xl font-extrabold">{running.length}</p>
-            <p className="text-xs font-semibold text-[#0A2E6E]/70">Placements proposed or running</p>
+          <div className="rounded-3xl bg-gradient-to-br from-[#065F46] to-[#059669] p-5 text-white shadow-lg shadow-emerald-900/20">
+            <p className="text-4xl font-extrabold">{running.length}</p>
+            <p className="mt-1 text-xs font-semibold text-white/90">Placements proposed or running</p>
           </div>
-          <div>
-            <p className="text-3xl font-extrabold">{activeEmployers.length}</p>
-            <p className="text-xs font-semibold text-[#0A2E6E]/70">Employers ready to take graduates</p>
+          <div className="rounded-3xl bg-gradient-to-br from-[#0A2E6E] to-[#036DFF] p-5 text-white shadow-lg shadow-blue-900/20">
+            <p className="text-4xl font-extrabold">{activeEmployers.length}</p>
+            <p className="mt-1 text-xs font-semibold text-white/90">Employers ready to take graduates</p>
           </div>
         </div>
         <p className="mt-4 text-sm leading-relaxed text-[#0A2E6E]/80">

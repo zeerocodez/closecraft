@@ -63,10 +63,10 @@ export default function DssAdminCohortsPage() {
           {[['Applied', f.applied], ['Enrolled', f.enrolled], ['Week-1 starters', f.week1Starters],
             ['Reached 50%', f.reached50], ['Finished', f.finished], ['Certified 12/16', f.certified],
             ['Placed', f.placed], ['Completion', f.completionRatePercent === null ? '—' : `${f.completionRatePercent}% / ${f.completionTargetPercent}% target`],
-          ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-xl bg-[#F7FAFC] p-3 text-center">
-              <div className="text-2xl font-bold text-[#0A2E6E]">{value as any}</div>
-              <div className="text-xs font-semibold text-[#42566E]">{label}</div>
+          ].map(([label, value], i) => (
+            <div key={String(label)} className={`rounded-2xl bg-gradient-to-br p-4 text-center text-white shadow-md ${['from-[#0A2E6E] to-[#036DFF]','from-[#065F46] to-[#059669]','from-[#4C1D95] to-[#7C3AED]','from-[#155E75] to-[#0E7490]','from-[#92400E] to-[#B45309]'][i % 5]}`}>
+              <div className="break-words text-2xl font-extrabold">{value as any}</div>
+              <div className="mt-0.5 text-xs font-semibold text-white/90">{label}</div>
             </div>
           ))}
         </div>

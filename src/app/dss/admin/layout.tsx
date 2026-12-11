@@ -13,10 +13,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Phase 5 (Platform Upgrade Plan §3, item T3): the DSS admin header is defined
-// once, here. Every admin page previously inlined its own copy of this header
-// (five variants, raw hex, serif wordmarks); pages now render only their
-// content inside this shell, on the shared Phase 2 design tokens.
+// DSS admin shell (11 Dec 2026): mobile-first, almost-clear light theme
+// with colour as the highlight (Emmanuel: "add colour cards", "make the
+// admin dashboard mobile first"). The .dss-admin scope in globals.css
+// remaps the dark tokens to light values and defines the student-*
+// variables the overview cards use — outside that scope they were
+// undefined and card numbers rendered near-white on white.
 export default async function DSSAdminLayout({ children }: { children: ReactNode }) {
   const session = await auth();
   const displayName = session?.user?.name || session?.user?.email || 'Admin';
@@ -30,31 +32,31 @@ export default async function DSSAdminLayout({ children }: { children: ReactNode
       .toUpperCase() || 'A';
 
   return (
-    <div className="flex min-h-screen flex-col bg-dss-canvas font-sans text-on-surface antialiased">
-      <header className="sticky top-0 z-40 border-b border-white/5 bg-canvas/95 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center gap-3">
-              <DSSLogo variant="full" size="md" />
-              <span className="hidden border-l border-white/10 pl-3 text-xs font-bold uppercase tracking-widest text-on-surface-variant sm:inline">
+    <div className="dss-admin flex min-h-screen flex-col bg-canvas font-sans text-student-body antialiased">
+      <header className="sticky top-0 z-40 border-b border-student-line bg-white/95 backdrop-blur-md">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex min-h-[56px] items-center justify-between gap-3 py-2">
+            <div className="flex min-w-0 items-center gap-3">
+              <DSSLogo variant="full" size="md" theme="dark" />
+              <span className="hidden border-l border-student-line pl-3 text-xs font-bold uppercase tracking-widest text-student-navy sm:inline">
                 Faculty Portal
               </span>
             </div>
-            <div className="flex items-center gap-4 sm:gap-6">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <Link
                 href="/dss"
-                className="hidden text-sm text-on-surface-variant transition-colors hover:text-white md:inline"
+                className="inline-flex min-h-[44px] items-center rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-student-blue-soft hover:text-student-navy"
               >
                 View Site
               </Link>
               <Link
                 href="/dashboard"
-                className="hidden text-sm text-on-surface-variant transition-colors hover:text-white md:inline"
+                className="hidden min-h-[44px] items-center rounded-full px-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-student-blue-soft hover:text-student-navy md:inline-flex"
               >
                 Dashboard
               </Link>
               <div
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-teal/30 bg-accent-deep text-xs font-bold text-white"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-student-navy to-student-blue text-xs font-bold text-white shadow-sm"
                 title={displayName}
               >
                 {initials}
@@ -64,7 +66,7 @@ export default async function DSSAdminLayout({ children }: { children: ReactNode
           <DSSAdminNav />
         </div>
       </header>
-      {children}
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }

@@ -13,7 +13,7 @@ export default async function DSSAdminResourcesPage() {
   const organizationId = orgId || (await db.organization.findFirst())?.id;
 
   if (!organizationId) {
-    return <div className="p-8 text-white">Error: No organization found to manage LMS.</div>;
+    return <div className="p-8 text-student-navy">Error: No organization found to manage LMS.</div>;
   }
 
   const resources = await db.resource.findMany({
@@ -35,7 +35,7 @@ export default async function DSSAdminResourcesPage() {
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent-deep/20 bg-accent-deep/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-teal">
           <FolderOpen size={14} /> Resource Management
         </div>
-        <h1 className="text-3xl font-bold text-white">Resource Library</h1>
+        <h1 className="text-3xl font-bold text-student-navy">Resource Library</h1>
         <p className="mt-1 text-sm text-on-surface-variant">
           PDFs, links, and templates available to students in this organization.
         </p>

@@ -29,10 +29,10 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
   });
 
   await t.test('2. Flagship programme facts and workload totals are accurate', () => {
-    // 4 weeks, 12 workshops, 24 topics, 36 scheduled live hours, 48 guided hours, 84 total hours, ~21 hours/week
+    // 4 weeks, 12 workshops, 28 topics (redo 11 Dec 2026), 36 scheduled live hours, 48 guided hours, 84 total hours, ~21 hours/week
     assert.match(curriculumFile, /teachingWeeks:\s*4/, 'Must specify 4 teaching weeks');
     assert.match(curriculumFile, /workshopsCount:\s*12/, 'Must specify 12 workshops');
-    assert.match(curriculumFile, /originalTopicsCount:\s*24/, 'Must specify 24 original topics');
+    assert.match(curriculumFile, /originalTopicsCount:\s*28/, 'Must specify 28 topics');
     assert.match(curriculumFile, /totalScheduledLiveHours:\s*36/, '36 live hours total (3h per workshop)');
     assert.match(curriculumFile, /totalGuidedHours:\s*48/, '48 guided hours total (4h per workshop)');
     assert.match(curriculumFile, /totalHours:\s*84/, '84 total hours');
@@ -46,19 +46,19 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
     assert.match(landingClientFile, /Complete beginners/);
   });
 
-  await t.test('3. Curriculum coverage includes all 24 topics once across 12 workshops', () => {
+  await t.test('3. Curriculum coverage includes all 28 topics once across 12 workshops', () => {
     const workshopMatches = [
       { ws: 1, lessons: '01–03', focus: 'Professional foundations and offer accuracy' },
       { ws: 2, lessons: '04–06', focus: 'Buyer research and commercial value' },
-      { ws: 3, lessons: '07–08', focus: 'Prospect pipeline and relevant openings' },
+      { ws: 3, lessons: '07, 25, 08', focus: 'Pipeline, tools and relevant openings' },
       { ws: 4, lessons: '09–10', focus: 'Adaptive follow-up and qualification' },
       { ws: 5, lessons: '11–12', focus: 'Appointments and listening-led discovery' },
       { ws: 6, lessons: '13–14', focus: 'Diagnosis and a relevant recommendation' },
       { ws: 7, lessons: '15–16', focus: 'Buying groups and objection diagnosis' },
       { ws: 8, lessons: '17–18', focus: 'Negotiation and a documented decision' },
-      { ws: 9, lessons: '19–20', focus: 'Pipeline accuracy and performance improvement' },
-      { ws: 10, lessons: '21–22', focus: 'Onboarding and dependable remote work' },
-      { ws: 11, lessons: '23', focus: 'Portfolio and route-specific implementation' },
+      { ws: 9, lessons: '19–20, 26', focus: 'Pipeline accuracy and performance improvement' },
+      { ws: 10, lessons: '21–22, 28', focus: 'Onboarding and dependable remote work' },
+      { ws: 11, lessons: '23, 27', focus: 'Proof, portfolio and getting hired' },
       { ws: 12, lessons: '24', focus: 'Capstone demonstration and next steps' },
     ];
 

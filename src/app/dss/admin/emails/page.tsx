@@ -236,7 +236,7 @@ export default async function DSSAdminEmailsPage() {
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-dss-sky bg-dss-blue/10 px-3 py-1 rounded-full border border-dss-blue/30 mb-2">
             <Mail size={13} /> Multi-Brand Transactional Engine
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-student-navy">
             Email Template Gallery & Test Console
           </h1>
           <p className="text-xs sm:text-sm text-on-surface-variant mt-1">

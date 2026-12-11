@@ -32,7 +32,7 @@ export default async function DSSAdminPricingPage() {
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-dss-blue/30 bg-dss-blue/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-dss-sky">
             <Tag size={13} /> Pricing ladder
           </div>
-          <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
+          <h1 className="text-2xl font-extrabold text-student-navy sm:text-3xl">
             DSS Pricing — What Checkout Charges
           </h1>
           <p className="mt-1 text-xs text-on-surface-variant sm:text-sm">
@@ -43,15 +43,15 @@ export default async function DSSAdminPricingPage() {
         </div>
 
         <div className="space-y-4">
-          {[...ladder, ...others].map((product) => {
+          {[...ladder, ...others].map((product, i) => {
             const payable = payableNGNForProduct(product);
             return (
               <section
                 key={product.slug}
-                className="rounded-2xl border border-white/10 bg-dss-deep p-5"
+                className={`rounded-3xl border border-student-line border-l-8 bg-white p-5 shadow-sm ${['border-l-student-blue','border-l-admin-money-bright','border-l-admin-learning-bright','border-l-admin-completion-bright','border-l-admin-outcomes-bright'][i % 5]}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-base font-bold text-white">{product.title}</h2>
+                  <h2 className="text-base font-bold text-student-navy">{product.title}</h2>
                   <div className="text-lg font-extrabold text-dss-sky">
                     {formatPrice(payable)}
                     {product.foundingPriceNGN ? (

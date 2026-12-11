@@ -21,8 +21,11 @@ function loadBodies(rel) {
   return bodies;
 }
 
-const sprintTitles = [...readFileSync(join(root, 'src/lib/dss/sprint-content.ts'), 'utf8')
-  .matchAll(/\{ title: '([^']+)', outcomeIndexes/g)].map((m) => m[1]);
+// Sprint display order is workshop order; bodyKey is the explicit
+// topic→body mapping (WS3 runs 7, 25, 8), so titles carry their key.
+const sprintLessons = [...readFileSync(join(root, 'src/lib/dss/sprint-content.ts'), 'utf8')
+  .matchAll(/\{ bodyKey: (\d+), title: '([^']+)', outcomeIndexes/g)]
+  .map((m) => ({ bodyKey: Number(m[1]), title: m[2] }));
 const flagshipSrc = readFileSync(join(root, 'src/lib/dss/flagship-content.ts'), 'utf8');
 const flagshipTitles = [...flagshipSrc.matchAll(/lessons: \[([\s\S]*?)\],/g)]
   .flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]));
@@ -30,31 +33,37 @@ const flagshipTitles = [...flagshipSrc.matchAll(/lessons: \[([\s\S]*?)\],/g)]
 const GUIDES = [
   {
     bodies: loadBodies('src/lib/dss/sprint-lesson-bodies.ts'),
-    titles: sprintTitles,
-    count: 24,
+    lessons: sprintLessons,
+    count: 28,
     name: 'Sprint Study Guide',
     subtitle: 'DSS Four-Week Remote Sales Sprint · Student learning guide',
     introFirst:
-      'Welcome. This guide has all 24 Sprint lessons in one place. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.',
+      'Welcome. This guide has all 28 Sprint lessons in one place. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.',
     outBase: 'public/dss-sprint-study-guide',
   },
   {
     bodies: loadBodies('src/lib/dss/flagship-lesson-bodies.ts'),
-    titles: flagshipTitles,
-    count: 26,
+    lessons: flagshipTitles.map((title, i) => ({ bodyKey: i + 1, title })),
+    count: 32,
     name: 'Flagship Study Guide',
     subtitle: 'DSS 8-Week Flagship · Student learning guide',
     introFirst:
-      'Welcome. This guide has all 26 Flagship lessons in one place — Foundations, Setter, Closer Core and Closer Professional. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.',
+      'Welcome. This guide has all 32 Flagship lessons in one place — Foundations, Setter, Closer Core and Closer Professional. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.',
     outBase: 'public/dss-flagship-study-guide',
   },
 ];
 
 for (const guide of GUIDES) {
-  const { bodies, titles, count } = guide;
-  if (Object.keys(bodies).length !== count || titles.length !== count) {
+  const { bodies, lessons, count } = guide;
+  const titles = lessons.map((l) => l.title);
+  if (
+    Object.keys(bodies).length !== count ||
+    lessons.length !== count ||
+    lessons.some((l) => !bodies[l.bodyKey]) ||
+    new Set(lessons.map((l) => l.bodyKey)).size !== count
+  ) {
     throw new Error(
-      `Expected ${count} bodies and ${count} titles for ${guide.name}, got ${Object.keys(bodies).length}/${titles.length}`,
+      `Expected ${count} bodies and ${count} mapped titles for ${guide.name}, got ${Object.keys(bodies).length}/${lessons.length}`,
     );
   }
   const intro = [
@@ -78,9 +87,9 @@ const md = [
   ...titles.map((t, i) => `${i + 1}. ${t}`),
   '',
 ];
-for (let n = 1; n <= count; n += 1) {
-  md.push(`## Lesson ${n}: ${titles[n - 1]}`, '', bodies[n], '');
-}
+lessons.forEach((lesson, i) => {
+  md.push(`## Lesson ${i + 1}: ${lesson.title}`, '', bodies[lesson.bodyKey], '');
+});
 writeFileSync(join(root, `${guide.outBase}.md`), md.join('\n'));
 
 // ---- Styled HTML guide (print-friendly, same content) ---------------------
@@ -183,7 +192,7 @@ const html = `<!doctype html>
 ${intro.split('\n\n').map((p) => `<p>${inline(p)}</p>`).join('\n')}
 <h2>Contents</h2>
 <ol>${titles.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-${titles.map((t, i) => `<h2>Lesson ${i + 1}: ${esc(t)}</h2>\n${bodyToHtml(bodies[i + 1])}`).join('\n')}
+${lessons.map((lesson, i) => `<h2>Lesson ${i + 1}: ${esc(lesson.title)}</h2>\n${bodyToHtml(bodies[lesson.bodyKey])}`).join('\n')}
 </main>
 </body>
 </html>
