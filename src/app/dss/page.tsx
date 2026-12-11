@@ -1,6 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import DSSLandingClient from './DSSLandingClient';
+import { db } from '@/lib/db';
+import { listPublishedBuilderProducts } from '@/lib/dss/course-builder';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Digital Sales School | Remote Sales Training, From Free to Flagship',
@@ -37,6 +41,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DSSPage() {
-  return <DSSLandingClient />;
+export default async function DSSPage() {
+  // Courses added in the admin course builder join the catalogue from
+  // data — no code change. Failure-isolated to [] before migration.
+  const extraProducts = await listPublishedBuilderProducts(db as any);
+  return <DSSLandingClient extraProducts={extraProducts} />;
 }

@@ -1300,8 +1300,34 @@ model Course {
   modules        Module[]
   enrollments    Enrollment[]
   resources      Resource[]
+  catalogue      DssCourseCatalogue?
 
   @@index([organizationId])
+}
+
+// Course extensibility (Emmanuel, 11 Dec 2026: "make it possible to add
+// more relevant courses later"). Builder-created courses carry their
+// catalogue metadata here so existing Course queries stay untouched and
+// a missing table degrades only the builder/new-course catalogue.
+// Loader-managed courses (Sprint/Flagship) have no row and stay locked
+// to their loaders.
+model DssCourseCatalogue {
+  id               String   @id @default(cuid())
+  courseId         String   @unique
+  organizationId   String
+  status           String   @default("DRAFT") // DRAFT, PUBLISHED
+  tagline          String?
+  outcome          String?
+  durationWeeks    Int?
+  level            String   @default("Beginner")
+  instalmentOptions String  @default("2") // comma list, e.g. "2" or "2,3"
+  catalogueOrder   Int      @default(100)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
 }
 
 model Resource {

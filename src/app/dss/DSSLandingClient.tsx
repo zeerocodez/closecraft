@@ -28,7 +28,7 @@ const MUTED = '#52627A';
 const LINE = '#DCE7F5';
 const TINT = '#F7FAFF';
 
-const ladder = DSS_LADDER_SLUGS.map((slug) => getDSSProduct(slug)).filter(
+const coreLadder = DSS_LADDER_SLUGS.map((slug) => getDSSProduct(slug)).filter(
   (p): p is DSSProduct => Boolean(p),
 );
 
@@ -231,7 +231,13 @@ function PriceBlock({ product }: { product: DSSProduct }) {
   );
 }
 
-export default function DSSLandingClient() {
+export default function DSSLandingClient({
+  extraProducts = [],
+}: {
+  /** Published courses added in the admin course builder (from data). */
+  extraProducts?: DSSProduct[];
+}) {
+  const ladder = [...coreLadder, ...extraProducts];
   const [checkoutProduct, setCheckoutProduct] = useState<DSSProduct | null>(null);
   const [learnerName, setLearnerName] = useState('');
   const [learnerEmail, setLearnerEmail] = useState('');
@@ -570,7 +576,12 @@ export default function DSSLandingClient() {
           />
           <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {ladder.map((product) => {
-              const copy = PLAIN[product.slug];
+              const copy = PLAIN[product.slug] ?? {
+                who: product.targetAudience,
+                outcome: product.deliverables[0] ?? product.description,
+                points: product.features,
+                cta: `Enrol — ${product.shortTitle}`,
+              };
               const highlight = product.slug === 'dss-career-sprint';
               return (
                 <article

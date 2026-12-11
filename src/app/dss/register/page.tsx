@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { DSSLogo } from '@/components/ui/Logo';
 import DSSPublicHeader from '@/components/dss/DSSPublicHeader';
 import DSSPublicFooter from '@/components/dss/DSSPublicFooter';
-import { DSS_PRODUCTS, getDSSProduct } from '@/lib/dss/products';
+import { DSS_PRODUCTS, getDSSProduct, type DSSProduct } from '@/lib/dss/products';
 
 // Phase 5 (fix for audit finding D3): this form previously submitted a GET to
 // /dss/dashboard with unnamed inputs — it created nothing, and the student
@@ -33,7 +33,16 @@ export default function DSSRegisterPage() {
   const [accountExists, setAccountExists] = useState(false);
   const [created, setCreated] = useState<{ firstName: string; email: string } | null>(null);
 
-  const selectedProduct = getDSSProduct(track) ?? DSS_PRODUCTS[0];
+  const [extraProducts, setExtraProducts] = useState<DSSProduct[]>([]);
+  useEffect(() => {
+    fetch('/api/dss/catalogue')
+      .then((r) => r.json())
+      .then((d) => setExtraProducts(Array.isArray(d.products) ? d.products : []))
+      .catch(() => setExtraProducts([]));
+  }, []);
+  const allProducts = [...DSS_PRODUCTS, ...extraProducts];
+  const selectedProduct =
+    getDSSProduct(track) ?? extraProducts.find((p) => p.slug === track) ?? DSS_PRODUCTS[0];
   const formatNGN = (value: number) => `₦${value.toLocaleString('en-NG')}`;
 
   async function handleSubmit(event: React.FormEvent) {
@@ -193,7 +202,7 @@ export default function DSSRegisterPage() {
                     onChange={(e) => setTrack(e.target.value)}
                     className={`${inputClasses} text-sm`}
                   >
-                    {DSS_PRODUCTS.map((product) => (
+                    {allProducts.map((product) => (
                       <option key={product.slug} value={product.slug}>
                         {product.title} ({formatNGN(product.priceNGN)})
                         {product.savingsNGN ? ` — Save ${formatNGN(product.savingsNGN)}` : ''}

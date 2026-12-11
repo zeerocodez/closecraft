@@ -92,6 +92,7 @@ export type PaidEnrolmentDb = {
     create: (args: any) => Promise<any>;
   };
   auditLog: { create: (args: any) => Promise<any> };
+  dssCourseCatalogue?: { findUnique: (args: any) => Promise<any> };
 };
 
 export type PaidActivationResult =
@@ -120,7 +121,28 @@ export async function activatePaidEnrolment(
 ): Promise<PaidActivationResult> {
   const email = (input.email || '').trim().toLowerCase();
   const productSlug = input.productSlug || input.metadata?.productSlug || '';
-  const courseSlug = DSS_PRODUCT_COURSE_SLUGS[productSlug];
+  // Builder courses (11 Dec 2026): a published course created in the
+  // admin course builder sells under its own slug and enrols into
+  // itself — no code change per course. Draft/unpublished builder
+  // courses never activate.
+  let courseSlug = DSS_PRODUCT_COURSE_SLUGS[productSlug];
+  let builderCourse: any = null;
+  if (!courseSlug && productSlug && db.dssCourseCatalogue) {
+    try {
+      const course = await db.course.findUnique({ where: { slug: productSlug } });
+      if (course) {
+        const catalogue = await db.dssCourseCatalogue.findUnique({
+          where: { courseId: course.id },
+        });
+        if (catalogue?.status === 'PUBLISHED') {
+          builderCourse = course;
+          courseSlug = course.slug;
+        }
+      }
+    } catch {
+      // Catalogue table not migrated yet — builder products stay unknown.
+    }
+  }
   if (!courseSlug) {
     return { activated: false, reason: 'UNKNOWN_PRODUCT' };
   }
@@ -156,8 +178,10 @@ export async function activatePaidEnrolment(
   }
 
   // Ensure the school is loaded before enrolling anyone into it.
-  const { courseId } =
-    courseSlug === SPRINT_COURSE_SLUG
+  // Builder courses already exist as authored — no loader runs.
+  const { courseId } = builderCourse
+    ? { courseId: builderCourse.id }
+    : courseSlug === SPRINT_COURSE_SLUG
       ? await loadSprintCourse(db as any, { organizationId, actorUserId: user.id })
       : await loadFlagshipCourse(db as any, { organizationId, actorUserId: user.id });
 
@@ -187,8 +211,11 @@ export async function activatePaidEnrolment(
     };
   }
 
-  const cohortName =
-    courseSlug === SPRINT_COURSE_SLUG ? PAID_SPRINT_COHORT_NAME : PAID_FLAGSHIP_COHORT_NAME;
+  const cohortName = builderCourse
+    ? `${builderCourse.title} — Open Cohort`
+    : courseSlug === SPRINT_COURSE_SLUG
+      ? PAID_SPRINT_COHORT_NAME
+      : PAID_FLAGSHIP_COHORT_NAME;
   let cohort = await db.cohort.findFirst({
     where: { organizationId, name: cohortName },
   });
@@ -229,7 +256,7 @@ export async function activatePaidEnrolment(
   try {
     await placeEnrollment(db as any, {
       enrollmentId: enrollment.id, organizationId,
-      programme: courseSlug === SPRINT_COURSE_SLUG ? 'SPRINT' : 'FLAGSHIP',
+      programme: builderCourse ? courseSlug : courseSlug === SPRINT_COURSE_SLUG ? 'SPRINT' : 'FLAGSHIP',
     });
     await recordFunnelEvent(db as any, {
       organizationId, event: 'DSS_FUNNEL_PAY', resourceId: enrollment.id,

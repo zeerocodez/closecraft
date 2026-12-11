@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import {
-  getDSSProduct,
   payableNGNForProduct,
   splitIntoInstalments,
   DSS_STARTER_SLUG,
 } from '@/lib/dss/products';
+import { resolveDssProduct } from '@/lib/dss/course-builder';
+import { activatePaidEnrolment } from '@/lib/dss/paid-enrolment';
 import { reserveStarterCredit } from '@/lib/dss/starter-credit';
 import { createTuitionPlan } from '@/lib/dss/tuition-plan';
 
@@ -37,8 +38,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Please provide a valid learner email address.' }, { status: 400 });
     }
 
-    // Validate product
-    const product = getDSSProduct(productSlug);
+    // Validate product — hardcoded programmes first, then any
+    // published course created in the admin course builder.
+    const product = await resolveDssProduct(db as any, productSlug);
     if (!product) {
       return NextResponse.json({ error: 'Selected programme not found in catalogue.' }, { status: 404 });
     }
@@ -115,6 +117,30 @@ export async function POST(req: Request) {
           { status: 500 }
         );
       }
+    }
+
+    // Free builder course: no payment to take — activate enrolment
+    // directly (account must exist; otherwise plain next step).
+    if (payableNGN === 0) {
+      const activation = await activatePaidEnrolment(db as any, {
+        email: cleanEmail,
+        productSlug,
+        reference: orderReference,
+        amountKobo: 0,
+        metadata: { productSlug, payableNGN: 0 },
+      });
+      if (!activation.activated) {
+        return NextResponse.json(
+          { error: 'This course is free. Register with this email first, then enrol again and your place opens immediately.' },
+          { status: 400 },
+        );
+      }
+      return NextResponse.json({
+        success: true,
+        orderReference,
+        checkoutUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.closecrafthq.com'}/dss/dashboard?order=${orderReference}&status=success`,
+        orderSummary: { programmeTitle: product.title, programmeFee: 'Free', originalFeeNGN: 0, discountApplied: false, foundingApplied: false, starterCreditNGN: 0 },
+      });
     }
 
     // Calculate affiliate commission on discounted or final payable amount
