@@ -304,9 +304,10 @@ test('surfaces are wired: admin board, student page, nav, honest public copy', (
   const studentPage = read('src/app/dss/(trainee)/placement/page.tsx');
   assert.match(studentPage, /getStudentPlacementView/);
   // Public placement copy must stay honest: not guaranteed.
+  // Re-pinned 11 Dec 2026: pricing-ladder landing rewrite replaced the
+  // old FAQ wording with this line; same honest meaning.
   const landing = read('src/app/dss/DSSLandingClient.tsx');
-  assert.match(landing, /Are internships or placements guaranteed\?/);
-  assert.match(landing, /No\. Any opportunity depends on availability/);
+  assert.match(landing, /We do not guarantee jobs, placements or client work\./);
   // Schema + migration are additive.
   const schema = read('prisma/schema.prisma');
   assert.match(schema, /model PlacementEmployer/);
