@@ -53,7 +53,7 @@ export default function HelpRoomModeration({ reports }: { reports: Report[] }) {
           <p className="mt-1 text-sm">Reason: {report.reason}</p>
           <blockquote className="mt-3 whitespace-pre-wrap rounded-xl bg-white p-4 text-base">{report.content}</blockquote>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" disabled={busy}
+            <button type="button" disabled={busy} aria-busy={busy || undefined}
               onClick={() => act(
                 report.replyId
                   ? { action: 'hide-reply', replyId: report.replyId, reportId: report.id }
@@ -63,7 +63,7 @@ export default function HelpRoomModeration({ reports }: { reports: Report[] }) {
               className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#0A2E6E] px-5 text-sm font-extrabold text-white disabled:opacity-60">
               <EyeOff size={16} /> Hide this {report.replyId ? 'reply' : 'post'}
             </button>
-            <button type="button" disabled={busy}
+            <button type="button" disabled={busy} aria-busy={busy || undefined}
               onClick={() => act({ action: 'dismiss-report', reportId: report.id }, 'Report dismissed. The content stays.')}
               className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#0A2E6E]/30 bg-white px-5 text-sm font-bold text-[#0A2E6E] disabled:opacity-60">
               <X size={16} /> Dismiss report

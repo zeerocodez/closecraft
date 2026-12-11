@@ -28,12 +28,9 @@ export function Card({
   );
 }
 
-export const btnPrimary =
-  'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-student-navy px-6 py-3 text-base font-bold text-white transition-colors hover:bg-student-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-student-blue disabled:cursor-not-allowed disabled:opacity-50';
-export const btnAccent =
-  'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-student-blue px-6 py-3 text-base font-bold text-white transition-colors hover:bg-student-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-student-navy disabled:cursor-not-allowed disabled:opacity-50';
-export const btnQuiet =
-  'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-student-line bg-student-surface px-5 py-3 text-base font-semibold text-student-navy transition-colors hover:bg-student-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-student-blue disabled:cursor-not-allowed disabled:opacity-50';
+export const btnPrimary = 'dss-btn dss-btn--primary min-h-[52px] px-6 py-3 text-base';
+export const btnAccent = 'dss-btn dss-btn--accent min-h-[52px] px-6 py-3 text-base';
+export const btnQuiet = 'dss-btn dss-btn--quiet min-h-[52px] px-5 py-3 text-base font-semibold';
 
 export function ProgressBar({ done, total, label }: { done: number; total: number; label: string }) {
   const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;

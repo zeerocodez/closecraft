@@ -46,9 +46,9 @@ const label = 'block text-xs font-bold uppercase tracking-wide text-[#0A2E6E]/70
 const input =
   'mt-1 w-full min-h-[48px] rounded-xl border border-[#0A2E6E]/15 bg-white px-3 py-2 text-base text-[#0A2E6E] outline-none focus:border-[#036DFF]';
 const primaryBtn =
-  'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#0A2E6E] px-5 py-2.5 font-bold text-white transition-colors hover:bg-[#036DFF] disabled:opacity-60';
+  'dss-btn dss-btn--primary px-5 py-2.5';
 const ghostBtn =
-  'inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#0A2E6E]/20 bg-white px-4 py-2 text-sm font-semibold text-[#0A2E6E] transition-colors hover:border-[#036DFF] disabled:opacity-60';
+  'dss-btn dss-btn--quiet min-h-[44px] px-4 py-2 text-sm font-semibold';
 
 function statusWord(status: string) {
   return status.toLowerCase().replace('_', ' ');
@@ -350,18 +350,18 @@ export default function PlacementBoard() {
                 {(placement.status === 'PROPOSED' || placement.status === 'ACTIVE') && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {placement.status === 'PROPOSED' && (
-                      <button type="button" className={primaryBtn} disabled={busy}
+                      <button type="button" className={primaryBtn} disabled={busy} aria-busy={busy || undefined}
                         onClick={() => act({ action: 'update-placement-status', placementId: placement.id, status: 'ACTIVE' }, 'Placement started. The student has been shown it as active.')}>
                         Start placement
                       </button>
                     )}
                     {placement.status === 'ACTIVE' && (
-                      <button type="button" className={primaryBtn} disabled={busy}
+                      <button type="button" className={primaryBtn} disabled={busy} aria-busy={busy || undefined}
                         onClick={() => act({ action: 'update-placement-status', placementId: placement.id, status: 'COMPLETED' }, 'Placement marked completed. Well done to the graduate.')}>
                         Mark completed
                       </button>
                     )}
-                    <button type="button" className={ghostBtn} disabled={busy}
+                    <button type="button" className={ghostBtn} disabled={busy} aria-busy={busy || undefined}
                       onClick={() => act({ action: 'update-placement-status', placementId: placement.id, status: 'ENDED_EARLY' }, 'Placement ended early. The graduate stays in the talent pool.')}>
                       End early
                     </button>
@@ -396,12 +396,12 @@ export default function PlacementBoard() {
                     {statusWord(employer.status)}
                   </span>
                   {employer.status === 'ACTIVE' ? (
-                    <button type="button" className={ghostBtn} disabled={busy}
+                    <button type="button" className={ghostBtn} disabled={busy} aria-busy={busy || undefined}
                       onClick={() => act({ action: 'update-employer', employerId: employer.id, status: 'PAUSED' }, `${employer.name} paused — no new placements until reactivated.`)}>
                       Pause
                     </button>
                   ) : (
-                    <button type="button" className={ghostBtn} disabled={busy}
+                    <button type="button" className={ghostBtn} disabled={busy} aria-busy={busy || undefined}
                       onClick={() => act({ action: 'update-employer', employerId: employer.id, status: 'ACTIVE' }, `${employer.name} is active for placements.`)}>
                       Activate
                     </button>
@@ -457,7 +457,7 @@ export default function PlacementBoard() {
             </div>
           </div>
           <div className="sm:col-span-2">
-            <button type="submit" className={`${primaryBtn} w-full sm:w-auto`} disabled={busy}>
+            <button type="submit" className={`${primaryBtn} w-full sm:w-auto`} disabled={busy} aria-busy={busy || undefined}>
               <Plus size={18} /> Add employer
             </button>
           </div>

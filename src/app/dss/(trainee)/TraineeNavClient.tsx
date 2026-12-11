@@ -64,7 +64,7 @@ export default function TraineeNavClient({
 
       {menuOpen && (
         <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-student-navy/40 md:hidden" />
+          data-dss-no-press className="fixed inset-0 z-40 bg-student-navy/40 md:hidden" />
       )}
 
       <aside className={`fixed inset-y-0 left-0 z-50 flex h-full w-[280px] shrink-0 flex-col overflow-y-auto border-r border-student-line bg-student-surface transition-transform duration-200 md:static md:translate-x-0 ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>

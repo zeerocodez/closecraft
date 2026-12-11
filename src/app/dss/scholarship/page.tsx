@@ -27,7 +27,7 @@ export default async function DssScholarshipPage() {
   const sprint = prices.find((p) => p.productSlug === 'dss-career-sprint')!;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7FAFC] font-sans text-[#10233F]">
+    <div className="dss-public flex min-h-screen flex-col bg-[#F7FAFC] font-sans text-[#10233F]">
       <DSSPublicHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-10">
         {/* Value in 10 seconds */}
@@ -50,12 +50,12 @@ export default async function DssScholarshipPage() {
           <p className="mt-3 font-semibold">{seats.message}</p>
           {seats.open ? (
             <Link href="/dss/apply"
-              className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#0A2E6E] px-6 text-lg font-bold text-white sm:w-auto">
+              className="dss-btn dss-btn--primary mt-4 min-h-[52px] w-full px-6 text-lg sm:w-auto">
               Apply for the scholarship — free
             </Link>
           ) : (
             <Link href="/dss/masterclass"
-              className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#0A2E6E] px-6 text-lg font-bold text-white sm:w-auto">
+              className="dss-btn dss-btn--primary mt-4 min-h-[52px] w-full px-6 text-lg sm:w-auto">
               Start with the free masterclass
             </Link>
           )}

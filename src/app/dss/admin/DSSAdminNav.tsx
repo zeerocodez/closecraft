@@ -157,7 +157,7 @@ export default function DSSAdminNav({ badges }: { badges?: AdminNavBadges }) {
               type="button"
               aria-label="Close admin menu"
               onClick={() => setOpen(false)}
-              className="fixed inset-0 z-30 cursor-default bg-student-navy/30"
+              data-dss-no-press className="fixed inset-0 z-30 cursor-default bg-student-navy/30"
             />
             <nav
               id="dss-admin-menu"
