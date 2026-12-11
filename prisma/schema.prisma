@@ -122,6 +122,8 @@ model Organization {
 
   // LMS Relations
   studentProfiles StudentProfile[]
+  placementEmployers PlacementEmployer[]
+  placements      Placement[]
   cohorts         Cohort[]
   courses         Course[]
   modules         Module[]
@@ -766,6 +768,7 @@ model StudentProfile {
   portfolio      PortfolioArtifact[]
   certifications CertificationAttempt[]
   applications   Application[]
+  placements     Placement[]
   payments       Payment[]
   
   @@index([organizationId])
@@ -1083,6 +1086,69 @@ model InternshipOpportunity {
   companyName    String
   description    String
   createdAt      DateTime     @default(now())
+}
+
+// -------------------------------------------------------------
+// DSS STAGE 5 — LIVE PRACTICE & PLACEMENT (11 Dec 2026)
+// A placement employer is a business that can take a certified DSS
+// graduate for a 2-4 week paid externship. The employer pays the
+// student directly; CloseCraft never holds or routes that money —
+// the Placement row only records who, where, when and the agreed
+// terms. Eligibility is hard-gated on certification (12/16) in
+// src/lib/dss/placement.ts, never in the UI alone.
+// -------------------------------------------------------------
+
+model PlacementEmployer {
+  id             String   @id @default(cuid())
+  name           String
+  contactName    String?
+  contactEmail   String?
+  contactPhone   String?
+  type           String   @default("EXTERNAL") // CLOSECRAFT_CLIENT, EXTERNAL
+  rolesNeeded    String   @default("BOTH") // SETTER, CLOSER, BOTH
+  status         String   @default("ACTIVE") // ACTIVE, PAUSED, ARCHIVED
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  placements     Placement[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model Placement {
+  id             String    @id @default(cuid())
+  role           String    // SETTER, CLOSER
+  status         String    @default("PROPOSED") // PROPOSED, ACTIVE, COMPLETED, ENDED_EARLY
+  startDate      DateTime?
+  endDate        DateTime?
+  // Agreed externship pay, paid by the employer directly to the
+  // student. Recorded for clarity only — never collected here.
+  payAmount      Float?
+  payCurrency    String    @default("NGN")
+  payNote        String?
+  notes          String?
+  createdById    String?   // Admin user id who created the placement
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  studentId      String
+  student        StudentProfile    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  employerId     String
+  employer       PlacementEmployer @relation(fields: [employerId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([studentId])
+  @@index([employerId])
+  @@index([organizationId, status])
 }
 
 model Application {
@@ -2433,16 +2499,18 @@ model VerifiableCredential {
 }
 
 // -------------------------------------------------------------
-// DSS EARLY BIRD CAMPAIGN & DISCOUNT RESERVATION ENGINE
+// LEGACY discount campaign tables (retired 11 Dec 2026 — pricing
+// ladder replaced discount codes; kept for historical records only,
+// no code reads or writes them).
 // -------------------------------------------------------------
 
 model EarlyBirdCampaign {
   id                    String                @id @default(cuid())
-  code                  String                @unique // normalized lowercase "cohort001"
-  name                  String                @default("DSS Early Bird Offer")
+  code                  String                @unique
+  name                  String                @default("Retired DSS discount campaign")
   discountPercent       Int                   @default(50)
   currency              String                @default("NGN")
-  isActive              Boolean               @default(true)
+  isActive              Boolean               @default(false)
   maxRedemptions        Int?
   currentRedemptions    Int                   @default(0)
   startsAt              DateTime?
@@ -2503,6 +2571,10 @@ model DssTuitionPlan {
   totalPayableKobo Int
   instalment1Kobo  Int
   instalment2Kobo  Int
+  // Pricing ladder (11 Dec 2026): bundle may split into 3 instalments.
+  instalmentCount  Int       @default(2)
+  instalment3Kobo  Int?
+  secondPaidAt     DateTime?
   discountCode     String?
   // AWAITING_FIRST_PAYMENT, ACTIVE_BALANCE_OUTSTANDING, SETTLED, SUPERSEDED
   status           String    @default("AWAITING_FIRST_PAYMENT")
@@ -2513,6 +2585,26 @@ model DssTuitionPlan {
 
   @@index([learnerEmail, status])
   @@index([orderReference])
+}
+
+// Starter credit (pricing ladder, 11 Dec 2026): paying the ₦20,000 DSS
+// Starter fee earns a full credit toward Sprint/Flagship. Granted only
+// on verified payment (webhook), reserved at upgrade checkout, applied
+// on verified upgrade payment, released on terminal failure.
+model DssStarterCredit {
+  id                    String    @id @default(cuid())
+  learnerEmail          String
+  amountKobo            Int
+  // AVAILABLE, RESERVED, APPLIED, RELEASED
+  status                String    @default("AVAILABLE")
+  sourceOrderReference  String    @unique
+  reservedOrderReference String?  @unique
+  appliedProductSlug    String?
+  appliedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([learnerEmail, status])
 }
 
 // -------------------------------------------------------------

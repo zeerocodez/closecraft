@@ -205,9 +205,14 @@ export default async function DSSDashboardPage() {
                 Well done. Your certificate is ready to view and share. Next is Stage 5: live
                 practice with real employers — we will guide you into it.
               </p>
-              <Link href="/dss/certificates" className={`${btnPrimary} mt-5`}>
-                <Award size={20} /> See my certificate
-              </Link>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link href="/dss/certificates" className={btnPrimary}>
+                  <Award size={20} /> See my certificate
+                </Link>
+                <Link href="/dss/placement" className={btnQuiet}>
+                  See work placement <ArrowRight size={18} />
+                </Link>
+              </div>
             </>
           ) : (
             <>
@@ -312,7 +317,13 @@ export default async function DSSDashboardPage() {
             </li>
             <li>Do guided practice, then scored practice chats, and read your feedback.</li>
             <li>Pass the final exam chat: 12 of 16 points. A teacher reviews it before your certificate is issued.</li>
-            <li>Stage 5: live practice with real employers.</li>
+            <li>
+              Stage 5: live practice with real employers —{' '}
+              <Link href="/dss/placement" className="font-semibold text-student-blue underline">
+                see how work placement works
+              </Link>
+              .
+            </li>
           </ol>
           <Link href="/dss/examinations" className={`${btnQuiet} mt-4`}>
             Final exam details <ArrowRight size={18} />

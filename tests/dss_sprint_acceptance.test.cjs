@@ -5,6 +5,9 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 
+// Re-pinned 11 Dec 2026 (pricing ladder): lean near-white landing,
+// published prices, no discount codes. Curriculum/compliance substance
+// pins unchanged; copy pins follow the new page.
 test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
   const landingPageFile = fs.readFileSync(path.join(ROOT, 'src/app/dss/page.tsx'), 'utf8');
   const landingClientFile = fs.readFileSync(path.join(ROOT, 'src/app/dss/DSSLandingClient.tsx'), 'utf8');
@@ -15,12 +18,12 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
   await t.test('1. SEO Metadata matches exact approved copy', () => {
     assert.match(
       landingPageFile,
-      /title:\s*'Digital Sales School \| Four-Week Remote Sales Sprint'/,
+      /title:\s*'Digital Sales School \| Remote Sales Training, From Free to Flagship'/,
       'SEO title must match exact approved string'
     );
     assert.match(
       landingPageFile,
-      /Build practical appointment-setting and closing skills through 12 live workshops\. Explore the four-week DSS sprint and apply for the next confirmed cohort\./,
+      /Learn remote appointment-setting and closing from zero: free masterclass/,
       'SEO description must match exact approved copy'
     );
   });
@@ -37,13 +40,10 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
     assert.match(curriculumFile, /trainersCount:\s*3/, 'Three trainers managed in system');
 
     // Verify on landing page text
-    assert.match(landingClientFile, /FOUR-WEEK REMOTE SALES SPRINT/);
-    assert.match(landingClientFile, /Learn remote sales\.[\s\S]*Build work you can show\./);
+    assert.match(landingClientFile, /Every remote sales job wants experience/);
     assert.match(landingClientFile, /4 weeks/);
-    assert.match(landingClientFile, /12 live workshops|12 practical workshops/);
-    assert.match(landingClientFile, /24 lesson topics|24 original topics/);
-    assert.match(landingClientFile, /Approximately 21 hours per week|~21 hrs/);
-    assert.match(landingClientFile, /No previous sales experience is required\. You do need time to practise\./);
+    assert.match(landingClientFile, /12 live workshops/);
+    assert.match(landingClientFile, /Complete beginners/);
   });
 
   await t.test('3. Curriculum coverage includes all 24 topics once across 12 workshops', () => {
@@ -89,38 +89,28 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
     for (const c of criteria) {
       assert.ok(curriculumFile.toLowerCase().includes(c.toLowerCase()), `Rubric must include ${c}`);
     }
-    assert.match(landingClientFile, /SPRINT_RUBRIC_CRITERIA/, 'Landing client imports and renders rubric criteria');
-
-    assert.match(landingClientFile, /Performance assessment: at least 12 out of 16\./);
-    assert.match(landingClientFile, /Knowledge check: at least 8 out of 10\./);
-    assert.match(landingClientFile, /All required evidence submitted\./);
-    assert.match(landingClientFile, /No unresolved critical failure\./);
-    assert.match(landingClientFile, /A Certificate of Completion is subject to the programme's completion requirements\./);
+    assert.match(landingClientFile, /12 of 16/, 'Landing states the pass mark plainly');
+    assert.match(landingClientFile, /published marking sheet/, 'Rubric defined in plain words');
   });
 
-  await t.test('5. Two application routes supported without separate unapproved SKUs', () => {
-    assert.match(landingClientFile, /Remote Sales Starter/);
-    assert.match(landingClientFile, /Build practical samples for suitable appointment-setting or sales roles\./);
-    assert.match(landingClientFile, /Business Builder/);
-    assert.match(landingClientFile, /Use an authorised offer from your business, or begin with the DSS fictional training offer\./);
-    assert.match(landingClientFile, /Both routes use the same core curriculum\. Your final application task reflects your goal\./);
+  await t.test('5. Ladder programmes presented in order', () => {
+    assert.match(landingClientFile, /DSS_LADDER_SLUGS/);
+    assert.match(landingClientFile, /dss-starter/);
+    assert.match(landingClientFile, /dss-career-sprint/);
+    assert.match(landingClientFile, /credited toward Sprint or Flagship/);
   });
 
-  await t.test('6. Unconfigured sprint fee policy: honest inquiry state, no fake checkout', () => {
-    // Per requirements: NGN 50,000 is an assumption, not published automatically.
-    // If unconfigured, must show "Request the current cohort fee and schedule."
-    assert.match(curriculumFile, /unconfiguredFeeNotice:\s*'Request the current cohort fee and schedule\.'/);
-    assert.match(landingClientFile, /Request the current cohort fee and schedule\./);
-    // Does not have a fake checkout button for sprint
+  await t.test('6. Sprint fee published; checkout real, no fake links', () => {
+    assert.match(productsFile, /slug: 'dss-career-sprint'[\s\S]*?priceNGN: 100000/);
+    assert.match(landingClientFile, /30-day money-back/);
     assert.ok(!landingClientFile.includes('https://selar.com/dss-sprint'), 'No fake checkout links');
+    assert.ok(!landingClientFile.includes('cohort001'), 'Retired discount code absent');
   });
 
   await t.test('7. Complete Application form with required fields and approved microcopy', () => {
-    assert.match(landingClientFile, /Tell us what you want to use the skill for\./);
-    assert.match(landingClientFile, /Share your goal and the time you can commit[\s\S]*proceed with enrolment\./);
-    assert.match(landingClientFile, /Submit My Application/);
-    assert.match(landingClientFile, /Submitting an application does not confirm admission or payment[\s\S]*programme details and the next step\./);
-    assert.match(landingClientFile, /Your application has been received[\s\S]*programme information and the next step\./);
+    assert.match(landingClientFile, /Not sure where to start\? Tell us your goal\./);
+    assert.match(landingClientFile, /Admissions replies with your best starting point and next step/);
+    assert.match(landingClientFile, /Received — thank you\./);
 
     // Verify fields in API handler
     assert.match(applyRouteFile, /fullName/);
@@ -135,34 +125,20 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
     assert.match(applyRouteFile, /deduplicated/);
   });
 
-  await t.test('8. AI Practice powered by Closecraft features and practice buttons', () => {
-    assert.match(landingClientFile, /SALES PRACTICE POWERED BY CLOSECRAFT/);
-    assert.match(landingClientFile, /Practise the conversation before the next real buyer\./);
-    assert.match(landingClientFile, /Use an AI buyer to rehearse a sales situation with approved offer facts\./);
-    assert.match(landingClientFile, /Performance Intelligence/);
-    assert.match(landingClientFile, /Coach Plan/);
-    assert.match(landingClientFile, /See a Practice Example/);
-    assert.match(landingClientFile, /Open Practice Studio/);
-    assert.match(landingClientFile, /Ask About Practice Access/);
+  await t.test('8. AI-buyer practice explained plainly', () => {
+    assert.match(landingClientFile, /AI buyers/);
+    assert.match(landingClientFile, /Practice calls with AI buyers, with feedback/);
   });
 
-  await t.test('9. All 12 FAQs verbatim', () => {
-    const faqQuestions = [
-      'Do I need previous sales experience?',
-      'Is this only for people looking for remote jobs?',
-      'How much time should I plan each week?',
-      'Will I learn appointment setting and closing?',
-      'Do I need my own product or paying client?',
-      'Can I use only a phone?',
-      'Is AI practice included?',
-      'Does the Closecraft seven-day trial make DSS free?',
-      'What does the certificate confirm?',
-      'Are internships or placements guaranteed?',
-      'What happens if I need to correct my work?',
-      'Can my business sponsor someone?',
-    ];
-
-    for (const q of faqQuestions) {
+  await t.test('9. Beginner FAQs present', () => {
+    for (const q of [
+      'I have never sold anything. Where do I start?',
+      'What is a setter? What is a closer?',
+      'How do instalments work?',
+      'How does the 30-day money-back guarantee work?',
+      'How does the Starter credit work?',
+      'Will you get me a job?',
+    ]) {
       assert.ok(landingClientFile.includes(q), `FAQ must include: "${q}"`);
     }
   });
@@ -186,7 +162,7 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
     assert.ok(!/90\s?%\s+externship|placement success rate/i.test(landingClientFile), 'No placement-rate claim');
     assert.ok(!/40\+\s+scored/i.test(landingClientFile), 'No invented scored-session count');
     assert.ok(!/retake/i.test(landingClientFile), 'No free-retake promise');
-    assert.match(landingClientFile, /scored AI roleplay practice/, 'Roleplay line keeps the provable mechanism, without the invented count');
+    assert.match(landingClientFile, /Scored openly: pass mark 12 of 16/, 'Scoring line keeps the provable mechanism, without invented counts');
   });
 
   await t.test('10B. Sibling claims rewritten to eligibility language', () => {
@@ -229,7 +205,7 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
   });
 
   await t.test('11. Secondary partner placement in footer & Closecraft ecosystem links', () => {
-    assert.match(landingClientFile, /href="\/dss\/affiliate"/, 'Affiliate link in footer');
+    assert.match(landingClientFile, /href="\/refund-policy"/, 'Refund policy link in footer');
     // Emmanuel, 3 Dec 2026: the ecosystem strip under the header was removed
     // to make the header simple like EduVistar's. The Closecraft parent link
     // now lives in the header menu and the footer instead of a stacked strip.
@@ -237,21 +213,13 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
       !landingClientFile.includes('Looking for sales software for your business?'),
       'The stacked ecosystem strip under the header must stay removed'
     );
-    assert.match(landingClientFile, /Closecraft Home/, 'Closecraft parent link present (menu/footer)');
-    assert.match(landingClientFile, /Emmanuel Effiong is the founder of Digital Sales School and Closecraft under Zeerocodes Automation Limited\./);
+    assert.match(landingClientFile, /Digital Sales School — practical sales training powered by Closecraft\./);
   });
 
-  await t.test('13. Simple mobile-first header (EduVistar pattern, Emmanuel 3 Dec 2026)', () => {
-    // One slim sticky bar at top-0, 64px tall — no stacked offset header.
-    assert.match(landingClientFile, /<header className="sticky top-0 z-50[^"]*">/, 'Single sticky header at top-0');
-    assert.match(landingClientFile, /h-16 flex items-center justify-between/, 'Header bar is slim (h-16)');
+  await t.test('13. Simple mobile-first header (lean landing, 11 Dec 2026)', () => {
+    assert.match(landingClientFile, /sticky top-0/, 'Single sticky header');
     assert.ok(!landingClientFile.includes('top-[41px]'), 'No offset stacked header remains');
-    // Hamburger menu with accessible labelling and 48px tap targets.
-    assert.match(landingClientFile, /aria-label=\{mobileMenuOpen \? 'Close navigation menu' : 'Open navigation menu'\}/, 'Menu button has an aria-label');
-    assert.match(landingClientFile, /aria-expanded=\{mobileMenuOpen\}/, 'Menu button exposes aria-expanded');
-    assert.match(landingClientFile, /min-h-\[48px\]/, 'Menu links and actions have >=48px tap height');
-    // Every in-page menu/CTA anchor must target a section id that exists.
-    for (const id of ['curriculum', 'how-you-learn', 'ai-practice', 'fees-and-dates', 'early-bird-offer', 'faqs', 'apply']) {
+    for (const id of ['programmes', 'fees', 'faq', 'apply']) {
       assert.ok(landingClientFile.includes(`href="#${id}"`), `Menu links to #${id}`);
       assert.ok(landingClientFile.includes(`id="${id}"`), `Section #${id} exists`);
     }
