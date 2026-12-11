@@ -40,7 +40,8 @@ export interface BachsCheckoutParams {
     | 'PERFORMANCE_FEE'
     | 'GROWTH_SERVICE'
     | 'LEAD_RECOVERY'
-    | 'USAGE_CREDIT';
+    | 'USAGE_CREDIT'
+    | 'DSS_TUITION';
   plan?: 'STARTER' | 'GROWTH' | 'SCALE' | 'ENTERPRISE' | 'PRO';
   billingInterval?: 'MONTHLY' | 'ANNUAL';
   marketRegion?: string;
@@ -448,6 +449,7 @@ export async function processBachsWebhookEvent(event: any): Promise<{
     const invoiceId = metadata.invoiceId;
     const engagementId = metadata.engagementId;
     const purchaseType = metadata.type || 'WORKSPACE_INVOICE';
+    // Invoice type is authoritative (DSS tuition invoices carry it).
 
     // Find invoice by invoiceId or checkoutId
     let invoice = null;
@@ -538,6 +540,43 @@ export async function processBachsWebhookEvent(event: any): Promise<{
         where: { checkoutId },
         data: { status: 'SUCCEEDED' }
       });
+    }
+
+    // 3.0 Fulfill DSS tuition (diaspora USD + naira, 11 Dec 2026):
+    // enrolment + cohort/pod + claim email, only after the verified
+    // amount/currency checks above. Idempotent via paid enrolment.
+    if (invoice.type === 'DSS_TUITION') {
+      const { fulfilDssBachsInvoice } = await import('@/lib/dss/bachs-tuition');
+      const { activatePaidEnrolment } = await import('@/lib/dss/paid-enrolment');
+      const { confirmScholarship } = await import('@/lib/dss/scholarship');
+      const { confirmStarterCredit, grantStarterCredit } = await import('@/lib/dss/starter-credit');
+      const { sendClaimWelcomeEmail, sendPlacementEmail } = await import('@/lib/dss/emails');
+      const result = await fulfilDssBachsInvoice(invoice, {
+        activate: (input: any) => activatePaidEnrolment(db as any, input),
+        confirmScholarship: (input: any) => confirmScholarship(db as any, input),
+        confirmStarterCredit: (input: any) => confirmStarterCredit(db as any, input),
+        grantStarterCredit: (input: any) => grantStarterCredit(db as any, input),
+        markTuitionPlanFirstPaid: async (orderReference: string) => {
+          await (db as any).dssTuitionPlan.updateMany({
+            where: { orderReference, firstPaidAt: null },
+            data: { status: 'ACTIVE_BALANCE_OUTSTANDING', firstPaidAt: new Date() },
+          });
+        },
+        sendClaim: (input: any) => sendClaimWelcomeEmail(input),
+        sendPlacement: (input: any) => sendPlacementEmail(db as any, input),
+      });
+      if (!result.fulfilled) {
+        console.error(`[Bachs Webhook] DSS tuition not fulfilled for ${invoice.invoiceNumber}: ${result.reason}`);
+        return { handled: false, error: `DSS tuition fulfilment refused: ${result.reason}` };
+      }
+      await db.auditLog.create({
+        data: {
+          organizationId: targetOrgId, actorType: 'INTEGRATION',
+          action: 'DSS_BACHS_TUITION_PAID', resourceType: 'BILLING',
+          resourceId: invoice.id,
+          newState: JSON.stringify({ invoiceNumber: invoice.invoiceNumber, amount: invoice.amount, currency: invoice.currency, enrollmentId: result.enrollmentId }),
+        },
+      }).catch(() => {});
     }
 
     // 3. Fulfill Workspace Subscription / Software Access
@@ -935,7 +974,9 @@ export async function processBachsWebhookEvent(event: any): Promise<{
     }
 
     // 5. Check and award Affiliate Commission if an active referral attribution exists
+    // (never for DSS tuition — learner payments, not workspace sales)
     try {
+      if (invoice.type === 'DSS_TUITION') throw new Error('skip-affiliate-dss');
       const attribution = await db.referralAttribution.findUnique({
         where: {
           organizationId: targetOrgId,
@@ -1011,6 +1052,23 @@ export async function processBachsWebhookEvent(event: any): Promise<{
 
     if (invoice) {
       const targetOrgId = invoice.organizationId;
+      // DSS tuition failure: release scholarship/starter reservations
+      // so the learner can retry (plain failure state, no enrolment).
+      if (invoice.type === 'DSS_TUITION') {
+        try {
+          const { parseDssBachsMetadata } = await import('@/lib/dss/bachs-tuition');
+          const { releaseScholarship } = await import('@/lib/dss/scholarship');
+          const { releaseStarterCredit } = await import('@/lib/dss/starter-credit');
+          const meta = parseDssBachsMetadata(invoice);
+          if (meta) {
+            await releaseScholarship(db as any, { orderReference: meta.orderReference }).catch(() => {});
+            await releaseStarterCredit(db as any, { orderReference: meta.orderReference }).catch(() => {});
+          }
+          await db.bachsInvoice.update({ where: { id: invoice.id }, data: { status: 'CANCELLED' } }).catch(() => {});
+        } catch (relErr) {
+          console.warn('[Bachs Webhook] DSS reservation release notice:', relErr);
+        }
+      }
       const sub = await db.workspaceSubscription.findUnique({ where: { organizationId: targetOrgId } });
       if (sub && ['ACTIVE', 'PAST_DUE'].includes(sub.status)) {
         const { transitionSubscriptionState } = await import('@/lib/billing/stateMachine');

@@ -12,6 +12,64 @@ import { reserveStarterCredit } from '@/lib/dss/starter-credit';
 import { reserveScholarship, scholarshipPriceFor } from '@/lib/dss/scholarship';
 import { createTuitionPlan } from '@/lib/dss/tuition-plan';
 import { sendClaimWelcomeEmail } from '@/lib/dss/emails';
+import { createBachsCheckoutSession } from '@/lib/payments/bachs';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
+import {
+  DSS_BACHS_INVOICE_TYPE, DSS_ENTITY, dssBachsReference,
+  formatUSD, scholarshipPriceUSDFor, type DssBachsMetadata,
+} from '@/lib/dss/bachs-tuition';
+import { releaseScholarship } from '@/lib/dss/scholarship';
+import { releaseStarterCredit } from '@/lib/dss/starter-credit';
+
+/**
+ * DSS tuition on Bachs (11 Dec 2026): diaspora USD + naira, so DSS
+ * money separates from EduVistar's Paystack rail. Creates the tagged
+ * learner-scoped invoice, then the hosted checkout session.
+ * Enrolment happens only on the verified webhook.
+ */
+async function startBachsTuitionCheckout(input: {
+  currency: 'USD' | 'NGN';
+  amount: number;
+  reference: string;
+  cleanEmail: string;
+  learnerName?: string;
+  metadata: DssBachsMetadata;
+}): Promise<{ checkoutUrl: string; invoiceId: string }> {
+  const organizationId = await resolveDssOrganizationId(db as any, null);
+  if (!organizationId) throw new Error('DSS organisation not configured');
+  const invoice = await (db as any).bachsInvoice.create({
+    data: {
+      organizationId,
+      invoiceNumber: input.reference,
+      type: DSS_BACHS_INVOICE_TYPE,
+      amount: input.amount,
+      currency: input.currency,
+      status: 'APPROVED',
+      customerEmail: input.cleanEmail,
+      customerName: input.learnerName || null,
+      metadata: JSON.stringify(input.metadata),
+    },
+  });
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.closecrafthq.com';
+  try {
+    const session = await createBachsCheckoutSession({
+      organizationId,
+      invoiceId: invoice.id,
+      type: DSS_BACHS_INVOICE_TYPE as any,
+      customerEmail: input.cleanEmail,
+      customerName: input.learnerName || undefined,
+      successUrl: `${baseUrl}/dss/dashboard?order=${input.reference}&status=processing`,
+      cancelUrl: `${baseUrl}/dss?checkout=cancelled`,
+      metadata: input.metadata as unknown as Record<string, any>,
+    });
+    return { checkoutUrl: session.checkoutUrl, invoiceId: invoice.id };
+  } catch (err) {
+    await (db as any).bachsInvoice.update({
+      where: { id: invoice.id }, data: { status: 'CANCELLED' },
+    }).catch(() => {});
+    throw err;
+  }
+}
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -32,6 +90,7 @@ export async function POST(req: Request) {
       currency = 'NGN',
       paymentPlan,
       instalmentCount,
+      provider,
     } = body;
 
     // Validate email
@@ -47,12 +106,80 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Selected programme not found in catalogue.' }, { status: 404 });
     }
 
+    if (currency === 'USD') {
+      // Diaspora USD on Bachs (11 Dec 2026). Full payment only for
+      // now; scholarship award halves the USD list price.
+      if (!(product.priceUSD > 0)) {
+        return NextResponse.json(
+          { error: 'This programme has no US dollar price yet. Please pay in naira, or contact admissions.' },
+          { status: 400 },
+        );
+      }
+      const reference = dssBachsReference('USD');
+      const usdPrice = scholarshipPriceUSDFor(productSlug);
+      let scholarshipAwardId: string | null = null;
+      let payableUSD = product.priceUSD;
+      try {
+        const award = await reserveScholarship(db as any, {
+          learnerEmail: cleanEmail, productSlug, orderReference: reference,
+        });
+        if (award && usdPrice) {
+          scholarshipAwardId = award.id;
+          payableUSD = usdPrice.scholarshipPayableUSD;
+        }
+      } catch (awardErr) {
+        console.error('[DSS USD Scholarship Reserve Failed]', awardErr);
+      }
+      const savedUSD = Math.round((product.priceUSD - payableUSD) * 100) / 100;
+      const metadata: DssBachsMetadata = {
+        product: 'DSS', entity: DSS_ENTITY,
+        purpose: 'DSS tuition (diaspora USD)', currency: 'USD',
+        reference, orderReference: reference, productSlug,
+        programmeName: product.title, learnerEmail: cleanEmail,
+        learnerName: learnerName || '', scholarshipAwardId,
+        paymentPlan: 'FULL',
+        fullTuitionUSD: product.priceUSD, payableUSD, savedUSD,
+      };
+      try {
+        const { checkoutUrl } = await startBachsTuitionCheckout({
+          currency: 'USD', amount: payableUSD, reference,
+          cleanEmail, learnerName, metadata,
+        });
+        return NextResponse.json({
+          success: true, provider: 'bachs', currency: 'USD',
+          orderReference: reference, paymentReference: reference, checkoutUrl,
+          orderSummary: {
+            programmeTitle: product.title, currency: 'USD',
+            fullTuitionUSD: product.priceUSD, payableUSD, savedUSD,
+            scholarshipApplied: Boolean(scholarshipAwardId),
+            scholarshipLine: scholarshipAwardId ? usdPrice?.line ?? null : null,
+            totalPayable: formatUSD(payableUSD),
+            feesNote: 'Card/payment fees, if any, are shown by the payment provider before you confirm.',
+          },
+        });
+      } catch (bachsErr) {
+        console.error('[DSS USD Bachs Checkout Failed]', bachsErr);
+        if (scholarshipAwardId) {
+          await releaseScholarship(db as any, { orderReference: reference }).catch(() => {});
+        }
+        return NextResponse.json(
+          { error: 'US dollar checkout could not start just now. Please try again in a few minutes, or contact admissions.' },
+          { status: 502 },
+        );
+      }
+    }
     if (currency !== 'NGN') {
-      return NextResponse.json({ error: 'This checkout flow only supports NGN currency.' }, { status: 400 });
+      return NextResponse.json({ error: 'Please choose naira or US dollars.' }, { status: 400 });
     }
 
     const originalFeeNGN = product.priceNGN;
-    const orderReference = `DSS-ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    // DSS naira on Bachs by default (11 Dec 2026) so DSS money
+    // separates from EduVistar's Paystack rail; Paystack stays a
+    // plain fallback choice.
+    const useBachs = provider !== 'paystack';
+    const orderReference = useBachs
+      ? dssBachsReference('NGN')
+      : `DSS-ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     // Published pricing (11 Dec 2026): founding-cohort price where it
     // applies, no discount codes. A paid Starter fee is credited in
@@ -171,6 +298,60 @@ export async function POST(req: Request) {
         checkoutUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.closecrafthq.com'}/dss/dashboard?order=${orderReference}&status=success`,
         orderSummary: { programmeTitle: product.title, programmeFee: 'Free', originalFeeNGN: 0, discountApplied: false, foundingApplied: false, starterCreditNGN: 0 },
       });
+    }
+
+    if (useBachs) {
+      const metadata: DssBachsMetadata = {
+        product: 'DSS', entity: DSS_ENTITY,
+        purpose: 'DSS tuition (naira)', currency: 'NGN',
+        reference: orderReference, orderReference, productSlug,
+        programmeName: product.title, learnerEmail: cleanEmail,
+        learnerName: learnerName || '', scholarshipAwardId, starterCreditId,
+        paymentPlan: instalmentsKobo ? `INSTALMENTS_${splitCount}` : 'FULL',
+        originalFeeNGN, payableNGN, discountNGN,
+        ...(instalmentsKobo
+          ? {
+              instalmentNumber: 1, instalmentCount: splitCount,
+              instalmentAmountKobo: instalmentsKobo[0],
+              balanceAmountKobo: payableKobo - instalmentsKobo[0],
+              totalPayableKobo: payableKobo,
+            }
+          : {}),
+      };
+      try {
+        const { checkoutUrl } = await startBachsTuitionCheckout({
+          currency: 'NGN', amount: chargeKobo / 100, reference: orderReference,
+          cleanEmail, learnerName, metadata,
+        });
+        return NextResponse.json({
+          success: true, provider: 'bachs', currency: 'NGN',
+          orderReference, paymentReference: orderReference, checkoutUrl,
+          orderSummary: {
+            programmeTitle: product.title, currency: 'NGN',
+            originalFeeNGN, payableNGN, discountNGN,
+            scholarshipApplied: Boolean(scholarshipAwardId),
+            scholarshipSavedNGN,
+            scholarshipLine: scholarshipAwardId ? scholarshipPriceFor(productSlug)?.line ?? null : null,
+            starterCreditNGN,
+            totalPayable: `₦${payableNGN.toLocaleString()}`,
+            dueTodayNGN: chargeKobo / 100,
+            paymentPlan: metadata.paymentPlan,
+            feesNote: 'Card/payment fees, if any, are shown by the payment provider before you confirm.',
+          },
+        });
+      } catch (bachsErr) {
+        console.error('[DSS NGN Bachs Checkout Failed]', bachsErr);
+        if (scholarshipAwardId) {
+          await releaseScholarship(db as any, { orderReference }).catch(() => {});
+        }
+        if (starterCreditId) {
+          await releaseStarterCredit(db as any, { orderReference }).catch(() => {});
+        }
+        return NextResponse.json(
+          { error: 'Checkout could not start just now. Please try again, or choose the Paystack option.' },
+          { status: 502 },
+        );
+      }
     }
 
     // Calculate affiliate commission on discounted or final payable amount

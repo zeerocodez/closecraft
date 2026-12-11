@@ -333,6 +333,14 @@ export default async function DSSAdminPage() {
           />
           <Card
             tone="money"
+            href="/dss/admin/campaigns"
+            icon={<Wallet size={16} aria-hidden />}
+            label="DSS on Bachs (USD / NGN)"
+            value={unavailableSet.has('money') ? '—' : `$${(money.bachsCollectedUSD ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} · ₦${(money.bachsCollectedNGN ?? 0).toLocaleString('en-NG')}`}
+            meaning={unavailableSet.has('money') ? notYet : `${money.bachsPaidCount ?? 0} DSS tuition payment(s) collected on Bachs, kept separate from EduVistar's Paystack rail.`}
+          />
+          <Card
+            tone="money"
             href="#curriculum"
             icon={<BookOpen size={16} aria-hidden />}
             label="Curriculum live"

@@ -222,8 +222,11 @@ test('trainee pages: all resolve the organisation through the DSS helper', () =>
 // ---------------------------------------------------------------------------
 test('payment path: DSS checkout and the webhook DSS branch never touch an organisation', () => {
   const checkout = read('src/app/api/dss/checkout/route.ts');
-  assert.ok(!checkout.includes('db.organization'), 'DSS checkout must not read or write organisations');
-  assert.ok(!checkout.includes('organizationId'), 'DSS checkout must not require an organisation id');
+  // Re-pinned 11 Dec 2026 (Bachs tuition): BachsInvoice is org-scoped
+  // by schema, so checkout resolves the DSS home org server-side —
+  // never browser-supplied, never created, no workspace dependency.
+  assert.ok(!checkout.includes('db.organization.create'), 'DSS checkout must never create an organisation');
+  assert.ok(checkout.includes('resolveDssOrganizationId(db as any, null)'), 'DSS home org resolved server-side for Bachs invoice');
 
   const webhook = read('src/app/api/webhooks/paystack/route.ts');
   assert.ok(!webhook.includes('organization.create'), 'the webhook must never create an organisation');

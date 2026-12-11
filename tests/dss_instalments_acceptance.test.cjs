@@ -319,7 +319,7 @@ test('student dashboard renders the reconciled tuition plan with the pay-balance
 test('landing publishes instalments only in the exact form checkout honours', () => {
   // Re-pinned 11 Dec 2026: lean landing, founding bundle, 3-split option.
   const src = read('src/app/dss/DSSLandingClient.tsx');
-  assert.ok(src.includes('paymentPlan: paymentPlanChoice'), 'modal sends the chosen plan to checkout');
+  assert.ok(src.includes("paymentPlan: checkoutCurrency === 'USD' ? 'full' : paymentPlanChoice"), 'modal sends the chosen plan to checkout (USD full-only, 11 Dec 2026 Bachs)');
   assert.ok(src.includes('instalmentCount'), 'modal sends the instalment count');
   assert.ok(src.includes('splitIntoInstalments'), 'modal splits from the actual payable');
   assert.ok(src.includes('Due today'), 'modal shows what is due today');
