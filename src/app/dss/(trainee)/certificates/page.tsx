@@ -79,6 +79,12 @@ export default async function CertificatesPage() {
                   <Link href={`/dss/verify/${cred.uniqueCode}/certificate`} target="_blank" className={btnPrimary}>
                     View / print certificate
                   </Link>
+                  <a href={`/api/dss/certificate/${cred.uniqueCode}?format=pdf`} className={btnQuiet}>
+                    Download PDF (with QR)
+                  </a>
+                  <a href={`/api/dss/certificate/${cred.uniqueCode}?format=svg`} className={btnQuiet}>
+                    Download image
+                  </a>
                   <Link href={`/dss/verify/${cred.uniqueCode}`} target="_blank" className={btnQuiet}>
                     Employer verification page
                   </Link>

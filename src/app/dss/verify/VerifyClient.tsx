@@ -24,17 +24,17 @@ export function ResultCard({ result }: { result: Result }) {
       </p>
       <p className="mt-1 font-mono text-sm">{result.code}</p>
       {result.status === 'valid' || result.status === 'revoked' ? (
-        <dl className="mt-4 grid grid-cols-1 gap-3 text-[#10233F] sm:grid-cols-2">
+        <dl className="mt-4 grid grid-cols-1 gap-3 text-student-body sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#42566E]">Graduate</dt>
+            <dt className="text-xs font-bold uppercase tracking-wide text-student-muted">Graduate</dt>
             <dd className="text-lg font-bold">{result.graduateName}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#42566E]">Programme</dt>
+            <dt className="text-xs font-bold uppercase tracking-wide text-student-muted">Programme</dt>
             <dd className="font-semibold">{result.programme}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#42566E]">Issued</dt>
+            <dt className="text-xs font-bold uppercase tracking-wide text-student-muted">Issued</dt>
             <dd className="font-semibold">
               {result.issuedOn
                 ? new Date(`${result.issuedOn}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -44,27 +44,27 @@ export function ResultCard({ result }: { result: Result }) {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#42566E]">Standard</dt>
+            <dt className="text-xs font-bold uppercase tracking-wide text-student-muted">Standard</dt>
             <dd className="font-semibold">{result.standard}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#42566E]">Issuer</dt>
+            <dt className="text-xs font-bold uppercase tracking-wide text-student-muted">Issuer</dt>
             <dd className="font-semibold">{result.issuer}</dd>
           </div>
           {result.verificationCount !== null && (
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-[#42566E]">Checks</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-student-muted">Checks</dt>
               <dd className="font-semibold">Verified {result.verificationCount} time{result.verificationCount === 1 ? '' : 's'}</dd>
             </div>
           )}
         </dl>
       ) : result.status === 'not_public' ? (
-        <p className="mt-2 text-[#42566E]">
+        <p className="mt-2 text-student-muted">
           This graduate has chosen not to list their certificate publicly. Ask them to share
           their verification link, or contact DSS placement below.
         </p>
       ) : (
-        <p className="mt-2 text-[#42566E]">
+        <p className="mt-2 text-student-muted">
           No Digital Sales School certificate matches this ID. Check the ID exactly as printed —
           a genuine DSS certificate always carries an ID in this format.
         </p>
@@ -121,7 +121,7 @@ export default function VerifyClient() {
             aria-selected={mode === m}
             onClick={() => setMode(m)}
             className={`min-h-[48px] rounded-full px-5 font-bold ${
-              mode === m ? 'bg-[#0A2E6E] text-white' : 'bg-white text-[#0A2E6E] border border-[#BFE0FF]'
+              mode === m ? 'bg-student-navy text-white' : 'bg-white text-student-navy border border-student-blue-soft'
             }`}
           >
             {m === 'single' ? 'Check one certificate' : 'Bulk check (hiring teams)'}
@@ -129,25 +129,25 @@ export default function VerifyClient() {
         ))}
       </div>
 
-      <form onSubmit={check} className="mt-4 rounded-2xl border border-[#BFE0FF] bg-white p-5 shadow-sm">
+      <form onSubmit={check} className="mt-4 rounded-2xl border border-student-blue-soft bg-white p-5 shadow-sm">
         {mode === 'single' ? (
           <>
-            <label htmlFor="cert-code" className="font-bold text-[#0A2E6E]">Certificate ID</label>
-            <p className="mt-1 text-sm text-[#42566E]">Printed on the certificate, e.g. DSS-2027-7K9QX2M4PD-8</p>
+            <label htmlFor="cert-code" className="font-bold text-student-navy">Certificate ID</label>
+            <p className="mt-1 text-sm text-student-muted">Printed on the certificate, e.g. DSS-2027-7K9QX2M4PD-8</p>
             <input
               id="cert-code"
               value={single}
               onChange={(e) => setSingle(e.target.value)}
               placeholder="DSS-2027-…"
               autoComplete="off"
-              className="mt-3 min-h-[56px] w-full rounded-xl bg-[#EEF4F8] px-4 font-mono text-lg text-[#10233F] outline-none focus:ring-2 focus:ring-[#036DFF]"
+              className="mt-3 min-h-[56px] w-full rounded-xl bg-student-raised px-4 font-mono text-lg text-student-body outline-none focus:ring-2 focus:ring-student-blue"
               required
             />
           </>
         ) : (
           <>
-            <label htmlFor="cert-bulk" className="font-bold text-[#0A2E6E]">Certificate IDs</label>
-            <p className="mt-1 text-sm text-[#42566E]">
+            <label htmlFor="cert-bulk" className="font-bold text-student-navy">Certificate IDs</label>
+            <p className="mt-1 text-sm text-student-muted">
               One per line, up to {MAX_BULK_CODES} at a time. We check each against the live register.
             </p>
             <textarea
@@ -156,7 +156,7 @@ export default function VerifyClient() {
               onChange={(e) => setBulk(e.target.value)}
               rows={6}
               placeholder={'DSS-2027-…\nDSS-2027-…'}
-              className="mt-3 w-full rounded-xl bg-[#EEF4F8] px-4 py-3 font-mono text-base text-[#10233F] outline-none focus:ring-2 focus:ring-[#036DFF]"
+              className="mt-3 w-full rounded-xl bg-student-raised px-4 py-3 font-mono text-base text-student-body outline-none focus:ring-2 focus:ring-student-blue"
               required
             />
           </>

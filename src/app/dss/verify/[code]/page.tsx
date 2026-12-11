@@ -36,20 +36,20 @@ export default async function CertificateResultPage({
     : { ...publicCertificateView('', null), verificationCount: null };
 
   return (
-    <div className="dss-public flex min-h-screen flex-col bg-[#F7FAFC] font-sans text-[#10233F]">
+    <div className="dss-public dss-student flex min-h-screen flex-col bg-student-canvas font-sans text-student-body">
       <DSSPublicHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-10">
         <Link
           href="/dss/verify"
-          className="inline-flex min-h-[48px] items-center gap-2 font-semibold text-[#0A2E6E]"
+          className="inline-flex min-h-[48px] items-center gap-2 font-semibold text-student-navy"
         >
           <ArrowLeft size={18} aria-hidden /> Check another certificate
         </Link>
 
-        <h1 className="mt-2 text-3xl font-bold leading-tight text-[#0A2E6E]">
+        <h1 className="mt-2 text-3xl font-bold leading-tight text-student-navy">
           Certificate check
         </h1>
-        <p className="mt-2 text-lg text-[#42566E]">
+        <p className="mt-2 text-lg text-student-muted">
           Checked against the live Digital Sales School register just now.
         </p>
 
@@ -57,14 +57,14 @@ export default async function CertificateResultPage({
           <ResultCard result={result} />
         </div>
 
-        <h2 className="mt-10 text-2xl font-bold text-[#0A2E6E]">What this certificate means</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-[#42566E]">
+        <h2 className="mt-10 text-2xl font-bold text-student-navy">What this certificate means</h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-student-muted">
           {CERTIFICATE_MEANING.map((line) => <li key={line}>{line}</li>)}
         </ul>
 
-        <div className="mt-10 rounded-2xl bg-[#0A2E6E] p-6 text-white">
+        <div className="mt-10 rounded-2xl bg-student-navy p-6 text-white">
           <h2 className="text-2xl font-bold">Hiring setters or closers?</h2>
-          <p className="mt-2 text-[#BFE0FF]">
+          <p className="mt-2 text-student-blue-soft">
             Certified graduates enter the DSS talent pool for Stage 5 live practice and
             placement. Tell us the role — we introduce graduates who opted in.
           </p>

@@ -124,7 +124,7 @@ test('public API is rate-limited and bulk-capped; admin revoke needs a reason', 
 
 test('employer pages: light design, bulk tab, meaning, placement CTA', () => {
   const page = read('src/app/dss/verify/page.tsx');
-  assert.match(page, /bg-\[#F7FAFC\]/);
+  assert.match(page, /bg-student-canvas/); // re-pinned 11 Dec 2026: raw hex -> student token (phase2 scan)
   assert.match(page, /What this certificate means/);
   assert.match(page, /Talk to DSS placement/);
   const client = read('src/app/dss/verify/VerifyClient.tsx');

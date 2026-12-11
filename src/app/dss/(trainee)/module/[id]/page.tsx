@@ -166,6 +166,11 @@ export default async function ModulePage({
         }
       }
     } catch { /* analytics never breaks learning */ }
+    // Certificate auto-issue: last lesson after capstone already passed.
+    try {
+      const { autoIssueCertificateForCompletedCourse } = await import('@/lib/practice/credentials');
+      await autoIssueCertificateForCompletedCourse(authSession.user.id);
+    } catch { /* certificate never breaks learning */ }
     revalidatePath(`/dss/module/${moduleId}`);
     revalidatePath('/dss/dashboard');
   }
