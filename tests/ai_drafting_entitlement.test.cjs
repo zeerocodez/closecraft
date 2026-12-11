@@ -119,6 +119,12 @@ const stubs = {
       meterCalls.push(params);
     },
   },
+  // Security hardening (11 Dec 2026): draft-reply is rate limited;
+  // the limiter always allows in this entitlement suite.
+  '@/lib/rateLimit': {
+    rateLimit: async () => ({ allowed: true, remaining: 29, reset: Date.now() + 60000 }),
+    clientIp: () => '127.0.0.1',
+  },
   ai: {
     generateText: async (args) => {
       genCalls.push(args);

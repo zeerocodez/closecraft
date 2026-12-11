@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { sendTransactionalEmail } from '@/lib/email';
 import { dispatchNotificationAlert, getCategoryForServiceType } from '@/lib/notifications/router';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -234,8 +235,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const stage = searchParams.get('stage');
   const serviceType = searchParams.get('serviceType');
-  const userOrgId = (session.user as any).organizationId;
-  const userRole = (session.user as any).role;
+  const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
 
   const whereClause: any = {};
 
@@ -290,11 +290,14 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'Service request not found.' }, { status: 404 });
     }
 
-    const userOrgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
 
-    // Tenant check
-    if (userRole !== 'SUPER_ADMIN' && userRole !== 'OPERATOR' && existing.organizationId !== userOrgId) {
+    // Stage, internal notes and assignment are operator fields: only
+    // platform staff may change them. (Before the session-shape fix
+    // this check failed closed for everyone; letting the client org
+    // set its own stage/internal notes would be a privilege bug.)
+    void userOrgId;
+    if (userRole !== 'SUPER_ADMIN' && userRole !== 'OPERATOR') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 

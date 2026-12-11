@@ -1,5 +1,6 @@
 import React from 'react';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import PartnerGrowthHubClient from '@/components/growth/PartnerGrowthHubClient';
@@ -13,7 +14,7 @@ export default async function PartnerGrowthPage() {
   const session = await auth();
   if (!session?.user?.id) redirect('/login');
 
-  const userRole = (session.user as any).role;
+  const { role: userRole } = await resolveCaller(session);
   const isOperator = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
 
   const proProfile = await db.professionalProfile.findUnique({

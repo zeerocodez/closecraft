@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
 
 export async function GET(req: Request) {
@@ -72,7 +73,7 @@ export async function GET(req: Request) {
       }
     });
 
-    const isPlatformAdmin = (session.user as any).role === 'SUPER_ADMIN' || (session.user as any).role === 'OPERATOR';
+    const { isPlatformStaff: isPlatformAdmin } = await resolveCaller(session);
 
     if (!membership && !isPlatformAdmin) {
       return NextResponse.json({ error: 'Forbidden: You do not have access to this invoice' }, { status: 403 });

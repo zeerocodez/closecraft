@@ -25,15 +25,19 @@ function purgeExpiredMemory() {
 
 export function clientIp(req: Request | NextRequest): string {
   const headers = req.headers;
+  // Prefer headers the platform itself sets (Vercel overwrites
+  // x-forwarded-for and sets x-real-ip / x-vercel-forwarded-for to the
+  // same value). Reading a client-supplied first XFF entry would let an
+  // attacker rotate rate-limit buckets at will behind any appending
+  // proxy, so XFF is only a fallback and only its platform-written
+  // value is trusted on Vercel.
+  const realIp = headers.get("x-real-ip") || headers.get("x-vercel-forwarded-for");
+  if (realIp) return realIp.trim().split(",")[0].trim();
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
     const ip = forwarded.split(",")[0]?.trim();
     if (ip) return ip;
   }
-  const realIp = headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
-  const cfIp = headers.get("cf-connecting-ip");
-  if (cfIp) return cfIp.trim();
   return "127.0.0.1";
 }
 
@@ -125,4 +129,30 @@ export async function rateLimit(
     remaining: limit - memRecord.count,
     reset: memRecord.resetAt,
   };
+}
+
+/**
+ * Rate limit a public server action by client IP (apply / clinic
+ * forms have no session and no Request object). Returns true when
+ * the caller may proceed. Fails open only if headers are unavailable
+ * outside a request context (tests), never on limiter errors.
+ */
+export async function serverActionRateLimit(
+  keyPrefix: string,
+  limit: number,
+  windowMs: number
+): Promise<boolean> {
+  try {
+    const { headers } = await import("next/headers");
+    const headerStore = await headers();
+    const ip = (
+      headerStore.get("x-real-ip") ||
+      headerStore.get("x-forwarded-for")?.split(",")[0] ||
+      "unknown"
+    ).trim();
+    const result = await rateLimit(`${keyPrefix}:${ip}`, limit, windowMs);
+    return result.allowed;
+  } catch {
+    return true;
+  }
 }

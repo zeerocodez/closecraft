@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
 import { submitMilestoneDeliverable } from '@/lib/growth/milestones';
 
@@ -31,8 +32,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Project request not found.' }, { status: 404 });
     }
 
-    const userOrgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
     const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
     const isOwnerOrg = userOrgId && userOrgId === projectRequest.organizationId;
     const isAssignedPartner = projectRequest.assignedPartner?.userId === session.user.id;

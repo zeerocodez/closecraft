@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { generateLeadBrief } from '@/lib/ai/leadBrief';
 import { getAiSettings } from '@/lib/ai/settings';
+import { rateLimit } from '@/lib/rateLimit';
 
 /**
  * AI lead briefs (Phase AI-2).
@@ -20,6 +21,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const organizationId = session.organizationId;
+
+    const limiter = await rateLimit(`ai-brief:${session.user.id}`, 30, 5 * 60 * 1000);
+    if (!limiter.allowed) {
+      return NextResponse.json({ error: 'Too many AI requests. Please wait a moment.' }, { status: 429 });
+    }
+
+    // AI_OPS entitlement gate + metering, at parity with draft-reply:
+    // briefs previously bypassed the workspace AI allowance entirely.
+    const { assertEntitlementLimit, recordMeteredUsage } = await import('@/lib/billing/entitlements');
+    try {
+      await assertEntitlementLimit(organizationId, 'AI_REQUESTS');
+    } catch (err: any) {
+      return NextResponse.json(
+        { error: err?.message || 'AI briefs are not available on your current plan.' },
+        { status: 403 }
+      );
+    }
 
     // AI-3b: honour the workspace's lead-briefs toggle.
     const aiSettings = await getAiSettings(organizationId);
@@ -84,6 +102,15 @@ export async function POST(request: Request) {
       nextAction: lead.nextAction,
       messages,
     });
+
+    if (brief.source === 'AI') {
+      await recordMeteredUsage({
+        organizationId,
+        type: 'AI_REQUEST',
+        units: 1,
+        estimatedProviderCostUsd: 0.002,
+      }).catch(() => {});
+    }
 
     return NextResponse.json(brief);
   } catch (error) {

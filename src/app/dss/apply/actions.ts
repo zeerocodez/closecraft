@@ -7,8 +7,13 @@ import { recordFunnelEvent } from "@/lib/dss/cohort-service";
 import { resolveDssOrganizationId } from "@/lib/dss/home-org";
 import { processApplicant } from "@/lib/dss/auto-admissions";
 import { programmeForApplicant } from "@/lib/dss/admin-accept-shared";
+import { serverActionRateLimit } from "@/lib/rateLimit";
 
 export async function submitDSSApplication(formData: FormData) {
+  // Public form: cap submissions per IP (spam / admissions flooding).
+  if (!(await serverActionRateLimit("dss-apply-action", 10, 10 * 60 * 1000))) {
+    return { success: false, error: "Too many applications from this connection. Please wait a few minutes and try again." };
+  }
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
   const phone = formData.get("phone") as string;

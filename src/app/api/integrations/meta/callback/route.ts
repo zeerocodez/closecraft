@@ -11,6 +11,8 @@ import {
 } from '@/lib/integrations/meta/client';
 import { encryptToken } from '@/lib/integrations/meta/crypto';
 import crypto from 'crypto';
+import { auth } from '@/lib/auth';
+import { timingSafeEqualString } from '@/lib/security';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -42,7 +44,7 @@ export async function GET(req: Request) {
     const { payload, signature } = JSON.parse(rawState);
 
     const expectedSignature = crypto.createHmac('sha256', secret).update(payload).digest('hex');
-    if (signature !== expectedSignature) {
+    if (!timingSafeEqualString(signature, expectedSignature)) {
       throw new Error('Invalid state signature');
     }
 
@@ -57,6 +59,15 @@ export async function GET(req: Request) {
   } catch (err: any) {
     console.error('[MetaCallback] State verification error:', err.message);
     baseSettingsUrl.searchParams.set('meta_error', 'InvalidStateVerification');
+    return NextResponse.redirect(baseSettingsUrl);
+  }
+
+  // Bind the callback to the signed-in user who started the connect
+  // flow: a leaked state+code pair must not connect a Meta account
+  // into someone else's workspace from an unauthenticated browser.
+  const session = await auth();
+  if (!session?.user?.id || session.user.id !== userId) {
+    baseSettingsUrl.searchParams.set('meta_error', 'SessionMismatch');
     return NextResponse.redirect(baseSettingsUrl);
   }
 

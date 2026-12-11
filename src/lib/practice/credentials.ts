@@ -49,8 +49,9 @@ export async function issueVerifiableCredential(input: IssueCredentialInput) {
     return existing;
   }
 
-  // Generate unique code: DSS-2026-XXXX
-  const randomHex = crypto.randomBytes(3).toString('hex').toUpperCase();
+  // Generate unique code: DSS-2026-<16 hex>. 64 bits of entropy
+  // (was 24 bits — enumerable against the public verify page).
+  const randomHex = crypto.randomBytes(8).toString('hex').toUpperCase();
   const uniqueCode = `DSS-2026-${randomHex}`;
 
   const credential = await prisma.verifiableCredential.create({
@@ -98,17 +99,19 @@ export async function issueVerifiableCredential(input: IssueCredentialInput) {
 export async function getVerifiableCredentialByCode(uniqueCode: string) {
   const credential = await prisma.verifiableCredential.findUnique({
     where: { uniqueCode },
-    include: {
-      user: { select: { id: true, name: true, email: true } },
-      reviewer: { select: { id: true, name: true, email: true } },
-      capstoneEvaluation: {
-        include: {
-          criterionScores: true,
-          session: {
-            include: { scenario: true },
-          },
-        },
-      },
+    // Public verification surface: select only what the verify page
+    // renders. No emails, no evaluation internals.
+    select: {
+      id: true,
+      uniqueCode: true,
+      trackTitle: true,
+      status: true,
+      isPublicOptIn: true,
+      verifiedScore: true,
+      criterionVersion: true,
+      issuedAt: true,
+      user: { select: { name: true } },
+      reviewer: { select: { name: true } },
     },
   });
 

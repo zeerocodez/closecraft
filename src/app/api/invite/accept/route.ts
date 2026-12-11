@@ -59,6 +59,15 @@ export async function POST(req: Request) {
         where: { email: invite.email.toLowerCase() },
       });
 
+      if (user) {
+        // An account already exists for the invited email. The invite
+        // token alone must not enrol (or otherwise act as) that
+        // account — the owner proves ownership by signing in first.
+        return NextResponse.json(
+          { error: 'An account already exists for this email. Please sign in with that account, then open the invitation link again.' },
+          { status: 409 }
+        );
+      }
       if (!user) {
         if (!password || typeof password !== 'string' || password.length < 8) {
           return NextResponse.json({ error: 'Please choose a password of at least 8 characters.' }, { status: 400 });
@@ -87,6 +96,6 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error('[Accept Invite Error]:', error);
-    return NextResponse.json({ error: error.message || 'Failed to accept invitation.' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to accept invitation.' }, { status: 500 });
   }
 }

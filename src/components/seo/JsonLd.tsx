@@ -1,4 +1,5 @@
 import React from 'react';
+import { jsonForScriptTag } from '@/lib/security';
 
 interface JsonLdProps {
   data: Record<string, any> | Array<Record<string, any>>;
@@ -10,7 +11,7 @@ export default function JsonLd({ data }: JsonLdProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: jsonForScriptTag(data) }}
     />
   );
 }

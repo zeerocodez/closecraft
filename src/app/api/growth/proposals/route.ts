@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
 import { createProjectProposal, CreateProposalInput } from '@/lib/growth/proposals';
 
@@ -13,8 +14,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const projectRequestId = searchParams.get('projectRequestId');
 
-    const userOrgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
     const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
 
     const whereClause: any = {};
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const userRole = (session.user as any).role;
+    const { role: userRole } = await resolveCaller(session);
     const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
 
     const body = await req.json().catch(() => ({}));

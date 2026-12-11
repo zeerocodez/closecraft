@@ -4,6 +4,8 @@ import { ArrowLeft, CheckCircle, XCircle, Calendar, User, Award, Check, Search, 
 import DSSPublicHeader from '@/components/dss/DSSPublicHeader';
 import DSSPublicFooter from '@/components/dss/DSSPublicFooter';
 import { getVerifiableCredentialByCode } from '@/lib/practice/credentials';
+import { headers } from 'next/headers';
+import { rateLimit } from '@/lib/rateLimit';
 
 export const metadata = {
   title: 'Verify Credential | Digital Sales School (DSS)',
@@ -16,9 +18,17 @@ export default async function CertificateResultPage({
   params: Promise<{ code: string }> | { code: string };
 }) {
   const resolvedParams = await Promise.resolve(params);
-  const code = decodeURIComponent(resolvedParams.code).trim().toUpperCase();
+  const code = decodeURIComponent(resolvedParams.code).trim().toUpperCase().slice(0, 64);
 
-  const credential = await getVerifiableCredentialByCode(code).catch(() => null);
+  // Enumeration defence: certificate codes are bearer identifiers, so
+  // lookups are rate limited per IP (30 / 10 min is far above any
+  // employer's legitimate checking pace).
+  const headerStore = await headers();
+  const ip = (headerStore.get('x-real-ip') || headerStore.get('x-forwarded-for')?.split(',')[0] || 'unknown').trim();
+  const limiter = await rateLimit(`cert-verify:${ip}`, 30, 10 * 60 * 1000).catch(() => ({ allowed: true }));
+  const credential = limiter.allowed
+    ? await getVerifiableCredentialByCode(code).catch(() => null)
+    : null;
 
   const isAuthentic = credential && credential.status === 'ACTIVE' && credential.isPublicOptIn;
 

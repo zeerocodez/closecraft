@@ -6,6 +6,7 @@ import {
   HelpRoomError, type HelpRoomDb,
 } from '@/lib/dss/help-room';
 import { sendTransactionalEmail } from '@/lib/email';
+import { rateLimit } from '@/lib/rateLimit';
 
 const hrDb = () => db as unknown as HelpRoomDb;
 
@@ -18,6 +19,10 @@ export async function POST(request: Request) {
   const session = await auth();
   const userId = (session as any)?.user?.id as string | undefined;
   if (!userId) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
+  const limiter = await rateLimit(`dss-help-room:${userId}`, 60, 10 * 60 * 1000);
+  if (!limiter.allowed) {
+    return NextResponse.json({ error: 'You are doing that too fast. Please wait a few minutes.' }, { status: 429 });
+  }
 
   let body: any = {};
   try { body = await request.json(); } catch { /* handled below */ }

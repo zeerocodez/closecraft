@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
 import { respondToProjectProposal } from '@/lib/growth/proposals';
 
@@ -48,8 +49,7 @@ export async function GET(
     }
 
     // Tenant check
-    const userOrgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
     const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
     const isOwnerOrg = userOrgId && userOrgId === proposal.projectRequest.organizationId;
     const isAuthor = proposal.createdById === session.user.id;
@@ -82,7 +82,7 @@ export async function PATCH(
     }
 
     const { id } = await params;
-    const userOrgId = (session.user as any).organizationId;
+    const userOrgId = (session as any).organizationId;
 
     if (!userOrgId) {
       return NextResponse.json(

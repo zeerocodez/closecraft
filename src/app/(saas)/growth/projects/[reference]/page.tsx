@@ -1,5 +1,6 @@
 import React from 'react';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { redirect, notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import GrowthProjectDetailClient from '@/components/growth/GrowthProjectDetailClient';
@@ -58,8 +59,7 @@ export default async function ProjectDetailPage({
 
   // Tenant Isolation Enforcement:
   // User must belong to the requesting Organization, OR be the assigned partner, OR be platform staff
-  const userOrgId = (session.user as any).organizationId;
-  const userRole = (session.user as any).role;
+  const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
   const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
   const isOwnerOrg = userOrgId && userOrgId === project.organizationId;
   const isAssignedPartner = project.assignedPartner?.userId === session.user.id;

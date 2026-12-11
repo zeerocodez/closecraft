@@ -2,26 +2,40 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { RevenueEngine } from '@/lib/revenue-engine/engine';
+import { rateLimit } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
   try {
+    // SECURITY (11 Dec 2026): this endpoint previously accepted
+    // UNAUTHENTICATED requests, wrote a lead into the demo workspace
+    // and ran the Revenue Engine (AI qualification cost, outbound
+    // automation) on attacker-supplied name/phone/email/message.
+    // It now requires a signed-in workspace member, writes only into
+    // the caller's own session workspace, and is rate limited.
     const session = await auth();
-    let organizationId = session?.organizationId;
-
-    // Fallback to Apex Demo workspace if testing unauthenticated or without org
-    if (!organizationId) {
-      const demoOrg = await db.organization.findUnique({
-        where: { slug: 'apex-demo' },
-        select: { id: true },
-      });
-      organizationId = demoOrg?.id;
+    if (!session?.user?.id || !session.organizationId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const organizationId = session.organizationId;
+    const member = await db.organizationMember.findFirst({
+      where: { userId: session.user.id, organizationId },
+      select: { role: true },
+    });
+    if (!member) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+    const limiter = await rateLimit(`demo-simulate:${session.user.id}`, 10, 10 * 60 * 1000);
+    if (!limiter.allowed) {
+      return NextResponse.json({ error: 'Too many simulations. Please wait a few minutes.' }, { status: 429 });
     }
 
-    if (!organizationId) {
-      return NextResponse.json({ error: 'No active workspace found' }, { status: 400 });
+    const body = await req.json().catch(() => ({}));
+    // Bound every attacker-controlled string before it is stored or
+    // fed to the AI qualification engine.
+    for (const field of ['name', 'phone', 'email', 'message', 'source', 'scenarioKey'] as const) {
+      if (body[field] !== undefined && typeof body[field] !== 'string') body[field] = undefined;
+      if (typeof body[field] === 'string') body[field] = body[field].slice(0, field === 'message' ? 2000 : 200);
     }
-
-    const body = await req.json();
     const scenarioKey = body.scenarioKey || 'high_intent_enterprise';
 
     let leadData = {
@@ -105,6 +119,6 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error('[Simulate Lead Error]', error);
-    return NextResponse.json({ error: error.message || 'Simulation failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Simulation failed' }, { status: 500 });
   }
 }

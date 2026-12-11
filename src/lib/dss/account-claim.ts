@@ -84,13 +84,20 @@ export async function consumeClaimToken(
 
 /** Unsubscribe token for non-transactional nudges (HMAC of email). */
 export function emailOptOutToken(email: string): string {
-  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'dss-email-optout';
+  // Fail closed in production: never fall back to a guessable
+  // constant secret there. Dev/test get an explicit dev-only value
+  // (same pattern as the auth secret in src/lib/auth.ts).
+  const secret =
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    (process.env.NODE_ENV !== 'production' ? 'dev-only-optout-secret' : '');
+  if (!secret) return '';
   return crypto.createHmac('sha256', secret).update(email.trim().toLowerCase()).digest('hex').slice(0, 32);
 }
 
 export function verifyEmailOptOutToken(email: string, token: string): boolean {
   const expected = emailOptOutToken(email);
-  if (!token || token.length !== expected.length) return false;
+  if (!expected || !token || token.length !== expected.length) return false;
   return crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected));
 }
 

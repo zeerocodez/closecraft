@@ -3,8 +3,12 @@
 import { db } from "@/lib/db";
 import { sendClinicRegistration } from "@/lib/dss-emails";
 import { resolveDssOrganizationId } from "@/lib/dss/home-org";
+import { serverActionRateLimit } from "@/lib/rateLimit";
 
 export async function submitClinicRegistration(formData: FormData) {
+  if (!(await serverActionRateLimit("dss-clinic-action", 10, 10 * 60 * 1000))) {
+    return { success: false, error: "Too many registrations from this connection. Please wait a few minutes and try again." };
+  }
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
   const session = formData.get("session") as string;

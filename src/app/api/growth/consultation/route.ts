@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
 import { buildWhatsAppConsultationLink, GrowthServiceKey } from '@/lib/growth/services';
 
@@ -50,8 +51,7 @@ export async function GET(req: NextRequest) {
 
     // Tenant Isolation Check:
     // User must belong to the requesting Organization, OR be the assigned partner, OR be an operator/admin
-    const userOrgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
     const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
     const isOwnerOrg = userOrgId && userOrgId === projectRequest.organizationId;
     const isAssignedPartner = projectRequest.assignedPartner?.userId === session.user.id;
@@ -134,8 +134,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Project request not found' }, { status: 404 });
     }
 
-    const userOrgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
     const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
     const isOwnerOrg = userOrgId && userOrgId === projectRequest.organizationId;
     const isAssignedPartner = projectRequest.assignedPartner?.userId === session.user.id;

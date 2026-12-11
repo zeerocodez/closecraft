@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { emailActionToken } from '@/lib/security';
 import { sendTransactionalEmail } from '@/lib/email';
 import {
   renderSharedWelcome,
@@ -631,7 +632,7 @@ export async function dispatchSequenceMessage(params: {
     first_name: subscriber.name || undefined,
     email: subscriber.email,
     unsubscribe_url: `https://www.closecrafthq.com/unsubscribe?email=${encodeURIComponent(subscriber.email)}`,
-    preference_url: `https://www.closecrafthq.com/preferences?email=${encodeURIComponent(subscriber.email)}`,
+    preference_url: `https://www.closecrafthq.com/preferences?email=${encodeURIComponent(subscriber.email)}&token=${emailActionToken('marketing-preferences', subscriber.email)}`,
     trial_url: 'https://www.closecrafthq.com/signup',
     dss_url: 'https://www.closecrafthq.com/dss/apply',
   };

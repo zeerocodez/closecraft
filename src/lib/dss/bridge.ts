@@ -22,6 +22,9 @@ export interface CertifiedGraduateSummary {
  * their certification examination, paired with their talent pool enrollment status.
  */
 export async function getCertifiedGraduates(): Promise<CertifiedGraduateSummary[]> {
+  // Graduate names/emails are operator-only data; enforce here as well
+  // as at the page, so no future caller can leak the list by accident.
+  await assertOperator();
   const students = (await db.studentProfile.findMany({
     where: {
       certifications: {

@@ -31,33 +31,19 @@ export async function GET() {
     // Non-fatal if outbox query fails
   }
 
-  const memory = process.memoryUsage();
-  const uptimeSeconds = Math.floor(process.uptime());
-
   const isHealthy = dbStatus === 'HEALTHY' && deadLetterOutbox < 50;
 
+  // Public endpoint: report liveness only. Memory, uptime and queue
+  // depths are operational internals an unauthenticated caller has no
+  // need for (security hardening, 11 Dec 2026).
+  void pendingOutbox;
+  void dbLatencyMs;
+  void startTime;
   return NextResponse.json({
     status: isHealthy ? 'UP' : 'DEGRADED',
     timestamp: new Date().toISOString(),
-    uptimeSeconds,
-    latencyMs: Date.now() - startTime,
-    components: {
-      database: {
-        status: dbStatus,
-        latencyMs: dbLatencyMs,
-      },
-      outboxQueue: {
-        status: deadLetterOutbox > 0 ? 'WARNING' : 'HEALTHY',
-        pendingCount: pendingOutbox,
-        deadLetterCount: deadLetterOutbox,
-      },
-      system: {
-        heapUsedMb: Math.round(memory.heapUsed / 1024 / 1024),
-        heapTotalMb: Math.round(memory.heapTotal / 1024 / 1024),
-        rssMb: Math.round(memory.rss / 1024 / 1024),
-      }
-    }
   }, {
-    status: isHealthy ? 200 : 503
+    status: isHealthy ? 200 : 503,
+    headers: { 'Cache-Control': 'no-store' },
   });
 }

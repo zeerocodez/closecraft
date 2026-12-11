@@ -115,7 +115,7 @@ export const {
   trustHost: true,
   secret: authSecret,
   providers: authProviders,
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: 7 * 24 * 60 * 60, updateAge: 24 * 60 * 60 },
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === 'google') {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import {
   ProjectBriefSubmissionSchema,
@@ -60,9 +61,9 @@ export async function POST(req: NextRequest) {
     let targetOrgId: string;
     let targetUserId: string;
 
-    if (session?.user?.id && (session.user as any).organizationId) {
+    if (session?.user?.id && (session as any).organizationId) {
       targetUserId = session.user.id;
-      targetOrgId = (session.user as any).organizationId;
+      targetOrgId = (session as any).organizationId;
     } else {
       // Find or provision lead user and organization
       const cleanEmail = data.contactEmail.toLowerCase().trim();
@@ -207,8 +208,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const orgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: orgId, role: userRole } = await resolveCaller(session);
     const isOperator =
       userRole === 'OPERATOR' ||
       userRole === 'SUPER_ADMIN' ||
@@ -225,7 +225,7 @@ export async function GET(req: NextRequest) {
       const pr = await db.projectRequest.findFirst({
         where: {
           reference,
-          ...(isOperator ? {} : { organizationId: orgId }),
+          ...(isOperator ? {} : { organizationId: orgId as string }),
         },
         include: {
           brief: true,
@@ -248,7 +248,7 @@ export async function GET(req: NextRequest) {
 
     // List requests
     const requests = await db.projectRequest.findMany({
-      where: isOperator ? {} : { organizationId: orgId },
+      where: isOperator ? {} : { organizationId: orgId as string },
       include: {
         brief: true,
         proposals: {

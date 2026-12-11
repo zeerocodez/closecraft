@@ -59,8 +59,8 @@ export function verifyCronAuth(request: Request): { authorized: boolean; respons
     };
   }
 
-  const authHeader = request.headers.get('Authorization');
-  if (authHeader !== `Bearer ${secret}`) {
+  const authHeader = request.headers.get('Authorization') || '';
+  if (!timingSafeEqualString(authHeader, `Bearer ${secret}`)) {
     console.warn('[Cron Security] Unauthorized cron execution attempt rejected.');
     return {
       authorized: false,
@@ -94,4 +94,40 @@ export function assertTenantIsolation(
   if (!isPrivileged && resourceOrgId !== sessionOrgId) {
     throw new Error('Tenant isolation violation: Access denied to another workspace’s resources.');
   }
+}
+
+/**
+ * Resolve the caller's organisation and platform role correctly
+ * (security hardening, 11 Dec 2026).
+ *
+ * The organisation id lives on the session ROOT; the platform role is
+ * NOT in the session at all and must be read from the database.
+ * Routes that read session.user.organizationId / session.user.role
+ * always got undefined — checks failed closed, features were dead,
+ * and the pattern was one refactor away from trusting client data.
+ */
+export async function resolveCaller(session: any): Promise<{
+  userId: string | null;
+  organizationId: string | null;
+  role: string;
+  isPlatformStaff: boolean;
+}> {
+  const userId = typeof session?.user?.id === 'string' ? session.user.id : null;
+  const organizationId =
+    typeof session?.organizationId === 'string' && session.organizationId
+      ? session.organizationId
+      : null;
+  let role = '';
+  if (userId) {
+    const user = await db.user
+      .findUnique({ where: { id: userId }, select: { role: true } })
+      .catch(() => null);
+    role = user?.role ?? '';
+  }
+  return {
+    userId,
+    organizationId,
+    role,
+    isPlatformStaff: role === 'SUPER_ADMIN' || role === 'OPERATOR',
+  };
 }

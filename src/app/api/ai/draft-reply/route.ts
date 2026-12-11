@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { draftReply, type DraftPurpose } from '@/lib/ai/draftReply';
 import { getAiSettings } from '@/lib/ai/settings';
+import { rateLimit } from '@/lib/rateLimit';
 
 /**
  * AI Copilot drafting (Phase AI-1).
@@ -26,6 +27,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const organizationId = session.organizationId;
+
+    const limiter = await rateLimit(`ai-draft:${session.user.id}`, 30, 5 * 60 * 1000);
+    if (!limiter.allowed) {
+      return NextResponse.json({ error: 'Too many AI requests. Please wait a moment.' }, { status: 429 });
+    }
 
     // AI-3b: honour the workspace's drafting toggle.
     const aiSettings = await getAiSettings(organizationId);

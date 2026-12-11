@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { db } from '@/lib/db';
 import { recordAffiliateClick, findAffiliateByCode } from '@/lib/dss/affiliate-store';
+import { safeInternalPath } from '@/lib/security';
 
 export async function GET(
   request: Request,
@@ -10,7 +11,9 @@ export async function GET(
   const { code } = await params;
   const url = new URL(request.url);
   const origin = url.origin;
-  const requestedDest = url.searchParams.get('dest') || '/';
+  // Same-site paths only: dest=//evil.example (or /\evil.example)
+  // must never turn our referral link into an open redirect.
+  const requestedDest = safeInternalPath(url.searchParams.get('dest'), '/');
   const cleanCode = (code || '').trim().toUpperCase();
 
   if (!cleanCode) {
@@ -39,7 +42,7 @@ export async function GET(
         console.warn('[ReferralEvent Error]', e.message);
       });
 
-      const destination = `${origin}${requestedDest.startsWith('/') ? requestedDest : `/${requestedDest}`}?ref=${encodeURIComponent(cleanCode)}`;
+      const destination = `${origin}${requestedDest}?ref=${encodeURIComponent(cleanCode)}`;
       const response = NextResponse.redirect(destination, 302);
 
       // Set 60-day tracking cookies
@@ -80,6 +83,9 @@ export async function GET(
       maxAge: 30 * 24 * 60 * 60,
     });
     response.cookies.set('ref', cleanCode, {
+      httpOnly: false,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
       path: '/',
       maxAge: 30 * 24 * 60 * 60,
     });

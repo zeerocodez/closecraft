@@ -13,7 +13,7 @@ export async function PATCH(
     }
 
     const { id } = await params;
-    const userOrgId = (session.user as any).organizationId;
+    const userOrgId = (session as any).organizationId;
 
     if (!userOrgId) {
       return NextResponse.json(

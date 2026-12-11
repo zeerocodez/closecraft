@@ -18,6 +18,9 @@ function verifyBillingSignature(rawBody: string, signatureHeader: string, secret
       if (k === 'v1') signatures.push(v);
     }
     if (!timestamp || signatures.length === 0) return false;
+    // Replay protection: reject signatures older than 5 minutes.
+    const ts = parseInt(timestamp, 10);
+    if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > 300) return false;
     const payloadToSign = `${timestamp}.${rawBody}`;
     const expected = crypto.createHmac('sha256', secret).update(payloadToSign).digest('hex');
     return signatures.some(sig => timingSafeEqualString(sig, expected));

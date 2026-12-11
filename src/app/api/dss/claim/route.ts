@@ -5,6 +5,10 @@ import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { checkClaimToken, consumeClaimToken } from '@/lib/dss/account-claim';
 
 export async function GET(req: Request) {
+  const limiter = await rateLimit(`dss-claim-check:${clientIp(req)}`, 30, 15 * 60 * 1000);
+  if (!limiter.allowed) {
+    return NextResponse.json({ valid: false }, { status: 429 });
+  }
   const token = new URL(req.url).searchParams.get('token') || '';
   const check = await checkClaimToken(db as any, token).catch(() => ({ ok: false as const, reason: 'NOT_FOUND' as const }));
   return NextResponse.json({ valid: check.ok });

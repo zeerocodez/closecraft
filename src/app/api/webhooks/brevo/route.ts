@@ -5,6 +5,7 @@ import {
   suppressSubscriber,
   TrackPreference,
 } from '@/lib/marketing/welcomeSequence';
+import { timingSafeEqualString } from '@/lib/security';
 
 export async function POST(req: Request) {
   try {
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     const authHeader = req.headers.get('authorization') || req.headers.get('x-sib-signature');
     if (!secret) return NextResponse.json({ error: 'Webhook secret unconfigured' }, { status: 503 });
     if (secret) {
-      if (authHeader !== secret && authHeader !== `Bearer ${secret}`) {
+      if (!timingSafeEqualString(authHeader, secret) && !timingSafeEqualString(authHeader, `Bearer ${secret}`)) {
         console.warn('[Brevo Webhook] Webhook authorization mismatch');
         return NextResponse.json({ error: 'Unauthorized webhook request' }, { status: 401 });
       }

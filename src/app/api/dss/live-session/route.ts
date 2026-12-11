@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
+import { rateLimit } from '@/lib/rateLimit';
 
 /** Student actions for the weekend live masterclass: ask a question
  *  beforehand, mark attendance. Plain errors only. */
@@ -9,6 +10,10 @@ export async function POST(req: Request) {
   const session = await auth();
   const userId = (session as any)?.user?.id;
   if (!userId) return NextResponse.json({ error: 'Please sign in first.' }, { status: 401 });
+  const limiter = await rateLimit(`dss-live-session:${userId}`, 30, 10 * 60 * 1000);
+  if (!limiter.allowed) {
+    return NextResponse.json({ error: 'You are doing that too fast. Please wait a few minutes.' }, { status: 429 });
+  }
   const organizationId = await resolveDssOrganizationId(db as any, (session as any)?.organizationId);
   let body: any;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Please try again.' }, { status: 400 }); }

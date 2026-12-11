@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
 
 export async function GET(
@@ -46,8 +47,7 @@ export async function GET(
     }
 
     // Tenant check
-    const userOrgId = (session.user as any).organizationId;
-    const userRole = (session.user as any).role;
+    const { organizationId: userOrgId, role: userRole } = await resolveCaller(session);
     const isPlatformStaff = ['OPERATOR', 'SUPER_ADMIN', 'ADMIN'].includes(userRole);
     const isOwnerOrg = userOrgId && userOrgId === invoice.organizationId;
     const isPartner = invoice.projectRequest.assignedPartner?.id && (invoice.projectRequest.assignedPartner as any).userId === session.user.id;
