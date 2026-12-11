@@ -9,6 +9,7 @@ import { studentProgressIds } from '@/lib/dss/teach-first';
 import { honestDrillCounters, scoreSentence, SCORE_STORY } from '@/lib/dss/student-copy';
 import { StudentPage, Card, JourneyMap, ProgressBar, btnPrimary, btnQuiet } from '../student-ui';
 import TuitionPlanCard from './TuitionPlanCard';
+import LiveClassCard from './LiveClassCard';
 import { cohortPacing, WEEKLY_RHYTHM } from '@/lib/dss/cohort-system';
 
 export const metadata = {
@@ -153,6 +154,15 @@ export default async function DSSDashboardPage() {
     ? cohortPacing({ startDate: new Date(cohortEnrollment.cohort.startDate), endDate: cohortEnrollment.cohort.endDate ? new Date(cohortEnrollment.cohort.endDate) : null, completionPercent })
     : null;
 
+  const liveSession = await (db as any).dssLiveSession.findFirst({
+    where: {
+      organizationId,
+      OR: [{ cohortId: cohortEnrollment?.cohort?.id || '__none__' }, { cohortId: null }],
+      startsAt: { gte: new Date(Date.now() - 7 * 86400_000) },
+    },
+    orderBy: { startsAt: 'asc' },
+  }).catch(() => null);
+
   const firstName = session?.user?.name?.split(' ')[0] || 'there';
   const journeyCurrent = credential || capstonePassed
     ? 'work'
@@ -196,6 +206,10 @@ export default async function DSSDashboardPage() {
               {WEEKLY_RHYTHM.map((line) => <li key={line}>{line}</li>)}
             </ul>
           </Card>
+        )}
+
+        {liveSession && (
+          <Card><LiveClassCard session={JSON.parse(JSON.stringify(liveSession))} /></Card>
         )}
 
         {visibleTuitionPlans.map((plan) => (

@@ -831,6 +831,43 @@ model DssReadinessCheck {
   @@index([email])
 }
 
+model DssLiveSession {
+  id             String   @id @default(cuid())
+  organizationId String
+  cohortId       String?
+  title          String
+  startsAt       DateTime
+  joinUrl        String?
+  replayUrl      String?
+  hostName       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@index([organizationId])
+  @@index([cohortId])
+  @@index([startsAt])
+}
+
+model DssLiveQuestion {
+  id             String   @id @default(cuid())
+  organizationId String?
+  sessionId      String
+  studentUserId  String
+  studentName    String?
+  question       String
+  answered       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  @@index([sessionId])
+}
+
+model DssLiveAttendance {
+  id             String   @id @default(cuid())
+  sessionId      String
+  studentUserId  String
+  createdAt      DateTime @default(now())
+  @@unique([sessionId, studentUserId])
+  @@index([sessionId])
+}
+
 model DssCoachFeedback {
   id             String   @id @default(cuid())
   organizationId String?

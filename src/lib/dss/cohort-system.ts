@@ -282,3 +282,14 @@ export const WEEKLY_RHYTHM = [
   'Coach feedback: within 24 hours, with one clear thing to improve.',
   'Help Room: ask your pod, help a classmate.',
 ];
+
+/** Weekend live masterclass join label from link (Meet/Zoom, external). */
+export function liveJoinLabel(joinUrl?: string | null): string {
+  if (!joinUrl) return 'Join link coming soon';
+  if (/meet\.google\.com/i.test(joinUrl)) return 'Join on Google Meet';
+  if (/zoom\.us|zoom\.com/i.test(joinUrl)) return 'Join on Zoom';
+  return 'Join the live class';
+}
+
+export const LIVE_CLASS_GUIDANCE =
+  'Live class with your teachers — bring your questions. Low on data? Join with audio only and camera off; the replay is posted here after class.';

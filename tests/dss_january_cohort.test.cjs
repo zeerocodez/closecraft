@@ -140,3 +140,12 @@ test('surfaces wired: admin cohorts, apply readiness, dashboard cohort, outcomes
   assert.match(migration, /CREATE TABLE IF NOT EXISTS "DssPod"/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS "cap"/);
 });
+
+test('weekend live masterclass: Meet/Zoom label, question queue, replay wired', () => {
+  const { liveJoinLabel } = require('../src/lib/dss/cohort-system.ts');
+  assert.equal(liveJoinLabel('https://meet.google.com/abc-defg-hij'), 'Join on Google Meet');
+  assert.equal(liveJoinLabel('https://us02web.zoom.us/j/123'), 'Join on Zoom');
+  assert.match(read('src/app/dss/(trainee)/dashboard/LiveClassCard.tsx'), /Ask a question before class/);
+  assert.match(read('src/app/api/dss/live-session/route.ts'), /dssLiveAttendance/);
+  assert.match(read('prisma/migrations/20261211_dss_january_cohort/migration.sql'), /DssLiveSession/);
+});

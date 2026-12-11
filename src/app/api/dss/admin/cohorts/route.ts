@@ -87,6 +87,16 @@ export async function GET() {
       return { name: s._e.student?.user?.name || s._e.student?.user?.email || 'Student', reasons };
     }).filter((x: any) => x.reasons.length > 0);
 
+    const liveSessions = await d.dssLiveSession.findMany({
+      where: { organizationId: orgId }, orderBy: { startsAt: 'asc' }, take: 30,
+    }).catch(() => []);
+    const liveQuestions = await d.dssLiveQuestion.findMany({
+      where: { sessionId: { in: liveSessions.map((x: any) => x.id) } }, orderBy: { createdAt: 'asc' },
+    }).catch(() => []);
+    const liveAttendance = await d.dssLiveAttendance.findMany({
+      where: { sessionId: { in: liveSessions.map((x: any) => x.id) } },
+    }).catch(() => []);
+
     const sponsoredAllocated = enrollments.filter((e: any) => (e.funding || 'SELF') !== 'SELF').length;
     const sponsoredTotal = cohorts.reduce((n: number, c: any) => n + (c.sponsoredSeats || 0), 0);
 
@@ -104,6 +114,11 @@ export async function GET() {
         })),
       })),
       pods, readiness, funnel, slaQueue, atRisk,
+      liveSessions: liveSessions.map((x: any) => ({
+        ...x,
+        questions: liveQuestions.filter((q: any) => q.sessionId === x.id),
+        attendanceCount: liveAttendance.filter((a: any) => a.sessionId === x.id).length,
+      })),
       sponsored: sponsoredAvailability(sponsoredTotal, sponsoredAllocated),
       exceptions: {
         slaOverdue: slaQueue.filter((x: any) => x.sla === 'OVERDUE').length,
@@ -175,6 +190,30 @@ export async function POST(req: Request) {
           coachName: body.coachName || 'Head coach', notes: String(body.notes).slice(0, 4000),
         });
         return NextResponse.json({ ok: true, message: 'Feedback saved. The student can see it on their score page.' });
+      }
+      case 'create-live-session': {
+        if (!body.title || !body.startsAt) return plain('Give the live class a title and date/time (Africa/Lagos).');
+        if (body.joinUrl && !/^https:\/\/(meet\.google\.com|([a-z0-9-]+\.)?zoom\.(us|com))\//i.test(body.joinUrl)) {
+          return plain('Join link must be a Google Meet or Zoom link.');
+        }
+        const live = await d.dssLiveSession.create({
+          data: {
+            organizationId: orgId, cohortId: body.cohortId || null,
+            title: String(body.title).slice(0, 140), startsAt: new Date(body.startsAt),
+            joinUrl: body.joinUrl || null, hostName: body.hostName || 'Emmanuel (head coach)',
+          },
+        });
+        return NextResponse.json({ ok: true, sessionId: live.id, message: 'Weekend live class scheduled. Students see it on their dashboard with the join button.' });
+      }
+      case 'set-replay': {
+        if (!body.sessionId || !body.replayUrl) return plain('Choose the class and paste the replay link.');
+        await d.dssLiveSession.update({ where: { id: body.sessionId }, data: { replayUrl: String(body.replayUrl).slice(0, 500) } });
+        return NextResponse.json({ ok: true, message: 'Replay posted for students who missed class.' });
+      }
+      case 'answer-question': {
+        if (!body.questionId) return plain('Choose a question.');
+        await d.dssLiveQuestion.update({ where: { id: body.questionId }, data: { answered: true } });
+        return NextResponse.json({ ok: true });
       }
       default:
         return plain('Unknown action.');

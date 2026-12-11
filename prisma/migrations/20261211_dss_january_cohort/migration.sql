@@ -67,3 +67,31 @@ BEGIN
             FOREIGN KEY ("podId") REFERENCES "DssPod"("id") ON DELETE SET NULL ON UPDATE CASCADE;
     END IF;
 END $$;
+
+-- Weekend live masterclass per cohort (Emmanuel, 11 Dec 2026).
+CREATE TABLE IF NOT EXISTS "DssLiveSession" (
+    "id" TEXT NOT NULL, "organizationId" TEXT NOT NULL, "cohortId" TEXT,
+    "title" TEXT NOT NULL, "startsAt" TIMESTAMP(3) NOT NULL,
+    "joinUrl" TEXT, "replayUrl" TEXT, "hostName" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "DssLiveSession_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "DssLiveSession_organizationId_idx" ON "DssLiveSession"("organizationId");
+CREATE INDEX IF NOT EXISTS "DssLiveSession_cohortId_idx" ON "DssLiveSession"("cohortId");
+CREATE INDEX IF NOT EXISTS "DssLiveSession_startsAt_idx" ON "DssLiveSession"("startsAt");
+CREATE TABLE IF NOT EXISTS "DssLiveQuestion" (
+    "id" TEXT NOT NULL, "organizationId" TEXT, "sessionId" TEXT NOT NULL,
+    "studentUserId" TEXT NOT NULL, "studentName" TEXT, "question" TEXT NOT NULL,
+    "answered" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "DssLiveQuestion_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "DssLiveQuestion_sessionId_idx" ON "DssLiveQuestion"("sessionId");
+CREATE TABLE IF NOT EXISTS "DssLiveAttendance" (
+    "id" TEXT NOT NULL, "sessionId" TEXT NOT NULL, "studentUserId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "DssLiveAttendance_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "DssLiveAttendance_sessionId_studentUserId_key" ON "DssLiveAttendance"("sessionId", "studentUserId");
+CREATE INDEX IF NOT EXISTS "DssLiveAttendance_sessionId_idx" ON "DssLiveAttendance"("sessionId");

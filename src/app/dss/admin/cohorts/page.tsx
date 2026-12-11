@@ -11,6 +11,7 @@ export default function DssAdminCohortsPage() {
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState({ name: 'January 2027 Cohort 1', programme: 'SPRINT', startDate: '2027-01-11', cap: 45, sponsoredSeats: 0, applicationDeadline: '' });
   const [feedback, setFeedback] = useState<Record<string, string>>({});
+  const [live, setLive] = useState({ title: 'Weekend Masterclass — live questions & bonding', startsAt: '', joinUrl: '', hostName: 'Emmanuel (head coach)' });
 
   const load = useCallback(async () => {
     const res = await fetch('/api/dss/admin/cohorts');
@@ -117,6 +118,31 @@ export default function DssAdminCohortsPage() {
           </ul>
         </section>
       ))}
+
+      <section className={card} aria-label="Weekend live masterclass">
+        <h2 className="text-xl font-bold text-[#0A2E6E]">Weekend live masterclass (Zoom / Google Meet)</h2>
+        <p className="mt-1 text-sm text-[#42566E]">The human face of the class: live teaching, questions answered, issues handled, learners and faculty bonding. Video stays on Zoom/Meet — students get one plain join button, a question queue, attendance, and the replay after.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="text-sm font-semibold">Title<input className={input} value={live.title} onChange={(e) => setLive({ ...live, title: e.target.value })} /></label>
+          <label className="text-sm font-semibold">Date & time (Lagos)<input type="datetime-local" className={input} value={live.startsAt} onChange={(e) => setLive({ ...live, startsAt: e.target.value })} /></label>
+          <label className="text-sm font-semibold">Join link (Meet or Zoom)<input className={input} placeholder="https://meet.google.com/…" value={live.joinUrl} onChange={(e) => setLive({ ...live, joinUrl: e.target.value })} /></label>
+          <label className="text-sm font-semibold">Host<input className={input} value={live.hostName} onChange={(e) => setLive({ ...live, hostName: e.target.value })} /></label>
+        </div>
+        <button className={`${btn} mt-3`} onClick={() => act({ action: 'create-live-session', ...live, cohortId: data.cohorts[0]?.id })}>Schedule live class</button>
+        {(data.liveSessions || []).map((x: any) => (
+          <div key={x.id} className="mt-4 rounded-xl bg-[#F7FAFC] p-3">
+            <p className="font-semibold">{x.title} — {new Date(x.startsAt).toLocaleString()} · {x.attendanceCount} attended · {x.questions.length} question(s)</p>
+            {x.questions.map((q: any) => (
+              <p key={q.id} className="mt-1 text-sm">{q.answered ? '✓ ' : ''}<strong>{q.studentName || 'Student'}:</strong> {q.question}
+                {!q.answered && <button className="ml-2 font-bold text-[#036DFF]" onClick={() => act({ action: 'answer-question', questionId: q.id })}>Mark answered</button>}</p>
+            ))}
+            {!x.replayUrl && <button className="mt-2 font-bold text-[#036DFF]" onClick={() => {
+              const url = window.prompt('Replay link (YouTube/Drive/Zoom recording):');
+              if (url) act({ action: 'set-replay', sessionId: x.id, replayUrl: url });
+            }}>Post replay link</button>}
+          </div>
+        ))}
+      </section>
 
       <section className={card} aria-label="Coach feedback queue">
         <h2 className="text-xl font-bold text-[#0A2E6E]">Coach feedback queue — 24-hour promise</h2>
