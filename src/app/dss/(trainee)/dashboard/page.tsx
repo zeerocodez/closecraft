@@ -6,6 +6,8 @@ import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { listTuitionPlansForLearner, verifyPaystackTransaction } from '@/lib/dss/tuition-plan';
 import { studentProgressIds } from '@/lib/dss/teach-first';
+import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { FLAGSHIP_COURSE_SLUG } from '@/lib/dss/flagship-content';
 import { honestDrillCounters, scoreSentence, SCORE_STORY } from '@/lib/dss/student-copy';
 import { StudentPage, Card, JourneyMap, ProgressBar, btnPrimary, btnQuiet } from '../student-ui';
 import TuitionPlanCard from './TuitionPlanCard';
@@ -87,7 +89,36 @@ export default async function DSSDashboardPage() {
   const allLessons = modules.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m })));
   const totalLessons = allLessons.length;
   const completedLessons = allLessons.filter((l) => completedLessonIds.has(l.id)).length;
-  const nextLesson = allLessons.find((l) => !completedLessonIds.has(l.id)) || null;
+  // Next action ordering (flagship mapping, 11 Dec 2026): finish the
+  // programme you have started; a fresh both-routes student starts
+  // with the Sprint (shorter first win), flagship-only and sprint-only
+  // students simply follow their own course in order.
+  const courseRank = (slug?: string | null) => {
+    const courseLessons = allLessons.filter((l) => l.module.course?.slug === slug);
+    const started = courseLessons.some((l) => completedLessonIds.has(l.id));
+    const finished =
+      courseLessons.length > 0 && courseLessons.every((l) => completedLessonIds.has(l.id));
+    if (started && !finished) return 0;
+    if (slug === SPRINT_COURSE_SLUG) return 1;
+    if (slug === FLAGSHIP_COURSE_SLUG) return 2;
+    return 3;
+  };
+  const orderedLessons = [...allLessons].sort((a, b) => {
+    const rank = courseRank(a.module.course?.slug) - courseRank(b.module.course?.slug);
+    if (rank !== 0) return rank;
+    if (a.module.courseId !== b.module.courseId) {
+      return String(a.module.courseId).localeCompare(String(b.module.courseId));
+    }
+    if (a.module.orderIndex !== b.module.orderIndex) {
+      return a.module.orderIndex - b.module.orderIndex;
+    }
+    return a.orderIndex - b.orderIndex;
+  });
+  const nextLesson = orderedLessons.find((l) => !completedLessonIds.has(l.id)) || null;
+  const enrolledSlugs = new Set(modules.map((m) => m.course?.slug).filter(Boolean));
+  const courseWeeks =
+    (enrolledSlugs.has(SPRINT_COURSE_SLUG) ? 4 : 0) +
+    (enrolledSlugs.has(FLAGSHIP_COURSE_SLUG) ? 8 : 0) || 4;
 
   // Completion mechanics (Emmanuel, 11 Dec 2026: aim for at least 80%
   // completion) — real progress only: milestone encouragement, a weekly
@@ -99,7 +130,7 @@ export default async function DSSDashboardPage() {
   const lessonsThisWeek = lessonProgress.filter(
     (p: any) => p.status === 'COMPLETED' && p.completedAt && new Date(p.completedAt) >= weekStart,
   ).length;
-  const weeklyTarget = totalLessons > 0 ? Math.max(1, Math.ceil(totalLessons / 4)) : 0;
+  const weeklyTarget = totalLessons > 0 ? Math.max(1, Math.ceil(totalLessons / courseWeeks)) : 0;
   const milestone =
     completionPercent >= 100 ? 'Course complete — every lesson done. That puts you ahead of most self-study students.'
     : completionPercent >= 75 ? '75% done — three-quarters of the course behind you. The finish is close.'
@@ -260,8 +291,8 @@ export default async function DSSDashboardPage() {
               {lessonsThisWeek >= weeklyTarget
                 ? `Weekly target met: ${lessonsThisWeek} of ${weeklyTarget} lessons this week. That pace finishes on time.`
                 : lessonsThisWeek > 0
-                  ? `${lessonsThisWeek} of ${weeklyTarget} lessons this week keeps you on track to finish in 4 weeks. ${weeklyTarget - lessonsThisWeek} more this week does it.`
-                  : `Target: ${weeklyTarget} lessons this week finishes the course in 4 weeks. Behind? No shame — one 15-minute lesson today is the catch-up.`}
+                  ? `${lessonsThisWeek} of ${weeklyTarget} lessons this week keeps you on track to finish in ${courseWeeks} weeks. ${weeklyTarget - lessonsThisWeek} more this week does it.`
+                  : `Target: ${weeklyTarget} lessons this week finishes the course in ${courseWeeks} weeks. Behind? No shame — one 15-minute lesson today is the catch-up.`}
             </p>
             {nextLesson && (
               <Link href={`/dss/module/${nextLesson.module.id}?lesson=${nextLesson.id}`} className={`${btnPrimary} mt-4 w-full sm:w-auto`}>

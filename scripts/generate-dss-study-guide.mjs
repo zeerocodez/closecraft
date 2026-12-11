@@ -1,8 +1,9 @@
 /**
- * Regenerates the DSS Sprint study guide (markdown + styled HTML)
- * from the single source of truth: src/lib/dss/sprint-lesson-bodies.ts
+ * Regenerates the DSS Sprint + Flagship study guides (markdown +
+ * styled HTML) from the single sources of truth:
+ * src/lib/dss/sprint-lesson-bodies.ts / flagship-lesson-bodies.ts
  * (lesson text incl. colour callouts) and the lesson titles in
- * src/lib/dss/sprint-content.ts. Never hand-edit the outputs.
+ * sprint-content.ts / flagship-content.ts. Never hand-edit outputs.
  *
  * Run: node scripts/generate-dss-study-guide.mjs
  */
@@ -11,31 +12,64 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bodiesSrc = readFileSync(join(root, 'src/lib/dss/sprint-lesson-bodies.ts'), 'utf8');
-const contentSrc = readFileSync(join(root, 'src/lib/dss/sprint-content.ts'), 'utf8');
-
-const bodies = {};
-for (const m of bodiesSrc.matchAll(/\n {2}(\d+): ("(?:[^"\\]|\\.)*"),/g)) {
-  bodies[Number(m[1])] = JSON.parse(m[2]);
-}
-const titles = [...contentSrc.matchAll(/\{ title: '([^']+)', outcomeIndexes/g)].map((m) => m[1]);
-if (Object.keys(bodies).length !== 24 || titles.length !== 24) {
-  throw new Error(`Expected 24 bodies and 24 titles, got ${Object.keys(bodies).length}/${titles.length}`);
+function loadBodies(rel) {
+  const src = readFileSync(join(root, rel), 'utf8');
+  const bodies = {};
+  for (const m of src.matchAll(/\n {2}(\d+): ("(?:[^"\\]|\\.)*"),/g)) {
+    bodies[Number(m[1])] = JSON.parse(m[2]);
+  }
+  return bodies;
 }
 
-const intro = [
-  'Welcome. This guide has all 24 Sprint lessons in one place. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.',
-  '',
-  'New to sales? Good. This guide assumes you know nothing yet. Every new word is explained the first time it appears.',
-  '',
-  'Coloured boxes in the lessons appear here with labels: **Important** (do not miss this), **Fact** (a word or truth to know), **Example** (a story that shows it), **Watch out** (a common mistake), **Remember this** (the line to carry with you).',
-].join('\n');
+const sprintTitles = [...readFileSync(join(root, 'src/lib/dss/sprint-content.ts'), 'utf8')
+  .matchAll(/\{ title: '([^']+)', outcomeIndexes/g)].map((m) => m[1]);
+const flagshipSrc = readFileSync(join(root, 'src/lib/dss/flagship-content.ts'), 'utf8');
+const flagshipTitles = [...flagshipSrc.matchAll(/lessons: \[([\s\S]*?)\],/g)]
+  .flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+
+const GUIDES = [
+  {
+    bodies: loadBodies('src/lib/dss/sprint-lesson-bodies.ts'),
+    titles: sprintTitles,
+    count: 24,
+    name: 'Sprint Study Guide',
+    subtitle: 'DSS Four-Week Remote Sales Sprint · Student learning guide',
+    introFirst:
+      'Welcome. This guide has all 24 Sprint lessons in one place. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.',
+    outBase: 'public/dss-sprint-study-guide',
+  },
+  {
+    bodies: loadBodies('src/lib/dss/flagship-lesson-bodies.ts'),
+    titles: flagshipTitles,
+    count: 26,
+    name: 'Flagship Study Guide',
+    subtitle: 'DSS 8-Week Flagship · Student learning guide',
+    introFirst:
+      'Welcome. This guide has all 26 Flagship lessons in one place — Foundations, Setter, Closer Core and Closer Professional. Read it on your phone, print it, or keep it beside you during practice. Each lesson tells you what you will be able to do, teaches the skill in plain English, gives you a practice task, and ends with a quick check. Try each quick-check question before you read its answer.',
+    outBase: 'public/dss-flagship-study-guide',
+  },
+];
+
+for (const guide of GUIDES) {
+  const { bodies, titles, count } = guide;
+  if (Object.keys(bodies).length !== count || titles.length !== count) {
+    throw new Error(
+      `Expected ${count} bodies and ${count} titles for ${guide.name}, got ${Object.keys(bodies).length}/${titles.length}`,
+    );
+  }
+  const intro = [
+    guide.introFirst,
+    '',
+    'New to sales? Good. This guide assumes you know nothing yet. Every new word is explained the first time it appears.',
+    '',
+    'Coloured boxes in the lessons appear here with labels: **Important** (do not miss this), **Fact** (a word or truth to know), **Example** (a story that shows it), **Watch out** (a common mistake), **Remember this** (the line to carry with you).',
+  ].join('\n');
 
 // ---- Markdown guide -------------------------------------------------------
 const md = [
-  '# Digital Sales School — Sprint Study Guide',
+  `# Digital Sales School — ${guide.name}`,
   '',
-  '**DSS Four-Week Remote Sales Sprint · Student learning guide**',
+  `**${guide.subtitle}**`,
   '',
   intro,
   '',
@@ -44,10 +78,10 @@ const md = [
   ...titles.map((t, i) => `${i + 1}. ${t}`),
   '',
 ];
-for (let n = 1; n <= 24; n += 1) {
+for (let n = 1; n <= count; n += 1) {
   md.push(`## Lesson ${n}: ${titles[n - 1]}`, '', bodies[n], '');
 }
-writeFileSync(join(root, 'public/dss-sprint-study-guide.md'), md.join('\n'));
+writeFileSync(join(root, `${guide.outBase}.md`), md.join('\n'));
 
 // ---- Styled HTML guide (print-friendly, same content) ---------------------
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -121,7 +155,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Digital Sales School — Sprint Study Guide</title>
+<title>Digital Sales School — ${guide.name}</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#F7FAFC;color:#1e293b;margin:0;padding:20px 16px 64px;line-height:1.7}
   main{max-width:720px;margin:0 auto}
@@ -144,8 +178,8 @@ const html = `<!doctype html>
 </head>
 <body>
 <main>
-<h1>Digital Sales School — Sprint Study Guide</h1>
-<p><strong>DSS Four-Week Remote Sales Sprint · Student learning guide</strong></p>
+<h1>Digital Sales School — ${guide.name}</h1>
+<p><strong>${guide.subtitle}</strong></p>
 ${intro.split('\n\n').map((p) => `<p>${inline(p)}</p>`).join('\n')}
 <h2>Contents</h2>
 <ol>${titles.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
@@ -154,5 +188,6 @@ ${titles.map((t, i) => `<h2>Lesson ${i + 1}: ${esc(t)}</h2>\n${bodyToHtml(bodies
 </body>
 </html>
 `;
-writeFileSync(join(root, 'public/dss-sprint-study-guide.html'), html);
-console.log('Study guide regenerated: public/dss-sprint-study-guide.md + .html (24 lessons)');
+writeFileSync(join(root, `${guide.outBase}.html`), html);
+console.log(`Study guide regenerated: ${guide.outBase}.md + .html (${count} lessons)`);
+}
