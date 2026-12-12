@@ -8,7 +8,6 @@ import { ActionQueue } from '@/components/revenue-engine/ActionQueue';
 import { RevenueLeakSection } from '@/components/revenue-engine/RevenueLeakSection';
 import { AddLeadModal } from '@/app/(saas)/leads/AddLeadModal';
 import { QualificationPolicyModal } from '@/components/revenue-engine/QualificationPolicyModal';
-import { LiveLeadSimulatorModal } from '@/components/revenue-engine/LiveLeadSimulatorModal';
 import OnboardingChecklistCard from '@/components/dashboard/OnboardingChecklistCard';
 import { ResultsPanel } from '@/components/dashboard/ResultsPanel';
 import { getResultsSummary } from '@/lib/dal/results';
@@ -25,7 +24,6 @@ import {
   Calendar,
   MessageCircle,
   ShieldCheck,
-  CheckSquare,
   Plus,
   Zap,
   Target,
@@ -63,7 +61,6 @@ export default async function CommandCentrePage({
 
   const now = new Date();
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
   // Time-aware greeting
@@ -75,11 +72,9 @@ export default async function CommandCentrePage({
     org,
     metrics,
     actions,
-    hotLeads,
     overdueCommitments,
     overlookedLeads,
     openLeaks,
-    stalledDeals,
     recentAudits,
     recoveredCount,
     unreadInboxCount,
@@ -92,22 +87,6 @@ export default async function CommandCentrePage({
     }),
     getDashboardMetrics(organizationId, thirtyDaysAgo, now, 'NGN'),
     getRevenueActions(organizationId, filter, session.user.id),
-    // Hot Leads requiring attention
-    db.lead.findMany({
-      where: {
-        organizationId,
-        OR: [
-          { buyingIntent: { gte: 70 } },
-          { status: { in: ['QUALIFYING', 'OPPORTUNITY', 'ENGAGED'] } },
-        ],
-      },
-      include: {
-        deals: { select: { amount: true, stage: true } },
-        revenueActions: { where: { status: 'PENDING' }, take: 1 },
-      },
-      orderBy: [{ buyingIntent: 'desc' }, { createdAt: 'desc' }],
-      take: 4,
-    }),
     // Active or overdue commitments from Customer Promises
     db.customerCommitment.findMany({
       where: {
@@ -147,19 +126,6 @@ export default async function CommandCentrePage({
         lead: { select: { id: true, name: true, phone: true } },
       },
       orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
-      take: 3,
-    }),
-    // Stalled Deals in Pipeline (> 7 days without update)
-    db.deal.findMany({
-      where: {
-        organizationId,
-        stage: { in: ['OPPORTUNITY', 'PROPOSAL', 'NEGOTIATION'] },
-        updatedAt: { lt: sevenDaysAgo },
-      },
-      include: {
-        lead: { select: { id: true, name: true, phone: true } },
-      },
-      orderBy: { amount: 'desc' },
       take: 3,
     }),
     // Immutable Tenant Audit Activity
@@ -243,10 +209,6 @@ export default async function CommandCentrePage({
     { id: 'all', label: 'All Actions' },
   ];
 
-  // Urgent attention count
-  const attentionItemsCount =
-    hotLeads.length + overdueCommitments.filter((c) => c.isOverdue).length + stalledDeals.length;
-
   // Priority strip totals (Phase 4): hot leads + overdue follow-ups +
   // open revenue leaks — all real counts from the queries above and the
   // dashboard metrics service. Nothing here is estimated.
@@ -294,16 +256,7 @@ export default async function CommandCentrePage({
             <span>Recover Leads</span>
           </Link>
 
-          <Link
-            href="/commitments"
-            className="h-9 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 text-xs font-semibold flex items-center gap-1.5 transition-all"
-            title="Open Customer Promises"
-          >
-            <CheckSquare size={14} className="text-accent-lime" />
-            <span>Customer Promises</span>
-          </Link>
 
-          <LiveLeadSimulatorModal />
           <AddLeadModal />
         </div>
       </div>
@@ -500,136 +453,6 @@ export default async function CommandCentrePage({
       {/* 2b. YOUR RESULTS (LAST 30 DAYS, FROM REAL RECORDS)                       */}
       {/* ========================================================================= */}
       <ResultsPanel summary={resultsSummary} />
-
-      {/* ========================================================================= */}
-      {/* 3. PRIORITY ACTION AREA: NEEDS YOUR ATTENTION                            */}
-      {/* ========================================================================= */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-accent-lime animate-pulse" />
-            <h2 className="text-lg font-bold text-on-surface tracking-tight">
-              Needs Your Attention
-            </h2>
-            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-accent-lime/15 text-accent-lime border border-accent-lime/30">
-              {attentionItemsCount} items
-            </span>
-          </div>
-          <span className="text-xs text-on-surface-variant hidden sm:inline">
-            Prioritised by revenue urgency and customer SLA
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Attention Card 1: Hot Leads Awaiting Rep Follow-up */}
-          <div className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/40 space-y-3 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                  <Flame size={14} />
-                  <span>Hot Leads Waiting</span>
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                  {hotLeads.length} Available
-                </span>
-              </div>
-              {hotLeads.length > 0 ? (
-                <div>
-                  <p className="text-sm font-bold text-on-surface truncate">
-                    {hotLeads[0].name}
-                  </p>
-                  <p className="text-xs text-on-surface-variant line-clamp-2 mt-0.5">
-                    {hotLeads[0].revenueActions?.[0]?.reason || 'High intent prospect awaiting direct sales outreach.'}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs text-on-surface-variant py-2">
-                  All high-intent prospects currently have active rep follow-ups.
-                </p>
-              )}
-            </div>
-            <Link
-              href="/leads"
-              className="w-full h-8 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <span>Engage Next Hot Lead</span>
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-
-          {/* Attention Card 2: Outstanding Customer Commitments */}
-          <div className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/40 space-y-3 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-rose-400 flex items-center gap-1.5">
-                  <AlertTriangle size={14} />
-                  <span>Customer Promises SLA</span>
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">
-                  {overdueCommitments.filter(c => c.isOverdue).length} Overdue
-                </span>
-              </div>
-              {overdueCommitments.length > 0 ? (
-                <div>
-                  <p className="text-sm font-bold text-on-surface truncate">
-                    {overdueCommitments[0].title}
-                  </p>
-                  <p className="text-xs text-on-surface-variant line-clamp-2 mt-0.5">
-                    Client: {overdueCommitments[0].lead?.name || 'Customer'} · Due: {new Date(overdueCommitments[0].dueDate).toLocaleDateString()}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs text-on-surface-variant py-2">
-                  All customer promises and deliverables are within SLA window.
-                </p>
-              )}
-            </div>
-            <Link
-              href="/commitments"
-              className="w-full h-8 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <span>Review Customer Promises</span>
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-
-          {/* Attention Card 3: Stalled Pipeline Deals */}
-          <div className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/40 space-y-3 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
-                  <Clock size={14} />
-                  <span>Stalled Deals (&gt;7 Days)</span>
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20">
-                  {stalledDeals.length} Stalled
-                </span>
-              </div>
-              {stalledDeals.length > 0 ? (
-                <div>
-                  <p className="text-sm font-bold text-on-surface truncate">
-                    {stalledDeals[0].title}
-                  </p>
-                  <p className="text-xs text-on-surface-variant mt-0.5">
-                    Value: ₦{Number(stalledDeals[0].amount).toLocaleString()} · Stage: {stalledDeals[0].stage}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs text-on-surface-variant py-2">
-                  No deals currently stalled without salesperson momentum.
-                </p>
-              )}
-            </div>
-            <Link
-              href="/pipeline"
-              className="w-full h-8 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <span>Advance Stalled Deals</span>
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* ========================================================================= */}
       {/* 4. OPPORTUNITY SPOTLIGHT: WHAT YOU MAY BE OVERLOOKING                    */}

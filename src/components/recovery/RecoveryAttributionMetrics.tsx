@@ -82,10 +82,10 @@ export function RecoveryAttributionMetrics({ stats }: RecoveryMetricsProps) {
         </div>
       </div>
 
-      {/* 5. Recovered Revenue */}
+      {/* 5. Won deals value — every WON deal in the workspace, honestly labelled (not recovery-attributed) */}
       <div className="col-span-2 p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 flex flex-col justify-between">
         <div className="flex items-center justify-between text-emerald-300 mb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider">Verified Recovered Revenue</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider">Won Deals Value (All Deals)</span>
           <DollarSign size={16} className="text-emerald-400" />
         </div>
         <div className="flex items-baseline justify-between">
@@ -93,7 +93,7 @@ export function RecoveryAttributionMetrics({ stats }: RecoveryMetricsProps) {
             {stats.currency === 'USD' ? '$' : stats.currency === 'GBP' ? '£' : '₦'}
             {stats.recoveredRevenue.toLocaleString()}
           </p>
-          <span className="text-[10px] text-emerald-300/80 font-mono">100% Attributed</span>
+          <span className="text-[10px] text-emerald-300/80 font-mono">All won deals — not recovery-attributed</span>
         </div>
       </div>
     </div>

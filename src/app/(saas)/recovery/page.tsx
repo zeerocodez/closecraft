@@ -42,7 +42,8 @@ export default async function RevenueRecoveryPage() {
   const totalResponses = campaigns.reduce((acc, c) => acc + c.responseCount, 0);
   const totalConverted = campaigns.reduce((acc, c) => acc + c.convertedCount, 0);
 
-  // 3. Verified Recovered Revenue (Deals in WON stage linked to leads in this org)
+  // 3. Won deals value: ALL deals in WON stage in this org. Labelled honestly
+  // in the UI — this is not recovery-attributed revenue.
   const wonDeals = await db.deal.findMany({
     where: {
       organizationId,

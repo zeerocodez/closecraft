@@ -297,10 +297,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 First reply in minutes. Follow-up that never forgets.
               </h2>
               <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
-                When a new enquiry lands, the Lead Recovery Agent sends the first response within
-                minutes and runs the follow-up sequence you approved. A lead who goes quiet gets
-                a second, third and fourth conversation — not silence. Anything sensitive waits
-                for your approval, and your team can step into any chat.
+                When a new enquiry lands, the Lead Recovery Agent drafts the first response within
+                minutes and prepares each follow-up for you. Nothing sends without your approval —
+                you tap approve, edit, or reject, and only then does it go out. A lead who goes
+                quiet gets a second, third and fourth conversation — not silence — and your team
+                can step into any chat.
               </p>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Follow-up stops the moment the lead replies — no robotic pestering.</span></li>
@@ -315,10 +316,10 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </div>
                 <ol className="pt-4 space-y-4">
                   {[
-                    { when: 'Minute 0', what: 'First reply sent on WhatsApp' },
-                    { when: 'Day 1', what: 'A gentle check-in' },
-                    { when: 'Day 3', what: 'Answers the question they asked' },
-                    { when: 'Day 6', what: 'Final nudge — then the sequence ends' },
+                    { when: 'Minute 0', what: 'First reply drafted — you approve, it sends' },
+                    { when: 'Day 1', what: 'A gentle check-in, ready for your approval' },
+                    { when: 'Day 3', what: 'Answers the question they asked — your call to send' },
+                    { when: 'Day 6', what: 'Final nudge for approval — then the sequence ends' },
                   ].map((step) => (
                     <li key={step.when} className="flex gap-3.5">
                       <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mk-accent-soft text-mk-accent shrink-0">

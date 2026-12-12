@@ -61,3 +61,32 @@ test('empty inbox offers the connect next action', () => {
   assert.ok(client.includes("href: '/settings#whatsapp'"), 'empty state links WhatsApp connect');
   assert.ok(client.includes("href: '/settings#meta-ads'"), 'empty state links Meta Ads connect');
 });
+
+test('overview has ONE attention surface (12 Dec decision default)', () => {
+  const dash = read('src/app/(saas)/dashboard/page.tsx');
+  assert.ok(dash.includes('Needs Attention Now'), 'priority strip is the attention surface');
+  assert.ok(!dash.includes('Needs Your Attention'), 'duplicate attention section removed');
+  assert.equal((dash.match(/Hot Leads Waiting/g) || []).length, 1, 'hot leads said once');
+  assert.ok(!dash.includes('LiveLeadSimulatorModal'), 'header keeps one primary action');
+});
+
+test('pipeline defaults to List on mobile, toggle wins', () => {
+  const pipe = read('src/app/(saas)/pipeline/PipelineClient.tsx');
+  assert.ok(pipe.includes("matchMedia('(max-width: 767px)')"), 'mobile breakpoint checked');
+  assert.ok(pipe.includes('viewTouched'), 'manual toggle overrides default');
+});
+
+test('recovery revenue label is honest (all won deals, not attributed)', () => {
+  const metrics = read('src/components/recovery/RecoveryAttributionMetrics.tsx');
+  assert.ok(metrics.includes('Won Deals Value (All Deals)'));
+  assert.ok(!metrics.includes('Verified Recovered Revenue'));
+  assert.ok(!metrics.includes('100% Attributed'));
+});
+
+test('homepage autonomy claim matches Tier-3 act-with-approval', () => {
+  const landing = read('src/app/(marketing)/LandingClientWrapper.tsx');
+  assert.ok(landing.includes('Nothing sends without your approval'));
+  assert.ok(!landing.includes('Agent sends the first response'));
+  const page = read('src/app/(marketing)/page.tsx');
+  assert.ok(!page.includes('automates follow-up'));
+});

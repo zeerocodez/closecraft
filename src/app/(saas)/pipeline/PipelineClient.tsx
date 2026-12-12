@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { DealCard } from './DealCard';
 import { NewDealModal } from './NewDealModal';
 import { DealDetailsModal } from './DealDetailsModal';
@@ -59,6 +59,18 @@ const STAGES = ['OPPORTUNITY', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'] as cons
 
 export default function PipelineClient({ deals, availableLeads }: PipelineClientProps) {
   const [viewMode, setViewMode] = useState<'KANBAN' | 'LIST'>('KANBAN');
+  const viewTouched = useRef(false);
+  // Mobile-first default (12 Dec 2026): the Kanban board is 1000px wide, so
+  // phones start in List view. A manual toggle always wins after that.
+  useEffect(() => {
+    if (!viewTouched.current && window.matchMedia('(max-width: 767px)').matches) {
+      setViewMode('LIST');
+    }
+  }, []);
+  const chooseView = (mode: 'KANBAN' | 'LIST') => {
+    viewTouched.current = true;
+    setViewMode(mode);
+  };
   const [searchQuery, setSearchQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<string>('ALL');
   const [selectedDeal, setSelectedDeal] = useState<DealRecord | null>(null);
@@ -149,7 +161,7 @@ export default function PipelineClient({ deals, availableLeads }: PipelineClient
           {/* View Toggle */}
           <div className="flex items-center p-1 bg-surface-container rounded-xl border border-outline-variant/30">
             <button
-              onClick={() => setViewMode('KANBAN')}
+              onClick={() => chooseView('KANBAN')}
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'KANBAN'
                   ? 'bg-primary text-on-primary shadow-xs'
@@ -161,7 +173,7 @@ export default function PipelineClient({ deals, availableLeads }: PipelineClient
               <KanbanSquare size={16} />
             </button>
             <button
-              onClick={() => setViewMode('LIST')}
+              onClick={() => chooseView('LIST')}
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'LIST'
                   ? 'bg-primary text-on-primary shadow-xs'

@@ -8,7 +8,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: "AI Revenue Operations & Lead Recovery | CloseCraft HQ" },
-  description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, automates follow-up and recovers dormant leads for ad-driven businesses. 7-day free trial.",
+  description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, drafts follow-up for your approval and recovers dormant leads for ad-driven businesses. 7-day free trial.",
   keywords: [
     "CloseCraft HQ",
     "AI revenue operations platform",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "AI Revenue Operations & Lead Recovery | CloseCraft HQ",
-    description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, automates follow-up and recovers dormant leads for ad-driven businesses. 7-day free trial.",
+    description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, drafts follow-up for your approval and recovers dormant leads for ad-driven businesses. 7-day free trial.",
     url: "https://www.closecrafthq.com",
     siteName: "CloseCraft HQ",
     locale: "en_US",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "AI Revenue Operations & Lead Recovery | CloseCraft HQ",
-    description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, automates follow-up and recovers dormant leads for ad-driven businesses. 7-day free trial.",
+    description: "CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox, drafts follow-up for your approval and recovers dormant leads for ad-driven businesses. 7-day free trial.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",
   },

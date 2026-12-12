@@ -63,9 +63,11 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
   await t.test('4. The Process, in the Sections\u2019 Own Words', () => {
     // Enquiries arrive with source attribution
     assert.ok(landingContent.includes('with the campaign that produced each enquiry attached'));
-    // First response within minutes, on WhatsApp
-    assert.ok(landingContent.includes('sends the first response within'));
-    assert.ok(landingContent.includes('First reply sent on WhatsApp'));
+    // First response drafted within minutes; Tier-3 act-with-approval
+    // (re-pinned 12 Dec 2026: homepage claim aligned to approval reality)
+    assert.ok(landingContent.includes('drafts the first response within'));
+    assert.ok(landingContent.includes('Nothing sends without your approval'));
+    assert.ok(landingContent.includes('First reply drafted — you approve, it sends'));
     // Tracked through qualification to a recorded outcome
     assert.ok(landingContent.includes('appointment booked, proposal sent, won, or lost with a reason'));
     assert.ok(landingContent.includes('every lead has an owner, a next action and a recorded'));
