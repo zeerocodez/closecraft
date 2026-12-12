@@ -1253,6 +1253,8 @@ export interface ExecutorTickResult {
   paused: number;
   resumed: number;
   stopped: number;
+  /** Approved sends held back because the tick ran outside send hours. */
+  deferredOutsideWindow: number;
 }
 
 async function pauseAction(db: LeadRecoveryDb, action: any): Promise<void> {
@@ -1451,6 +1453,7 @@ export async function runLeadRecoveryExecutor(
     paused: 0,
     resumed: 0,
     stopped: 0,
+    deferredOutsideWindow: 0,
   };
 
   // 1) Resume paused actions for workspaces that are operational again.
@@ -1536,6 +1539,26 @@ export async function runLeadRecoveryExecutor(
     if (claim.count === 0) continue;
 
     if (payload.state === 'APPROVED_WAITING_WINDOW') {
+      // Send-hours guard, re-checked at dispatch time (§5.3): a tick can
+      // run after the scheduled window opening has passed (the engine
+      // cron ticks at 01:00 Lagos), and an approved message must never
+      // leave outside 08:00–20:00 workspace time. Hold it for the next
+      // window opening instead of sending late at night.
+      const org = await loadOrg(db, action.organizationId);
+      const timeZone = getWorkspaceTimezone(org);
+      if (!isWithinSendHours(now, timeZone)) {
+        const sendAt = nextSendWindowStart(now, timeZone);
+        await db.revenueAction.update({
+          where: { id: action.id },
+          data: {
+            status: 'QUEUED',
+            scheduledAt: sendAt,
+            result: `Approved by a human. Held for send hours (08:00–20:00 ${timeZone}) — queued to send when the next window opens.`,
+          },
+        });
+        result.deferredOutsideWindow++;
+        continue;
+      }
       const operational = await deps
         .getSubscriptionOperational(action.organizationId)
         .catch(() => true);

@@ -260,7 +260,7 @@ export default async function SettingsPage() {
           <div className="p-4 rounded-2xl bg-[#0a0d12] border border-white/5 space-y-2">
             <span className="text-xs font-semibold text-white block">HTML Embed Code (Paste before &lt;/body&gt;):</span>
             <div className="p-3 rounded-xl bg-[#13171a] border border-white/5 font-mono text-xs text-[#45bfae] overflow-x-auto select-all">
-              {`<script src="https://app.closecraft.com/closecraft.js" data-workspace="${org.slug}" defer></script>`}
+              {`<script src="https://www.closecrafthq.com/closecraft.js" data-workspace="${org.slug}" data-host="https://www.closecrafthq.com" defer></script>`}
             </div>
             <p className="text-[11px] text-gray-400">
               Automatically attaches a floating "Talk to Sales" modal to your website. Inquiries are instantly attributed to your workspace slug (<strong className="text-white font-mono">{org.slug}</strong>).
@@ -316,7 +316,7 @@ export default async function SettingsPage() {
                   <span className="text-xs font-bold text-white">WhatsApp</span>
                 </div>
                 <p className="text-[11px] text-gray-400 font-mono truncate">{whatsappConnected ? (org.whatsappNumber || 'Own number') : 'No number connected'}</p>
-                <span className={`text-[10px] block font-medium ${whatsappConnected ? 'text-emerald-400' : 'text-amber-400'}`}>{whatsappConnected ? 'Connected — own number' : 'Not connected — see WhatsApp Connection above'}</span>
+                <span className={`text-[10px] block font-medium ${whatsappConnected ? 'text-emerald-400' : 'text-amber-400'}`}>{whatsappConnected ? 'Connected — own number' : 'Not connected — see WhatsApp Connection in the Workspace tab'}</span>
               </div>
             </div>
           </div>

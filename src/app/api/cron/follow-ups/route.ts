@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyCronAuth } from '@/lib/apiSecurity';
 import { sendWhatsAppMessage } from '@/lib/whatsapp';
+import { runLeadRecoveryTick } from '@/lib/agents/lead-recovery/runtime';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -16,10 +17,18 @@ export async function GET(request: Request) {
   }
 
   try {
+    // Lead Recovery Agent executor tick. This cron runs at 09:00 UTC
+    // (10:00 Lagos) — inside the agent's 08:00–20:00 send window —
+    // while the engine cron ticks at 01:00 Lagos, outside it. Ticking
+    // here too is what lets approved waiting-window sends actually
+    // leave in-window and due follow-ups materialise the same morning.
+    // Failure-isolated inside runLeadRecoveryTick; never in test mode.
+    const leadRecovery = isTest ? null : await runLeadRecoveryTick();
+
     // 1. Process explicit scheduled follow-up tasks.
     // AGENT_TOUCH tasks are cadence timers owned by the Lead Recovery
-    // Agent executor (engine cron) — they are approval-gated and must
-    // never be sent from here, so they are excluded explicitly.
+    // Agent executor — they are approval-gated and must never be sent
+    // directly from here, so they are excluded explicitly below.
     const scheduledTasks = await db.followUpTask.findMany({
       where: {
         status: 'PENDING',
@@ -70,6 +79,7 @@ export async function GET(request: Request) {
         message: 'Unattended background follow-up delivery is in Pilot Safe Mode. Outreach logged to audit trail.',
         pilotMode: true,
         processedTasks: executedTaskCount,
+        leadRecovery,
       });
     }
 
@@ -147,7 +157,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ 
       success: true, 
       processedConversations: processedCount, 
-      processedTasks: executedTaskCount 
+      processedTasks: executedTaskCount,
+      leadRecovery
     }, { status: 200 });
 
   } catch (error) {

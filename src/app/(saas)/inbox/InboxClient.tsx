@@ -44,6 +44,8 @@ interface InboxClientProps {
   initialLeads: any[];
   teamMembers?: TeamMember[];
   currentUserId?: string;
+  /** Lead named by a ?leadId= deep link, already scoped to this workspace. */
+  initialLeadId?: string;
 }
 
 // Enquiry sources unified in this inbox. An enquiry's origin is recorded
@@ -86,10 +88,11 @@ function countUnreadMessages(lead: any): number {
   return count;
 }
 
-export default function InboxClient({ 
-  initialLeads, 
-  teamMembers = [], 
-  currentUserId 
+export default function InboxClient({
+  initialLeads,
+  teamMembers = [],
+  currentUserId,
+  initialLeadId
 }: InboxClientProps) {
   const router = useRouter();
 
@@ -112,7 +115,9 @@ export default function InboxClient({
   // Filters & Navigation State
   const [activeChannelFilter, setActiveChannelFilter] = useState<'ALL' | 'WHATSAPP' | 'META_ADS' | 'WEB' | 'HANDOFF' | 'HOT'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeLeadId, setActiveLeadId] = useState<string | null>(initialLeads[0]?.id || null);
+  const [activeLeadId, setActiveLeadId] = useState<string | null>(
+    (initialLeadId && initialLeads.some((l) => l.id === initialLeadId) ? initialLeadId : initialLeads[0]?.id) || null
+  );
   const [composerText, setComposerText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isDrafting, setIsDrafting] = useState(false);
@@ -124,7 +129,9 @@ export default function InboxClient({
     source: 'AI' | 'FALLBACK';
   } | null>(null);
   const [isBriefing, setIsBriefing] = useState(false);
-  const [mobileTab, setMobileTab] = useState<'LIST' | 'CHAT' | 'CONTEXT'>('LIST');
+  // A deep link names one enquiry — open its conversation on mobile too,
+  // not the list the person would have to search through.
+  const [mobileTab, setMobileTab] = useState<'LIST' | 'CHAT' | 'CONTEXT'>(initialLeadId ? 'CHAT' : 'LIST');
   const [isAssigning, startAssignTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -575,11 +582,21 @@ export default function InboxClient({
           {/* Conversation Cards Stream */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
             {filteredLeads.length === 0 ? (
-              <EmptyState
-                title="No active conversations matching criteria."
-                description="Conversations matching the current filter and search will appear here."
-                icon="MessageSquare"
-              />
+              leads.length === 0 ? (
+                <EmptyState
+                  title="No enquiries yet."
+                  description="Connect WhatsApp or Meta Lead Ads and every enquiry lands here, ready to reply to."
+                  icon="MessageSquare"
+                  action={{ label: 'Connect WhatsApp', href: '/settings#whatsapp' }}
+                  secondaryAction={{ label: 'Connect Meta Ads', href: '/settings#meta-ads' }}
+                />
+              ) : (
+                <EmptyState
+                  title="No active conversations matching criteria."
+                  description="Conversations matching the current filter and search will appear here."
+                  icon="MessageSquare"
+                />
+              )
             ) : (
               filteredLeads.map((lead) => {
                 const latestMsg = lead.conversations?.[0]?.messages?.[0];

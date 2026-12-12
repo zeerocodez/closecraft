@@ -10,7 +10,11 @@ export const metadata = {
   description: 'Multichannel prospect communications across WhatsApp, email, live chat, and AI bot handoffs.',
 };
 
-export default async function InboxPage() {
+export default async function InboxPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ leadId?: string }>;
+}) {
   const session = await auth();
   if (!session?.user) {
     redirect('/login');
@@ -71,6 +75,15 @@ export default async function InboxPage() {
     role: m.role,
   }));
 
+  // Deep links from Overview / revenue leaks carry ?leadId= — honour it
+  // so the person lands on that enquiry, not whichever lead is newest.
+  // Only ids inside this workspace's own lead list are accepted.
+  const requestedLeadId = searchParams ? (await searchParams)?.leadId : undefined;
+  const initialLeadId =
+    requestedLeadId && leads.some((lead) => lead.id === requestedLeadId)
+      ? requestedLeadId
+      : undefined;
+
   return (
     <div className="flex flex-col gap-3 w-full lg:h-[calc(100dvh-8.5rem)] min-h-[580px] p-4 sm:p-6">
       {/* Header */}
@@ -93,7 +106,7 @@ export default async function InboxPage() {
       </div>
 
       {/* Main Inbox Client */}
-      <InboxClient initialLeads={leads} teamMembers={teamMembers} currentUserId={session.user.id} />
+      <InboxClient initialLeads={leads} teamMembers={teamMembers} currentUserId={session.user.id} initialLeadId={initialLeadId} />
     </div>
   );
 }

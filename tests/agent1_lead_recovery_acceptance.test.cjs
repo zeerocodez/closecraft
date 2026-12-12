@@ -678,7 +678,18 @@ test('send hours: approval outside 08:00–20:00 queues for the next window, the
   assert.equal(queued.status, 'QUEUED');
   assert.equal(queued.scheduledAt.toISOString(), '2026-01-06T07:00:00.000Z');
 
-  clockMs = new Date('2026-01-06T07:05:00.000Z').getTime(); // next morning, window open
+  // A tick that runs after the window opening has passed (the engine
+  // cron ticks at 01:00 Lagos) must NOT send at night — it defers to
+  // the next window opening.
+  clockMs = new Date('2026-01-07T00:00:00.000Z').getTime(); // 01:00 Lagos, due but outside send hours
+  const nightTick = await service.runLeadRecoveryExecutor(db, deps);
+  assert.equal(state.whatsappCalls.length, 0, 'no send outside 08:00-20:00');
+  assert.equal(nightTick.deferredOutsideWindow, 1);
+  const deferred = await db.revenueAction.findUnique({ where: { id: action.id } });
+  assert.equal(deferred.status, 'QUEUED');
+  assert.equal(deferred.scheduledAt.toISOString(), '2026-01-07T07:00:00.000Z');
+
+  clockMs = new Date('2026-01-07T09:00:00.000Z').getTime(); // 10:00 Lagos, window open
   await service.runLeadRecoveryExecutor(db, deps);
   assert.equal(state.whatsappCalls.length, 1);
   const sent = await db.revenueAction.findUnique({ where: { id: action.id } });
