@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/images/dss-og.png',
+        url: '/images/dss-masterclass-og.png',
         width: 1200,
         height: 630,
         alt: 'Digital Sales School — Free Remote Sales Masterclass',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     title: 'Free Remote Sales Masterclass for Beginners | Digital Sales School',
     description:
       'What setters and closers do, how the money works, and your first real tactic — taught live, free, for complete beginners.',
-    images: ['/images/dss-og.png'],
+    images: ['/images/dss-masterclass-og.png'],
     creator: '@closecrafthq',
   },
 };

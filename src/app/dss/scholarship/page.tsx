@@ -1,15 +1,33 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { db } from '@/lib/db';
 import DSSPublicHeader from '@/components/dss/DSSPublicHeader';
 import DSSPublicFooter from '@/components/dss/DSSPublicFooter';
 import { allScholarshipPrices, getScholarshipDriveState } from '@/lib/dss/scholarship';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'First-cohort 50% scholarship | Digital Sales School',
   description:
     'Lead the first DSS cohort on a 50% scholarship: Career Sprint full tuition ₦100,000, you pay ₦50,000, you save ₦50,000. Apply free — scholarship awarded on application, readiness and acceptance.',
   alternates: { canonical: 'https://www.closecrafthq.com/dss/scholarship' },
+  openGraph: {
+    title: '50% scholarship — first DSS cohort | Digital Sales School',
+    description:
+      'Career Sprint full tuition ₦100,000, you pay ₦50,000, you save ₦50,000. Apply free — scholarship awarded on application, readiness and acceptance.',
+    url: 'https://www.closecrafthq.com/dss/scholarship',
+    siteName: 'Digital Sales School',
+    locale: 'en_US',
+    type: 'website',
+    images: [{ url: '/images/dss-scholarship-og.png', width: 1200, height: 630, alt: 'Digital Sales School 50% scholarship — full ₦100,000, you pay ₦50,000, you save ₦50,000', type: 'image/png' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '50% scholarship — first DSS cohort | Digital Sales School',
+    description: 'Full tuition ₦100,000, you pay ₦50,000, you save ₦50,000. Apply free.',
+    images: ['/images/dss-scholarship-og.png'],
+    creator: '@closecrafthq',
+  },
 };
 export const dynamic = 'force-dynamic';
 

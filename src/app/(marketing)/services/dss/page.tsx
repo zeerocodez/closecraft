@@ -11,12 +11,12 @@ export const metadata: Metadata = {
     title: 'Digital Sales School (DSS)',
     description: 'Transform sales capability with AI buyer roleplay drills, objection playbooks, and verified competency certification.',
     url: 'https://www.closecrafthq.com/services/dss',
-    siteName: 'Closecraft',
+    siteName: 'Digital Sales School',
     locale: 'en_US',
     type: 'website',
     images: [
       {
-        url: '/images/closecraft-og.png',
+        url: '/images/dss-og.png',
         width: 1200,
         height: 630,
         alt: 'Digital Sales School (DSS) Products & Services',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Digital Sales School (DSS)',
     description: 'AI Buyer roleplays, corporate enablement playbooks, and verified sales certification.',
-    images: ['/images/closecraft-og.png'],
+    images: ['/images/dss-og.png'],
     creator: '@closecrafthq',
   },
 };
