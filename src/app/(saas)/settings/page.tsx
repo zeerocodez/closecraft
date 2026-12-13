@@ -8,6 +8,7 @@ import { SettingsForm } from './SettingsForm';
 import { WorkspaceIdentityForm } from './WorkspaceIdentityForm';
 import { MetaAdsConfigCard } from './MetaAdsConfigCard';
 import { WhatsAppConfigCard } from './WhatsAppConfigCard';
+import { WhatsAppTemplateRegistryCard } from './WhatsAppTemplateRegistryCard';
 import { AiSettingsCard } from './AiSettingsCard';
 import { SettingsTabs } from './SettingsTabs';
 import { parseAiSettings } from '@/lib/ai/settings';
@@ -34,6 +35,7 @@ import {
   BadgeCheck,
   Globe,
   Code2,
+  MessageSquareText,
 } from 'lucide-react';
 
 export const metadata = {
@@ -80,6 +82,11 @@ export default async function SettingsPage() {
 
   const callerMember = org.members.find(m => m.user.id === session.user.id);
   const isOwnerOrAdmin = callerMember?.role === 'OWNER' || callerMember?.role === 'ADMIN' || (session.user as any)?.role === 'SUPER_ADMIN';
+  // Template registry is admin CRUD (integration-manager roles, matching
+  // the API guard): Owners/Admins/Managers or a platform Super Admin.
+  const canManageTemplates =
+    (callerMember && ['OWNER', 'ADMIN', 'MANAGER'].includes(callerMember.role)) ||
+    (session.user as any)?.role === 'SUPER_ADMIN';
 
   // Real channel health, computed from stored connection state — the health
   // monitor below must never claim a channel is operational when it is not.
@@ -165,6 +172,27 @@ export default async function SettingsPage() {
         </div>
 
         <WhatsAppConfigCard />
+      </section>
+
+      {/* Section 1.C: Approved WhatsApp templates for out-of-window follow-ups */}
+      <section id="whatsapp-templates" className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
+        <div>
+          <h2 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+            <MessageSquareText size={18} className="text-[#45bfae]" />
+            <span>WhatsApp Approved Templates</span>
+          </h2>
+          <p className="text-xs text-gray-400 mt-0.5">
+            Meta-approved templates for follow-ups outside the 24-hour WhatsApp window. The Lead Recovery Agent uses only approved Lead Recovery templates on your connected account, and only after your approval.
+          </p>
+        </div>
+
+        {canManageTemplates ? (
+          <WhatsAppTemplateRegistryCard />
+        ) : (
+          <p className="text-xs text-gray-400 leading-relaxed">
+            Workspace Owners, Admins and Managers manage the approved-template registry. Ask one of them to register or sync templates here.
+          </p>
+        )}
       </section>
 
       </div>

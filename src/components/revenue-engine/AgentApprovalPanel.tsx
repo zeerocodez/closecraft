@@ -21,6 +21,11 @@ interface AgentPayloadView {
   expiresAt?: string | null;
   factCheck?: string;
   touchIndex?: number;
+  whatsappTemplate?: {
+    name: string;
+    language: string;
+    category: string;
+  } | null;
 }
 
 export function isAgentAction(action: AgentActionLike): boolean {
@@ -53,7 +58,13 @@ export function AgentApprovalPanel({ action }: { action: AgentActionLike }) {
   }
 
   const edited = text.trim() !== (payload.draftText || '').trim();
-  const channelLabel = payload.channel === 'EMAIL' ? 'Email' : 'WhatsApp';
+  const isTemplate = !!payload.whatsappTemplate;
+  const channelLabel =
+    payload.channel === 'EMAIL'
+      ? 'Email'
+      : isTemplate
+        ? `WhatsApp template · ${payload.whatsappTemplate!.name}`
+        : 'WhatsApp';
   const ChannelIcon = payload.channel === 'EMAIL' ? Mail : MessageSquare;
 
   const handleApprove = () => {
@@ -104,13 +115,26 @@ export function AgentApprovalPanel({ action }: { action: AgentActionLike }) {
       </div>
 
       <p className="text-[11px] text-on-surface-variant leading-relaxed">
-        Drafted by the agent
-        {payload.draftSource === 'AI'
-          ? ' with AI'
-          : payload.draftSource === 'FALLBACK'
-            ? ' from the safe template (AI unavailable)'
-            : ' from the safe template'}
-        . Nothing sends without your approval; approvals expire after 24 hours.
+        {isTemplate ? (
+          <>
+            The 24-hour WhatsApp window has closed, so this touch uses your Meta-approved template{' '}
+            <span className="font-semibold">{payload.whatsappTemplate!.name}</span> (
+            {payload.whatsappTemplate!.language} · {payload.whatsappTemplate!.category}) with the
+            details filled in below. Template wording cannot be edited here — approve it as shown or
+            reject it.
+          </>
+        ) : (
+          <>
+            Drafted by the agent
+            {payload.draftSource === 'AI'
+              ? ' with AI'
+              : payload.draftSource === 'FALLBACK'
+                ? ' from the safe template (AI unavailable)'
+                : ' from the safe template'}
+            .
+          </>
+        )}{' '}
+        Nothing sends without your approval; approvals expire after 24 hours.
       </p>
 
       {payload.factCheck === 'BLOCKED_INVENTED_FACT' && (
@@ -138,13 +162,18 @@ export function AgentApprovalPanel({ action }: { action: AgentActionLike }) {
       {!done && (
         <>
           <label className="block">
-            <span className="sr-only">Message the agent drafted — edit before approving if you wish</span>
+            <span className="sr-only">
+              {isTemplate
+                ? 'Approved WhatsApp template message, exactly as the prospect will receive it'
+                : 'Message the agent drafted — edit before approving if you wish'}
+            </span>
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
+              readOnly={isTemplate}
               rows={4}
               maxLength={4000}
-              className="w-full rounded-xl bg-surface-container border border-outline-variant/40 px-3 py-2.5 text-sm text-on-surface leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary/50"
+              className="w-full rounded-xl bg-surface-container border border-outline-variant/40 px-3 py-2.5 text-sm text-on-surface leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary/50 read-only:opacity-80"
             />
           </label>
           {edited && (

@@ -26,6 +26,11 @@ import {
   SEND_HOURS,
   getWorkspaceTimezone,
 } from './config';
+import {
+  resolveTemplateForLead,
+  buildTemplateComponents,
+  type WhatsAppTemplateRecord,
+} from '../../whatsapp/templates';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -60,6 +65,23 @@ export interface AgentActionPayload {
   exhaustionCheck?: boolean;
   factCheck?: 'PASS' | 'BLOCKED_INVENTED_FACT';
   stopReason?: string | null;
+  /**
+   * Set when this touch is an out-of-24h WhatsApp template send: the
+   * registry template the human is approving, with the exact body
+   * parameter values that will be submitted to Meta. draftText holds
+   * the rendered body, so the approver sees precisely what the
+   * prospect receives. Template text cannot be edited at approval —
+   * Meta sends the approved body + parameters, nothing else.
+   */
+  whatsappTemplate?: {
+    id: string;
+    name: string;
+    language: string;
+    category: string;
+    wabaId: string;
+    paramKeys: string[];
+    paramValues: string[];
+  } | null;
 }
 
 export interface LeadRecoveryDeps {
@@ -91,7 +113,30 @@ export interface LeadRecoveryDeps {
     text: string;
     senderType?: 'AI' | 'HUMAN';
     conversationId?: string;
+    messageType?: 'text' | 'template';
+    templateName?: string;
+    templateLanguage?: string;
+    templateComponents?: any[];
   }) => Promise<{ success: boolean; deliveryStatus: string; error?: string; dryRun?: boolean }>;
+  /**
+   * Approved-template registry lookups (optional so pre-registry
+   * callers/tests keep the old behaviour: no registry = no
+   * out-of-window WhatsApp). Production wiring supplies both.
+   * findApprovedWhatsAppTemplates returns APPROVED + LEAD_RECOVERY
+   * templates for the workspace's WABA, oldest first; it must answer
+   * [] on any registry failure (including the table not existing).
+   * verifyApprovedWhatsAppTemplate re-checks at send time that the
+   * approved template is still APPROVED for that workspace + WABA.
+   */
+  findApprovedWhatsAppTemplates?: (
+    organizationId: string,
+    wabaId: string | null | undefined
+  ) => Promise<WhatsAppTemplateRecord[]>;
+  verifyApprovedWhatsAppTemplate?: (params: {
+    organizationId: string;
+    templateId: string;
+    wabaId: string;
+  }) => Promise<boolean>;
   sendEmail: (params: {
     to: string;
     subject: string;
@@ -413,20 +458,31 @@ export async function getLeadRecoveryChainState(
   };
 }
 
+export interface AgentChannelSelection {
+  channel: 'WHATSAPP' | 'EMAIL' | null;
+  /** Present only for an out-of-24h WhatsApp template touch. */
+  whatsappTemplate: NonNullable<AgentActionPayload['whatsappTemplate']> | null;
+  /** Rendered template body — exactly what the prospect receives. */
+  renderedTemplateText: string | null;
+}
+
 /**
- * Channel selection at draft time (§5.2.5). WhatsApp is viable only when
- * the lead has a phone, the workspace has its own WhatsApp number
- * connected, and the 24-hour service window is open (mirroring the
- * sender's own check). No approved-template registry exists in the
- * codebase today, so an out-of-window WhatsApp touch falls back to
- * email; a synthetic WhatsApp-only email address is not a real inbox.
+ * Channel selection at draft time (§5.2.5). WhatsApp free-form is
+ * viable only when the lead has a phone, the workspace has its own
+ * WhatsApp number connected, and the 24-hour service window is open
+ * (mirroring the sender's own check). Outside the window the touch
+ * may still go by WhatsApp — but ONLY as a registry template that is
+ * APPROVED for the workspace's WABA, marked LEAD_RECOVERY, and whose
+ * body parameters the agent can fill from its own records. No such
+ * template → email fallback; a synthetic WhatsApp-only email address
+ * is not a real inbox; no email either → no channel, visibly.
  */
-export async function selectAgentChannel(
+export async function selectAgentChannelDetailed(
   db: LeadRecoveryDb,
   deps: LeadRecoveryDeps,
   lead: any,
   org: any
-): Promise<'WHATSAPP' | 'EMAIL' | null> {
+): Promise<AgentChannelSelection> {
   const digits = String(lead.phone || '').replace(/[^0-9]/g, '');
   const hasPhone = digits.length >= 10;
   const whatsappConnected = !!(org?.whatsappPhoneNumberId || org?.whatsappNumber);
@@ -442,16 +498,67 @@ export async function selectAgentChannel(
     const windowOpen =
       !!lastProspect &&
       deps.now().getTime() - new Date(lastProspect.createdAt).getTime() < 24 * 60 * 60 * 1000;
-    if (windowOpen) return 'WHATSAPP';
-    // Window closed and no approved template is registered for this
-    // workspace → free-form WhatsApp would violate policy. Fall back.
+    if (windowOpen) {
+      return { channel: 'WHATSAPP', whatsappTemplate: null, renderedTemplateText: null };
+    }
+
+    // Window closed: an APPROVED registry template for this
+    // workspace's WABA is the only policy-compliant WhatsApp route.
+    const wabaId = org?.whatsappBusinessAccountId ? String(org.whatsappBusinessAccountId) : null;
+    if (wabaId && deps.findApprovedWhatsAppTemplates) {
+      const candidates = await deps
+        .findApprovedWhatsAppTemplates(lead.organizationId, wabaId)
+        .catch(() => [] as WhatsAppTemplateRecord[]);
+      for (const candidate of candidates) {
+        // Defence in depth: never trust the lookup alone — the row
+        // itself must say APPROVED, for this WABA, for this purpose.
+        if (
+          candidate.status !== 'APPROVED' ||
+          candidate.purpose !== 'LEAD_RECOVERY' ||
+          String(candidate.wabaId) !== wabaId ||
+          candidate.organizationId !== lead.organizationId
+        ) {
+          continue;
+        }
+        const resolved = resolveTemplateForLead(candidate, {
+          leadName: lead.name,
+          businessName: org?.name || 'our team',
+        });
+        if (!resolved) continue;
+        return {
+          channel: 'WHATSAPP',
+          whatsappTemplate: {
+            id: candidate.id,
+            name: candidate.name,
+            language: candidate.language,
+            category: candidate.category,
+            wabaId,
+            paramKeys: resolved.paramKeys,
+            paramValues: resolved.paramValues,
+          },
+          renderedTemplateText: resolved.renderedText,
+        };
+      }
+    }
+    // No usable approved template → free-form WhatsApp would violate
+    // policy. Fall back to email.
   }
 
   const email = String(lead.email || '').trim();
   if (email && !email.endsWith(SYNTHETIC_EMAIL_SUFFIX) && /.+@.+\..+/.test(email)) {
-    return 'EMAIL';
+    return { channel: 'EMAIL', whatsappTemplate: null, renderedTemplateText: null };
   }
-  return null;
+  return { channel: null, whatsappTemplate: null, renderedTemplateText: null };
+}
+
+export async function selectAgentChannel(
+  db: LeadRecoveryDb,
+  deps: LeadRecoveryDeps,
+  lead: any,
+  org: any
+): Promise<'WHATSAPP' | 'EMAIL' | null> {
+  const selection = await selectAgentChannelDetailed(db, deps, lead, org);
+  return selection.channel;
 }
 
 /** Stop conditions that depend on what happened since a reference time
@@ -686,7 +793,8 @@ export async function maybeStartLeadRecoveryChain(
   }
 
   const org = await loadOrg(db, organizationId);
-  const channel = await selectAgentChannel(db, deps, lead, org);
+  const selection = await selectAgentChannelDetailed(db, deps, lead, org);
+  const channel = selection.channel;
   const now = deps.now();
 
   let payload: AgentActionPayload = {
@@ -708,8 +816,19 @@ export async function maybeStartLeadRecoveryChain(
   if (!channel) {
     status = 'FAILED';
     result =
-      'Lead Recovery Agent: no viable channel for this lead (no open WhatsApp window or connected number, and no real email address). Nothing was drafted or sent.';
+      'Lead Recovery Agent: no viable channel for this lead (WhatsApp window closed with no approved template registered, and no real email address). Nothing was drafted or sent.';
     payload = { ...payload, state: 'STOPPED', stopReason: 'NO_VIABLE_CHANNEL' };
+  } else if (selection.whatsappTemplate && selection.renderedTemplateText) {
+    // Out-of-24h template touch: the draft IS the approved template
+    // body with its parameters filled — no AI drafting, nothing to
+    // invent. The human approves exactly what Meta will send.
+    payload = {
+      ...payload,
+      draftText: selection.renderedTemplateText,
+      draftSource: 'TEMPLATE',
+      factCheck: 'PASS',
+      whatsappTemplate: selection.whatsappTemplate,
+    };
   } else {
     const drafted = await draftAgentMessage(db, deps, {
       organizationId,
@@ -743,7 +862,12 @@ export async function maybeStartLeadRecoveryChain(
     actorType: 'AI',
     action: channel ? 'LEAD_RECOVERY_FIRST_RESPONSE_QUEUED' : 'LEAD_RECOVERY_NO_CHANNEL',
     resourceId: action.id,
-    metadata: { channel, draftSource: payload.draftSource, factCheck: payload.factCheck },
+    metadata: {
+      channel,
+      draftSource: payload.draftSource,
+      factCheck: payload.factCheck,
+      whatsappTemplate: payload.whatsappTemplate?.name ?? null,
+    },
   });
 
   return { started: true, reason: channel ? 'QUEUED' : 'NO_VIABLE_CHANNEL', actionId: action.id };
@@ -892,19 +1016,71 @@ async function executeApprovedSend(
     return { sent: false, reason: 'NO_TEXT' };
   }
 
+  // Template touches: the human approved a specific registry template
+  // with specific parameter values. Re-verify at the last moment that
+  // it is STILL APPROVED for this workspace + WABA, and that the text
+  // was not altered after approval. Anything else blocks the send —
+  // the agent never substitutes free-form WhatsApp out of window.
+  if (payload.channel === 'WHATSAPP' && payload.whatsappTemplate) {
+    const tpl = payload.whatsappTemplate;
+    const altered = finalText !== (payload.draftText || '').trim();
+    const stillApproved =
+      !altered &&
+      !!deps.verifyApprovedWhatsAppTemplate &&
+      (await deps
+        .verifyApprovedWhatsAppTemplate({
+          organizationId,
+          templateId: tpl.id,
+          wabaId: tpl.wabaId,
+        })
+        .catch(() => false));
+    if (!stillApproved) {
+      const detail = altered
+        ? 'the approved template text was altered after approval'
+        : `template "${tpl.name}" is no longer APPROVED in the registry for this WhatsApp Business Account`;
+      await db.revenueAction.update({
+        where: { id: action.id },
+        data: {
+          status: 'FAILED',
+          result: `Lead Recovery Agent: WhatsApp template send blocked — ${detail}. Nothing was sent.`,
+          payload: { ...payload, state: 'STOPPED', stopReason: 'TEMPLATE_NOT_APPROVED' },
+        },
+      });
+      await audit(db, {
+        organizationId,
+        leadId: action.leadId,
+        actorType: 'SYSTEM',
+        action: 'LEAD_RECOVERY_SEND_BLOCKED',
+        resourceId: action.id,
+        reason: detail,
+        metadata: { stopCode: 'TEMPLATE_NOT_APPROVED', whatsappTemplate: tpl.name },
+      });
+      return { sent: false, reason: 'TEMPLATE_NOT_APPROVED' };
+    }
+  }
+
   let sendResult: { success: boolean; detail: string };
   if (payload.channel === 'WHATSAPP') {
+    const tpl = payload.whatsappTemplate;
     const res = await deps.sendWhatsApp({
       organizationId,
       leadId: lead.id,
       recipientPhone: String(lead.phone || ''),
       text: finalText,
       senderType: 'AI',
+      ...(tpl
+        ? {
+            messageType: 'template' as const,
+            templateName: tpl.name,
+            templateLanguage: tpl.language,
+            templateComponents: buildTemplateComponents(tpl.paramValues),
+          }
+        : {}),
     });
     sendResult = {
       success: res.success === true,
       detail: res.success
-        ? `WhatsApp ${res.deliveryStatus}${res.dryRun ? ' (pilot dry-run: logged, not dispatched)' : ''}`
+        ? `WhatsApp ${tpl ? `template "${tpl.name}" ` : ''}${res.deliveryStatus}${res.dryRun ? ' (pilot dry-run: logged, not dispatched)' : ''}`
         : res.error || `WhatsApp send failed (${res.deliveryStatus})`,
     };
   } else if (payload.channel === 'EMAIL') {
@@ -1028,6 +1204,24 @@ export async function approveAgentAction(
       },
     });
     return { success: false, error: 'This approval has expired. Nothing was sent.' };
+  }
+
+  // A template touch cannot be edited at approval: Meta sends the
+  // approved body + parameters, so an edited text would either be
+  // silently dropped or become an unapproved free-form message.
+  // Refuse plainly; the human can approve as-is or reject.
+  if (
+    payload.whatsappTemplate &&
+    params.editedText !== undefined &&
+    params.editedText.trim() !== (payload.draftText || '').trim()
+  ) {
+    return {
+      success: false,
+      error:
+        `This is a WhatsApp template message ("${payload.whatsappTemplate.name}") — its wording is the ` +
+        'Meta-approved template and cannot be edited here. Approve it as shown, or reject it and ' +
+        'change the template in Settings → WhatsApp.',
+    };
   }
 
   // Claim by status transition — only one decision can win.
@@ -1381,7 +1575,8 @@ async function materializeFollowUp(
     return 'failed';
   }
 
-  const channel = await selectAgentChannel(db, deps, lead, org);
+  const selection = await selectAgentChannelDetailed(db, deps, lead, org);
+  const channel = selection.channel;
   if (!channel) {
     await db.revenueAction.update({
       where: { id: action.id },
@@ -1396,14 +1591,19 @@ async function materializeFollowUp(
   }
 
   // Draft fresh from the conversation's current state (§5.2.3) — never
-  // re-send a previous touch's text.
-  const drafted = await draftAgentMessage(db, deps, {
-    organizationId,
-    lead,
-    org,
-    purpose: 'FOLLOW_UP',
-    touchIndex: payload.touchIndex,
-  });
+  // re-send a previous touch's text. An out-of-24h template touch is
+  // the exception by design: its text is the Meta-approved body with
+  // parameters filled, chosen fresh from the registry at due time.
+  const drafted =
+    selection.whatsappTemplate && selection.renderedTemplateText
+      ? { text: selection.renderedTemplateText, source: 'TEMPLATE' as const, factCheck: 'PASS' as const }
+      : await draftAgentMessage(db, deps, {
+          organizationId,
+          lead,
+          org,
+          purpose: 'FOLLOW_UP',
+          touchIndex: payload.touchIndex,
+        });
 
   const now = deps.now();
   await db.revenueAction.update({
@@ -1418,6 +1618,7 @@ async function materializeFollowUp(
         draftText: drafted.text,
         draftSource: drafted.source,
         factCheck: drafted.factCheck,
+        whatsappTemplate: selection.whatsappTemplate,
         expiresAt: new Date(now.getTime() + APPROVAL_EXPIRY_MS).toISOString(),
       },
     },
@@ -1434,7 +1635,12 @@ async function materializeFollowUp(
     actorType: 'AI',
     action: 'LEAD_RECOVERY_FOLLOW_UP_QUEUED',
     resourceId: action.id,
-    metadata: { channel, touchIndex: payload.touchIndex, draftSource: drafted.source },
+    metadata: {
+      channel,
+      touchIndex: payload.touchIndex,
+      draftSource: drafted.source,
+      whatsappTemplate: selection.whatsappTemplate?.name ?? null,
+    },
   });
   return 'materialized';
 }

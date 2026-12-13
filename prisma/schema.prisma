@@ -146,6 +146,8 @@ model Organization {
   metaLeadForms        MetaLeadForm[]
   metaLeadSyncLogs     MetaLeadSyncLog[]
 
+  whatsAppTemplates    WhatsAppTemplate[]
+
   // Commercial, Metering & Commission Engine Relations
   usageRecords         UsageRecord[]
   usageCredits         UsageCredit[]
@@ -155,6 +157,41 @@ model Organization {
 
   @@index([whatsappPhoneNumberId])
   @@index([facebookPageId])
+}
+
+// Approved-template registry: the Meta-approved WhatsApp message
+// templates a workspace may use to initiate conversations outside the
+// 24-hour customer service window. One row per template per WABA.
+// The Lead Recovery Agent may only send out-of-window touches from
+// rows with status APPROVED and purpose LEAD_RECOVERY whose wabaId
+// matches the workspace's connected WhatsApp Business Account.
+// Managed in Settings -> WhatsApp; synced from Meta on demand.
+// See src/lib/whatsapp/templates.ts.
+model WhatsAppTemplate {
+  id              String    @id @default(cuid())
+  organizationId  String
+  wabaId          String    // WhatsApp Business Account the template is approved on
+  name            String    // Exact Meta template name (lowercase, underscores)
+  language        String    // Meta language code, e.g. en, en_US
+  category        String    // MARKETING, UTILITY, AUTHENTICATION
+  status          String    @default("PENDING") // APPROVED, PENDING, REJECTED (only APPROVED may send)
+  purpose         String    @default("GENERAL") // LEAD_RECOVERY, GENERAL
+  bodyText        String?   // Approved body with {{1}} placeholders, as Meta holds it
+  bodyParams      Json?     // Ordered [{ key }] filling {{1}}..{{n}}; agent keys: lead_first_name, lead_name, business_name
+  metaTemplateId  String?   // Meta's template id, when synced
+  rawMetaStatus   String?   // Meta's unmapped status (APPROVED, PAUSED, IN_APPEAL, ...)
+  rejectionReason String?
+  syncSource      String    @default("MANUAL") // MANUAL, META
+  lastSyncedAt    DateTime?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, wabaId, name, language])
+  @@index([organizationId, status, purpose])
+  @@index([organizationId, wabaId])
 }
 
 model OrganizationMember {

@@ -13,6 +13,10 @@ import { db } from '@/lib/db';
 import { getAiSettings } from '@/lib/ai/settings';
 import { draftReply } from '@/lib/ai/draftReply';
 import { sendWhatsAppMessage } from '@/lib/whatsapp';
+import {
+  findApprovedLeadRecoveryTemplates,
+  verifyApprovedTemplate,
+} from '@/lib/whatsapp/templates';
 import { sendTransactionalEmail } from '@/lib/email';
 import {
   assertEntitlementLimit,
@@ -43,6 +47,12 @@ export const leadRecoveryDeps: LeadRecoveryDeps = {
   },
   draftReply: (input) => draftReply(input),
   sendWhatsApp: (params) => sendWhatsAppMessage(params),
+  // Approved-template registry: out-of-24h touches only. Both lookups
+  // are failure-isolated (missing table = no template = the agent's
+  // pre-registry email fallback), and verification fails closed.
+  findApprovedWhatsAppTemplates: (organizationId, wabaId) =>
+    findApprovedLeadRecoveryTemplates(db as any, organizationId, wabaId),
+  verifyApprovedWhatsAppTemplate: (params) => verifyApprovedTemplate(db as any, params),
   sendEmail: (params) => sendTransactionalEmail(params),
   getSubscriptionOperational: async (organizationId) => {
     const sub = await getOrCreateWorkspaceSubscription(organizationId);

@@ -13,6 +13,7 @@
 
 import { db } from './db';
 import { decryptCredential } from './integrations/meta/crypto';
+import { isTemplateSendApproved } from './whatsapp/templates';
 
 /**
  * Organization tokens are stored encrypted at rest (Meta OAuth callback and
@@ -235,6 +236,39 @@ export async function sendWhatsAppMessage(
         deliveryStatus: 'FAILED',
         error: errorMsg,
       };
+    }
+  }
+
+  // 2b. Template sends must match an APPROVED registry entry for this
+  // workspace (and its WABA, when connected). Defence in depth behind
+  // the Lead Recovery Agent's own check: no caller may dispatch a
+  // template Meta has not approved for this account, and a template
+  // whose approval cannot be verified (registry table not yet
+  // created, lookup failure) does not send.
+  if (messageType === 'template') {
+    const orgForTemplate = await db.organization.findUnique({
+      where: { id: organizationId },
+      select: { whatsappBusinessAccountId: true },
+    }).catch(() => null);
+    const approved = !!templateName && (await isTemplateSendApproved(db as any, {
+      organizationId,
+      wabaId: orgForTemplate?.whatsappBusinessAccountId ?? null,
+      templateName,
+      templateLanguage,
+    }));
+    if (!approved) {
+      const errorMsg = `WhatsApp template "${templateName || '(unnamed)'}" (${templateLanguage}) is not APPROVED in this workspace's template registry. Register/sync it in Settings -> WhatsApp and wait for Meta approval before sending.`;
+      console.warn(`[WhatsApp Dispatch] Template blocked for ${cleanPhone}: ${errorMsg}`);
+      await db.message.create({
+        data: {
+          conversationId: convId,
+          content: text || `[Failed Dispatch: Template Not Approved] ${templateName || ''}`.trim(),
+          senderType,
+          status: 'FAILED',
+          errorMessage: errorMsg,
+        },
+      });
+      return { success: false, deliveryStatus: 'FAILED', error: errorMsg };
     }
   }
 
