@@ -148,6 +148,11 @@ model Organization {
 
   whatsAppTemplates    WhatsAppTemplate[]
 
+  // Ads Manager Phase 1 (see-and-steer) relations
+  adsActionLogs         AdsActionLog[]
+  metaCampaignSnapshots MetaCampaignSnapshot[]
+  metaInsightsDaily     MetaInsightsDaily[]
+
   // Commercial, Metering & Commission Engine Relations
   usageRecords         UsageRecord[]
   usageCredits         UsageCredit[]
@@ -3562,6 +3567,83 @@ model MetaLeadSyncLog {
   @@index([organizationId])
   @@index([metaLeadId])
   @@index([status])
+}
+
+// -----------------------------------------------------------------------------
+// ADS MANAGER PHASE 1 — SEE AND STEER (13 Dec 2026)
+// Meta is the source of truth for campaigns/insights; snapshots and daily
+// insights are a cache so the dashboard stays fast and can show honestly
+// labelled stale data when Meta is unreachable. CloseCraft pipeline lead
+// counts are computed from Lead rows, never stored here, so the
+// Meta-vs-pipeline gap stays honest. Every spend-affecting write is
+// audit-logged in AdsActionLog. Additive only; code failure-isolates
+// until prisma/migrations/20261213_ads_manager_phase1 runs in Supabase.
+// -----------------------------------------------------------------------------
+
+model AdsActionLog {
+  id               String    @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorType        String    @default("USER") // USER, AGENT_PROPOSAL (Phase 3)
+  actorId          String    // CloseCraft user id (or proposal id later)
+  approvedByUserId String?   // Human who confirmed/approved the action
+  action           String    // PAUSE, RESUME, BUDGET_EDIT
+  adAccountId      String    // Meta ad account id, act_<digits>
+  campaignId       String
+  campaignName     String?
+  before           Json?
+  after            Json?
+  status           String    @default("APPROVED") // PROPOSED, APPROVED, EXECUTED, FAILED, REJECTED
+  errorMessage     String?
+  createdAt        DateTime  @default(now())
+  executedAt       DateTime?
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, adAccountId])
+  @@index([organizationId, campaignId])
+}
+
+model MetaCampaignSnapshot {
+  id              String   @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adAccountId     String   // Meta ad account id, act_<digits>
+  campaignId      String
+  name            String
+  objective       String?
+  status          String   // ACTIVE, PAUSED, DELETED, ARCHIVED (Meta configured status)
+  effectiveStatus String?
+  dailyBudgetMinor    BigInt?
+  lifetimeBudgetMinor BigInt?
+  budgetLevel     String?  // CAMPAIGN, ADSET, NONE
+  budgetTargetId  String?  // Campaign id (CBO) or ad set id holding the budget
+  currency        String   @default("USD")
+  syncedAt        DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([organizationId, campaignId])
+  @@index([organizationId, adAccountId])
+}
+
+model MetaInsightsDaily {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adAccountId    String   // Meta ad account id, act_<digits>
+  campaignId     String   @default("") // "" = account-level row (keeps the unique key usable)
+  date           DateTime @db.Date
+  spendMinor     BigInt   @default(0)
+  impressions    Int      @default(0)
+  clicks         Int      @default(0)
+  metaLeads      Int      @default(0)
+  currency       String   @default("USD")
+  syncedAt       DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, adAccountId, campaignId, date])
+  @@index([organizationId, adAccountId, date])
 }
 
 // -----------------------------------------------------------------------------

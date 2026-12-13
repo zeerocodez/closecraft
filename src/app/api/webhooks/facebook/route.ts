@@ -167,6 +167,7 @@ export async function POST(req: Request) {
           let adSetName: string | undefined = undefined;
           let adSetId: string | undefined = undefined;
           let adName: string | undefined = undefined;
+          let adAccountId: string | undefined = undefined;
 
           if (adId && pageAccessToken) {
             const adAttr = await fetchAdAttribution(adId, pageAccessToken);
@@ -176,6 +177,7 @@ export async function POST(req: Request) {
               adSetName = adAttr.adSetName;
               adSetId = adAttr.adSetId;
               adName = adAttr.adName;
+              adAccountId = adAttr.adAccountId;
             }
           }
 
@@ -238,6 +240,7 @@ export async function POST(req: Request) {
               metaPageName: connectedPage?.pageName || undefined,
               metaFormId: formId,
               metaFormName: matchedForm?.formName || undefined,
+              metaAdAccountId: adAccountId,
               metaCampaignId: campaignId,
               metaCampaignName: campaignName,
               metaAdSetId: adSetId,

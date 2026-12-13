@@ -494,11 +494,12 @@ export async function fetchAdAttribution(
   campaignName?: string;
   adSetId?: string;
   adSetName?: string;
+  adAccountId?: string;
 } | null> {
   if (!adId) return null;
 
   try {
-    const url = `${GRAPH_BASE}/${adId}?fields=id,name,campaign{id,name},adset{id,name}&access_token=${encodeURIComponent(accessToken)}`;
+    const url = `${GRAPH_BASE}/${adId}?fields=id,name,account_id,campaign{id,name},adset{id,name}&access_token=${encodeURIComponent(accessToken)}`;
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
     if (!res.ok) return null;
 
@@ -510,6 +511,7 @@ export async function fetchAdAttribution(
       campaignName: data.campaign?.name,
       adSetId: data.adset?.id,
       adSetName: data.adset?.name,
+      adAccountId: data.account_id ? `act_${data.account_id}` : undefined,
     };
   } catch {
     return null;
