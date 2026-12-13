@@ -414,7 +414,7 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
 
       // Hero subtext
       assert.ok(
-        content.includes('CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place'),
+        content.includes('For real-estate and education businesses running Meta ads'),
         'Hero subtext must be preserved'
       );
 
@@ -428,7 +428,7 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
         'Hero trial terms must be preserved verbatim'
       );
       assert.ok(
-        content.includes('Try Closecraft free for 7 days.'),
+        content.includes('Try CloseCraft free for 7 days'),
         'Closing trial line must be preserved'
       );
     });

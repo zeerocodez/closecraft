@@ -34,7 +34,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
   const closeMenu = () => setMobileMenuOpen(false);
 
   const enquiryItemClass =
-    'w-full text-left p-2.5 rounded-xl hover:bg-mkt-raised transition-colors group/item cursor-pointer block';
+    'w-full min-h-[48px] text-left p-2.5 rounded-xl hover:bg-mkt-raised transition-colors group/item cursor-pointer block';
   const renderEnquiryItem = (service: string, label: string, blurb: string) =>
     onServiceEnquiry ? (
       <button type="button" onClick={() => onServiceEnquiry(service)} className={enquiryItemClass}>
@@ -48,13 +48,13 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
       </Link>
     );
 
-  const navLinkClass = 'px-3 py-1.5 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors';
+  const navLinkClass = 'min-h-[48px] inline-flex items-center px-3 py-1.5 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors';
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-mk-surface/85 backdrop-blur-xl border-b border-mk-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         <div className="flex items-center gap-8">
-          <Link href="/" className="inline-flex items-center group transition-opacity hover:opacity-90" aria-label="CloseCraft HQ Home">
+          <Link href="/" className="min-h-[48px] inline-flex items-center group transition-opacity hover:opacity-90" aria-label="CloseCraft HQ Home">
             <span className="mkt-logo-for-light">
               <Logo variant="full" size="md" priority alt="CloseCraft HQ" theme="dark" />
             </span>
@@ -72,7 +72,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
             <div className="relative group">
               <Link
                 href="/services"
-                className="px-3 py-1.5 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors inline-flex items-center gap-1 cursor-pointer"
+                className="min-h-[48px] px-3 py-1.5 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>Services</span>
                 <ChevronDown size={14} className="group-hover:rotate-180 transition-transform text-mk-faint" />
@@ -80,7 +80,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
               <div className="absolute top-full left-0 mt-2 w-64 p-2 rounded-2xl bg-mkt-panel border border-mk-line shadow-2xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-150 z-50">
                 <Link
                   href="/services"
-                  className="block p-2.5 rounded-xl hover:bg-mkt-raised transition-colors group/item"
+                  className="block min-h-[48px] p-2.5 rounded-xl hover:bg-mkt-raised transition-colors group/item"
                 >
                   <p className="text-xs font-bold text-mk-ink group-hover/item:text-mk-accent">Growth Services</p>
                   <p className="text-xs text-mk-muted">Ads, AI Video, Flyers, Landing Pages &amp; VSLs</p>
@@ -94,11 +94,11 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
             <Link href="/pricing" className={navLinkClass}>
               Pricing
             </Link>
-            <Link href="/demo" className="px-3 py-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors flex items-center gap-1.5">
+            <Link href="/demo" className="min-h-[48px] px-3 py-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Live Demo</span>
             </Link>
-            <Link href="/dss" className="px-3 py-1.5 text-sm font-semibold text-mk-accent hover:underline transition-colors flex items-center gap-1">
+            <Link href="/dss" className="min-h-[48px] px-3 py-1.5 text-sm font-semibold text-mk-accent hover:underline transition-colors flex items-center gap-1">
               <span>DSS Academy</span>
             </Link>
           </nav>
@@ -109,14 +109,14 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
 
           <Link
             href="/login"
-            className="inline-flex items-center px-3.5 py-2 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors"
+            className="min-h-[48px] inline-flex items-center px-3.5 py-2 text-sm font-medium text-mk-muted hover:text-mk-ink transition-colors"
           >
             Sign In
           </Link>
 
           <Link
             href="/signup"
-            className="hidden sm:inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs sm:text-sm font-bold shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
+            className="hidden sm:inline-flex min-h-[48px] items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs sm:text-sm font-bold shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
           >
             START FREE TRIAL
           </Link>
@@ -167,7 +167,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
                   closeMenu();
                   onOpenAudit();
                 }}
-                className="w-full py-3 px-4 bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
+                className="w-full min-h-[48px] py-3 px-4 bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
               >
                 LET'S FIX YOUR FOLLOW-UP
               </button>
@@ -175,7 +175,7 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
               <Link
                 onClick={closeMenu}
                 href="/signup"
-                className="w-full py-3 px-4 bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
+                className="w-full min-h-[48px] py-3 px-4 bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-center rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
               >
                 START FREE TRIAL
               </Link>

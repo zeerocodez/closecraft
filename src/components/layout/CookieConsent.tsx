@@ -94,28 +94,28 @@ export default function CookieConsent() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
-            <Link href="/cookies" className="text-[#45bfae] hover:underline font-medium">
+            <Link href="/cookies" className="min-h-[48px] inline-flex items-center text-[#45bfae] hover:underline font-medium">
               Cookie Notice &rarr;
             </Link>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowManageModal(true)}
-                className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-gray-200 text-xs font-semibold transition-colors"
+                className="min-h-[48px] px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-gray-200 text-xs font-semibold transition-colors"
               >
                 Customize
               </button>
               <button
                 type="button"
                 onClick={() => saveConsent(false)}
-                className="px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-white text-xs font-semibold transition-colors"
+                className="min-h-[48px] px-3 py-2 rounded-lg border border-white/20 hover:bg-white/10 text-white text-xs font-semibold transition-colors"
               >
                 Reject Optional
               </button>
               <button
                 type="button"
                 onClick={() => saveConsent(true)}
-                className="px-3.5 py-1.5 rounded-lg bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all shadow-sm"
+                className="min-h-[48px] px-3.5 py-2 rounded-lg bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all shadow-sm"
               >
                 Accept All
               </button>
@@ -143,7 +143,7 @@ export default function CookieConsent() {
               <button
                 onClick={() => setShowManageModal(false)}
                 aria-label="Close preferences"
-                className="p-1 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
               >
                 <X size={18} />
               </button>
@@ -192,21 +192,21 @@ export default function CookieConsent() {
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-white/10 text-xs">
-              <Link href="/cookies" className="text-[#45bfae] hover:underline">
+              <Link href="/cookies" className="min-h-[48px] inline-flex items-center text-[#45bfae] hover:underline">
                 View Full Storage Inventory
               </Link>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => saveConsent(false)}
-                  className="px-3 py-2 rounded-lg border border-white/20 hover:bg-white/10 text-white font-semibold transition-colors"
+                  className="min-h-[48px] px-3 py-2 rounded-lg border border-white/20 hover:bg-white/10 text-white font-semibold transition-colors"
                 >
                   Reject All Optional
                 </button>
                 <button
                   type="button"
                   onClick={() => saveConsent(referralAnalytics)}
-                  className="px-4 py-2 rounded-lg bg-[#248277] hover:bg-[#1f6f65] text-white font-bold transition-all shadow-sm"
+                  className="min-h-[48px] px-4 py-2 rounded-lg bg-[#248277] hover:bg-[#1f6f65] text-white font-bold transition-all shadow-sm"
                 >
                   Save Preferences
                 </button>

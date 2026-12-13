@@ -58,9 +58,9 @@ test('layout guard redirects signed-out to login and non-admin to student dashbo
 
 test('bundle quote matches charged founding price with full/pay/saved', () => {
   const home = read('src/components/landing/DssHomepageSection.tsx');
-  assert.match(home, /price: '₦130,000'/);
-  assert.doesNotMatch(home, /price: '₦150,000'/);
-  assert.match(home, /full tuition ₦150,000 · you save ₦20,000/);
+  // 13 Dec 2026 density pass: homepage DSS is a bridge card — bundle
+  // price detail lives on /dss, so no bundle price is quoted here.
+  assert.doesNotMatch(home, /₦130,000/);
   // Scholarship visible on homepage section, full/pay/saved.
   assert.match(home, /First-cohort 50% scholarship/);
   assert.match(home, /you pay ₦50,000 · you save ₦50,000/);

@@ -22,7 +22,6 @@ import {
 
 import HomepageFaqSection from '@/components/landing/HomepageFaqSection';
 import DssHomepageSection from '@/components/landing/DssHomepageSection';
-import BrevoNewsletterSection from '@/components/marketing/BrevoNewsletterSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
@@ -39,7 +38,11 @@ interface LandingClientWrapperProps {
  * numbered one-idea sections, no repetitions, and only claims
  * CloseCraft can prove today. The page is: hero → 01 capture →
  * 02 follow-up → 03 close → choose your business → lead recovery →
- * Digital Sales School → FAQ → closing CTA → newsletter → footer.
+ * Digital Sales School bridge card → FAQ → closing CTA → footer.
+ * Mobile density pass (13 Dec 2026): one-screen hero carrying
+ * audience + entry price + trial + naira payment, Tier-3 honest
+ * autonomy copy throughout, no newsletter interrupt, and a sticky
+ * bottom trial CTA on phones.
  *
  * Design: light theme by default (white/#FAFAFA canvas, near-black
  * ink, one violet accent, Playfair Display serif headings over Inter),
@@ -183,61 +186,66 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
   }
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-xl bg-mk-canvas border border-mk-line text-mk-ink text-xs focus:outline-none focus:border-mk-accent placeholder:text-mk-faint';
+    'w-full min-h-[48px] px-3.5 py-3 rounded-xl bg-mk-canvas border border-mk-line text-mk-ink text-base sm:text-sm focus:outline-none focus:border-mk-accent placeholder:text-mk-faint';
   const labelClass = 'text-xs font-bold text-mk-ink';
 
   return (
-    <div className="bg-mk-canvas text-mk-ink min-h-screen selection:bg-mk-accent selection:text-mk-on-accent font-sans antialiased">
+    <div className="bg-mk-canvas text-mk-ink min-h-screen pb-24 lg:pb-0 selection:bg-mk-accent selection:text-mk-on-accent font-sans antialiased">
       {/* NAVIGATION (shared) */}
       <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('AUDIT')} />
 
       <main className="pt-20">
         {/* HERO — value upfront: one line, one sentence, one visual, one CTA */}
-        <section id="hero" className="relative pt-14 pb-16 sm:pt-20 sm:pb-24 overflow-hidden">
+        <section id="hero" className="relative pt-8 pb-12 sm:pt-20 sm:pb-24 overflow-hidden">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="max-w-3xl mx-auto text-center space-y-6">
+            <div className="max-w-3xl mx-auto text-center space-y-5 sm:space-y-6">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">
                 CloseCraft HQ — AI Revenue Operations
               </p>
               <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-mk-ink leading-[1.08]">
                 Stop Losing Revenue to Unfollowed Leads.
               </h1>
-              <p className="text-lg sm:text-xl text-mk-muted leading-relaxed max-w-2xl mx-auto">
-                CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place,
-                replies within minutes, and follows up until it becomes a sale — or a clear no.
+              <p className="text-base sm:text-xl text-mk-muted leading-relaxed max-w-2xl mx-auto">
+                For real-estate and education businesses running Meta ads: every Meta and
+                WhatsApp enquiry in one place, followed up until it becomes a sale — or a
+                clear no. <strong className="text-mk-ink font-semibold">Drafted in minutes.
+                Approved by you. Sent in business hours.</strong>
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
                 <Link
                   href="/signup"
-                  className="w-full sm:w-auto px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 text-center group"
+                  className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 text-center group"
                 >
                   <span>Start My 7-Day Free Trial</span>
                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center gap-1.5"
+                  className="min-h-[48px] px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center justify-center gap-1.5"
                 >
                   <span>See How It Works</span>
                   <ChevronRight size={15} />
                 </a>
               </div>
-              <p className="text-[11px] font-mono uppercase tracking-widest text-mk-faint">
-                NO CREDIT CARD REQUIRED
+              <p className="text-sm sm:text-base text-mk-muted">
+                <strong className="text-mk-ink font-bold">From ₦15,000/month</strong>
+                {' · '}7-day free trial{' · '}
+                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-mk-faint">NO CREDIT CARD REQUIRED</span>
+                {' · '}Priced and paid in naira.
               </p>
             </div>
 
             {/* Hero visual: a faithful render of the real workspace
                 dashboard (priority list + pipeline), labelled as the
                 demo data it is. */}
-            <div className="pt-12">
+            <div className="pt-8 sm:pt-12">
               <DashboardPreview />
             </div>
           </div>
         </section>
 
         {/* 01 — CAPTURE */}
-        <section id="how-it-works" className="py-20 sm:py-24 bg-mk-surface border-y border-mk-line scroll-mt-20">
+        <section id="how-it-works" className="py-14 sm:py-24 bg-mk-surface border-y border-mk-line scroll-mt-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-5 min-w-0">
               <p className="flex items-baseline gap-3">
@@ -286,7 +294,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         </section>
 
         {/* 02 — FOLLOW-UP (Lead Recovery Agent) */}
-        <section className="py-20 sm:py-24">
+        <section className="py-14 sm:py-24">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-5 lg:order-2">
               <p className="flex items-baseline gap-3">
@@ -294,14 +302,15 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Follow-Up</span>
               </p>
               <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
-                First reply in minutes. Follow-up that never forgets.
+                Drafted in minutes. Approved by you. Sent in business hours.
               </h2>
               <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
                 When a new enquiry lands, the Lead Recovery Agent drafts the first response within
                 minutes and prepares each follow-up for you. Nothing sends without your approval —
-                you tap approve, edit, or reject, and only then does it go out. A lead who goes
-                quiet gets a second, third and fourth conversation — not silence — and your team
-                can step into any chat.
+                you tap approve, edit, or reject, and approved messages go
+                out in business hours (08:00–20:00 Lagos). A lead who goes quiet gets a
+                second, third and fourth conversation — not silence — and your team can
+                step into any chat.
               </p>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Follow-up stops the moment the lead replies — no robotic pestering.</span></li>
@@ -319,7 +328,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     { when: 'Minute 0', what: 'First reply drafted — you approve, it sends' },
                     { when: 'Day 1', what: 'A gentle check-in, ready for your approval' },
                     { when: 'Day 3', what: 'Answers the question they asked — your call to send' },
-                    { when: 'Day 6', what: 'Final nudge for approval — then the sequence ends' },
+                    { when: 'Day 7', what: 'Final nudge for approval — then the sequence ends' },
                   ].map((step) => (
                     <li key={step.when} className="flex gap-3.5">
                       <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mk-accent-soft text-mk-accent shrink-0">
@@ -334,7 +343,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </ol>
                 <div className="mt-5 rounded-2xl bg-mk-canvas border border-mk-line px-4 py-3.5">
                   <p className="text-sm text-mk-ink italic">&ldquo;Yes — can we talk on Thursday?&rdquo;</p>
-                  <p className="text-xs text-mk-muted mt-1">The lead replied on Day 6. The sequence stopped, and the conversation moved to your team.</p>
+                  <p className="text-xs text-mk-muted mt-1">The lead replied on Day 7. The sequence stopped, and the conversation moved to your team.</p>
                 </div>
               </div>
               <p className="text-[11px] text-mk-faint mt-3 text-right">Sample data</p>
@@ -343,7 +352,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         </section>
 
         {/* 03 — CLOSE */}
-        <section className="py-20 sm:py-24 bg-mk-surface border-y border-mk-line">
+        <section className="py-14 sm:py-24 bg-mk-surface border-y border-mk-line">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-5">
               <p className="flex items-baseline gap-3">
@@ -389,7 +398,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         </section>
 
         {/* CHOOSE YOUR BUSINESS */}
-        <section className="py-20 sm:py-24">
+        <section className="py-14 sm:py-24">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl space-y-4 mb-10">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Choose Your Business</p>
@@ -404,11 +413,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </span>
                 <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Real Estate</h3>
                 <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
-                  Your buyers enquire at midnight and inspect on Saturday. CloseCraft answers
-                  every property enquiry in minutes, books the inspection, and follows up the
-                  people who went quiet after viewing — while you are still on site.
+                  Your buyers enquire at midnight and inspect on Saturday. CloseCraft drafts
+                  a reply to every property enquiry in minutes for your approval, helps book
+                  the inspection, and follows up the people who went quiet after viewing —
+                  while you are still on site.
                 </p>
-                <Link href="/solutions" className="inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
+                <Link href="/solutions" className="min-h-[48px] inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
                   <span>See CloseCraft for real estate</span>
                   <ArrowRight size={15} />
                 </Link>
@@ -420,10 +430,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Education &amp; Training</h3>
                 <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
                   Parents and students compare schools fast, and the first school that responds
-                  properly usually wins the conversation. CloseCraft answers admissions
-                  enquiries at once and follows up, politely, until enrolment — or a clear no.
+                  properly usually wins the conversation. CloseCraft drafts admissions replies
+                  in minutes for your approval and follows up, politely, until enrolment — or
+                  a clear no.
                 </p>
-                <Link href="/solutions" className="inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
+                <Link href="/solutions" className="min-h-[48px] inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
                   <span>See CloseCraft for education</span>
                   <ArrowRight size={15} />
                 </Link>
@@ -433,7 +444,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         </section>
 
         {/* LEAD RECOVERY — the dead-leads story */}
-        <section className="py-20 sm:py-24 bg-mk-accent-soft border-y border-mk-line">
+        <section className="py-14 sm:py-24 bg-mk-accent-soft border-y border-mk-line">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">
               <RotateCcw size={14} />
@@ -454,7 +465,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="pt-1">
               <Link
                 href="/pricing/services"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-sm transition-all active:scale-95 group"
+                className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95 group"
               >
                 <span>Start Recovering Leads</span>
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -470,19 +481,20 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         <HomepageFaqSection />
 
         {/* CLOSING CTA — the single closing call to action */}
-        <section className="py-20 sm:py-24 bg-mk-surface border-t border-mk-line">
+        <section className="py-14 sm:py-24 bg-mk-surface border-t border-mk-line">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">
-              Your next enquiry deserves a reply in minutes.
+              Your next enquiry deserves a drafted reply in minutes.
             </h2>
             <p className="text-base sm:text-lg text-mk-muted leading-relaxed max-w-xl mx-auto">
-              Try Closecraft free for 7 days. Connect your ads and your WhatsApp number, and
-              watch every enquiry get answered, followed up and accounted for.
+              Try CloseCraft free for 7 days — from ₦15,000/month after that, priced and
+              paid in naira. Connect your ads and your WhatsApp number, and watch every
+              enquiry get a reply drafted for your approval, followed up and accounted for.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
               <Link
                 href="/signup"
-                className="w-full sm:w-auto px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 group"
+                className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 group"
               >
                 <span>Start My 7-Day Free Trial</span>
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -490,7 +502,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <button
                 type="button"
                 onClick={() => openAudit('AUDIT')}
-                className="px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[48px] px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>Request a Revenue Audit</span>
                 <ChevronRight size={15} />
@@ -499,16 +511,29 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           </div>
         </section>
 
-        {/* Newsletter (below the closing CTA, above the footer) */}
-        <BrevoNewsletterSection
-          theme="mk"
-          headline="Make your next sales conversation count."
-          description="Get a practical sales lesson each week, with follow-up examples you can use in your business."
-        />
-
         {/* FOOTER (shared) */}
         <MarketingFooter />
       </main>
+
+      {/* Sticky thumb CTA (phones only): one action always reachable.
+          Hidden while the audit modal is open; safe-area padded. */}
+      {!showAuditModal && (
+        <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden bg-mk-surface/95 backdrop-blur-xl border-t border-mk-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center gap-3 max-w-xl mx-auto">
+            <p className="text-xs leading-tight text-mk-muted shrink-0">
+              <span className="block text-sm font-bold text-mk-ink">From ₦15,000/mo</span>
+              7-day free trial · no card
+            </p>
+            <Link
+              href="/signup"
+              className="flex-1 min-h-[52px] whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
+            >
+              <span>Start free trial</span>
+              <ArrowRight size={18} />
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* INTERACTIVE MODAL: Revenue Audit & Service Assessment */}
       {showAuditModal && (
@@ -547,7 +572,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <button
                 type="button"
                 onClick={() => setShowAuditModal(false)}
-                className="p-1 rounded-lg text-mk-muted hover:text-mk-ink hover:bg-mk-raised transition-colors"
+                className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-lg text-mk-muted hover:text-mk-ink hover:bg-mk-raised transition-colors cursor-pointer shrink-0"
                 aria-label="Close modal"
               >
                 <X size={18} />
@@ -568,7 +593,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                       leak: calculatorData?.monthlyLeak || '2500000',
                       speed: calculatorData?.responseTime || '2-4 hours',
                     }).toString()}`}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5"
+                    className="w-full sm:w-auto min-h-[48px] px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5"
                     onClick={() => setShowAuditModal(false)}
                   >
                     <span>View Instant Scorecard</span>
@@ -577,7 +602,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="button"
                     onClick={() => setShowAuditModal(false)}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-mk-raised text-mk-ink text-xs font-bold hover:bg-mk-line transition-all cursor-pointer"
+                    className="w-full sm:w-auto min-h-[48px] px-4 py-3 rounded-xl bg-mk-raised text-mk-ink text-xs font-bold hover:bg-mk-line transition-all cursor-pointer"
                   >
                     Close
                   </button>
@@ -726,14 +751,14 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="button"
                     onClick={() => setShowAuditModal(false)}
-                    className="px-4 py-2.5 rounded-xl bg-mk-raised hover:bg-mk-line text-mk-ink text-xs font-medium cursor-pointer"
+                    className="min-h-[48px] px-4 py-3 rounded-xl bg-mk-raised hover:bg-mk-line text-mk-ink text-sm font-medium cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={auditBusy}
-                    className="px-6 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+                    className="min-h-[48px] px-6 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {auditBusy ? 'Submitting...' : 'Submit Service Enquiry'}
                   </button>
@@ -766,7 +791,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     {['Fewer than 20', '20–49', '50–199', '200 or more'].map((vol) => (
                       <label
                         key={vol}
-                        className="flex items-center justify-center p-2 rounded-xl bg-mk-canvas border border-mk-line hover:border-mk-accent cursor-pointer text-xs font-medium text-center text-mk-ink has-[:checked]:border-mk-accent has-[:checked]:bg-mk-accent-soft"
+                        className="flex items-center justify-center min-h-[48px] p-2 rounded-xl bg-mk-canvas border border-mk-line hover:border-mk-accent cursor-pointer text-xs font-medium text-center text-mk-ink has-[:checked]:border-mk-accent has-[:checked]:bg-mk-accent-soft"
                       >
                         <input
                           type="radio"
@@ -830,14 +855,14 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <button
                     type="button"
                     onClick={() => setShowAuditModal(false)}
-                    className="px-4 py-2.5 rounded-xl bg-mk-raised hover:bg-mk-line text-mk-ink text-xs font-medium cursor-pointer"
+                    className="min-h-[48px] px-4 py-3 rounded-xl bg-mk-raised hover:bg-mk-line text-mk-ink text-sm font-medium cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={auditBusy}
-                    className="px-6 py-2.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-mk-accent/25"
+                    className="min-h-[48px] px-6 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-sm font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-mk-accent/25"
                   >
                     {auditBusy ? 'Submitting...' : 'Request My Revenue Audit'}
                   </button>
@@ -941,9 +966,9 @@ function DashboardPreview() {
                 { stage: 'Qualified', count: '5' },
                 { stage: 'Won', count: '3' },
               ].map((s) => (
-                <div key={s.stage} className="rounded-xl bg-mk-canvas border border-mk-line px-3 py-2.5 text-center">
+                <div key={s.stage} className="rounded-xl bg-mk-canvas border border-mk-line px-1 sm:px-3 py-2.5 text-center min-w-0">
                   <p className="font-serif-display text-lg font-semibold text-mk-ink leading-none">{s.count}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mk-faint pt-1">{s.stage}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-normal sm:tracking-wide text-mk-faint pt-1 truncate">{s.stage}</p>
                 </div>
               ))}
             </div>

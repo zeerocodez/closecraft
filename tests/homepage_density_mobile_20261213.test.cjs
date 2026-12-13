@@ -1,0 +1,67 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+const landing = read('src/app/(marketing)/LandingClientWrapper.tsx');
+const dss = read('src/components/landing/DssHomepageSection.tsx');
+const faqSection = read('src/components/landing/HomepageFaqSection.tsx');
+const faqs = read('src/lib/data/homepage-faqs.ts');
+const homepage = landing + dss + faqSection + faqs;
+
+test('homepage density pass 13 Dec 2026: one-screen hero', () => {
+  // Audience, entry price, trial and naira payment all in the hero,
+  // before the dashboard preview.
+  const hero = landing.slice(landing.indexOf('id="hero"'), landing.indexOf('<DashboardPreview'));
+  assert.match(hero, /For real-estate and education businesses running Meta ads/);
+  assert.match(hero, /From ₦15,000\/month/);
+  assert.match(hero, /7-day free trial/);
+  assert.match(hero, /NO CREDIT CARD REQUIRED/);
+  assert.match(hero, /Priced and paid in naira\./);
+  assert.match(hero, /min-h-\[52px\][^"]*Start My 7-Day Free Trial|Start My 7-Day Free Trial/);
+});
+
+test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
+  const line = 'Drafted in minutes. Approved by you. Sent in business hours.';
+  assert.ok(homepage.replace(/\s+/g, ' ').split(line).length - 1 >= 3, 'honest line in hero, follow-up section and FAQ');
+  assert.match(homepage, /Nothing sends without your approval/);
+  assert.match(homepage, /08:00–20:00 Lagos/);
+  assert.match(landing, /Day 7/);
+  // No autonomous-sending claims survive on the homepage.
+  for (const banned of [
+    'replies within minutes',
+    'First reply in minutes',
+    'answers every property enquiry in minutes',
+    'answers admissions',
+    'at any hour',
+    'Day 6',
+    'anything you mark as sensitive waits',
+  ]) {
+    assert.ok(!homepage.includes(banned), `banned autonomy claim remains: ${banned}`);
+  }
+});
+
+test('homepage density pass: sticky mobile CTA, no newsletter, single FAQ', () => {
+  assert.match(landing, /fixed inset-x-0 bottom-0 z-40 lg:hidden/);
+  assert.match(landing, /env\(safe-area-inset-bottom\)/);
+  assert.match(landing, /flex-1 min-h-\[52px\][\s\S]{0,400}Start free trial/);
+  assert.ok(!landing.includes('BrevoNewsletterSection'), 'newsletter interrupt removed from homepage');
+  assert.strictEqual((landing.match(/<HomepageFaqSection \/>/g) || []).length, 1, 'exactly one FAQ section');
+  assert.match(faqSection, /useState<number \| null>\(null\)/, 'FAQ accordion collapsed by default');
+  assert.match(faqSection, /min-h-\[56px\]/, 'FAQ tap targets >= 48px');
+});
+
+test('homepage density pass: DSS compressed to a bridge card', () => {
+  assert.match(dss, /12 of 16/);
+  assert.match(dss, /Stage 5 live practice and placement/);
+  assert.match(dss, /First-cohort 50% scholarship/);
+  assert.match(dss, /full tuition ₦100,000 · you pay ₦50,000 · you save ₦50,000/);
+  assert.match(dss, /full tuition ₦150,000 · you pay ₦75,000 · you save ₦75,000/);
+  assert.match(dss, /href="\/dss"/);
+  assert.match(dss, /min-h-\[52px\]/);
+  // Programme detail and earnings figures live on /dss, not the homepage.
+  for (const gone of ['$800', '10–15%', '4-Week Career Sprint', '8-Week Flagship', 'hero-sales-woman', 'practice-notebook']) {
+    assert.ok(!dss.includes(gone), `DSS bridge card still carries: ${gone}`);
+  }
+});

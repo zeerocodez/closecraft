@@ -29,7 +29,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
     assert.ok(
       landingContent.includes(
-        'CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place'
+        'For real-estate and education businesses running Meta ads'
       )
     );
 
@@ -55,7 +55,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
 
   await t.test('2. Numbered Product Sections (01 Capture, 02 Follow-Up, 03 Close)', () => {
     assert.ok(landingContent.includes('Every enquiry from your Meta ads, in one place.'));
-    assert.ok(landingContent.includes('First reply in minutes. Follow-up that never forgets.'));
+    assert.ok(landingContent.includes('Drafted in minutes. Approved by you. Sent in business hours.'));
     assert.ok(landingContent.includes('Worked to a closed sale — with every step visible.'));
     // The Lead Recovery Agent is the follow-up story
     assert.ok(landingContent.includes('Lead Recovery Agent'));

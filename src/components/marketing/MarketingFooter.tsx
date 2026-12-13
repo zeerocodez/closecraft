@@ -16,7 +16,7 @@ import Logo from '@/components/ui/Logo';
  * by CSS off data-mkt-theme (see globals.css).
  */
 export default function MarketingFooter() {
-  const linkClass = 'hover:text-mk-ink transition-colors';
+  const linkClass = 'min-h-[48px] inline-flex items-center hover:text-mk-ink transition-colors';
 
   return (
     <footer className="bg-mk-surface border-t border-mk-line py-16 text-xs text-mk-muted">
@@ -24,7 +24,7 @@ export default function MarketingFooter() {
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
           {/* Brand Col */}
           <div className="col-span-2 space-y-4">
-            <Link href="/" className="inline-block" aria-label="CloseCraft HQ">
+            <Link href="/" className="min-h-[48px] inline-flex items-center" aria-label="CloseCraft HQ">
               <span className="mkt-logo-for-light">
                 <Logo variant="full" size="md" alt="CloseCraft HQ" theme="dark" />
               </span>
@@ -46,7 +46,7 @@ export default function MarketingFooter() {
                 href="https://wa.me/2349026365853"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-mk-accent hover:underline"
+                className="min-h-[48px] inline-flex items-center gap-2 text-xs font-semibold text-mk-accent hover:underline"
               >
                 <span>Official WhatsApp Support: +234 902 636 5853</span>
               </a>
@@ -56,13 +56,13 @@ export default function MarketingFooter() {
           {/* Col 1: Platform & Products */}
           <div className="space-y-3">
             <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Products</h4>
-            <ul className="space-y-2">
-              <li><Link href="/demo" className="text-mk-accent font-bold hover:underline flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />Live Demonstration</Link></li>
+            <ul className="space-y-0">
+              <li><Link href="/demo" className="min-h-[48px] text-mk-accent font-bold hover:underline flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />Live Demonstration</Link></li>
               <li><Link href="/platform" className={linkClass}>CloseCraft Workspace</Link></li>
               <li><Link href="/revenue-engine" className={linkClass}>Revenue Engine</Link></li>
-              <li><Link href="/dss" className="text-mk-accent font-semibold hover:underline">Digital Sales School</Link></li>
+              <li><Link href="/dss" className="min-h-[48px] inline-flex items-center text-mk-accent font-semibold hover:underline">Digital Sales School</Link></li>
               <li><Link href="/pricing" className={linkClass}>Software Pricing</Link></li>
-              <li><a href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf" download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf" className="text-mk-accent font-semibold hover:underline flex items-center gap-1.5"><Download size={13} />Free User Guide (22p PDF)</a></li>
+              <li><a href="/guides/CloseCraft-From-Enquiry-To-Customer-Guide.pdf" download="CloseCraft-From-Enquiry-To-Customer-Guide.pdf" className="min-h-[48px] text-mk-accent font-semibold hover:underline flex items-center gap-1.5"><Download size={13} />Free User Guide (22p PDF)</a></li>
               <li><Link href="/#how-it-works" className={linkClass}>How It Works</Link></li>
             </ul>
           </div>
@@ -70,7 +70,7 @@ export default function MarketingFooter() {
           {/* Col 2: Growth Services */}
           <div className="space-y-3">
             <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Growth Services</h4>
-            <ul className="space-y-2">
+            <ul className="space-y-0">
               <li><Link href="/services" className={linkClass}>Services Catalogue</Link></li>
               <li><Link href="/services/ads-management" className={linkClass}>Ads Management</Link></li>
               <li><Link href="/services/lead-generation" className={linkClass}>Lead Generation</Link></li>
@@ -84,7 +84,7 @@ export default function MarketingFooter() {
           {/* Col 3: Sales Services */}
           <div className="space-y-3">
             <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Sales Services</h4>
-            <ul className="space-y-2">
+            <ul className="space-y-0">
               <li><Link href="/services/appointment-setting" className={linkClass}>Appointment Setting</Link></li>
               <li><Link href="/services/sales-closing" className={linkClass}>Sales Closing</Link></li>
               <li><Link href="/services/sales-training" className={linkClass}>Team Training</Link></li>
@@ -96,7 +96,7 @@ export default function MarketingFooter() {
           {/* Col 4: Company & Legal */}
           <div className="space-y-3">
             <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Company &amp; Legal</h4>
-            <ul className="space-y-2">
+            <ul className="space-y-0">
               <li><Link href="/about" className={linkClass}>About Us</Link></li>
               <li><Link href="/contact" className={linkClass}>Contact</Link></li>
               <li><Link href="/blog" className={linkClass}>Blog &amp; Insights</Link></li>

@@ -151,7 +151,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     // redesigned hero says it once; the three ideas now live as the
     // numbered sections 01/02/03 and the lead-recovery band.
     assert.match(wrapper, /Every enquiry from your Meta ads, in one place\./);
-    assert.match(wrapper, /First reply in minutes\. Follow-up that never forgets\./);
+    assert.match(wrapper, /Drafted in minutes\. Approved by you\. Sent in business hours\./);
     assert.match(wrapper, /Worked to a closed sale — with every step visible\./);
     assert.match(wrapper, /Lead Recovery/);
     assert.ok(!wrapper.includes('REVENUE OPERATIONS PLATFORM'), 'Top hero clutter badge removed');

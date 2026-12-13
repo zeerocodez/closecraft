@@ -254,7 +254,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // removed). The pins below assert the redesigned hero's VISIBLE copy.
   it('verifies approved Hero copy in LandingClientWrapper', () => {
     assert.ok(landingWrapperContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
-    assert.ok(landingWrapperContent.includes('CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place'));
+    assert.ok(landingWrapperContent.includes('For real-estate and education businesses running Meta ads'));
     assert.ok(landingWrapperContent.includes('Start My 7-Day Free Trial'));
     assert.ok(landingWrapperContent.includes('Request a Revenue Audit'));
     assert.ok(landingWrapperContent.includes('NO CREDIT CARD REQUIRED'));
@@ -282,7 +282,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // carries the process as three numbered sections (01/02/03).
   it('verifies approved How It Works sections in LandingClientWrapper', () => {
     assert.ok(landingWrapperContent.includes('Every enquiry from your Meta ads, in one place.'));
-    assert.ok(landingWrapperContent.includes('First reply in minutes. Follow-up that never forgets.'));
+    assert.ok(landingWrapperContent.includes('Drafted in minutes. Approved by you. Sent in business hours.'));
     assert.ok(landingWrapperContent.includes('Worked to a closed sale — with every step visible.'));
     assert.ok(landingWrapperContent.includes('id="how-it-works"'));
   });
@@ -302,7 +302,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // prices). The trial line stays on the homepage; the canonical tiers
   // are asserted in the visible FAQ data and on the pricing page.
   it('verifies approved Pricing tiers for the homepage surfaces', () => {
-    assert.ok(landingWrapperContent.includes('Try Closecraft free for 7 days.'));
+    assert.ok(landingWrapperContent.includes('Try CloseCraft free for 7 days'));
     const faqDataContent = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
     assert.ok(faqDataContent.includes('₦15,000'));
     assert.ok(faqDataContent.includes('₦35,000'));

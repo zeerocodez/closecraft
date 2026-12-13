@@ -13,7 +13,7 @@ export interface HomepageFaqItem {
 export const HOMEPAGE_FAQS: HomepageFaqItem[] = [
   {
     q: 'What is CloseCraft HQ?',
-    a: 'CloseCraft HQ is an AI revenue operations and lead recovery platform by Zeerocodes Automation Limited. It brings the enquiries your advertising generates into one workspace, makes sure each one gets a fast first reply and consistent follow-up, and shows you the outcome of every conversation.',
+    a: 'CloseCraft HQ is an AI revenue operations and lead recovery platform by Zeerocodes Automation Limited. It brings the enquiries your advertising generates into one workspace, makes sure each one gets a first reply drafted in minutes for your approval, plus consistent follow-up, and shows you the outcome of every conversation.',
   },
   {
     q: 'Who is CloseCraft built for?',
@@ -29,11 +29,11 @@ export const HOMEPAGE_FAQS: HomepageFaqItem[] = [
   },
   {
     q: 'How fast is the first reply to a new enquiry?',
-    a: 'The Lead Recovery Agent sends a first response within minutes of a new enquiry arriving, at any hour. Speed matters: research on 15,000+ leads found that replying within 5 minutes instead of 30 makes a business about 21× more likely to qualify that lead (Lead Response Management study, 2007).',
+    a: 'Drafted in minutes. Approved by you. Sent in business hours. The Lead Recovery Agent drafts the first response within minutes of a new enquiry arriving; you approve, edit or reject it, and approved messages go out between 08:00 and 20:00 Lagos time. Speed matters: research on 15,000+ leads found that replying within 5 minutes instead of 30 makes a business about 21× more likely to qualify that lead (Lead Response Management study, 2007).',
   },
   {
     q: 'Will the AI message my customers without my approval?',
-    a: 'No. The agent works inside rules and message sequences you set, and anything you mark as sensitive waits in an approval queue for a person. Your team can step into any conversation at any point, and the full history stays on the lead’s record.',
+    a: 'No. Nothing sends without your approval: every draft waits in an approval queue for you to approve, edit or reject, and approved messages go out in business hours (08:00–20:00 Lagos). Your team can step into any conversation at any point, and the full history stays on the lead’s record.',
   },
   {
     q: 'Does CloseCraft replace my sales team?',
@@ -41,7 +41,7 @@ export const HOMEPAGE_FAQS: HomepageFaqItem[] = [
   },
   {
     q: 'What does CloseCraft cost?',
-    a: 'In Nigeria: Starter is ₦15,000/month, Growth is ₦35,000/month, Scale is ₦75,000/month, and Enterprise is priced by quotation. Every plan starts with a 7-day free trial. Full plan details live on the pricing page.',
+    a: 'In Nigeria: Starter is ₦15,000/month, Growth is ₦35,000/month, Scale is ₦75,000/month, and Enterprise is priced by quotation. Plans are priced and paid in naira. Every plan starts with a 7-day free trial, no card required. Full plan details live on the pricing page.',
   },
   {
     q: 'How does the 7-day free trial work?',

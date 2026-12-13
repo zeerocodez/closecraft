@@ -31,7 +31,7 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
     assert.ok(
       landingContent.includes(
-        'CloseCraft brings every enquiry from your Meta ads and WhatsApp into one place'
+        'For real-estate and education businesses running Meta ads'
       )
     );
     assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
@@ -54,7 +54,7 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
   await t.test('3. Connected Journey: the Numbered Sections', () => {
     // Capture → follow-up → close, one idea per numbered section
     assert.ok(landingContent.includes('Every enquiry from your Meta ads, in one place.'));
-    assert.ok(landingContent.includes('First reply in minutes. Follow-up that never forgets.'));
+    assert.ok(landingContent.includes('Drafted in minutes. Approved by you. Sent in business hours.'));
     assert.ok(landingContent.includes('Worked to a closed sale — with every step visible.'));
     assert.ok(landingContent.includes('id="how-it-works"'));
     assert.ok(landingContent.includes('See the next step behind the status.'));

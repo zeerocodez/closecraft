@@ -24,49 +24,18 @@ test('Closecraft & DSS Newsletter Embed Acceptance Tests', async (t) => {
     'https://1988fd78.sibforms.com/v2/serve/MUIFAI_ABof2Df7O-t7_mG1N5xyAlcAiXZARwZ4S-gMtij-Xa04HTYZFqioHWPTsyDlsC_-BUl3qu1hrUZNUiTfNxRe-mVVWXte4qBvWslHArw-uEnlkgPwtGBo-f4VJuK3ntWjnnFCrKvjgqSM-PAXKS_y0JuLRD_yRK9BJleTZ-QRiQuAwL-87k--WZCcdSVe0m6SOTsDV6iI4Cg==';
 
   await t.test('1. Closecraft Main Marketing Landing Page Integration', () => {
-    // Exact headline
+    // 13 Dec 2026 density pass (Emmanuel go-ahead): the newsletter
+    // interrupt was removed from the homepage closing sequence.
     assert.ok(
-      landingContent.includes('Make your next sales conversation count.'),
-      'Main landing page must include exact headline: "Make your next sales conversation count."'
+      !landingContent.includes('Make your next sales conversation count.'),
+      'Homepage must not carry the newsletter interrupt'
     );
-
-    // Exact description
-    assert.ok(
-      landingContent.includes(
-        'Get a practical sales lesson each week, with follow-up examples you can use in your business.'
-      ),
-      'Main landing page must include exact description'
-    );
+    assert.ok(!landingContent.includes('BrevoNewsletterSection'));
 
     // Preserved hero and core product messaging
-    // (RE-PINNED 2026-12-06, LIO homepage redesign: the old hero line
-    // existed only in the removed sr-only block — Simplicity Audit
-    // Finding 9. The visible hero headline is pinned instead.)
     assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
     assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
     assert.ok(landingContent.includes('Request a Revenue Audit'));
-
-    // Placement: below the FAQ section, before the footer.
-    // Phase 3 (2026-12-04): the final-CTA block that used to precede the
-    // newsletter was deleted in the homepage pruning pass (it repeated the
-    // hero and audit offers a third time); the newsletter now follows the
-    // FAQ section directly. The placement pin moves to the FAQ anchor.
-    const faqIndex = landingContent.indexOf('HomepageFaqSection');
-    const newsletterIndex = landingContent.indexOf('Make your next sales conversation count.');
-    const footerIndex = landingContent.indexOf('<footer');
-
-    assert.ok(faqIndex !== -1, 'FAQ section must exist');
-    assert.ok(newsletterIndex !== -1, 'Newsletter must exist');
-    assert.ok(footerIndex !== -1, 'Footer must exist');
-    assert.ok(
-      newsletterIndex > faqIndex,
-      'Newsletter must be placed below the FAQ section'
-    );
-    assert.ok(newsletterIndex < footerIndex, 'Newsletter must be placed before footer');
-
-    // Avoid duplicate forms on the same page
-    const occurrences = (landingContent.match(/Make your next sales conversation count\./g) || []).length;
-    assert.strictEqual(occurrences, 1, 'Main page must contain exactly one newsletter section');
   });
 
   await t.test('2. Digital Sales School (DSS) Landing Page Integration', () => {
