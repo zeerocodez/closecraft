@@ -5,7 +5,14 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, Lock, ShieldCheck } fro
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { projectStudentScenario } from '@/lib/practice/scenarios';
-import { getTeachStatus, teachRecap, scriptStartersFor, GUIDED_MODE } from '@/lib/dss/teach-first';
+import { getTeachStatus, getStarterTeachStatus, teachRecap, scriptStartersFor, GUIDED_MODE } from '@/lib/dss/teach-first';
+import {
+  enrolledCourseSlugsForUser,
+  isDssAdminForOrg,
+  scenarioAccessForSlugs,
+} from '@/lib/dss/course-access';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
+import { isStarterScenarioSlug } from '@/lib/practice/starter-scenarios';
 import {
   plainDifficulty, plainChannel, plainRole, SCORE_STORY, passMarkFor,
 } from '@/lib/dss/student-copy';
@@ -39,10 +46,33 @@ export default async function DrillBriefingPage({
   if (!raw || !raw.isPublished) notFound();
   const scenario = projectStudentScenario(raw);
   const workshopNumber = scenario.workshopNumber || 0;
+  const isStarterDrill = isStarterScenarioSlug(scenario.slug);
 
-  const teach = workshopNumber
-    ? await getTeachStatus(prisma, session.user.id, workshopNumber)
-    : null;
+  // Access follows enrolment (admins keep oversight access).
+  const organizationId = await resolveDssOrganizationId(prisma as any, (session as any)?.organizationId);
+  const enrolledSlugs = await enrolledCourseSlugsForUser(prisma as any, session.user.id);
+  const isAdmin = await isDssAdminForOrg(prisma as any, session.user.id, organizationId);
+  const access = scenarioAccessForSlugs(enrolledSlugs, scenario, { isAdmin });
+  if (!access.allowed) {
+    return (
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">This practice chat is not on your account</h1>
+          <p className="mt-2 text-student-body">{access.reason}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/dss/roleplay" className={btnPrimary}>My practice chats</Link>
+            <Link href="/dss" className={btnQuiet}>See programmes</Link>
+          </div>
+        </Card>
+      </StudentPage>
+    );
+  }
+
+  const teach = isStarterDrill
+    ? await getStarterTeachStatus(prisma as any, session.user.id)
+    : workshopNumber
+      ? await getTeachStatus(prisma, session.user.id, workshopNumber)
+      : null;
   const prior = await (prisma as any).practiceSession.findMany({
     where: { userId: session.user.id, scenarioId: scenario.id },
     select: { mode: true, status: true },
@@ -53,8 +83,9 @@ export default async function DrillBriefingPage({
   const alreadyScored = prior.some(
     (a: any) => a.mode !== GUIDED_MODE && a.status === 'COMPLETED',
   );
-  const lessonsComplete = teach ? teach.lessonsComplete : false;
-  const scoredUnlocked = lessonsComplete && (guidedDone || alreadyScored);
+  const lessonsComplete = (teach ? teach.lessonsComplete : false) || isAdmin;
+  // Starter practice is guided coaching only — no scored attempt.
+  const scoredUnlocked = !isStarterDrill && lessonsComplete && (guidedDone || alreadyScored);
   const recap = teachRecap(workshopNumber, scenario.applicableRubricKeys);
   const starters = scriptStartersFor(scenario.applicableRubricKeys);
   const skillsCount = scenario.applicableRubricKeys.length;
@@ -69,7 +100,11 @@ export default async function DrillBriefingPage({
             <ArrowLeft size={18} /> All practice chats
           </Link>
           <p className="mt-1 text-sm font-semibold text-student-muted">
-            {scenario.isCapstone ? 'Final exam chat' : `Workshop ${workshopNumber} practice`} ·{' '}
+            {scenario.isCapstone
+              ? 'Final exam chat'
+              : isStarterDrill
+                ? 'Starter practice · Lesson 6'
+                : `Workshop ${workshopNumber} practice`} ·{' '}
             {plainDifficulty(scenario.difficulty)} · {plainChannel(scenario.channel)} · about{' '}
             {scenario.estimatedMinutes} minutes
           </p>
@@ -97,9 +132,20 @@ export default async function DrillBriefingPage({
           <h2 className="text-xl font-bold text-student-navy">
             {teach?.path === 'flagship'
               ? 'In your Flagship lessons you learned…'
-              : `In Workshop ${workshopNumber} you learned…`}
+              : isStarterDrill
+                ? 'In Starter Lessons 1–5 you learned…'
+                : `In Workshop ${workshopNumber} you learned…`}
           </h2>
           {teach?.path === 'flagship' && teach.lessons.length > 0 ? (
+            <ul className="mt-3 space-y-2">
+              {teach.lessons.map((lesson) => (
+                <li key={lesson.id} className="flex items-start gap-2 text-student-body">
+                  <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-student-success" />
+                  <span>{lesson.title}</span>
+                </li>
+              ))}
+            </ul>
+          ) : isStarterDrill && teach && teach.lessons.length > 0 ? (
             <ul className="mt-3 space-y-2">
               {teach.lessons.map((lesson) => (
                 <li key={lesson.id} className="flex items-start gap-2 text-student-body">
@@ -162,14 +208,25 @@ export default async function DrillBriefingPage({
 
         <Card>
           <h2 className="flex items-center gap-2 text-xl font-bold text-student-navy">
-            <ShieldCheck size={22} className="text-student-blue" /> How scoring works
+            <ShieldCheck size={22} className="text-student-blue" /> {isStarterDrill ? 'How feedback works' : 'How scoring works'}
           </h2>
-          <p className="mt-2 text-student-body">{SCORE_STORY}</p>
-          <p className="mt-2 text-student-body">
-            This chat checks {skillsCount} skills, so it is scored out of {maxScore}. Pass mark:{' '}
-            {passMarkFor(maxScore)} of {maxScore}. Guided practice is rehearsal with hints — it
-            never counts toward your certificate. The scored attempt is the one that counts.
-          </p>
+          {isStarterDrill ? (
+            <p className="mt-2 text-student-body">
+              There is no pass mark in Starter. After the chat, feedback names what worked
+              and one thing to improve. Read it, pick one fix, and run the chat again —
+              improvement between attempts is the point. Assessed drills with a published
+              pass mark live in the Sprint and Flagship.
+            </p>
+          ) : (
+            <>
+              <p className="mt-2 text-student-body">{SCORE_STORY}</p>
+              <p className="mt-2 text-student-body">
+                This chat checks {skillsCount} skills, so it is scored out of {maxScore}. Pass mark:{' '}
+                {passMarkFor(maxScore)} of {maxScore}. Guided practice is rehearsal with hints — it
+                never counts toward your certificate. The scored attempt is the one that counts.
+              </p>
+            </>
+          )}
         </Card>
 
         {!lessonsComplete && teach ? (
@@ -180,13 +237,17 @@ export default async function DrillBriefingPage({
           />
         ) : (
           <Card className="border-student-blue/40">
-            <h2 className="text-xl font-bold text-student-navy">Choose how to start</h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <h2 className="text-xl font-bold text-student-navy">{isStarterDrill ? 'Start your practice' : 'Choose how to start'}</h2>
+            <div className={`mt-4 grid grid-cols-1 gap-4 ${isStarterDrill ? '' : 'sm:grid-cols-2'}`}>
               <div className="rounded-xl border border-student-line p-4">
-                <p className="font-bold text-student-navy">1. Guided practice</p>
+                <p className="font-bold text-student-navy">{isStarterDrill ? 'Guided practice' : '1. Guided practice'}</p>
                 <p className="mt-1 text-sm text-student-body">
-                  Same chat, hints on, worked example above. Labelled practice — not scored
-                  toward your certificate. {guidedDone ? 'You have done this already; rehearse again any time.' : 'Do this first.'}
+                  {isStarterDrill
+                    ? guidedDone
+                      ? 'You have practised this one already. Run it again and apply your one fix from the feedback.'
+                      : 'Hints on, worked example above, feedback at the end. Mistakes are free here.'
+                    : <>Same chat, hints on, worked example above. Labelled practice — not scored
+                      toward your certificate. {guidedDone ? 'You have done this already; rehearse again any time.' : 'Do this first.'}</>}
                 </p>
                 <LaunchDrillButton
                   scenarioId={scenario.id}
@@ -198,6 +259,7 @@ export default async function DrillBriefingPage({
                   className="mt-3 w-full"
                 />
               </div>
+              {!isStarterDrill && (
               <div className="rounded-xl border border-student-line p-4">
                 <p className="font-bold text-student-navy">2. Scored attempt</p>
                 <p className="mt-1 text-sm text-student-body">
@@ -221,6 +283,7 @@ export default async function DrillBriefingPage({
                   </p>
                 )}
               </div>
+              )}
             </div>
             {moduleId && (
               <Link href={`/dss/module/${moduleId}${lessonId ? `?lesson=${lessonId}` : ''}`} className={`${btnQuiet} mt-4`}>

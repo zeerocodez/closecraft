@@ -6,6 +6,7 @@ import {
   confirmStarterCredit,
   grantStarterCredit,
   releaseStarterCredit,
+  starterCreditDueForPayment,
 } from '@/lib/dss/starter-credit';
 import { DSS_STARTER_SLUG } from '@/lib/dss/products';
 import { confirmScholarship, releaseScholarship } from '@/lib/dss/scholarship';
@@ -87,16 +88,15 @@ export async function POST(request: Request) {
 
       // A: DSS Programme Payment
       if (metadata.orderReference || metadata.productSlug) {
-        // Starter credit (pricing ladder): a verified Starter payment
-        // grants the ₦20,000 upgrade credit; a verified upgrade payment
-        // applies any credit reserved against that order.
+        // Starter credit (pricing ladder): a verified upgrade payment
+        // applies any credit reserved against that order. The Starter
+        // grant itself happens after enrolment activation below, and
+        // only when the Starter fee is fully paid — instalment 1
+        // enrols the student but earns no credit until the balance
+        // completes (pay-balance final instalment grants it, keyed on
+        // the original order reference, exactly once).
         try {
-          if (metadata.productSlug === DSS_STARTER_SLUG && email) {
-            await grantStarterCredit(db as any, {
-              learnerEmail: email,
-              sourceOrderReference: metadata.orderReference || reference,
-            });
-          } else if (metadata.orderReference) {
+          if (metadata.productSlug !== DSS_STARTER_SLUG && metadata.orderReference) {
             await confirmStarterCredit(db as any, {
               orderReference: metadata.orderReference,
             });
@@ -143,6 +143,19 @@ export async function POST(request: Request) {
               `[Paystack Webhook] DSS enrolment not activated for ${email} (${reference}): ${activation.reason}`,
             );
           } else {
+            if (metadata.productSlug === DSS_STARTER_SLUG && email) {
+              const due = starterCreditDueForPayment(metadata, reference);
+              if (due.due && due.sourceOrderReference) {
+                try {
+                  await grantStarterCredit(db as any, {
+                    learnerEmail: email,
+                    sourceOrderReference: due.sourceOrderReference,
+                  });
+                } catch (creditErr) {
+                  console.error('[Starter Credit Grant Error]', creditErr);
+                }
+              }
+            }
             // Self-serve checkout: account created for the paying
             // email → claim link email; cohort/pod placement → intro
             // email. Both best-effort, deduplicated by reference.

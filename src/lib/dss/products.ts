@@ -220,7 +220,7 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'Full ₦20,000 credited toward Sprint or Flagship on upgrade',
     ],
     deliverables: ['A clear next-step plan for your sales career'],
-    certificationName: 'DSS Starter Completion',
+    certificationName: 'No certificate — a clear next-step plan',
     affiliateCommissionNGN: 7000,
     affiliateCommissionUSD: 7,
   },

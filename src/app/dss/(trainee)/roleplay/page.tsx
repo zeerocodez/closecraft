@@ -5,8 +5,17 @@ import { ArrowRight, CheckCircle2, Lock, MessagesSquare } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { listAuthorisedScenarios } from '@/lib/practice/scenarios';
-import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
+import { studentProgressIds, GUIDED_MODE, getStarterTeachStatus } from '@/lib/dss/teach-first';
 import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { STARTER_COURSE_SLUG } from '@/lib/dss/starter-content';
+import { FLAGSHIP_COURSE_SLUG } from '@/lib/dss/flagship-content';
+import {
+  enrolledCourseSlugsForUser,
+  filterScenariosForSlugs,
+  isDssAdminForOrg,
+} from '@/lib/dss/course-access';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
+import { isStarterScenarioSlug } from '@/lib/practice/starter-scenarios';
 import {
   honestDrillCounters, plainDifficulty, plainChannel, plainRole,
   scoreSentence, SCORE_STORY, passMarkFor,
@@ -43,7 +52,25 @@ export default async function DSSPracticeStudioPage({
   const params = await searchParams;
   const activeGroup = params?.sprint ? parseInt(params.sprint, 10) : 0;
 
-  const allScenarios = await listAuthorisedScenarios({ organizationId: null });
+  // Access follows enrolment: Starter-only students see only the
+  // beginner drills; Sprint/Flagship students see workshop drills;
+  // unenrolled accounts see an honest empty state. Admins see all.
+  const organizationId = await resolveDssOrganizationId(prisma as any, (session as any)?.organizationId);
+  const enrolledSlugs = await enrolledCourseSlugsForUser(prisma as any, userId);
+  const isAdmin = await isDssAdminForOrg(prisma as any, userId, organizationId);
+  const starterOnly =
+    enrolledSlugs.includes(STARTER_COURSE_SLUG) &&
+    !enrolledSlugs.includes(SPRINT_COURSE_SLUG) &&
+    !enrolledSlugs.includes(FLAGSHIP_COURSE_SLUG);
+  const starterTeach =
+    enrolledSlugs.includes(STARTER_COURSE_SLUG) || isAdmin
+      ? await getStarterTeachStatus(prisma as any, userId)
+      : null;
+  const allScenarios = filterScenariosForSlugs(
+    await listAuthorisedScenarios({ organizationId: null }),
+    enrolledSlugs,
+    { isAdmin },
+  );
   const scenarios = allScenarios.filter((s) => {
     if (!activeGroup) return true;
     const w = s.workshopNumber || 0;
@@ -130,7 +157,15 @@ export default async function DSSPracticeStudioPage({
       : null;
   const recommendedTeach = recommendedScenario?.workshopNumber
     ? teachByWorkshop.get(recommendedScenario.workshopNumber)
-    : undefined;
+    : recommendedScenario && isStarterScenarioSlug(recommendedScenario.slug) && starterTeach
+      ? {
+          complete: starterTeach.lessonsComplete,
+          nextLesson: starterTeach.nextLesson
+            ? { ...(starterTeach.nextLesson as any), moduleId: (starterTeach.nextLesson as any).moduleId || starterTeach.module?.id }
+            : null,
+          moduleId: starterTeach.module?.id || null,
+        }
+      : undefined;
 
   return (
     <StudentPage>
@@ -141,10 +176,12 @@ export default async function DSSPracticeStudioPage({
           </h1>
           <p className="mt-2 max-w-2xl text-student-body">
             Chat with AI buyers to practise selling. Safe practice — no real customer, safe to make mistakes. The order is always:
-            <strong className="text-student-navy"> learn the lesson → guided practice with hints → scored attempt</strong>.
+            <strong className="text-student-navy"> learn the lesson → guided practice with hints{starterOnly ? '' : ' → scored attempt'}</strong>.
             You are never tested on what you were not taught.
+            {starterOnly && ' Starter practice is coaching with feedback — no pass mark, and re-running a chat is encouraged.'}
           </p>
-          <p className="mt-2 text-sm text-student-muted">{SCORE_STORY}</p>
+          {!starterOnly && <p className="mt-2 text-sm text-student-muted">{SCORE_STORY}</p>}
+          {!starterOnly && (
           <p className="mt-2 max-w-2xl text-sm text-student-muted">
             Interview prep lives here too: AI interviewer drills (experience trap, pay talk,
             trial tasks, final round) unlock in Part 4, after your proof-pack lessons —{' '}
@@ -153,6 +190,7 @@ export default async function DSSPracticeStudioPage({
             </Link>
             . You see your brief and plain feedback; the interviewer’s hidden concerns stay hidden, like a real interview.
           </p>
+          )}
         </header>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -244,7 +282,9 @@ export default async function DSSPracticeStudioPage({
                 </Link>
               ) : (
                 <LockedNote
-                  reason={`Locked until you finish Workshop ${recommendedScenario.workshopNumber}’s lessons${recommendedTeach?.nextLesson ? ` — next: “${recommendedTeach.nextLesson.title}”` : ''}. First learn it, then practise it.`}
+                  reason={recommendedScenario.workshopNumber
+                    ? `Locked until you finish Workshop ${recommendedScenario.workshopNumber}’s lessons${recommendedTeach?.nextLesson ? ` — next: “${recommendedTeach.nextLesson.title}”` : ''}. First learn it, then practise it.`
+                    : `Locked until you finish Starter Lessons 1–5${recommendedTeach?.nextLesson ? ` — next: “${recommendedTeach.nextLesson.title}”` : ''}. First learn it, then practise it.`}
                   href={
                     recommendedTeach?.nextLesson
                       ? `/dss/module/${recommendedTeach.nextLesson.moduleId}?lesson=${recommendedTeach.nextLesson.id}`
@@ -257,6 +297,7 @@ export default async function DSSPracticeStudioPage({
           </Card>
         )}
 
+        {allScenarios.some((s) => s.workshopNumber) && (
         <nav aria-label="Workshop groups" className="flex flex-wrap gap-2">
           {GROUPS.map((g) => (
             <Link
@@ -273,27 +314,45 @@ export default async function DSSPracticeStudioPage({
             </Link>
           ))}
         </nav>
+        )}
 
         {scenarios.length === 0 ? (
           <Card>
-            <h2 className="text-xl font-bold text-student-navy">No practice chats here yet</h2>
+            <h2 className="text-xl font-bold text-student-navy">
+              {enrolledSlugs.length === 0 && !isAdmin
+                ? 'No practice chats on your account yet'
+                : 'No practice chats here yet'}
+            </h2>
             <p className="mt-2 text-student-body">
-              Try another workshop group above, or continue your lessons — practice unlocks after
-              the lessons that teach it.
+              {enrolledSlugs.length === 0 && !isAdmin
+                ? 'Practice chats open with enrolment: Starter opens three beginner chats after Lessons 1–5; Sprint and Flagship open their workshop drills. Choose a programme to start, or contact admissions if you have already paid.'
+                : 'Try another workshop group above, or continue your lessons — practice unlocks after the lessons that teach it.'}
             </p>
-            <Link href="/dss/courses" className={`${btnPrimary} mt-4`}>Go to my lessons</Link>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/dss/courses" className={btnPrimary}>Go to my lessons</Link>
+              {enrolledSlugs.length === 0 && !isAdmin && (
+                <Link href="/dss" className={btnQuiet}>See programmes</Link>
+              )}
+            </div>
           </Card>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {scenarios.map((s) => {
+              const isStarterDrill = isStarterScenarioSlug(s.slug);
               const teach = s.workshopNumber ? teachByWorkshop.get(s.workshopNumber) : undefined;
-              const lessonsComplete = Boolean(teach?.complete);
+              const lessonsComplete = isStarterDrill
+                ? Boolean(starterTeach?.lessonsComplete) || isAdmin
+                : Boolean(teach?.complete);
               const { guidedDone, scoredEval } = stateFor(s.id);
               const maxScore = s.applicableRubricKeys.length * 2;
               return (
                 <Card key={s.id} className="flex flex-col">
                   <p className="text-sm font-bold text-student-blue">
-                    {s.isCapstone ? 'Final exam chat' : `Workshop ${s.workshopNumber} practice`} ·{' '}
+                    {s.isCapstone
+                      ? 'Final exam chat'
+                      : isStarterDrill
+                        ? 'Starter practice · Lesson 6'
+                        : `Workshop ${s.workshopNumber} practice`} ·{' '}
                     {plainDifficulty(s.difficulty)}
                   </p>
                   <h2 className="mt-1 text-lg font-bold leading-snug text-student-navy">{s.title}</h2>
@@ -307,8 +366,10 @@ export default async function DSSPracticeStudioPage({
                     {s.buyerPersona.title} at {s.buyerPersona.company}
                   </p>
                   <p className="mt-3 text-sm text-student-muted">
-                    Checks {s.applicableRubricKeys.length} skills · scored out of {maxScore} ·
-                    pass mark {passMarkFor(maxScore)}
+                    {isStarterDrill
+                      ? 'Guided practice with feedback — no pass mark in Starter. Re-running is encouraged.'
+                      : <>Checks {s.applicableRubricKeys.length} skills · scored out of {maxScore} ·
+                        pass mark {passMarkFor(maxScore)}</>}
                   </p>
                   {scoredEval && (
                     <p className="mt-2 inline-flex items-center gap-2 font-semibold text-student-navy">
@@ -322,14 +383,20 @@ export default async function DSSPracticeStudioPage({
                         <p className="flex items-start gap-2 text-sm leading-relaxed">
                           <Lock size={18} className="mt-0.5 shrink-0" />
                           <span>
-                            Locked until you finish Workshop {s.workshopNumber}’s lessons
-                            {teach?.nextLesson ? <> — next: “{teach.nextLesson.title}”</> : ''}.
-                            First learn it, then practise it.
+                            {isStarterDrill ? (
+                              <>Locked until you finish Starter Lessons 1–5
+                              {starterTeach?.nextLesson ? <> — next: “{starterTeach.nextLesson.title}”</> : ''}.
+                              First learn it, then practise it.</>
+                            ) : (
+                              <>Locked until you finish Workshop {s.workshopNumber}’s lessons
+                              {teach?.nextLesson ? <> — next: “{teach.nextLesson.title}”</> : ''}.
+                              First learn it, then practise it.</>
+                            )}
                           </span>
                         </p>
-                        {teach?.nextLesson && (
+                        {(isStarterDrill ? starterTeach?.nextLesson : teach?.nextLesson) && (
                           <Link
-                            href={`/dss/module/${teach.nextLesson.moduleId}?lesson=${teach.nextLesson.id}`}
+                            href={`/dss/module/${(isStarterDrill ? (starterTeach!.nextLesson as any).moduleId || starterTeach!.module?.id : teach!.nextLesson.moduleId)}?lesson=${(isStarterDrill ? starterTeach!.nextLesson!.id : teach!.nextLesson.id)}`}
                             className={`${btnPrimary} mt-3 w-full`}
                           >
                             Go to that lesson
@@ -339,12 +406,18 @@ export default async function DSSPracticeStudioPage({
                     ) : (
                       <>
                         <p className="mb-3 text-sm font-semibold text-student-navy">
-                          {guidedDone
-                            ? 'Guided practice done — scored attempt is open.'
-                            : 'Start with guided practice (hints on, does not count).'}
+                          {isStarterDrill
+                            ? guidedDone
+                              ? 'You have practised this one — run it again and apply your one fix.'
+                              : 'Guided practice with hints and feedback. Mistakes are free here.'
+                            : guidedDone
+                              ? 'Guided practice done — scored attempt is open.'
+                              : 'Start with guided practice (hints on, does not count).'}
                         </p>
                         <Link href={`/dss/roleplay/briefing/${s.id}`} className={`${btnPrimary} w-full`}>
-                          {guidedDone ? 'Open briefing & scored attempt' : 'See briefing & guided practice'}
+                          {isStarterDrill
+                            ? 'See briefing & start practice'
+                            : guidedDone ? 'Open briefing & scored attempt' : 'See briefing & guided practice'}
                           <ArrowRight size={18} />
                         </Link>
                       </>

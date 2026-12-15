@@ -13,6 +13,8 @@ import LessonText from './LessonText';
 import { StudentPage, Card, ProgressBar, btnPrimary, btnQuiet } from '../../student-ui';
 import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
 import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { STARTER_COURSE_SLUG } from '@/lib/dss/starter-content';
+import { canAccessCourse } from '@/lib/dss/course-access';
 import { FLAGSHIP_COURSE_SLUG, flagshipWeekWorkshops } from '@/lib/dss/flagship-content';
 import { scoreSentence } from '@/lib/dss/student-copy';
 
@@ -39,7 +41,7 @@ export default async function ModulePage({
     where: { id },
     include: {
       lessons: { orderBy: { orderIndex: 'asc' } },
-      course: { select: { slug: true, title: true } },
+      course: { select: { id: true, slug: true, title: true, organizationId: true } },
     },
   });
 
@@ -54,6 +56,36 @@ export default async function ModulePage({
       </StudentPage>
     );
   }
+
+  // Access follows enrolment (admins keep oversight access): a
+  // Starter-only student cannot open Sprint/Flagship lessons, and an
+  // unenrolled account cannot open any.
+  const allowed = moduleData.courseId
+    ? await canAccessCourse(db as any, {
+        userId,
+        courseId: moduleData.courseId,
+        organizationId: moduleData.course?.organizationId || moduleData.organizationId,
+      })
+    : false;
+  if (!allowed) {
+    return (
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">These lessons are not on your account</h1>
+          <p className="mt-2 text-student-body">
+            Lessons open with enrolment in that programme. Your own lessons are on your
+            student home — or, if you have already paid for this course, contact admissions
+            and we will switch it on.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/dss/dashboard" className={btnPrimary}>Go to my home page</Link>
+            <Link href="/dss" className={btnQuiet}>See programmes</Link>
+          </div>
+        </Card>
+      </StudentPage>
+    );
+  }
+  const isStarter = moduleData.course?.slug === STARTER_COURSE_SLUG;
 
   const progressIds = await studentProgressIds(db, userId);
   const lessonProgress = await db.lessonProgress.findMany({
@@ -114,6 +146,20 @@ export default async function ModulePage({
     if (!authSession?.user?.id) return;
     const lessonId = formData.get('lessonId') as string;
     const moduleId = formData.get('moduleId') as string;
+
+    // Server-side enrolment gate: progress can only be recorded for a
+    // course the student is enrolled in (or an admin oversees).
+    const gateModule = await db.module.findUnique({
+      where: { id: moduleId },
+      select: { courseId: true, organizationId: true },
+    });
+    if (!gateModule?.courseId) return;
+    const mayComplete = await canAccessCourse(db as any, {
+      userId: authSession.user.id,
+      courseId: gateModule.courseId,
+      organizationId: gateModule.organizationId,
+    });
+    if (!mayComplete) return;
 
     // LessonProgress.studentId is StudentProfile.id (FK) — writing the
     // auth user id here was why progress never stuck.
@@ -336,6 +382,36 @@ export default async function ModulePage({
               Nothing to do here yet. Go back to your home page for your next step.
             </p>
             <Link href="/dss/dashboard" className={`${btnPrimary} mt-4`}>Go to my home page</Link>
+          </Card>
+        )}
+
+        {isStarter && (
+          <Card className="border-student-blue/40">
+            <h2 className="flex items-center gap-2 text-xl font-bold text-student-navy">
+              <MessagesSquare size={22} className="text-student-blue" />
+              Your AI practice chats
+            </h2>
+            {moduleData.lessons
+              .filter((l) => l.orderIndex < 5)
+              .every((l) => completedLessonIds.has(l.id)) ? (
+              <>
+                <p className="mt-2 text-student-body">
+                  Lessons 1–5 are done, so your three beginner practice chats are open:
+                  The warm lead, “Send me details”, and The quiet lead. Guided practice
+                  with feedback — no pass mark, and re-running a chat is encouraged.
+                  Finish any two and open the feedback on each to complete Lesson 6.
+                </p>
+                <Link href="/dss/roleplay" className={`${btnPrimary} mt-4 w-full sm:w-auto`}>
+                  Open practice chats <ArrowRight size={18} />
+                </Link>
+              </>
+            ) : (
+              <p className="mt-2 text-student-body">
+                Your three beginner practice chats unlock after Lessons 1–5 — you practise
+                what you have been taught. Finish those lessons first, then Lesson 6 sends
+                you into practice.
+              </p>
+            )}
           </Card>
         )}
 

@@ -17,6 +17,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import SprintLoaderPanel from './SprintLoaderPanel';
+import StarterLoaderPanel from './StarterLoaderPanel';
 import OverviewCharts from './OverviewCharts';
 import FlagshipLoaderPanel from './FlagshipLoaderPanel';
 import {
@@ -471,6 +472,7 @@ export default async function DSSAdminPage() {
             content in place and never wipes student progress.
           </p>
           <div className="mt-5 space-y-6">
+            <StarterLoaderPanel />
             <SprintLoaderPanel />
             <FlagshipLoaderPanel />
           </div>

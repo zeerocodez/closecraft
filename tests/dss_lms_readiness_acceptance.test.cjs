@@ -286,7 +286,7 @@ test('webhook activates paid enrolment; dashboard empty state is honest', () => 
   const webhook = read('src/app/api/webhooks/paystack/route.ts');
   assert.ok(webhook.includes('activatePaidEnrolment'), 'webhook calls activation');
   const dashboard = read('src/app/dss/(trainee)/dashboard/page.tsx');
-  assert.ok(dashboard.includes('Your lessons are being prepared'), 'honest empty state');
+  assert.ok(dashboard.includes('No course on your account yet'), 'honest empty state');
   assert.ok(dashboard.includes('totalLessons === 0'), 'empty state gated on zero lessons');
   assert.ok(!dashboard.includes("'Sprint Cohort Active'"), 'no fake cohort pill');
   const adminPage = read('src/app/dss/admin/page.tsx');

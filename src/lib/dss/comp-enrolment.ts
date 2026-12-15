@@ -32,7 +32,8 @@
 import { DSS_SPRINT_FACTS } from './sprint-curriculum';
 import { SPRINT_COURSE_SLUG } from './sprint-content';
 import { FLAGSHIP_COURSE_SLUG } from './flagship-content';
-import { PAID_FLAGSHIP_COHORT_NAME } from './paid-enrolment';
+import { PAID_FLAGSHIP_COHORT_NAME, PAID_STARTER_COHORT_NAME } from './paid-enrolment';
+import { STARTER_COURSE_SLUG } from './starter-content';
 
 export class CompEnrolmentError extends Error {
   code: string;
@@ -51,6 +52,7 @@ export const COMP_COHORT_NAME = `${DSS_SPRINT_FACTS.programmeName} — Open Coho
  * for one student to hold both (the bundle-level demo access).
  */
 export const COMP_COHORT_NAMES: Record<string, string> = {
+  [STARTER_COURSE_SLUG]: PAID_STARTER_COHORT_NAME,
   [SPRINT_COURSE_SLUG]: COMP_COHORT_NAME,
   [FLAGSHIP_COURSE_SLUG]: PAID_FLAGSHIP_COHORT_NAME,
 };

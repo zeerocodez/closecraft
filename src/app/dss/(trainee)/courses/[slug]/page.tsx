@@ -5,6 +5,8 @@ import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { BookOpen, ShieldCheck, Clock, ArrowRight, ChevronLeft, Lock, CheckCircle2, Sparkles } from 'lucide-react';
 import { notFound } from 'next/navigation';
+import { canAccessCourse } from '@/lib/dss/course-access';
+import { studentProgressIds } from '@/lib/dss/teach-first';
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -20,10 +22,10 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
     where: { slug },
     include: {
       modules: {
-        include: { 
+        include: {
           lessons: { orderBy: { orderIndex: 'asc' } },
           progress: {
-            where: { studentId }
+            where: { studentId: { in: await studentProgressIds(db as any, studentId) } }
           }
         },
         orderBy: { orderIndex: 'asc' }
@@ -33,6 +35,39 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
 
   if (!course || course.organizationId !== organizationId) {
     return notFound();
+  }
+
+  // Access follows enrolment (admins keep oversight access). An
+  // unenrolled account sees an honest locked state, never the
+  // curriculum of a course it has not bought.
+  const allowed = studentId
+    ? await canAccessCourse(db as any, {
+        userId: studentId,
+        courseId: course.id,
+        organizationId: course.organizationId,
+      })
+    : false;
+  if (!allowed) {
+    return (
+      <div className="max-w-3xl mx-auto w-full px-4 pb-28 pt-6 sm:px-6 md:pt-10">
+        <div className="rounded-2xl border border-student-line bg-student-surface p-6 shadow-[0_1px_2px_rgba(10,46,110,0.06)]">
+          <h1 className="text-2xl font-bold text-student-navy">This course is not on your account</h1>
+          <p className="mt-2 text-student-body">
+            Lessons open with enrolment in that programme. See the programmes to start —
+            Starter is the gentle first step — or, if you have already paid for this course,
+            contact admissions and we will switch it on.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/dss" className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-student-navy px-5 py-2 font-bold text-white hover:bg-student-blue">
+              See programmes <ArrowRight size={16} />
+            </Link>
+            <Link href="/dss/courses" className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-student-line px-5 py-2 font-bold text-student-blue hover:bg-student-blue-soft">
+              My lessons
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   // Calculate total completed modules

@@ -9,7 +9,7 @@ export interface SeedScenario {
   channel: string;
   estimatedMinutes: number;
   maxTurns: number;
-  workshopNumber: number;
+  workshopNumber: number | null;
   workshopTitle: string;
   suggestedTrainer: string;
   studentBrief: string;

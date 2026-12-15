@@ -7,7 +7,15 @@ import { projectStudentScenario, listAuthorisedScenarios, seedScenariosIfEmpty }
 import { generateBuyerResponse } from '@/lib/practice/simulation';
 import { evaluatePracticeSession } from '@/lib/practice/evaluation';
 import { finishAndScoreSession } from '@/lib/practice/finish-evaluation';
-import { getTeachStatus, drillGate, GUIDED_MODE } from '@/lib/dss/teach-first';
+import { getTeachStatus, getStarterTeachStatus, drillGate, GUIDED_MODE } from '@/lib/dss/teach-first';
+import {
+  enrolledCourseSlugsForUser,
+  filterScenariosForSlugs,
+  isDssAdminForOrg,
+  scenarioAccessForSlugs,
+} from '@/lib/dss/course-access';
+import { resolveDssOrganizationId } from '@/lib/dss/home-org';
+import { isStarterScenarioSlug } from '@/lib/practice/starter-scenarios';
 import { calculateComparableTrend, computeCoachRecommendation } from '@/lib/practice/analytics';
 import { issueVerifiableCredential, autoIssueCertificateIfEarned } from '@/lib/practice/credentials';
 import { ApprovedOfferFacts, ServerBuyerFacts, BuyerPersona } from '@/lib/practice/types';
@@ -115,11 +123,17 @@ export async function getAuthorisedScenarios(filters?: {
   searchQuery?: string;
   isCapstone?: boolean;
 }) {
-  const { organizationId } = await requireAuth();
-  return listAuthorisedScenarios({
+  const { userId, organizationId } = await requireAuth();
+  const scenarios = await listAuthorisedScenarios({
     ...filters,
     organizationId,
   });
+  // Access follows DSS enrolment (admins see all): Starter drills for
+  // Starter students, workshop drills for Sprint/Flagship students.
+  const dssOrgId = await resolveDssOrganizationId(prisma as any, organizationId);
+  const enrolledSlugs = await enrolledCourseSlugsForUser(prisma as any, userId);
+  const isAdmin = await isDssAdminForOrg(prisma as any, userId, dssOrgId);
+  return filterScenariosForSlugs(scenarios, enrolledSlugs, { isAdmin });
 }
 
 /**
@@ -170,6 +184,18 @@ export async function startPracticeSession(data: {
     throw new Error('Forbidden: you do not have access to this organization scenario.');
   }
 
+  // Enrolment scoping, enforced server-side (15 Dec 2026): Starter
+  // drills require Starter enrolment; workshop drills require Sprint
+  // or Flagship enrolment. DSS admins keep oversight access. Comp and
+  // student-zero access arrive as real enrolments, so they pass.
+  const dssOrgId = await resolveDssOrganizationId(prisma as any, organizationId);
+  const enrolledSlugs = await enrolledCourseSlugsForUser(prisma as any, userId);
+  const isAdmin = await isDssAdminForOrg(prisma as any, userId, dssOrgId);
+  const access = scenarioAccessForSlugs(enrolledSlugs, scenario, { isAdmin });
+  if (!access.allowed) {
+    throw new Error(access.reason);
+  }
+
   // Teach → guided practice → assessed drill, enforced server-side
   // for DSS curriculum scenarios (Emmanuel, 11 Dec 2026). A student is
   // never sent to evaluation on untaught material.
@@ -177,6 +203,19 @@ export async function startPracticeSession(data: {
     data.mode === 'GUIDED'
       ? GUIDED_MODE
       : data.mode || (scenario.isCapstone ? 'CAPSTONE' : 'PRACTICE');
+  if (isStarterScenarioSlug(scenario.slug)) {
+    // Starter practice is guided coaching only — no scored attempt,
+    // no pass mark — and opens after Starter Lessons 1–5.
+    if (!isGuidedMode(requestedMode)) {
+      throw new Error('Starter practice is guided coaching with feedback — there is no scored attempt in Starter. Start guided practice instead.');
+    }
+    if (!isAdmin) {
+      const teach = await getStarterTeachStatus(prisma as any, userId);
+      if (!teach.lessonsComplete) {
+        throw new Error(teach.lockReason);
+      }
+    }
+  }
   if (scenario.workshopNumber) {
     const teach = await getTeachStatus(prisma, userId, scenario.workshopNumber);
     const prior = await prisma.practiceSession.findMany({

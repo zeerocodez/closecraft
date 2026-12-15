@@ -6,6 +6,7 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import LaunchDrillButton from '@/components/practice/LaunchDrillButton';
 import { Logo } from '@/components/ui/Logo';
+import { canAccessCourse } from '@/lib/dss/course-access';
 
 export default async function ModuleAssessmentPage({
   params,
@@ -26,6 +27,47 @@ export default async function ModuleAssessmentPage({
       course: true,
     },
   });
+
+  // Access follows enrolment (admins keep oversight access).
+  const allowed = moduleData?.courseId
+    ? await canAccessCourse(db as any, {
+        userId: studentId,
+        courseId: moduleData.courseId,
+        organizationId: moduleData.organizationId,
+      })
+    : false;
+  if (!moduleData || !allowed) {
+    return (
+      <div className="max-w-3xl mx-auto w-full px-4 pb-28 pt-8 sm:px-6 md:pt-12">
+        <div className="rounded-2xl border border-student-line bg-student-surface p-6">
+          <h1 className="text-2xl font-bold text-student-navy">These lessons are not on your account</h1>
+          <p className="mt-2 text-student-body">
+            Lessons and practice chats open with enrolment in that programme. Your own
+            lessons are on your student home.
+          </p>
+          <Link href="/dss/dashboard" className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-student-navy px-5 py-2 font-bold text-white hover:bg-student-blue">
+            Go to my home page <ArrowLeft size={16} />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (moduleData.course?.slug === 'dss-starter') {
+    return (
+      <div className="max-w-3xl mx-auto w-full px-4 pb-28 pt-8 sm:px-6 md:pt-12">
+        <div className="rounded-2xl border border-student-line bg-student-surface p-6">
+          <h1 className="text-2xl font-bold text-student-navy">Your Starter practice chats</h1>
+          <p className="mt-2 text-student-body">
+            Starter practice is guided coaching with feedback — no scored exam. Your three
+            beginner chats live in Practice chats and open after Lessons 1–5.
+          </p>
+          <Link href="/dss/roleplay" className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-student-navy px-5 py-2 font-bold text-white hover:bg-student-blue">
+            Open practice chats
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   // Workshop number mapped from module
   const workshopNum = moduleData ? (moduleData.orderIndex % 12) + 1 : 4;

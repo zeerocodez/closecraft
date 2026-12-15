@@ -41,10 +41,10 @@ export default async function CoursesPage() {
     ),
   );
 
-  const courses = await db.course.findMany({
-    where: enrolledCourseIds.length
-      ? { organizationId, id: { in: enrolledCourseIds } }
-      : { organizationId },
+  // Access follows enrolment only: no enrolment = no courses, never
+  // every course in the organisation (15 Dec 2026 audit fix).
+  const courses = enrolledCourseIds.length === 0 ? [] : await db.course.findMany({
+    where: { organizationId, id: { in: enrolledCourseIds } },
     include: {
       modules: {
         include: { lessons: { orderBy: { orderIndex: 'asc' } } },
@@ -76,11 +76,16 @@ export default async function CoursesPage() {
 
         {courses.length === 0 ? (
           <Card>
-            <h2 className="text-xl font-bold text-student-navy">No lessons on your account yet</h2>
+            <h2 className="text-xl font-bold text-student-navy">No course on your account yet</h2>
             <p className="mt-2 text-student-body">
-              If you have enrolled or paid, contact admissions and we will switch your lessons on.
+              You are not enrolled in a DSS course yet, so there are no lessons to open.
+              Choose a programme to start — Starter is the gentle first step — or, if you
+              have already paid, contact admissions and we will switch your lessons on.
             </p>
-            <Link href="/dss/ask" className={`${btnPrimary} mt-4`}>Ask admissions</Link>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/dss" className={btnPrimary}>See programmes</Link>
+              <Link href="/dss/ask" className={btnPrimary}>Ask admissions</Link>
+            </div>
           </Card>
         ) : (
           courses.map((course) => {
@@ -93,7 +98,9 @@ export default async function CoursesPage() {
                   <div>
                     <h2 className="text-xl font-bold text-student-navy">{course.title}</h2>
                     <p className="mt-1 text-sm text-student-muted">
-                      {course.modules.length} workshops · {lessons.length} lessons
+                      {course.slug === 'dss-starter'
+                        ? `${lessons.length} self-paced lessons`
+                        : `${course.modules.length} workshops · ${lessons.length} lessons`}
                       {isEnrolled ? ' · You are enrolled' : ''}
                     </p>
                   </div>
@@ -123,12 +130,12 @@ export default async function CoursesPage() {
                             ) : (
                               <BookOpen size={20} className="shrink-0 text-student-blue" />
                             )}
-                            Workshop {mi + 1}: {mod.title}
+                            {course.slug === 'dss-starter' ? mod.title : `Workshop ${mi + 1}: ${mod.title}`}
                           </span>
                           <span className="mt-0.5 block text-sm text-student-muted">
                             {modDone} of {mod.lessons.length} lessons done
                             {!previousComplete
-                              ? ` — finish Workshop ${mi} first`
+                              ? ` — finish the previous ${course.slug === 'dss-starter' ? 'lessons' : `Workshop ${mi}`} first`
                               : modComplete
                                 ? ' — practice chat unlocked'
                                 : firstOpen

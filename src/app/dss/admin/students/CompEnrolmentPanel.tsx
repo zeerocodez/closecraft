@@ -11,6 +11,7 @@ import { BadgePercent, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
  */
 const COURSE_OPTIONS = [
   { value: 'both', label: 'Both — Sprint + Flagship (bundle access)' },
+  { value: 'dss-starter', label: 'DSS Starter (7 lessons)' },
   { value: 'dss-remote-sales-sprint', label: '4-Week Career Sprint' },
   { value: 'dss-founding-cohort', label: '8-Week Flagship' },
 ];

@@ -23,6 +23,7 @@
 
 import { getDSSProduct } from './products';
 import { scholarshipEligible, SCHOLARSHIP_PERCENT } from './scholarship';
+import { starterCreditDueForPayment } from './starter-credit';
 
 /** First-cohort USD scholarship payable locked at the advertised rate (15 Dec 2026 grandfathering). */
 export const SCHOLARSHIP_LOCKED_PAYABLE_USD: Record<string, number> = {
@@ -173,7 +174,12 @@ export async function fulfilDssBachsInvoice(
   // Best-effort side effects; the enrolment + paid invoice are the record.
   try {
     if (meta.productSlug === 'dss-starter') {
-      await deps.grantStarterCredit({ learnerEmail: email, sourceOrderReference: meta.orderReference });
+      // Instalment 1 enrols; the ₦20,000 credit is due only once the
+      // Starter fee is fully paid (final instalment / full payment).
+      const due = starterCreditDueForPayment(meta as any, meta.orderReference);
+      if (due.due && due.sourceOrderReference) {
+        await deps.grantStarterCredit({ learnerEmail: email, sourceOrderReference: due.sourceOrderReference });
+      }
     } else {
       await deps.confirmStarterCredit({ orderReference: meta.orderReference });
     }

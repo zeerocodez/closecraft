@@ -20,7 +20,6 @@
  *   paid on our own checkout), approval records duplicateEnrolment so
  *   the admin can refund the second purchase instead of double-charging.
  */
-import crypto from 'crypto';
 import { getDSSProduct } from './products';
 import { createClaimToken } from './account-claim';
 import { grantStarterCredit } from './starter-credit';
@@ -199,44 +198,34 @@ export async function approveExternalClaim(
     let alreadyEnrolled = false;
     let userId: string | null = null;
 
+    // Every programme enrols the same way, Starter included (15 Dec
+    // 2026: Starter is a real course with 7 lessons, not credit-only).
+    const activation = await deps.activate({
+      email: claim.email,
+      productSlug: claim.programmeSlug,
+      reference,
+      // The admin verified the amount against the provider record;
+      // no checkout metadata exists to re-check against.
+      amountKobo: 0,
+      metadata: { learnerName: claim.name || '', externalProvider: claim.provider },
+      paymentProviderLabel: providerLabel(claim.provider),
+    });
+    if (!activation?.activated) {
+      throw new Error(`activation refused: ${activation?.reason || 'unknown'}`);
+    }
+    enrollmentId = activation.enrollmentId ?? null;
+    alreadyEnrolled = activation.created === false;
+    const user = await db.user.findUnique({ where: { email: claim.email } });
+    userId = user?.id ?? null;
+
     if (claim.programmeSlug === 'dss-starter') {
-      // Starter has no LMS course of its own: approval creates/finds
-      // the account and grants the ₦20,000 upgrade credit exactly once
-      // (grantStarterCredit is keyed on the source reference).
-      let user = await db.user.findUnique({ where: { email: claim.email } });
-      if (!user) {
-        user = await db.user.create({
-          data: {
-            email: claim.email,
-            name: claim.name || claim.email.split('@')[0],
-            passwordHash: `claim-pending:${crypto.randomBytes(24).toString('hex')}`,
-            emailVerified: null,
-          },
-        });
-      }
-      userId = user.id;
+      // An approved external Starter purchase is a full purchase:
+      // grant the ₦20,000 upgrade credit exactly once, keyed on the
+      // provider order reference.
       await (deps.grantCredit || grantStarterCredit)(db as any, {
         learnerEmail: claim.email,
         sourceOrderReference: reference,
       });
-    } else {
-      const activation = await deps.activate({
-        email: claim.email,
-        productSlug: claim.programmeSlug,
-        reference,
-        // The admin verified the amount against the provider record;
-        // no checkout metadata exists to re-check against.
-        amountKobo: 0,
-        metadata: { learnerName: claim.name || '', externalProvider: claim.provider },
-        paymentProviderLabel: providerLabel(claim.provider),
-      });
-      if (!activation?.activated) {
-        throw new Error(`activation refused: ${activation?.reason || 'unknown'}`);
-      }
-      enrollmentId = activation.enrollmentId ?? null;
-      alreadyEnrolled = activation.created === false;
-      const user = await db.user.findUnique({ where: { email: claim.email } });
-      userId = user?.id ?? null;
     }
 
     // Magic sign-in: a fresh one-time set-password link for new and

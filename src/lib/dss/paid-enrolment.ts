@@ -38,6 +38,8 @@ import { FLAGSHIP_COURSE_SLUG } from './flagship-content';
 import { loadFlagshipCourse } from './flagship-loader';
 import { SPRINT_COURSE_SLUG } from './sprint-content';
 import { loadSprintCourse } from './sprint-loader';
+import { STARTER_COURSE_SLUG } from './starter-content';
+import { loadStarterCourse } from './starter-loader';
 import { resolveDssOrganizationId } from './home-org';
 import { dssTrackForProductSlug } from './student-account';
 import { placeEnrollment, recordFunnelEvent } from './cohort-service';
@@ -46,6 +48,7 @@ import crypto from 'crypto';
 
 /** DSS checkout product → LMS course that delivers it. */
 export const DSS_PRODUCT_COURSE_SLUGS: Record<string, string> = {
+  'dss-starter': STARTER_COURSE_SLUG,
   'dss-career-sprint': SPRINT_COURSE_SLUG,
   'dss-setters-route': FLAGSHIP_COURSE_SLUG,
   'dss-closers-route': FLAGSHIP_COURSE_SLUG,
@@ -57,6 +60,8 @@ export const PAID_FLAGSHIP_COHORT_NAME =
   'Digital Sales School — 8-Week Flagship — Open Cohort';
 export const PAID_SPRINT_COHORT_NAME =
   'Digital Sales School — 4-Week Career Sprint — Open Cohort';
+export const PAID_STARTER_COHORT_NAME =
+  'Digital Sales School — DSS Starter — Open Cohort';
 
 export type PaidEnrolmentDb = {
   course: {
@@ -214,9 +219,11 @@ export async function activatePaidEnrolment(
   // Builder courses already exist as authored — no loader runs.
   const { courseId } = builderCourse
     ? { courseId: builderCourse.id }
-    : courseSlug === SPRINT_COURSE_SLUG
-      ? await loadSprintCourse(db as any, { organizationId, actorUserId: user.id })
-      : await loadFlagshipCourse(db as any, { organizationId, actorUserId: user.id });
+    : courseSlug === STARTER_COURSE_SLUG
+      ? await loadStarterCourse(db as any, { organizationId, actorUserId: user.id })
+      : courseSlug === SPRINT_COURSE_SLUG
+        ? await loadSprintCourse(db as any, { organizationId, actorUserId: user.id })
+        : await loadFlagshipCourse(db as any, { organizationId, actorUserId: user.id });
 
   let profile = await db.studentProfile.findUnique({ where: { userId: user.id } });
   if (!profile) {
@@ -248,9 +255,11 @@ export async function activatePaidEnrolment(
 
   const cohortName = builderCourse
     ? `${builderCourse.title} — Open Cohort`
-    : courseSlug === SPRINT_COURSE_SLUG
-      ? PAID_SPRINT_COHORT_NAME
-      : PAID_FLAGSHIP_COHORT_NAME;
+    : courseSlug === STARTER_COURSE_SLUG
+      ? PAID_STARTER_COHORT_NAME
+      : courseSlug === SPRINT_COURSE_SLUG
+        ? PAID_SPRINT_COHORT_NAME
+        : PAID_FLAGSHIP_COHORT_NAME;
   let cohort = await db.cohort.findFirst({
     where: { organizationId, name: cohortName },
   });
@@ -290,10 +299,15 @@ export async function activatePaidEnrolment(
   // in the admin exception queue instead.
   let placement: any = null;
   try {
-    placement = await placeEnrollment(db as any, {
-      enrollmentId: enrollment.id, organizationId,
-      programme: builderCourse ? courseSlug : courseSlug === SPRINT_COURSE_SLUG ? 'SPRINT' : 'FLAGSHIP',
-    });
+    // Starter is self-paced with no mentor, pod or live clinic, so it
+    // is never placed into a cohort/pod (placement would also move the
+    // enrolment into the first open cohort, which may be Sprint's).
+    if (courseSlug !== STARTER_COURSE_SLUG) {
+      placement = await placeEnrollment(db as any, {
+        enrollmentId: enrollment.id, organizationId,
+        programme: builderCourse ? courseSlug : courseSlug === SPRINT_COURSE_SLUG ? 'SPRINT' : 'FLAGSHIP',
+      });
+    }
     await recordFunnelEvent(db as any, {
       organizationId, event: 'DSS_FUNNEL_PAY', resourceId: enrollment.id,
       metadata: { productSlug, amountKobo: input.amountKobo },

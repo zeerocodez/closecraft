@@ -30,6 +30,49 @@ export type StarterCreditDb = {
 
 export const STARTER_CREDIT_KOBO = DSS_STARTER_CREDIT_NGN * 100;
 
+export type StarterCreditDue = {
+  /** True only when this verified payment completes the Starter fee. */
+  due: boolean;
+  /** Idempotency key: the original purchase order reference. */
+  sourceOrderReference: string | null;
+};
+
+/**
+ * Decides, from verified-payment metadata, whether the ₦20,000 credit
+ * is due. Checkout metadata (Paystack + Bachs NGN mirror each other):
+ * - Full payment: paymentPlan 'FULL', no instalment fields → due.
+ * - Instalment 1 of N: instalmentNumber < instalmentCount → NOT due
+ *   (access enrols; credit waits for the balance).
+ * - Final instalment (pay-balance): instalmentNumber >= instalmentCount
+ *   → due, keyed on firstOrderReference so the credit is granted
+ *   exactly once per purchase however often webhooks retry.
+ * - Instalment plan with missing numbers → not due (conservative:
+ *   credit is never granted on ambiguous metadata).
+ */
+export function starterCreditDueForPayment(
+  metadata: Record<string, any> | null | undefined,
+  fallbackReference?: string | null,
+): StarterCreditDue {
+  const meta = metadata || {};
+  const sourceOrderReference =
+    (typeof meta.firstOrderReference === 'string' && meta.firstOrderReference) ||
+    (typeof meta.orderReference === 'string' && meta.orderReference) ||
+    fallbackReference ||
+    null;
+  const instalmentNumber =
+    typeof meta.instalmentNumber === 'number' ? meta.instalmentNumber : null;
+  const instalmentCount =
+    typeof meta.instalmentCount === 'number' ? meta.instalmentCount : null;
+  if (instalmentNumber !== null && instalmentCount !== null) {
+    return { due: instalmentNumber >= instalmentCount, sourceOrderReference };
+  }
+  const plan = typeof meta.paymentPlan === 'string' ? meta.paymentPlan.toUpperCase() : '';
+  if (plan.startsWith('INSTALMENTS')) {
+    return { due: false, sourceOrderReference };
+  }
+  return { due: true, sourceOrderReference };
+}
+
 /** Grants the credit for a verified starter payment. Idempotent. */
 export async function grantStarterCredit(
   db: StarterCreditDb,
@@ -41,14 +84,24 @@ export async function grantStarterCredit(
     where: { sourceOrderReference: input.sourceOrderReference },
   });
   if (existing) return existing;
-  return db.dssStarterCredit.create({
-    data: {
-      learnerEmail,
-      amountKobo: STARTER_CREDIT_KOBO,
-      status: 'AVAILABLE',
-      sourceOrderReference: input.sourceOrderReference,
-    },
-  });
+  try {
+    return await db.dssStarterCredit.create({
+      data: {
+        learnerEmail,
+        amountKobo: STARTER_CREDIT_KOBO,
+        status: 'AVAILABLE',
+        sourceOrderReference: input.sourceOrderReference,
+      },
+    });
+  } catch (err: any) {
+    // Unique sourceOrderReference: a concurrent grant won the race.
+    if (String(err?.code || '') === 'P2002') {
+      return db.dssStarterCredit.findUnique({
+        where: { sourceOrderReference: input.sourceOrderReference },
+      });
+    }
+    throw err;
+  }
 }
 
 /** The learner's spendable credit, if any (oldest first). */

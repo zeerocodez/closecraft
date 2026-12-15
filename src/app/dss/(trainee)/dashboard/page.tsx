@@ -8,6 +8,9 @@ import { listTuitionPlansForLearner, verifyPaystackTransaction } from '@/lib/dss
 import { studentProgressIds } from '@/lib/dss/teach-first';
 import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
 import { FLAGSHIP_COURSE_SLUG } from '@/lib/dss/flagship-content';
+import { STARTER_COURSE_SLUG } from '@/lib/dss/starter-content';
+import { enrolledCourseSlugsForUser } from '@/lib/dss/course-access';
+import { availableStarterCredit, grantStarterCredit } from '@/lib/dss/starter-credit';
 import { honestDrillCounters, scoreSentence, SCORE_STORY } from '@/lib/dss/student-copy';
 import { StudentPage, Card, JourneyMap, ProgressBar, btnPrimary, btnQuiet } from '../student-ui';
 import TuitionPlanCard from './TuitionPlanCard';
@@ -65,6 +68,19 @@ export default async function DSSDashboardPage() {
     }
   }
   const visibleTuitionPlans = tuitionPlans.filter((p) => p.status !== 'SUPERSEDED');
+  // A Starter plan reconciled to SETTLED means the fee is fully paid:
+  // grant the ₦20,000 upgrade credit (idempotent, keyed on the
+  // original order) even if a webhook was missed.
+  if (session?.user?.email) {
+    for (const plan of visibleTuitionPlans) {
+      if (plan.productSlug === 'dss-starter' && plan.status === 'SETTLED') {
+        await grantStarterCredit(db as any, {
+          learnerEmail: session.user.email,
+          sourceOrderReference: plan.orderReference,
+        }).catch((err) => console.error('[DSS Dashboard] Starter credit grant failed', err));
+      }
+    }
+  }
 
   const enrolledCourseIds = Array.from(
     new Set(
@@ -73,10 +89,10 @@ export default async function DSSDashboardPage() {
         .map((e: any) => e.courseId as string),
     ),
   );
-  const modules = await db.module.findMany({
-    where: enrolledCourseIds.length > 0
-      ? { organizationId, courseId: { in: enrolledCourseIds } }
-      : { organizationId },
+  // Access follows enrolment only: no enrolment = no modules, never
+  // every course in the organisation (15 Dec 2026 audit fix).
+  const modules = enrolledCourseIds.length === 0 ? [] : await db.module.findMany({
+    where: { organizationId, courseId: { in: enrolledCourseIds } },
     include: { lessons: { orderBy: { orderIndex: 'asc' } }, course: { select: { slug: true, title: true } } },
     orderBy: [{ courseId: 'asc' }, { orderIndex: 'asc' }],
   });
@@ -101,9 +117,10 @@ export default async function DSSDashboardPage() {
     const finished =
       courseLessons.length > 0 && courseLessons.every((l) => completedLessonIds.has(l.id));
     if (started && !finished) return 0;
-    if (slug === SPRINT_COURSE_SLUG) return 1;
-    if (slug === FLAGSHIP_COURSE_SLUG) return 2;
-    return 3;
+    if (slug === STARTER_COURSE_SLUG) return 1;
+    if (slug === SPRINT_COURSE_SLUG) return 2;
+    if (slug === FLAGSHIP_COURSE_SLUG) return 3;
+    return 4;
   };
   const orderedLessons = [...allLessons].sort((a, b) => {
     const rank = courseRank(a.module.course?.slug) - courseRank(b.module.course?.slug);
@@ -117,10 +134,18 @@ export default async function DSSDashboardPage() {
     return a.orderIndex - b.orderIndex;
   });
   const nextLesson = orderedLessons.find((l) => !completedLessonIds.has(l.id)) || null;
-  const enrolledSlugs = new Set(modules.map((m) => m.course?.slug).filter(Boolean));
+  const enrolledSlugs = new Set(await enrolledCourseSlugsForUser(db as any, userId));
+  const starterOnly =
+    enrolledSlugs.has(STARTER_COURSE_SLUG) &&
+    !enrolledSlugs.has(SPRINT_COURSE_SLUG) &&
+    !enrolledSlugs.has(FLAGSHIP_COURSE_SLUG);
   const courseWeeks =
     (enrolledSlugs.has(SPRINT_COURSE_SLUG) ? 4 : 0) +
-    (enrolledSlugs.has(FLAGSHIP_COURSE_SLUG) ? 8 : 0) || 4;
+    (enrolledSlugs.has(FLAGSHIP_COURSE_SLUG) ? 8 : 0) +
+    (starterOnly ? 2 : 0) || 4;
+  const starterCredit = enrolledSlugs.has(STARTER_COURSE_SLUG) && session?.user?.email
+    ? await availableStarterCredit(db as any, session.user.email).catch(() => null)
+    : null;
 
   // Completion mechanics (Emmanuel, 11 Dec 2026: aim for at least 80%
   // completion) — real progress only: milestone encouragement, a weekly
@@ -212,16 +237,16 @@ export default async function DSSDashboardPage() {
           <h1 className="text-3xl font-bold leading-tight text-student-navy">Hello, {firstName}</h1>
           <p className="mt-1 text-base text-student-muted">
             {totalLessons === 0
-              ? 'Your lessons are being prepared. Here is what happens next.'
+              ? 'No course is on your account yet. Here is what happens next.'
               : completedLessons === 0
                 ? 'Welcome. You start by learning — practice chats unlock after the lessons that teach them.'
                 : 'Here is your next step. One thing at a time.'}
           </p>
         </header>
 
-        <JourneyMap current={journeyCurrent as any} />
+        {!starterOnly && <JourneyMap current={journeyCurrent as any} />}
 
-        {cohortEnrollment?.cohort && pacing && (
+        {!starterOnly && cohortEnrollment?.cohort && pacing && (
           <Card>
             <p className="text-sm font-bold uppercase tracking-wide text-student-blue">Your cohort</p>
             <h2 className="mt-1 text-xl font-bold text-student-navy">{cohortEnrollment.cohort.name}</h2>
@@ -246,6 +271,33 @@ export default async function DSSDashboardPage() {
         {visibleTuitionPlans.map((plan) => (
           <TuitionPlanCard key={plan.id} plan={plan} />
         ))}
+
+        {enrolledSlugs.has(STARTER_COURSE_SLUG) && (
+          <Card className="border-student-blue/40">
+            <p className="text-sm font-bold uppercase tracking-wide text-student-blue">Your Starter credit</p>
+            {starterCredit ? (
+              <>
+                <h2 className="mt-1 text-xl font-bold text-student-navy">₦20,000 credit ready</h2>
+                <p className="mt-1 text-student-body">
+                  Your full Starter fee is credited toward the Career Sprint or Flagship when
+                  you upgrade. It is applied once, at checkout, when you use the same email.
+                </p>
+                <Link href="/dss" className={`${btnPrimary} mt-4`}>
+                  See Sprint &amp; Flagship <ArrowRight size={18} />
+                </Link>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-1 text-xl font-bold text-student-navy">₦20,000 credit on full payment</h2>
+                <p className="mt-1 text-student-body">
+                  Your Starter lessons are open now. The full ₦20,000 upgrade credit becomes
+                  available once your Starter fee is fully paid — if you paid in instalments,
+                  it unlocks when the balance above is complete.
+                </p>
+              </>
+            )}
+          </Card>
+        )}
 
         {waitingSession && (
           <Card className="border-student-warn/40 bg-student-warn-soft">
@@ -281,14 +333,17 @@ export default async function DSSDashboardPage() {
             </>
           ) : totalLessons === 0 ? (
             <>
-              <h2 className="mt-2 text-2xl font-bold text-student-navy">Your lessons are being prepared</h2>
+              <h2 className="mt-2 text-2xl font-bold text-student-navy">No course on your account yet</h2>
               <p className="mt-2 text-student-body">
-                No lessons are published to your account yet, so there is nothing to start.
-                Practice chats unlock after their teaching lessons, so they are not open yet
-                either. If you have already enrolled or paid, contact admissions and we will
-                switch your lessons on.
+                You are not enrolled in a DSS course yet, so there are no lessons or practice
+                chats to open. Choose a programme to start — Starter is the gentle first step —
+                or, if you have already paid, contact admissions and we will switch your
+                lessons on.
               </p>
-              <Link href="/dss/ask" className={`${btnPrimary} mt-5`}>Ask admissions</Link>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link href="/dss" className={btnPrimary}>See programmes</Link>
+                <Link href="/dss/ask" className={btnQuiet}>Ask admissions</Link>
+              </div>
             </>
           ) : capstonePassed || credential ? (
             <>
@@ -303,6 +358,25 @@ export default async function DSSDashboardPage() {
                 </Link>
                 <Link href="/dss/placement" className={btnQuiet}>
                   See work placement <ArrowRight size={18} />
+                </Link>
+              </div>
+            </>
+          ) : starterOnly ? (
+            <>
+              <h2 className="mt-2 text-2xl font-bold text-student-navy">Starter complete — your next-step plan</h2>
+              <p className="mt-2 text-student-body">
+                You finished all seven Starter lessons. Your next step is the decision you
+                wrote in Lesson 7: practise the basics longer, or upgrade to the Career Sprint
+                or Flagship with your ₦20,000 credit
+                {starterCredit ? ' (ready now)' : ' once your Starter fee is fully paid'}.
+                Re-running the practice chats is always open to you.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link href="/dss" className={btnPrimary}>
+                  See Sprint &amp; Flagship <ArrowRight size={18} />
+                </Link>
+                <Link href="/dss/roleplay" className={btnQuiet}>
+                  Practise again <ArrowRight size={18} />
                 </Link>
               </div>
             </>
@@ -357,7 +431,7 @@ export default async function DSSDashboardPage() {
             { href: '/dss/help-room', label: 'Help room', hint: 'Ask your classmates, study together', icon: HeartHandshake },
             { href: '/dss/ask', label: 'Ask for help', hint: 'Stuck? Ask us anything', icon: LifeBuoy },
             { href: '/dss/help', label: 'Help Centre', hint: 'Plain answers: prices, cohorts, certificates', icon: LifeBuoy },
-          ].map((item) => (
+          ].filter((item) => !starterOnly || !['/dss/certificates', '/dss/placement'].includes(item.href)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -408,8 +482,10 @@ export default async function DSSDashboardPage() {
             <MessagesSquare size={22} className="text-student-blue" /> Practice chats
           </h2>
           <p className="mt-2 text-student-body">
-            After a workshop’s lessons, you get a guided practice chat with an AI buyer (hints
-            on, not scored toward your certificate), then a scored attempt. {SCORE_STORY}
+            {starterOnly
+              ? 'Your three beginner practice chats open after Starter Lessons 1–5. They are guided practice with feedback — no pass mark, and re-running a chat is encouraged.'
+              : <>After a workshop’s lessons, you get a guided practice chat with an AI buyer (hints
+                on, not scored toward your certificate), then a scored attempt. {SCORE_STORY}</>}
           </p>
           <Link href="/dss/roleplay" className={`${btnQuiet} mt-4`}>
             See practice chats <ArrowRight size={18} />
@@ -447,6 +523,7 @@ export default async function DSSDashboardPage() {
           )}
         </Card>
 
+        {!starterOnly && (
         <Card>
           <h2 className="flex items-center gap-2 text-xl font-bold text-student-navy">
             <CheckCircle2 size={22} className="text-student-blue" /> How you get certified
@@ -469,6 +546,7 @@ export default async function DSSDashboardPage() {
             Final exam details <ArrowRight size={18} />
           </Link>
         </Card>
+        )}
       </div>
     </StudentPage>
   );

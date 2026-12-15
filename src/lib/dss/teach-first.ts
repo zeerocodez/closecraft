@@ -1,6 +1,7 @@
 import { SPRINT_WORKSHOPS } from './sprint-curriculum';
 import { SPRINT_COURSE_SLUG } from './sprint-content';
 import { FLAGSHIP_COURSE_SLUG, WORKSHOP_FLAGSHIP_LESSONS } from './flagship-content';
+import { STARTER_COURSE_SLUG } from './starter-content';
 import { plainCriterion } from './student-copy';
 
 /**
@@ -24,7 +25,7 @@ export const GUIDED_MODE = 'GUIDED_PRACTICE';
 export interface TeachStatus {
   workshopNumber: number;
   /** Which programme's lessons teach this drill for this student. */
-  path?: 'sprint' | 'flagship';
+  path?: 'sprint' | 'flagship' | 'starter';
   courseSlug?: string;
   /** Teaching module, or null when the Sprint curriculum is not published. */
   module: { id: string; title: string } | null;
@@ -171,7 +172,10 @@ export async function getTeachStatus(
           enrolled.includes(path === 'sprint' ? SPRINT_COURSE_SLUG : FLAGSHIP_COURSE_SLUG),
         );
   const candidates: TeachPath[] = [];
-  for (const path of pathsToTry.length ? pathsToTry : (['sprint', 'flagship'] as const)) {
+  // No Sprint/Flagship enrolment = no teaching path. The old fallback
+  // to both curricula let unenrolled (and Starter-only) accounts treat
+  // Sprint lessons as theirs; access now follows enrolment only.
+  for (const path of pathsToTry) {
     const loaded = await loadTeachPath(db, userId, workshopNumber, path).catch(() => null);
     if (loaded) candidates.push(loaded);
   }
@@ -292,4 +296,79 @@ export function scriptStartersFor(criterionKeys: string[]) {
   return criterionKeys
     .filter((k) => SCRIPT_STARTERS[k])
     .map((k) => ({ skill: plainCriterion(k).name, line: SCRIPT_STARTERS[k] }));
+}
+
+/**
+ * Starter teach status (Lesson 6 drills): taught by Starter Lessons
+ * 1–5, open only to Starter enrolment. Starter practice is guided
+ * coaching with feedback — there is no scored attempt and no pass
+ * mark in Starter, so callers must only offer GUIDED_MODE.
+ */
+export async function getStarterTeachStatus(
+  db: any,
+  userId: string,
+): Promise<TeachStatus> {
+  const locked = (lockReason: string): TeachStatus => ({
+    workshopNumber: 0,
+    path: 'starter',
+    courseSlug: STARTER_COURSE_SLUG,
+    module: null,
+    lessons: [],
+    lessonsComplete: false,
+    nextLesson: null,
+    lockReason,
+  });
+  const enrolled = await enrolledCourseSlugs(db, userId);
+  if (!enrolled || !enrolled.includes(STARTER_COURSE_SLUG)) {
+    return locked(
+      'These beginner practice chats belong to DSS Starter. Enrol in Starter, finish Lessons 1–5, and they open here.',
+    );
+  }
+  const course = await db.course.findUnique({ where: { slug: STARTER_COURSE_SLUG } }).catch(() => null);
+  if (!course) {
+    return locked('Your Starter lessons are being prepared. Start from your student home, or contact admissions.');
+  }
+  const modules = await db.module.findMany({
+    where: { courseId: course.id },
+    include: { lessons: { orderBy: { orderIndex: 'asc' } } },
+    orderBy: { orderIndex: 'asc' },
+  }).catch(() => []);
+  const teaching = modules
+    .flatMap((m: any) => (m.lessons || []).map((l: any) => ({ ...l, moduleId: m.id })))
+    .filter((l: any) => l.orderIndex < 5)
+    .sort((a: any, b: any) => a.orderIndex - b.orderIndex);
+  if (!teaching.length) {
+    return locked('Your Starter lessons are being prepared. Start from your student home, or contact admissions.');
+  }
+  const progressIds = await studentProgressIds(db, userId);
+  const progress = await db.lessonProgress.findMany({
+    where: {
+      studentId: { in: progressIds },
+      lessonId: { in: teaching.map((l: any) => l.id) },
+    },
+  }).catch(() => []);
+  const completedIds = new Set(
+    progress.filter((p: any) => p.status === 'COMPLETED').map((p: any) => p.lessonId),
+  );
+  const lessons = teaching.map((l: any) => ({
+    id: l.id,
+    title: l.title,
+    completed: completedIds.has(l.id),
+  }));
+  const next = teaching.find((l: any) => !completedIds.has(l.id)) || null;
+  const moduleRow = modules[0] || null;
+  return {
+    workshopNumber: 0,
+    path: 'starter',
+    courseSlug: STARTER_COURSE_SLUG,
+    module: moduleRow ? { id: moduleRow.id, title: moduleRow.title } : null,
+    lessons,
+    lessonsComplete: !next,
+    nextLesson: next
+      ? ({ id: next.id, title: next.title, moduleId: next.moduleId } as any)
+      : null,
+    lockReason: next
+      ? `First learn it, then practise it. These chats use Starter Lessons 1–5. Finish “${next.title}” first, then practice opens.`
+      : '',
+  };
 }

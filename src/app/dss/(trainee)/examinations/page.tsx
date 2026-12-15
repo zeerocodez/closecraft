@@ -6,6 +6,8 @@ import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
 import { studentProgressIds, GUIDED_MODE } from '@/lib/dss/teach-first';
 import { SPRINT_COURSE_SLUG } from '@/lib/dss/sprint-content';
+import { FLAGSHIP_COURSE_SLUG } from '@/lib/dss/flagship-content';
+import { enrolledCourseSlugsForUser, isDssAdminForOrg } from '@/lib/dss/course-access';
 import { PLAIN_CRITERIA, SCORE_STORY } from '@/lib/dss/student-copy';
 import { StudentPage, Card, ProgressBar, btnPrimary, btnQuiet } from '../student-ui';
 
@@ -29,6 +31,35 @@ export default async function ExaminationsPage() {
           <h1 className="text-2xl font-bold text-student-navy">Please sign in again</h1>
           <p className="mt-2 text-student-body">Your progress is saved.</p>
           <Link href="/login" className={`${btnPrimary} mt-5`}>Sign in</Link>
+        </Card>
+      </StudentPage>
+    );
+  }
+
+  // The final exam belongs to Sprint/Flagship enrolment. Starter has
+  // no exam and no certificate — say so plainly instead of showing
+  // another programme's gates.
+  const enrolledSlugs = await enrolledCourseSlugsForUser(db as any, userId);
+  const isAdmin = await isDssAdminForOrg(db as any, userId, organizationId);
+  if (
+    !isAdmin &&
+    !enrolledSlugs.includes(SPRINT_COURSE_SLUG) &&
+    !enrolledSlugs.includes(FLAGSHIP_COURSE_SLUG)
+  ) {
+    return (
+      <StudentPage>
+        <Card>
+          <h1 className="text-2xl font-bold text-student-navy">No final exam on your account</h1>
+          <p className="mt-2 text-student-body">
+            The assessed final exam and certificate belong to the Career Sprint and
+            Flagship. DSS Starter has no exam and no certificate — it is the map, first
+            practice, and your next-step plan. When you upgrade, your full ₦20,000 Starter
+            fee is credited once fully paid.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/dss/dashboard" className={btnPrimary}>Go to my home page</Link>
+            <Link href="/dss" className={btnQuiet}>See Sprint &amp; Flagship</Link>
+          </div>
         </Card>
       </StudentPage>
     );

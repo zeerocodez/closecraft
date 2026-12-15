@@ -102,6 +102,7 @@ const stubDb = {
     findFirst: async () => ({ id: ORG }),
   },
   course: {
+    findMany: async () => [{ id: courseFixture.id, slug: courseFixture.slug }],
     findUnique: async ({ where }) => {
       calls.courseFindUnique.push(where);
       if (where.slug === undefined) throw prismaValidationError('course', 'slug');
@@ -117,6 +118,16 @@ const stubDb = {
   },
   lessonProgress: {
     findMany: async () => [],
+  },
+  // The fixture student is enrolled in the Sprint course (access
+  // follows enrolment since the 15 Dec 2026 Starter audit fix).
+  studentProfile: {
+    findFirst: async () => ({
+      id: 'profile-1',
+      userId: STUDENT_ID,
+      organizationId: ORG,
+      enrollments: [{ id: 'enroll-1', studentId: 'profile-1', courseId: 'course-1', status: 'ACTIVE' }],
+    }),
   },
   practiceScenario: {
     findFirst: async () => null,

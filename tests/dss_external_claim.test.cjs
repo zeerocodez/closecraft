@@ -179,21 +179,37 @@ test('activation failure returns claim to pending, never loses it', async () => 
   assert.equal(db.claims[0].status, 'PENDING');
 });
 
-test('starter approval creates account and grants credit once, no course enrolment', async () => {
+test('starter approval enrols into the Starter course and grants credit once', async () => {
   const db = fakeDb();
   const { claim } = await submitExternalClaim(db, { ...baseInput, programmeSlug: 'dss-starter' });
   const grants = [];
-  const approved = await approveExternalClaim(db, { claimId: claim.id, adminId: 'admin1' }, {
-    activate: async () => { throw new Error('starter must not activate a course'); },
+  const activations = [];
+  const deps = {
+    activate: async (input) => {
+      activations.push(input);
+      // activatePaidEnrolment creates the account + enrolment.
+      if (!db.users.some((u) => u.email === input.email)) {
+        db.users.push({ id: 'user_starter', email: input.email });
+      }
+      return { activated: true, created: true, enrollmentId: 'enroll_starter' };
+    },
     grantCredit: async (dbArg, input) => { grants.push(input); return { id: 'credit_1' }; },
     issueClaimToken: async () => 'starter-token',
-  });
+  };
+  const approved = await approveExternalClaim(db, { claimId: claim.id, adminId: 'admin1' }, deps);
   assert.equal(approved.ok, true);
-  assert.equal(approved.enrollmentId, null);
+  assert.equal(approved.enrollmentId, 'enroll_starter', 'Starter approval enrols, like every programme');
+  assert.equal(activations.length, 1);
+  assert.equal(activations[0].productSlug, 'dss-starter');
   assert.equal(db.users.length, 1);
-  assert.equal(grants.length, 1);
+  assert.equal(grants.length, 1, 'external Starter purchase is a full purchase: credit granted');
   assert.equal(grants[0].sourceOrderReference, 'NESTUGE-NST-1001');
   assert.equal(grants[0].learnerEmail, 'adeola@example.com');
+  // Second approval is a no-op: no second enrolment, no second credit.
+  const again = await approveExternalClaim(db, { claimId: claim.id, adminId: 'admin1' }, deps);
+  assert.equal(again.alreadyApproved, true);
+  assert.equal(activations.length, 1);
+  assert.equal(grants.length, 1);
 });
 
 test('claim emails render with honest next steps', () => {
