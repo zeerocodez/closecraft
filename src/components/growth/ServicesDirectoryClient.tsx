@@ -37,27 +37,27 @@ const LEAD_GENERATION_CARD = {
 const SALES_SERVICE_CARDS = [
   {
     href: '/services/appointment-setting',
-    name: 'Appointment Setting',
+    name: 'Setter Training & Appointment System',
     description:
-      'Convert raw enquiries into confirmed calendar bookings. Dedicated, DSS-trained remote SDRs qualify inbound leads and schedule meetings for your closers.',
+      'Convert raw enquiries into confirmed calendar bookings: Follow-Up Setup plus DSS coaching for your in-house setters. We do not currently supply appointment setters.',
   },
   {
     href: '/services/sales-closing',
-    name: 'Sales Closing',
+    name: 'Closing Coaching',
     description:
-      'Remote sales closers who run discovery calls, handle objections, and close deals on a performance basis.',
+      'DSS Team Sprint coaching for your in-house closers: discovery, objection handling and closing drills on your own pipeline. We do not currently supply closers.',
   },
   {
     href: '/services/sales-training',
-    name: 'Team Training',
+    name: 'DSS Team Sprint',
     description:
       'Empower your internal sales representatives with structured sales playbooks, AI roleplay simulations, objection handling drills, and DSS sales certification.',
   },
   {
     href: '/services/sales-outsourcing',
-    name: 'Sales Outsourcing',
+    name: 'Sales Team System & Training',
     description:
-      'Deploy a dedicated team of trained remote setters, closers and pipeline managers — without hiring overhead. Managed by CloseCraft HQ.',
+      'The honest alternative to outsourcing: train your in-house sales team and install the follow-up system they run. Graduate placement is future and conditional only.',
   },
   {
     href: '/services/lead-management',

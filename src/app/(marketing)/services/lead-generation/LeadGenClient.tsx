@@ -75,11 +75,11 @@ export default function LeadGenClient() {
     },
     {
       q: 'What if I already have leads and just need help following up?',
-      a: 'You can start with Closecraft software to organise your existing enquiries, train your sales team through Digital Sales School, or engage our managed sales support. You do not need our lead generation service.',
+      a: 'You can start with CloseCraft software to organise your existing enquiries, a Lead Leak Audit (₦50,000, credited within 30 days), Follow-Up Setup, or DSS Team Sprint training for your in-house team. You do not need our lead generation service.',
     },
     {
       q: 'Who handles the enquiries when they come in?',
-      a: 'By default, your own team handles the enquiries. If you do not have someone available to respond promptly, we can discuss external appointment setting or managed sales support.',
+      a: 'Your own team handles the enquiries — we do not currently supply closers or appointment setters. If response discipline is the gap, Follow-Up Setup installs the system and DSS Team Sprint trains your setters and closers; a pilot also requires a named in-house closer.',
     },
     {
       q: 'Can you train our sales team to handle these leads?',
@@ -182,7 +182,7 @@ export default function LeadGenClient() {
               </p>
 
               <p className="text-xs sm:text-sm font-semibold text-white">
-                This is where Closecraft comes in. We manage your advertising campaigns, connect the resulting leads into a visible follow-up workflow, and offer optional sales training or external sales support.
+                This is where CloseCraft comes in. We manage your advertising campaigns, connect the resulting leads into a visible follow-up workflow, and train your in-house team through DSS Team Sprint.
               </p>
             </div>
 
@@ -625,7 +625,7 @@ export default function LeadGenClient() {
               <span className="text-[10px] font-bold text-[#45bfae] uppercase tracking-wider">PILLAR 3</span>
               <h4 className="font-bold text-white text-sm">Handle conversation</h4>
               <p className="text-xs text-[#8A9CAE] leading-relaxed">
-                Your team manages the lead, with optional DSS sales training or external sales closers.
+                Your team manages the lead, with optional DSS Team Sprint training for your in-house setters and closers.
               </p>
             </div>
 

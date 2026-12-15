@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'About CloseCraft HQ, by Zeerocodes',
-    description: 'Learn about Closecraft by Zeerocodes Automation Limited. We combine enterprise software, remote sales teams, and follow-up accountability.',
+    description: 'Learn about CloseCraft by Zeerocodes Automation Limited: follow-up software, DSS training for in-house sales teams, and follow-up accountability. We do not currently supply closers or setters.',
     url: 'https://www.closecrafthq.com/about',
     siteName: 'Closecraft',
     locale: 'en_US',

@@ -10,13 +10,13 @@ import { db } from '@/lib/db';
 export const STANDARD_PACKAGES = [
   {
     packageType: 'ENQUIRY_RESPONSE',
-    title: 'Closecraft Follow-up Pilot (30 Days)',
-    description: 'A 30-day managed engagement helping your business work existing customer enquiries with clear accountability and visibility into the next action.',
+    title: 'Follow-Up Setup',
+    description: 'Pipeline, routing, response deadlines, templates, qualification script, calendar/reminders, dashboard and staff training for your in-house team, with an acceptance test. We do not currently supply closers or appointment setters.',
     suitableCustomerSummary: 'Small service businesses and marketing agencies with recurring inbound enquiries where the founder shares sales responsibilities.',
     activitiesIncluded: JSON.stringify([
-      'Fast enquiry triage and response within 1 hour',
-      'Personalized WhatsApp and email outreach',
-      'Objection handling based on approved brief',
+      'Enquiry triage and response-deadline configuration for your team',
+      'WhatsApp and email templates your team sends',
+      'Qualification script and objection playbook for your team',
       'Daily follow-up logging and Next Action scheduling',
     ]),
     activitiesExcluded: JSON.stringify([
@@ -37,14 +37,14 @@ export const STANDARD_PACKAGES = [
   },
   {
     packageType: 'APPOINTMENT_SETTING',
-    title: 'B2B Qualification & Discovery Booking Pilot',
-    description: 'Dedicated setter representation to qualify high-intent inbound leads and schedule discovery conversations directly onto your calendar.',
+    title: 'Appointment-Setting System & Setter Coaching',
+    description: 'Qualification script, routing and calendar booking installed for your in-house setters, with DSS coaching. We do not currently supply appointment setters.',
     suitableCustomerSummary: 'Consulting firms, software agencies, and high-ticket B2B service providers needing qualified discovery calls.',
     activitiesIncluded: JSON.stringify([
       'ICP qualification against custom tenant criteria',
       'Calendar booking and confirmation workflows',
       'Timezone alignment and meeting link distribution',
-      'Setter-to-closer handover preparation',
+      'Setter-to-closer handover process for your in-house team',
     ]),
     activitiesExcluded: JSON.stringify([
       'Contract negotiation and pricing sign-off',
@@ -57,20 +57,20 @@ export const STANDARD_PACKAGES = [
     requiredClientInputs: 'Calendar integration links, qualifying question checklist, buyer persona guidelines.',
     reviewCadence: 'Bi-weekly pipeline review and daily appointment audit',
     commercialModel: 'FIXED_PLUS_MANAGEMENT',
-    defaultBasePrice: 180000.0,
+    defaultBasePrice: 150000.0,
     currency: 'NGN',
     version: 1,
   },
   {
     packageType: 'SALES_CLOSING',
-    title: 'Dedicated Remote Closer Representation',
-    description: 'Experienced remote sales closer working active proposals, conducting negotiation calls, and managing closing cycles to confirmed client handover.',
-    suitableCustomerSummary: 'Service businesses with steady inbound leads lacking senior closing bandwidth to convert proposals.',
+    title: '30-Day Ads + Follow-Up Pilot',
+    description: 'One offer and audience, campaign management, speed-to-lead system, weekly scorecard and coaching for your in-house closers. We coach and train your closers — we are not the closers. Ad spend paid separately to Meta; bounded process guarantee, no revenue or ROAS guarantee.',
+    suitableCustomerSummary: 'Businesses with a named in-house closer, calendar capacity and a stable offer.',
     activitiesIncluded: JSON.stringify([
-      'Discovery and proposal presentations',
-      'Structured objection navigation and value alignment',
-      'Commercial proposal delivery within approved parameters',
-      'Structured post-sale handover and delivery owner briefing',
+      'Campaign creation and management for one offer and audience',
+      'Coaching for your in-house closers on objections and follow-up',
+      'Weekly scorecard and agreed process target',
+      'Speed-to-lead follow-up system your team runs',
     ]),
     activitiesExcluded: JSON.stringify([
       'Unilateral price cuts below approved floor',

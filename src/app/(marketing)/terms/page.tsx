@@ -40,7 +40,7 @@ export default function TermsOfServicePage() {
               Closecraft provides a software platform designed to answer one central operational question: <strong>“Know who is following up.”</strong> The software facilitates multi-channel enquiry ingestion, qualification scoring, follow-up scheduling, and SLA monitoring.
             </p>
             <p className="text-on-surface-variant">
-              Customer organizations may also separately request remote sales closers or appointment setters through distinct Managed Sales Pilot engagements governed under our <Link href="/managed-service-terms" className="text-primary hover:underline font-semibold">Managed Service Terms</Link>. The core software subscription does not guarantee specific revenue outcomes; it provides the operational visibility and tooling required for systematic sales execution.
+              Customer organizations may also separately engage CloseCraft for a Lead Leak Audit, Follow-Up Setup, a 30-Day Ads + Follow-Up Pilot, First Campaign Kit, Lead Recovery, or DSS Team Sprint training for their in-house sales team. CloseCraft does not currently supply closers or appointment setters; graduate placement is future and conditional only. Service engagements are governed under our <Link href="/managed-service-terms" className="text-primary hover:underline font-semibold">Managed Service Terms</Link>. The core software subscription does not guarantee specific revenue outcomes; it provides the operational visibility and tooling required for systematic sales execution.
             </p>
           </section>
 
@@ -60,7 +60,7 @@ export default function TermsOfServicePage() {
                 <strong className="text-on-surface">Growth Workspace (₦35,000 / month):</strong> Includes up to 5 internal team seats, up to 2,000 active leads/month, automated round-robin lead routing, manager call coaching queues, and priority notification dispatch.
               </li>
               <li>
-                <strong className="text-on-surface">Seat Allocation:</strong> Internal roles (Owner, Admin, Manager, Closer, Setter, Member) consume allocated seat licenses. External remote sales professionals attached via authorized pilot engagements do not count against your internal seat quota.
+                <strong className="text-on-surface">Seat Allocation:</strong> Internal roles (Owner, Admin, Manager, Closer, Setter, Member) — your own team members — consume allocated seat licences.
               </li>
             </ul>
           </section>

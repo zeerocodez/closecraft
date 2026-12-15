@@ -6,7 +6,7 @@ import ServiceAssessmentRequestClient from '@/components/services/ServiceAssessm
 
 export const metadata = {
   title: 'Request Support & Assessment | Closecraft',
-  description: 'Evaluate commercial suitability for sales execution, team training, or dedicated appointment setters and closers.',
+  description: 'Evaluate fit for Follow-Up Setup, the Ads + Follow-Up Pilot, or DSS Team Sprint training for your in-house team.',
 };
 
 export default async function RequestSupportPage() {

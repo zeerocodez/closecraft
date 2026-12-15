@@ -355,7 +355,7 @@ export default function OnboardingWizardClient({
             {step === 1 && '1. Essential Workspace Setup'}
             {step === 2 && '2. Intended Use'}
             {step === 3 && '3. Short Business Qualification'}
-            {step === 4 && '4. Managed Sales Service Screening'}
+            {step === 4 && '4. Pilot & Team Sprint Fit Screening'}
             {step === 5 && '5. Qualification Recommendation & First Task'}
           </h2>
         </div>
@@ -495,7 +495,7 @@ export default function OnboardingWizardClient({
               {[
                 { id: 'SOLO', title: 'Solo Founder / Operator', desc: 'I personally handle calls and enquiries' },
                 { id: 'SMALL_TEAM', title: 'Small Team (2–5 members)', desc: 'Founder plus 1–4 sales representatives' },
-                { id: 'GROWING', title: 'Scaling Team (6+ members)', desc: 'Dedicated closers, setters & managers' },
+                { id: 'GROWING', title: 'Scaling Team (6+ members)', desc: 'In-house closers, setters & managers' },
               ].map((opt) => (
                 <div
                   key={opt.id}
@@ -575,15 +575,15 @@ export default function OnboardingWizardClient({
               },
               {
                 id: 'MANAGED_SALES_PRO',
-                title: 'Get a dedicated sales closer to help',
-                desc: 'Connect with certified remote sales professionals from Digital Sales School to run discovery & close deals.',
+                title: 'Train our in-house team (DSS Team Sprint)',
+                desc: 'We do not currently supply closers or setters — DSS trains your in-house team to run discovery and close deals.',
                 icon: 'Briefcase',
-                tag: 'Dedicated Sales Support',
+                tag: 'Team Sprint',
               },
               {
                 id: 'BOTH',
-                title: 'Both software and dedicated closers',
-                desc: 'Organise your internal enquiry pipeline and bring in vetted remote closers for high-value leads.',
+                title: 'Both software and team training',
+                desc: 'Organise your enquiry pipeline and train your in-house closers and setters through DSS Team Sprint.',
                 icon: 'Combine',
                 tag: 'Unified Revenue System',
               },
@@ -970,10 +970,10 @@ export default function OnboardingWizardClient({
         <div className="space-y-6 animate-in fade-in duration-200">
           <div>
             <h3 className="font-heading font-semibold text-lg text-on-surface">
-              Dedicated Sales Support Service Screening
+              Pilot & Team Sprint Fit Screening
             </h3>
             <p className="text-xs text-on-surface-variant mt-1">
-              Screen your deal economics and conversation volume to ensure dedicated sales assistance generates positive contribution.
+              Screen your deal economics and conversation volume for a pilot or Team Sprint. Pilots require a named in-house closer — we coach your closers, we are not the closers.
             </p>
           </div>
 
@@ -1206,7 +1206,7 @@ export default function OnboardingWizardClient({
                 Ready to accelerate your revenue pipeline?
               </h4>
               <p className="text-xs text-on-surface-variant max-w-xl mt-1 leading-relaxed">
-                Browse our modular packages for Meta & Google lead generation, dedicated appointment setters, high-ticket closers, or team playbooks.
+                Browse packages for the Lead Leak Audit, Follow-Up Setup, the Ads + Follow-Up Pilot, First Campaign Kit, Lead Recovery, or DSS Team Sprint training for your in-house team.
               </p>
             </div>
             <button

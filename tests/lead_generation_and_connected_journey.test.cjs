@@ -158,7 +158,8 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     assert.ok(diagnosticModalContent.includes('We need help generating leads'));
     assert.ok(diagnosticModalContent.includes('We already have leads, but lose them to slow follow-up'));
     assert.ok(diagnosticModalContent.includes('Our team needs better sales and objection-handling skills'));
-    assert.ok(diagnosticModalContent.includes('We need external sales reps or appointment setters'));
+    // RE-PINNED 15 Dec 2026: no external reps supplied; setup + coaching.
+    assert.ok(diagnosticModalContent.includes('We need a follow-up system and coaching for our team'));
 
     // Branch questions
     assert.ok(diagnosticModalContent.includes('Have you verified this offer with paying customers before?'));

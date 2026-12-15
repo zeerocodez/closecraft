@@ -6,7 +6,7 @@ import Icon from "@/components/ui/Icon";
 const ROLES: Array<{ title: string; text: string; icon: LucideIcon; register: string; login: string }> = [
   { title: "I want to learn", text: "Join DSS programs, earn verified certificates, and close high-ticket deals.", icon: GraduationCap, register: "/dss/apply", login: "/login" },
   { title: "I run training", text: "Put your programs, events and trainees' work in front of businesses looking for revenue talent.", icon: Building2, register: "/dss/apply", login: "/login" },
-  { title: "I'm hiring", text: "Post roles and find closers whose skills are backed by real evidence.", icon: Briefcase, register: "/dss/apply", login: "/login" },
+  { title: "I'm hiring", text: "Join the future, conditional placement interest list — no dates, counts or hire guarantee.", icon: Briefcase, register: "/dss/apply", login: "/login" },
   { title: "I invest", text: "Discover revenue organizations and top-performing closers.", icon: Landmark, register: "/dss/apply", login: "/login" },
 ];
 

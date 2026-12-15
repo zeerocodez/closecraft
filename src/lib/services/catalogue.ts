@@ -5,11 +5,21 @@ import { db } from '@/lib/db';
  *
  * Configurable catalogue for:
  * 1. Individual sales training through Digital Sales School (DSS)
- * 2. Training for business sales teams
- * 3. Managed sales engagements
- * 4. External appointment setters
- * 5. External sales closers
- * 6. Managed lead generation
+ * 2. DSS Team Sprint — training for the client's in-house sales team
+ *    (core people offer; priced per team after assessment, no
+ *    published per-seat rate)
+ * 3. 30-Day Ads + Follow-Up Pilot (we coach/train their closers;
+ *    we are not the closers)
+ * 4. Appointment-setting system + setter coaching for in-house setters
+ * 5. Closing coaching for in-house closers
+ * 6. Managed lead generation / First Campaign Kit
+ *
+ * Truthfulness (Emmanuel, 15 Dec 2026): CloseCraft does not currently
+ * supply closers or appointment setters. Graduate placement is future
+ * and conditional only — interest list, no dates/counts/hire guarantee.
+ * Legacy keys (EXTERNAL_SETTING / EXTERNAL_CLOSING / MANAGED_SALES) are
+ * retained for API/DB compatibility; their published content is the
+ * honest training/system equivalent.
  */
 
 export type ServiceAvailability = 'AVAILABLE' | 'ASSESSMENT_REQUIRED' | 'UNAVAILABLE';
@@ -73,10 +83,10 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
   {
     id: 'srv-team-training',
     key: 'TEAM_TRAINING',
-    name: 'Business Sales Team Development',
+    name: 'DSS Team Sprint — Train Your In-House Sales Team',
     category: 'TRAINING',
-    description: 'Customized cohort-based training for internal sales teams, SDRs, and account executives. Aligned directly to your company’s offer, objection profiles, and target customer dynamics.',
-    scopeSummary: 'Tailored curriculum, team role-play scenarios based on your product offer, manager oversight dashboards, and aggregate competency benchmarks.',
+    description: 'Our core people offer: 4 weeks, 12 workshops, 84 hours training your in-house setters and closers on your own pipeline — speed-to-lead, qualification, follow-up cadences, objection and closing drills. We do not currently supply closers or appointment setters.',
+    scopeSummary: 'Per-rep scorecards against the 8-criterion DSS rubric (pass mark 12 of 16), scored skill improvement reported, and a manager playbook. No sales or earnings guarantee.',
     eligibilityRequirements: [
       'Active business workspace with 3 or more participating team members',
       'Designated team manager or authorized executive sponsor',
@@ -84,7 +94,7 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
     ],
     availability: 'ASSESSMENT_REQUIRED',
     pricingMethod: 'SCOPED_PROPOSAL',
-    pricingDisplay: 'Custom proposal based on team size, duration, and customization depth',
+    pricingDisplay: 'Priced per team after a short assessment — no published per-seat rate',
     currency: 'NGN',
     enquiryRoute: '/team/training',
     tasksIncluded: [
@@ -101,10 +111,10 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
   {
     id: 'srv-managed-sales',
     key: 'MANAGED_SALES',
-    name: 'Closecraft Managed Follow-up Pilot (30 Days)',
+    name: '30-Day Ads + Follow-Up Pilot',
     category: 'SALES_SERVICES',
-    description: 'Turnkey sales execution pilot where Closecraft operators and vetted sales professionals work your inbound enquiries, follow up stalled leads, and book qualified pipeline inside your workspace.',
-    scopeSummary: '30-day bounded engagement, designated sales professional, shared WhatsApp/email response windows, and weekly performance reviews.',
+    description: 'One offer and audience: campaign creation and management, speed-to-lead follow-up system, weekly scorecard and coaching for your in-house closers. We coach and train your closers — we are not the closers, and we do not currently supply closers or appointment setters.',
+    scopeSummary: '30-day bounded pilot with a process target agreed before launch; if missed due to us, management continues fee-free for up to 14 more days. No revenue or ROAS guarantee. Client duties: minimum ad spend, approvals within 48 hours, a named in-house closer, calendar capacity and a stable offer.',
     eligibilityRequirements: [
       'Target gross profit margin and typical deal value sufficient to sustain managed sales unit economics',
       'Completed client onboarding and approved sales brief',
@@ -112,17 +122,18 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
     ],
     availability: 'ASSESSMENT_REQUIRED',
     pricingMethod: 'FIXED_PLUS_MANAGEMENT',
-    pricingDisplay: '₦150,000 pilot fee for 30 days (Includes 40 hours of dedicated execution)',
+    pricingDisplay: 'From ₦250,000 for 30 days + ad spend paid separately to Meta',
     currency: 'NGN',
     enquiryRoute: '/sales-support/request',
     tasksIncluded: [
-      'Rapid outreach to new inbound leads within agreed response windows (e.g., < 1 hour)',
-      'Multi-touch follow-up on older or stalled pipeline leads',
-      'Direct qualification against agreed customer profile criteria',
-      'Booking qualified discovery calls or appointments on your calendar'
+      'Campaign creation and management for one offer and audience',
+      'Speed-to-lead follow-up system your in-house team runs',
+      'Weekly scorecard: spend, response times, qualified, booked/held, quotes, closed, next actions',
+      'Coaching for your in-house closers on follow-up and closing'
     ],
     tasksExcluded: [
-      'Guaranteed sales volume or revenue quotas without qualification',
+      'Supplied closers or appointment setters — we do not currently supply either',
+      'Guaranteed sales volume, revenue or ROAS',
       'Unsupervised cold outbound spamming',
       'Legal contract drafting or payment collection guarantees'
     ]
@@ -130,10 +141,10 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
   {
     id: 'srv-ext-setting',
     key: 'EXTERNAL_SETTING',
-    name: 'Dedicated Appointment Setting Service',
+    name: 'Appointment-Setting System & Setter Coaching',
     category: 'SALES_SERVICES',
-    description: 'Vetted, trained remote sales representatives who handle initial touchpoints, qualify leads, run initial discovery, and schedule qualified sales appointments on your calendar.',
-    scopeSummary: 'Dedicated setter capacity, defined lead qualification criteria (BANT/MEDDIC), calendar appointment booking, and daily activity tracking.',
+    description: 'Follow-Up Setup plus DSS coaching for your in-house setters: qualification script, routing, response deadlines and calendar booking your team runs. We do not currently supply appointment setters.',
+    scopeSummary: 'Pipeline, routing, SLA/escalation, templates, qualification script, calendar/reminders, dashboard, staff training and an acceptance test.',
     eligibilityRequirements: [
       'Inbound enquiry flow of at least 30 leads per month',
       'Clear definition of a qualified prospect (ICP)',
@@ -141,27 +152,27 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
     ],
     availability: 'ASSESSMENT_REQUIRED',
     pricingMethod: 'SCOPED_PROPOSAL',
-    pricingDisplay: 'Base capacity retainer + qualified appointment fee (Per accepted proposal)',
+    pricingDisplay: 'Follow-Up Setup from ₦150,000 + Growth workspace ₦35,000/mo (software)',
     currency: 'NGN',
     enquiryRoute: '/sales-support/request?type=SETTING',
     tasksIncluded: [
-      'Rapid outreach to inbound enquiries within response windows',
-      'Discovery qualification against your ideal customer profile (ICP)',
-      'Booking confirmed calendar appointments with calendar invite and notes',
-      'Daily activity logging and lead status updates'
+      'Qualification script and speed-to-lead routine for your setters',
+      'Routing and response-deadline configuration in CloseCraft',
+      'Calendar booking flow with invites, notes and reminders',
+      'Setter coaching and per-rep scorecards via DSS Team Sprint'
     ],
     tasksExcluded: [
-      'Conducting full commercial closing calls',
+      'Supplied appointment setters — we do not currently supply setters',
       'Contract drafting or negotiating complex enterprise MSAs'
     ]
   },
   {
     id: 'srv-ext-closing',
     key: 'EXTERNAL_CLOSING',
-    name: 'External Sales Closing Engagement',
+    name: 'Closing Coaching for Your In-House Closers',
     category: 'SALES_SERVICES',
-    description: 'Experienced, verified sales closers assigned to conduct high-stakes sales conversations, handle advanced commercial objections, and close deals on behalf of your business.',
-    scopeSummary: 'Dedicated closer assignment, full discovery and demo calls, proposal delivery, objection resolution, and revenue tracking.',
+    description: 'DSS Team Sprint closing coaching for your in-house closers: discovery, advanced objection handling and negotiation drills on your own pipeline. We do not currently supply closers.',
+    scopeSummary: 'Closing drills, per-rep scorecards (rubric pass 12 of 16) and a manager playbook. Scored skill improvement reported; no sales or earnings guarantee.',
     eligibilityRequirements: [
       'Internal screening guideline: Approximately 20+ qualified conversations per month',
       'Documented product value proposition and commercial terms',
@@ -169,17 +180,17 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
     ],
     availability: 'ASSESSMENT_REQUIRED',
     pricingMethod: 'PERFORMANCE_HYBRID',
-    pricingDisplay: 'Base engagement fee + agreed performance commission on collected revenue',
+    pricingDisplay: 'Priced per team after a Team Sprint assessment — no published per-seat rate',
     currency: 'NGN',
     enquiryRoute: '/sales-support/request?type=CLOSING',
     tasksIncluded: [
-      'Facilitating live discovery and closing conversations with qualified prospects',
-      'Custom objection handling and value proposition reinforcement',
-      'Closing deal documentation and follow-up until payment collection',
-      'Pipeline stage updates and detailed opportunity audit notes'
+      'Discovery and closing drills with your in-house closers',
+      'Objection handling and value proposition reinforcement training',
+      'Proposal, negotiation and collection process coaching',
+      'Per-rep scorecards and pipeline discipline for your manager'
     ],
     tasksExcluded: [
-      'Cold lead generation or raw enquiry filtering',
+      'Supplied closers closing on your behalf — we do not currently supply closers',
       'Customer success onboarding or post-sale technical delivery',
       'Commission release before verified cash collection'
     ]
@@ -187,19 +198,19 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
   {
     id: 'srv-managed-lead-gen',
     key: 'MANAGED_LEAD_GENERATION',
-    name: 'Managed Facebook & Instagram Lead Generation',
+    name: 'First Campaign Kit & Managed Lead Generation',
     category: 'SALES_SERVICES',
-    description: 'Targeted paid advertising campaign setup and ongoing management on Facebook and Instagram, connected directly to your Closecraft follow-up workflow to convert attention into qualified conversations.',
+    description: 'First Campaign Kit (flyer, UGC-style video, landing page wired via web form or click-to-WhatsApp, VSL, two revision rounds) and targeted Meta campaign setup connected to your CloseCraft follow-up workflow. Your in-house team works the enquiries; we train them via DSS Team Sprint.',
     scopeSummary: '30-day pilot or ongoing management, campaign audience targeting, approved ad creative, lead form integration to Closecraft, and transparent weekly metric reviews.',
     eligibilityRequirements: [
       'Proven, verifiable product or service with past paying customer validation',
       'Dedicated advertising budget paid directly to Meta via your own ad account',
-      'Assigned internal owner or Closecraft sales service to respond to leads within 1 hour',
+      'A named in-house owner/closer to respond to leads — we do not currently supply closers or setters',
       'Target gross profit per sale capable of sustaining advertising unit economics'
     ],
     availability: 'ASSESSMENT_REQUIRED',
     pricingMethod: 'SCOPED_PROPOSAL',
-    pricingDisplay: 'Pilot setup + monthly management fee (Advertising budget paid directly to Meta)',
+    pricingDisplay: 'First Campaign Kit from ₦100,000; 30-Day Ads + Follow-Up Pilot from ₦250,000 + ad spend paid separately to Meta',
     currency: 'NGN',
     enquiryRoute: '/services/lead-generation',
     tasksIncluded: [
@@ -457,27 +468,27 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     slug: 'remote-appointment-setting',
     category: 'APPOINTMENT_SETTING',
     packageType: 'APPOINTMENT_SETTING',
-    title: 'Dedicated Remote Appointment Setting',
-    description: 'Trained appointment setters qualify inbound prospects, answer early questions, and book qualified meetings directly on your calendar.',
-    suitableCustomerSummary: 'Sales leaders and founders who spend too much time chasing unresponsive leads instead of conducting sales meetings.',
+    title: 'Follow-Up Setup & Setter Coaching',
+    description: 'Follow-Up Setup for your in-house setters: pipeline, routing, response deadlines, qualification script, calendar booking and DSS setter coaching. We do not currently supply appointment setters.',
+    suitableCustomerSummary: 'Businesses with in-house setters (or a named owner) who lose enquiries to slow, unmeasured follow-up.',
     defaultBasePrice: 150000.0,
     currency: 'NGN',
-    billingFrequency: 'MONTHLY',
+    billingFrequency: 'ONE_TIME',
     slaDays: 2,
-    highlightFeature: 'Guaranteed 30-Minute Qualification SLA & Calendar Sync',
+    highlightFeature: 'Qualification Script, Calendar Sync & Setter Coaching',
     coverageHours: 'Monday - Friday 9am - 5pm WAT',
-    responseExpectations: 'First contact attempt within 30 minutes of lead arrival',
+    responseExpectations: 'Response deadlines and escalation configured for your team',
     defaultCapacity: 50.0,
     capacityBasis: 'HOURS',
     activitiesIncluded: [
-      'Inbound qualification via WhatsApp, Email & Phone',
-      'Multi-touch follow-up on unresponsive leads (up to 5 attempts)',
-      'Direct Google / Outlook Calendar booking with calendar invites',
-      'Pre-meeting reminder dispatch to maximize show-up rates',
-      'Daily asynchronous log of booking outcomes'
+      'Qualification script for WhatsApp, email and phone',
+      'Multi-touch follow-up cadences your setters run',
+      'Google / Outlook calendar booking flow with invites and reminders',
+      'Pre-meeting reminder configuration',
+      'DSS coaching and per-rep scorecards for your setters'
     ],
     activitiesExcluded: [
-      'Conducting final closing or pricing negotiations',
+      'Supplied appointment setters — we do not currently supply setters',
       'Cold scraping of unconsented phone lists'
     ]
   },
@@ -487,27 +498,28 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     slug: 'high-ticket-sales-closing',
     category: 'SALES_CLOSING',
     packageType: 'SALES_CLOSING',
-    title: 'High-Ticket Remote Sales Closing',
-    description: 'Elite remote sales professionals who step in to conduct discovery calls, present commercial proposals, and close high-value deals.',
-    suitableCustomerSummary: 'Companies selling high-ticket services (₦300k - ₦5M+) needing experienced closers without full-time hiring overhead.',
+    title: '30-Day Ads + Follow-Up Pilot',
+    description: 'One offer and audience, campaign management, speed-to-lead system, weekly scorecard and coaching for your in-house closers. We coach and train your closers — we are not the closers. Ad spend is paid separately to Meta.',
+    suitableCustomerSummary: 'Businesses with a named in-house closer, calendar capacity and a stable offer, ready to test one campaign with disciplined follow-up.',
     defaultBasePrice: 250000.0,
     currency: 'NGN',
-    billingFrequency: 'MONTHLY',
+    billingFrequency: 'ONE_TIME',
     slaDays: 3,
-    highlightFeature: 'Professional Deal Closing & Pipeline Negotiation',
+    highlightFeature: 'Bounded Process Guarantee — No Revenue/ROAS Guarantee',
     coverageHours: 'Monday - Friday (Flexible Client Meeting Hours)',
-    responseExpectations: 'Proposal turnaround within 24 hours of discovery call',
+    responseExpectations: 'Weekly scorecard and agreed process target set before launch',
     defaultCapacity: 30.0,
     capacityBasis: 'OPPORTUNITIES',
     activitiesIncluded: [
-      'Discovery & qualification calls with prospective clients',
-      'Tailored commercial proposal delivery & negotiation',
-      'Objection handling and multi-stakeholder follow-through',
-      'Pipeline stage updates & CRM closing attribution',
-      'Weekly pipeline review and deal win/loss analysis'
+      'Campaign creation and management for one offer and audience',
+      'Speed-to-lead follow-up system your team runs',
+      'Coaching for your in-house closers on follow-up and objections',
+      'Weekly scorecard: spend, response, qualified, booked/held, closed',
+      'If the agreed process target is missed due to us, management continues fee-free up to 14 more days'
     ],
     activitiesExcluded: [
-      'Outbound cold calling without qualified interest',
+      'Supplied closers or setters — we do not currently supply either',
+      'Guaranteed revenue, sales or ROAS',
       'Legal contract authoring or credit financing underwriting'
     ]
   },
@@ -535,7 +547,7 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
       'Weekly live cohort review sessions with certified sales leaders',
       'Standardized 8-criterion competency scoring and portfolio reviews',
       'Official Closecraft Verifiable Certificate of Competence',
-      'Eligibility for placement in the Closecraft remote talent pool'
+      'Future, conditional placement interest list only — no dates, counts or hire guarantee'
     ],
     activitiesExcluded: [
       'Guaranteed direct employment without passing milestone criteria',

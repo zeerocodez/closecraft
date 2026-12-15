@@ -131,7 +131,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
 
       setAuditSuccess(
         modalFormType === 'MANAGED_SALES'
-          ? 'Your managed sales request has been received. Our team will contact you to review your volume and proposal details.'
+          ? 'Your request has been received. Our team will contact you to review your volume and recommend the right next step — audit, setup, pilot or Team Sprint.'
           : 'Your request has been received. We will contact you using the details you provided to discuss your current follow-up process.'
       );
     } catch (error) {
@@ -148,7 +148,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
     setAuditSuccess(null);
 
     const isTeamTraining = serviceFormData.serviceInterest === 'Team training';
-    const isExecutionService = ['Managed sales', 'External appointment setter', 'External closer'].includes(serviceFormData.serviceInterest);
+    const isExecutionService = ['Ads + follow-up pilot', 'Follow-up setup', 'Lead Leak Audit'].includes(serviceFormData.serviceInterest);
 
     const payload = {
       name: serviceFormData.name.trim(),
@@ -551,19 +551,19 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                       BUSINESS SALES SERVICE ASSESSMENT
                     </span>
                     <h3 className="text-lg font-bold text-mk-ink">
-                      Discuss sales training or hands-on support
+                      Discuss training for your in-house team or a follow-up system
                     </h3>
                   </>
                 ) : (
                   <>
                     <h3 className="text-lg font-bold text-mk-ink">
                       {modalFormType === 'MANAGED_SALES'
-                        ? 'Request Managed Sales Proposal'
+                        ? 'Request an Audit, Pilot or Team Sprint Assessment'
                         : 'Show us where follow-up gets difficult.'}
                     </h3>
                     <p className="text-xs text-mk-muted mt-0.5">
                       {modalFormType === 'MANAGED_SALES'
-                        ? 'Custom quotation for managed follow-up and closing support.'
+                        ? 'We do not currently supply closers or setters — we train your in-house team and install the follow-up system.'
                         : 'We will review your enquiry volume and recommend the right setup.'}
                     </p>
                   </>
@@ -623,10 +623,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     onChange={(e) => setServiceFormData((prev) => ({ ...prev, serviceInterest: e.target.value }))}
                     className={inputClass}
                   >
-                    <option value="Team training">Team training</option>
-                    <option value="Managed sales">Managed sales</option>
-                    <option value="External appointment setter">External appointment setter</option>
-                    <option value="External closer">External closer</option>
+                    <option value="Team training">DSS Team Sprint — train our in-house team</option>
+                    <option value="Lead Leak Audit">Lead Leak Audit (₦50,000, credited)</option>
+                    <option value="Follow-up setup">Follow-Up Setup (from ₦150,000)</option>
+                    <option value="Ads + follow-up pilot">30-Day Ads + Follow-Up Pilot (from ₦250,000 + ad spend)</option>
+                    <option value="First Campaign Kit">First Campaign Kit (from ₦100,000)</option>
+                    <option value="Placement interest list">Graduate placement interest list (future, conditional)</option>
                     <option value="Help choosing">Help choosing</option>
                   </select>
                 </div>

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'Earn up to 15% recurring commission promoting CloseCraft HQ to founders and sales leaders. Partner dashboard, 60-day attribution, bank payouts.',
   openGraph: {
     title: 'Affiliate Partner Programme — Closecraft',
-    description: 'Earn 15% recurring monthly commissions referring businesses to CloseCraft managed sales services.',
+    description: 'Earn recurring commissions referring businesses to CloseCraft follow-up software, campaign pilots and DSS Team Sprint training for in-house sales teams.',
     url: 'https://www.closecrafthq.com/affiliate',
     siteName: 'Closecraft',
     locale: 'en_US',

@@ -43,7 +43,7 @@ export default function DSSProductClient() {
       summary: 'The complete journey, from beginner to professional closer',
       highlights: [
         'Foundations → Setter (DSS-SDR) → Closer Core → Closer Professional (DSS-CHTC)',
-        'Stage 5 Live Practice & Placement after the 8 weeks',
+        'Stage 5 Live Practice after the 8 weeks; placement is future and conditional only',
         'Verifiable Closecraft Certificate of Competence — 12 out of 16 pass mark',
         'Instalments: 2 × ₦75,000 per route · 2 × ₦112,500 for both routes',
         'Mentor, projects, interview prep and career support included',
@@ -69,14 +69,14 @@ export default function DSSProductClient() {
         'Weekly live review clinics with certified instructors',
         'Standardized 8-criterion competency scoring',
         'Verifiable Closecraft Certificate of Competence',
-        'Eligibility to be considered for the Closecraft remote talent pool',
+        'Future, conditional placement interest list only — no dates, counts or hire guarantee',
         'Instalments: 2 × ₦75,000',
       ],
       ctaText: 'Apply for Career Sprint &rarr;',
       ctaLink: '/dss/apply',
     },
     {
-      title: 'Corporate Team Enablement',
+      title: 'Corporate Team Enablement (Ongoing Retainer)',
       badge: 'Most Popular',
       price: '₦160,000',
       frequency: '/month',
@@ -119,7 +119,7 @@ export default function DSSProductClient() {
     },
     {
       q: 'Sprint or the 8-week flagship — which should I choose?',
-      a: 'Choose the 4-Week Career Sprint (₦150,000, or 2 × ₦75,000 in instalments) if you already sell and want the core, compressed — 12 intensive workshops and eligibility to be considered for the Closecraft remote talent pool. Choose the 8-Week Flagship (₦150,000 per route, ₦225,000 for both routes for the founding cohort — full tuition ₦250,000, you save ₦25,000 — instalments available; first-cohort scholarship locked rate: full tuition ₦250,000, you pay ₦75,000, you save ₦175,000) if you want the complete journey — Foundations, Setter, Closer Core and Closer Professional, then Stage 5 Live Practice & Placement. The flagship is the best value per week; the Sprint buys you speed. Both are certified to the same verifiable standard: 12 out of 16 on the 8-criterion rubric.',
+      a: 'Choose the 4-Week Career Sprint (₦150,000, or 2 × ₦75,000 in instalments) if you already sell and want the core, compressed — 12 intensive workshops and a place on the future, conditional placement interest list (no dates, counts or hire guarantee). Choose the 8-Week Flagship (₦150,000 per route, ₦225,000 for both routes for the founding cohort — full tuition ₦250,000, you save ₦25,000 — instalments available; first-cohort scholarship locked rate: full tuition ₦250,000, you pay ₦75,000, you save ₦175,000) if you want the complete journey — Foundations, Setter, Closer Core and Closer Professional, then Stage 5 Live Practice (placement thereafter is future and conditional only, with no hire guarantee). The flagship is the best value per week; the Sprint buys you speed. Both are certified to the same verifiable standard: 12 out of 16 on the 8-criterion rubric.',
     },
     {
       q: 'How does the AI Buyer Role-play Studio work?',
@@ -150,7 +150,7 @@ export default function DSSProductClient() {
       label: 'Depth',
       sprint: '12 workshops — the core, compressed',
       flagship:
-        'Foundations → Setter (DSS-SDR) → Closer Core → Closer Professional (DSS-CHTC), then Stage 5 Live Practice & Placement',
+        'Foundations → Setter (DSS-SDR) → Closer Core → Closer Professional (DSS-CHTC), then Stage 5 Live Practice (placement future/conditional only)',
     },
     {
       label: 'Certificate',
@@ -159,8 +159,8 @@ export default function DSSProductClient() {
     },
     {
       label: 'After you finish',
-      sprint: 'Eligibility to be considered for the Closecraft remote talent pool',
-      flagship: 'Stage 5 Live Practice & Placement path',
+      sprint: 'Future, conditional placement interest list only — no dates, counts or hire guarantee',
+      flagship: 'Stage 5 Live Practice; placement future/conditional, interest list only',
     },
     {
       label: 'Price',
@@ -332,7 +332,7 @@ export default function DSSProductClient() {
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl mx-auto text-center mb-10">
             Send us your sales team. In a 4-week sprint &mdash; 12 live workshops, 84 hours &mdash; they train on live
             calls, AI buyers and real pipeline work, and you get them back with a pipeline discipline installed and a
-            written assessment of every rep against the same published standard our own closers are held to: the
+            written assessment of every rep against the published DSS standard: the
             8-criterion DSS rubric, pass mark 12 out of 16. Know exactly who can sell, who can learn, and what it has
             been costing you not to know. This is a one-off intensive for your team &mdash; Corporate Team Enablement
             above is the ongoing monthly retainer.

@@ -104,7 +104,7 @@ export default function ContactClient() {
                 Get In Touch With The CloseCraft Team
               </h1>
               <p className="text-xs sm:text-sm text-[#8A9CAE] leading-relaxed">
-                Whether you want to explore managed sales outsourcing, evaluate our software for your team, or enquire about Digital Sales School cohorts—we are here to help.
+                Whether you want a Lead Leak Audit, Follow-Up Setup, a campaign pilot, DSS Team Sprint training for your in-house team, or our software—we are here to help. We do not currently supply closers or appointment setters.
               </p>
             </div>
 
@@ -243,7 +243,7 @@ export default function ContactClient() {
                     className="w-full h-11 px-3.5 rounded-xl bg-[#111C26] border border-white/10 text-white text-xs focus:outline-none focus:border-[#45bfae] transition-colors"
                   >
                     <option value="Revenue Engine Software">Revenue Engine SaaS Platform</option>
-                    <option value="Managed Sales Outsourcing">Managed Sales Outsourcing (Setters & Closers)</option>
+                    <option value="DSS Team Sprint">DSS Team Sprint — Train Our In-House Team</option>
                     <option value="Lead Generation (Meta Ads)">Lead Generation (Meta & Google Ads)</option>
                     <option value="Digital Sales School">Digital Sales School (Training / Hiring)</option>
                     <option value="Partnership / Affiliate">Affiliate & Partner Network</option>

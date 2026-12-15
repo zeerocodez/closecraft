@@ -190,7 +190,7 @@ export default function ProductsShowcaseSection() {
                   </div>
                   <div className="flex items-center gap-2 text-zinc-200">
                     <CheckCircle2 size={13} className="text-[#45bfae] shrink-0" />
-                    <span>Certified Remote Closer &amp; Setter Talent Pool</span>
+                    <span>DSS Team Sprint for Your In-House Team</span>
                   </div>
                 </div>
               </div>

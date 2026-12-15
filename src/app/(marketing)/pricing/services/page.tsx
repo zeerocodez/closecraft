@@ -10,12 +10,12 @@ export const metadata: Metadata = {
     canonical: 'https://www.closecrafthq.com/pricing/services',
   },
   description:
-    'CloseCraft HQ services pricing: Lead Recovery tiers for dormant lead reactivation, introductory growth services, and Sales Enablement commission structures.',
+    'CloseCraft HQ services pricing: Lead Leak Audit ₦50,000 credited, Follow-Up Setup from ₦150,000, 30-Day Ads + Follow-Up Pilot from ₦250,000 plus ad spend, First Campaign Kit from ₦100,000, Lead Recovery, and DSS Team Sprint training for your in-house sales team.',
   openGraph: {
-    title: 'CloseCraft HQ Services Pricing | Lead Recovery & Sales Enablement',
+    title: 'CloseCraft HQ Services Pricing | Audit, Setup, Pilot & Team Sprint',
     url: 'https://www.closecrafthq.com/pricing/services',
     description:
-      'Lead Recovery tiers, introductory services and verified-payment Sales Enablement commission structures.',
+      'Upgraded offers with published prices. We do not currently supply closers or setters — DSS Team Sprint trains your in-house team.',
   },
 };
 

@@ -161,7 +161,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           </h2>
 
           <p className="text-sm sm:text-base text-mk-muted">
-            Pricing is based primarily on business workspace and usage capacity — not per-user licence penalties.
+            These are software and system plans — not ad management and not supplied salespeople. Pricing is based primarily on business workspace and usage capacity, not per-user licence penalties.
           </p>
 
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mkt-notice border border-mk-accent/30 text-xs font-semibold text-mk-accent-strong">

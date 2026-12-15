@@ -97,10 +97,13 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // route, not the old homepage anchor.
     assert.ok(landingContent.includes('href="/services"'));
 
-    // Desktop dropdown items
-    assert.ok(landingContent.includes('Team Training'));
-    assert.ok(landingContent.includes('Managed Sales'));
-    assert.ok(landingContent.includes('External Sales Professionals'));
+    // Desktop dropdown items — RE-PINNED 15 Dec 2026 (services
+    // truthfulness upgrade): no supplied closers/setters; Team Sprint
+    // training, pilot and audit are the dropdown offers.
+    assert.ok(landingContent.includes('DSS Team Sprint'));
+    assert.ok(landingContent.includes('Ads + Follow-Up Pilot'));
+    assert.ok(landingContent.includes('Lead Leak Audit'));
+    assert.ok(!landingContent.includes('External Sales Professionals'));
 
     // Primary action remains unchanged
     assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
@@ -126,14 +129,18 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // Modal supports SERVICE_ENQUIRY
     assert.ok(landingContent.includes("modalFormType === 'SERVICE_ENQUIRY'"));
     assert.ok(landingContent.includes('BUSINESS SALES SERVICE ASSESSMENT'));
-    assert.ok(landingContent.includes('Discuss sales training or hands-on support'));
+    assert.ok(landingContent.includes('Discuss training for your in-house team or a follow-up system'));
     assert.ok(landingContent.includes('Submit Service Enquiry'));
 
-    // Service interests supported
+    // Service interests supported — RE-PINNED 15 Dec 2026: upgraded
+    // ladder options replace external setter/closer options.
     assert.ok(landingContent.includes('Team training'));
-    assert.ok(landingContent.includes('Managed sales'));
-    assert.ok(landingContent.includes('External appointment setter'));
-    assert.ok(landingContent.includes('External closer'));
+    assert.ok(landingContent.includes('Lead Leak Audit'));
+    assert.ok(landingContent.includes('Follow-up setup'));
+    assert.ok(landingContent.includes('Ads + follow-up pilot'));
+    assert.ok(landingContent.includes('Placement interest list'));
+    assert.ok(!landingContent.includes('External appointment setter'));
+    assert.ok(!landingContent.includes('External closer'));
     assert.ok(landingContent.includes('Help choosing'));
 
     // Conditional fields

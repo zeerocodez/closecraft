@@ -58,10 +58,12 @@ test('CloseCraft HQ Phase 12: Back-Office & Operator Operations Acceptance Tests
   });
 
   await t.test('5. Sales Support Professionals Directory provides Phase 2 Dark Ink interface', () => {
-    assert.ok(salesSupportProsContent.includes('Dedicated Sales Talent'), 'Must feature dedicated talent badge');
-    assert.ok(salesSupportProsContent.includes('Assigned Sales Professionals'), 'Must feature page title');
+    // RE-PINNED 15 Dec 2026: no supplied talent; engagements + Team Sprint.
+    assert.ok(salesSupportProsContent.includes('Service Engagements'), 'Must feature engagements badge');
+    assert.ok(salesSupportProsContent.includes('Active Service Engagements'), 'Must feature page title');
     assert.ok(salesSupportProsContent.includes('Tenant Boundary & Permission Policy'), 'Must enforce tenant boundary notice');
-    assert.ok(salesSupportProsContent.includes('Request Additional Talent'), 'Must include action to request talent');
+    assert.ok(salesSupportProsContent.includes('Request an Assessment'), 'Must include action to request assessment');
+    assert.ok(salesSupportProsContent.includes('do not currently supply closers or appointment setters'), 'Must state the no-supply truth');
     assert.ok(salesSupportProsContent.includes('from \'lucide-react\''), 'Must use native Lucide icons');
     assert.ok(salesSupportProsContent.includes('#0f1214'), 'Must use Phase 2 token #0f1214');
     assert.ok(salesSupportProsContent.includes('#248277'), 'Must use Phase 2 accent #248277');

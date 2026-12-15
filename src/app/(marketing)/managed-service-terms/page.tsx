@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     canonical: 'https://www.closecrafthq.com/managed-service-terms',
   },
   title: 'Managed Service Terms',
-  description: 'Terms governing dedicated remote sales closers, appointment setters, and 30-day managed sales pilots.',
+  description: 'Terms governing the Lead Leak Audit, Follow-Up Setup, 30-Day Ads + Follow-Up Pilot, First Campaign Kit, Lead Recovery and DSS Team Sprint. CloseCraft does not currently supply closers or appointment setters.',
 };
 
 export default function ManagedServiceTermsPage() {
@@ -16,16 +16,16 @@ export default function ManagedServiceTermsPage() {
       <MarketingHeader />
       <div className="max-w-4xl mx-auto w-full px-4 pt-32 pb-20 flex-1">
         <div className="mb-8 flex items-center justify-end">
-          <span className="text-xs text-on-surface-variant">Version 2026.1 · October 28, 2026</span>
+          <span className="text-xs text-on-surface-variant">Version 2026.2 · December 15, 2026</span>
         </div>
 
         <div className="mb-10">
-          <div className="eyebrow mb-3">MANAGED SALES PILOT TERMS</div>
+          <div className="eyebrow mb-3">SERVICE ENGAGEMENT TERMS</div>
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-on-surface mb-4">
             Managed Service Terms
           </h1>
           <p className="text-base md:text-lg text-on-surface-variant leading-relaxed">
-            These Managed Service Terms govern separately agreed 30-day sales engagements where a customer organization engages approved remote sales professionals (closers or setters) trained through the <strong>Digital Sales School (DSS)</strong> and managed via Closecraft.
+            These terms govern separately agreed service engagements — Lead Leak Audit, Follow-Up Setup, the 30-Day Ads + Follow-Up Pilot, First Campaign Kit, Lead Recovery and DSS Team Sprint. <strong>CloseCraft does not currently supply closers or appointment setters.</strong> DSS Team Sprint trains your in-house sales team; graduate placement is future and conditional only (interest list, no dates, counts or hire guarantee).
           </p>
         </div>
 
@@ -36,10 +36,10 @@ export default function ManagedServiceTermsPage() {
               <span className="text-primary font-mono text-sm">01.</span> Distinction from Software Subscription
             </h2>
             <p className="text-on-surface-variant mb-3">
-              The Closecraft SaaS subscription (Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo) provides software for your existing internal sales personnel.
+              The CloseCraft SaaS subscription (Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo) is software and system pricing for your existing internal sales personnel — not ad management and not supplied salespeople.
             </p>
             <p className="text-on-surface-variant">
-              A <strong>Managed Sales Pilot</strong> (starting from ₦150,000 / 30 days) is a distinct operational engagement that provides human sales capacity—trained remote closers or appointment setters. Full Closecraft software workspace access is included during the pilot period without duplicate software charges.
+              Published service prices: <strong>Lead Leak Audit</strong> ₦50,000 credited within 30 days; <strong>Follow-Up Setup</strong> from ₦150,000 plus the Growth workspace; <strong>30-Day Ads + Follow-Up Pilot</strong> from ₦250,000 plus ad spend paid separately to Meta (we coach and train your closers — we are not the closers); <strong>First Campaign Kit</strong> from ₦100,000; <strong>Lead Recovery</strong> campaign tiers plus 10% of verified net cash collected, capped upfront. <strong>DSS Team Sprint</strong> is priced per team after assessment, with no published per-seat rate.
             </p>
           </section>
 
@@ -52,9 +52,9 @@ export default function ManagedServiceTermsPage() {
               To ensure service quality, a pilot cannot commence until all four activation prerequisites are verified:
             </p>
             <ul className="space-y-2 text-on-surface-variant list-disc pl-5 text-sm">
-              <li><strong>Signed Proposal & Agreed Scope:</strong> Customer agrees to the worksheet capacity (e.g. 40 hours or agreed opportunity quota).</li>
+              <li><strong>Signed Proposal & Agreed Scope:</strong> Customer agrees the statement of work, including any pilot process target agreed before launch.</li>
               <li><strong>Client Sales Brief & Materials:</strong> Customer provides verifiable offer pricing, refund terms, and clear qualification criteria.</li>
-              <li><strong>Professional Readiness Review:</strong> The designated DSS professional completes simulated objection handling and passes operator review.</li>
+              <li><strong>Named In-House Closer:</strong> Pilots require a named in-house closer, calendar capacity, a stable offer, minimum ad spend and approvals within 48 hours.</li>
               <li><strong>Deposit Verification:</strong> Pilot deposit is verified via Bachs.io hosted checkout.</li>
             </ul>
           </section>
@@ -65,9 +65,9 @@ export default function ManagedServiceTermsPage() {
               <span className="text-primary font-mono text-sm">03.</span> Operational Boundaries & Working Hours
             </h2>
             <ul className="space-y-2 text-on-surface-variant list-disc pl-5 text-sm">
-              <li>Assigned professionals work within agreed business windows (standard 9am – 5pm West Africa Time, Monday through Friday).</li>
-              <li>All sales communications must occur through logged channels (integrated WhatsApp outreach, CRM email, or recorded video calls). Offline, unrecorded agreements are unauthorized.</li>
-              <li>Professionals have no authority to alter your company’s public pricing, make unauthorized discount commitments, or modify delivery scopes.</li>
+              <li>Your in-house team works the pipeline; CloseCraft coaching, setup and campaign management happen within agreed business windows.</li>
+              <li>You own your ad account, data and WhatsApp number. Ad spend and WhatsApp usage are separate and never absorbed silently.</li>
+              <li>There is no revenue or ROAS guarantee. A pilot carries a bounded process guarantee only: if the agreed process target is missed due to CloseCraft, management continues fee-free for up to 14 more days.</li>
             </ul>
           </section>
 
@@ -77,10 +77,10 @@ export default function ManagedServiceTermsPage() {
               <span className="text-primary font-mono text-sm">04.</span> Performance Attribution & Verified Collections
             </h2>
             <p className="text-on-surface-variant mb-3">
-              Where a pilot includes a variable performance fee:
+              Where Lead Recovery includes a success fee:
             </p>
             <ul className="space-y-2 text-on-surface-variant list-disc pl-5 text-sm">
-              <li>Performance fees are calculated strictly against <strong>verified collected cash</strong> settled through Bachs or verified bank records, never against uncollected booked proposals or estimated valuations.</li>
+              <li>The success fee is 10% of <strong>verified net cash collected</strong> (upfront cap agreed before launch, refund clawback applies), never against uncollected proposals or estimated valuations. Only your own consented list is used, with dedupe and suppression.</li>
               <li>Leads with documented customer contact within the 30 days preceding the pilot are disqualified from performance share to prevent attribution disputes.</li>
             </ul>
           </section>
@@ -91,7 +91,7 @@ export default function ManagedServiceTermsPage() {
               <span className="text-primary font-mono text-sm">05.</span> Completion, Continuity & Handover
             </h2>
             <p className="text-on-surface-variant">
-              Upon conclusion of a 30-day pilot, the operator conducts a formal handover review. The customer receives an export of all conversation transcripts, lead stages, and follow-up history. External professional operational access to the workspace is revoked automatically upon engagement completion.
+              Upon conclusion of a pilot or sprint, CloseCraft conducts a handover review: weekly scorecards, per-rep scorecards where applicable, lead stages and follow-up history remain in your workspace, which you own.
             </p>
           </section>
         </div>

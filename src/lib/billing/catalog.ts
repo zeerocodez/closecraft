@@ -351,35 +351,35 @@ export const DEFAULT_RECOVERY_TIERS = [
 export const DEFAULT_COMMISSION_TIERS = [
   {
     serviceType: 'APPOINTMENT_SETTING',
-    displayName: 'Appointment Setting',
+    displayName: 'Future (conditional): Appointment Setting',
     minCommissionPercent: 2.0,
     maxCommissionPercent: 5.0,
     defaultRetainerNgn: null,
-    notes: 'Starting range for qualified booked appointments based on verified deal value and margin.',
+    notes: 'Future and conditional only — CloseCraft does not currently supply appointment setters. No commission engagement is offered until certified graduates exist and terms are agreed.',
   },
   {
     serviceType: 'SALES_CLOSING',
-    displayName: 'Sales Closing',
+    displayName: 'Future (conditional): Sales Closing',
     minCommissionPercent: 5.0,
     maxCommissionPercent: 10.0,
     defaultRetainerNgn: null,
-    notes: 'Starting range calculated strictly on verified customer payments actually received.',
+    notes: 'Future and conditional only — CloseCraft does not currently supply closers. No dates, counts or hire guarantee.',
   },
   {
     serviceType: 'COMBINED',
-    displayName: 'Appointment Setting + Closing',
+    displayName: 'Future (conditional): Appointment Setting + Closing',
     minCommissionPercent: 8.0,
     maxCommissionPercent: 15.0,
     defaultRetainerNgn: null,
-    notes: 'End-to-end human appointment setting and closing support.',
+    notes: 'Future and conditional only. Today the people offer is DSS Team Sprint training for in-house teams.',
   },
   {
     serviceType: 'DEDICATED_TEAM',
-    displayName: 'Dedicated Sales Team',
+    displayName: 'Future (conditional): Sales Team Engagement',
     minCommissionPercent: 5.0,
     maxCommissionPercent: 12.0,
     defaultRetainerNgn: 150000,
-    notes: 'Custom monthly retainer + verified performance commission.',
+    notes: 'Not currently offered — we do not supply sales teams. Graduate placement is an interest list only.',
   },
 ];
 

@@ -54,7 +54,8 @@ test('homepage density pass: sticky mobile CTA, no newsletter, single FAQ', () =
 
 test('homepage density pass: DSS compressed to a bridge card', () => {
   assert.match(dss, /12 of 16/);
-  assert.match(dss, /Stage 5 live practice and placement/);
+  // RE-PINNED 15 Dec 2026: placement future/conditional only.
+  assert.match(dss, /Stage 5 live practice; employer placement is future and conditional only/);
   assert.match(dss, /First-cohort scholarship \(locked rate\):/);
   assert.match(dss, /full tuition ₦150,000 · you pay ₦50,000 · you save ₦100,000/);
   assert.match(dss, /full tuition ₦250,000 · you pay ₦75,000 · you save ₦175,000/);

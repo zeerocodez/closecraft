@@ -196,7 +196,8 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
 
     // (3) DSSProductClient — the hedged eligibility line, aligned.
     assert.ok(!productClientFile.includes('Placement eligibility for'), 'Old hedged placement line is gone');
-    assert.match(productClientFile, /Eligibility to be considered for the Closecraft remote talent pool/, 'Services page uses consideration language');
+    // RE-PINNED 15 Dec 2026: placement is future/conditional interest list only.
+    assert.match(productClientFile, /Future, conditional placement interest list only/, 'Services page uses conditional placement language');
 
     // (4) Affiliate page — listing in the network stays; "for business
     // placement" goes.

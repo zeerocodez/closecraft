@@ -130,10 +130,10 @@ test('/services directory links every service route on the shared chrome', () =>
   assert.ok(saasPage.includes('getServiceCatalogue'), 'the organisation marketplace branch is untouched');
 });
 
-test('pricing split: plans stand alone, streams moved verbatim', () => {
+test('pricing split: plans stand alone, streams moved verbatim', () => { // streams re-pinned 15 Dec 2026
   const plans = read('src/components/landing/HomepagePricingSection.tsx');
   assert.ok(!plans.includes('RECOVERY_TIERS_PUBLIC'), 'recovery tiers left the plans section');
-  assert.ok(!plans.includes('SALES_ENABLEMENT_MODELS'), 'sales enablement left the plans section');
+  assert.ok(!plans.includes('UPGRADED_OFFERS'), 'upgraded offers left the plans section');
   // Canonical workspace plan values are unchanged.
   assert.ok(plans.includes('NG: 15000'), 'Starter stays ₦15,000');
   assert.ok(plans.includes('NG: 35000'), 'Growth stays ₦35,000');
@@ -141,9 +141,11 @@ test('pricing split: plans stand alone, streams moved verbatim', () => {
 
   const streams = read('src/components/landing/ServicesPricingSection.tsx');
   assert.ok(streams.includes('RECOVERY_TIERS_PUBLIC'), 'recovery tiers live in the services section');
-  assert.ok(streams.includes('SALES_ENABLEMENT_MODELS'), 'sales enablement lives in the services section');
+  // RE-PINNED 15 Dec 2026: commission-for-supplied-closers panel
+  // replaced by the upgraded offer ladder + Team Sprint.
+  assert.ok(streams.includes('UPGRADED_OFFERS'), 'upgraded offers live in the services section');
   assert.ok(streams.includes('Lead Recovery &amp; Introductory Services'));
-  assert.ok(streams.includes('Sales Enablement &amp; Commission Structure'));
+  assert.ok(streams.includes('Upgraded Offers &amp; DSS Team Sprint'));
 
   const servicesPricingPage = read('src/app/(marketing)/pricing/services/page.tsx');
   assert.ok(servicesPricingPage.includes('ServicesPricingSection'), '/pricing/services renders the streams');

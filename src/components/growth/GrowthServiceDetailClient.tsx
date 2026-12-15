@@ -167,7 +167,7 @@ export default function GrowthServiceDetailClient({
                 04. BUILD SALES CAPABILITY
               </span>
               <p className="text-xs font-semibold text-white">Digital Sales School</p>
-              <p className="text-[11px] text-zinc-400">Equip your team or certified setters and closers with proven closing skills.</p>
+              <p className="text-[11px] text-zinc-400">Equip your in-house setters and closers with proven closing skills through DSS Team Sprint.</p>
             </div>
           </div>
         </div>

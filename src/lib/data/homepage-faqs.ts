@@ -37,7 +37,7 @@ export const HOMEPAGE_FAQS: HomepageFaqItem[] = [
   },
   {
     q: 'Does CloseCraft replace my sales team?',
-    a: 'No. CloseCraft handles speed, consistency and memory — the first reply, the follow-ups nobody remembered, the next step on every lead. Judgement, negotiation and closing stay with your people.',
+    a: 'No. CloseCraft handles speed, consistency and memory — the first reply, the follow-ups nobody remembered, the next step on every lead. Judgement, negotiation and closing stay with your people. We do not currently supply closers or appointment setters; DSS Team Sprint trains your in-house sales team.',
   },
   {
     q: 'What does CloseCraft cost?',

@@ -238,11 +238,11 @@ export default function SalesSupportClient({
           <div className="flex items-center gap-2">
             <h1 className="font-heading text-2xl font-bold tracking-tight text-on-surface">Sales Support</h1>
             <span className="text-xs bg-primary/20 text-primary border border-primary/30 px-2.5 py-0.5 rounded-full font-medium">
-              Closecraft Follow-up Pilot
+              Setup · Pilot · Team Sprint
             </span>
           </div>
           <p className="text-sm text-on-surface-variant mt-1">
-            Keep customer enquiries organised and get professional help working your sales opportunities.
+            Keep enquiries organised with a follow-up system your in-house team runs. We do not currently supply closers or appointment setters — DSS Team Sprint trains your team, and pilots coach your closers.
           </p>
         </div>
       </div>
@@ -816,7 +816,7 @@ export default function SalesSupportClient({
           <div className="p-5 rounded-2xl bg-surface-container-low border border-outline-variant/30 space-y-3">
             <h3 className="font-heading font-semibold text-base text-on-surface">Continuity and Handover Workflow</h3>
             <p className="text-xs text-on-surface-variant">
-              When an engagement concludes, open tasks and buyer commitments are compiled, temporary responsibility is assigned, and external professional access is safely revoked while preserving history.
+              When an engagement concludes, open tasks and buyer commitments are compiled and handed over to your in-house team, preserving history in your workspace.
             </p>
 
             {engagement.handovers.length === 0 ? (

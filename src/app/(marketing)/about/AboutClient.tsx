@@ -28,7 +28,7 @@ export default function AboutClient() {
     {
       icon: Clock,
       title: 'Enforced Follow-Up Accountability',
-      desc: 'Deals die in the gap between lead capture and first contact. Our platform and operators ensure every single enquiry has a designated owner, a tight SLA, and a defined next step.',
+      desc: 'Deals die in the gap between lead capture and first contact. Our platform and setup ensure every enquiry in your workspace has a designated owner on your team, a response deadline, and a defined next step.',
     },
     {
       icon: ShieldCheck,
@@ -38,7 +38,7 @@ export default function AboutClient() {
     {
       icon: Award,
       title: 'Talent Excellence Via DSS',
-      desc: 'We do not source unverified gig workers. Every setter and closer deployed on client pipelines has passed the rigorous curriculum and live roleplays of our Digital Sales School.',
+      desc: 'We do not sell a bench we do not have: CloseCraft does not currently supply closers or appointment setters. DSS Team Sprint trains your in-house team against a published rubric; graduate placement is future and conditional only.',
     },
   ];
 
@@ -51,12 +51,12 @@ export default function AboutClient() {
     {
       year: 'The Engine',
       headline: 'Building CloseCraft 2.0',
-      text: 'We engineered an all-in-one revenue operating system: unifying advertising, instant CRM intake, priority scoring, automated follow-up cadences, and dedicated remote sales reps.',
+      text: 'We engineered a revenue operating system unifying advertising, CRM intake, priority scoring and follow-up cadences — run by your in-house team, trained through DSS.',
     },
     {
       year: 'The School',
       headline: 'Digital Sales School (DSS)',
-      text: 'To ensure client pipelines are worked with world-class discipline, we established the Digital Sales School to train and certify top-tier remote appointment setters and closers.',
+      text: 'We established the Digital Sales School to train and certify setters and closers — and, through Team Sprint, to train clients\u2019 in-house sales teams on their own pipelines.',
     },
     {
       year: 'Today',
@@ -84,7 +84,7 @@ export default function AboutClient() {
           </h1>
 
           <p className="text-base sm:text-lg text-[#A7B7C7] max-w-2xl mx-auto leading-relaxed">
-            CloseCraft is developed by Zeerocodes Automation Limited. We combine enterprise follow-up software, certified remote sales talent, and structured acquisition systems to eliminate deal leakage.
+            CloseCraft is developed by Zeerocodes Automation Limited. We combine follow-up software, DSS training for your in-house sales team, and structured acquisition systems to eliminate deal leakage.
           </p>
         </div>
       </section>
@@ -102,7 +102,7 @@ export default function AboutClient() {
               Most businesses obsess over getting more traffic and leads. Yet, when interested buyers reach out via WhatsApp, phone, or forms, they wait hours for a reply. Follow-ups stop after a single rejection. Valuable deals get lost in spreadsheet oblivion.
             </p>
             <p className="text-xs sm:text-sm text-[#8A9CAE] leading-relaxed">
-              We built CloseCraft to bridge this exact revenue chasm: giving founders and sales leaders a command centre where speed-to-lead is guaranteed, follow-up cadence is non-negotiable, and every lead has an unambiguous owner.
+              We built CloseCraft to bridge this exact revenue chasm: giving founders and sales leaders a command centre where speed-to-lead is measured, follow-up cadence is non-negotiable, and every lead has an unambiguous owner.
             </p>
           </div>
 
@@ -119,7 +119,7 @@ export default function AboutClient() {
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 size={16} className="text-[#45bfae] shrink-0 mt-0.5" />
-                <span><strong>Certified Sales Reps:</strong> Deploy dedicated appointment setters and high-ticket closers on demand.</span>
+                <span><strong>Trained In-House Team:</strong> DSS Team Sprint trains your setters and closers — we do not currently supply either.</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 size={16} className="text-[#45bfae] shrink-0 mt-0.5" />
@@ -205,7 +205,7 @@ export default function AboutClient() {
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-white">Join Ambitious Teams Accelerating Revenue</h2>
           <p className="text-xs sm:text-sm text-[#A7B7C7]">
-            Start a 7-day Starter trial or speak with our solutions team about managed sales services.
+            Start a 7-day Starter trial, book a Lead Leak Audit, or request a Team Sprint assessment for your in-house team.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

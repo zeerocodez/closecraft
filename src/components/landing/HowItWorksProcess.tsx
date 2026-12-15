@@ -88,7 +88,7 @@ export default function HowItWorksProcess({ onOpenServiceBrief }: HowItWorksProc
         'Discovery & High-Ticket Closing',
         'Objection Handling Playbooks',
         'AI Buyer Roleplay Simulation',
-        'Certified Setter & Closer Pool'
+        'DSS Team Sprint Training for Your Team'
       ],
       productBadge: 'Digital Sales School',
       ctaLabel: 'Explore DSS',

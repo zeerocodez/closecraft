@@ -41,9 +41,11 @@ test('CloseCraft Growth Enhancements Phase 4 & 5: Human Override, DSS Workforce 
 
   await t.test('3. DSS Workforce Bridge Alert for Overdue Leads', () => {
     assert.ok(leadsContent.includes('overdueCount'));
-    assert.ok(leadsContent.includes('Request DSS Appointment Setter'));
+    // RE-PINNED 15 Dec 2026: upsell is Team Sprint training for the
+    // in-house team, not a supplied DSS appointment setter.
+    assert.ok(leadsContent.includes('Request a Team Sprint Assessment'));
     assert.ok(leadsContent.includes('href="/operator"'));
-    assert.ok(leadsContent.includes('Stalled follow-ups lose over 70% conversion velocity'));
+    assert.ok(leadsContent.includes('we do not currently supply appointment setters'));
   });
 
   await t.test('4. Morning Revenue-at-Risk Cron Route', () => {

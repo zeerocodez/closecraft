@@ -191,7 +191,7 @@ export default function LeadsTableClient({
                 {overdueCount} {overdueCount === 1 ? 'lead is' : 'leads are'} overdue for follow-up
               </p>
               <p className="text-purple-300/80 text-[11px] mt-0.5">
-                Stalled follow-ups lose over 70% conversion velocity. Deploy a vetted Digital Sales School (DSS) Remote Appointment Setter to clear your backlog.
+                Stalled follow-ups lose conversion velocity. DSS Team Sprint trains your in-house setters and closers to clear the backlog — we do not currently supply appointment setters.
               </p>
             </div>
           </div>
@@ -199,7 +199,7 @@ export default function LeadsTableClient({
             href="/operator"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md transition-all shrink-0 self-start sm:self-auto"
           >
-            <span>Request DSS Appointment Setter</span>
+            <span>Request a Team Sprint Assessment</span>
             <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
           </a>
         </div>

@@ -190,7 +190,7 @@ export default function AffiliateDashboardClient({
       channel: 'WhatsApp / Direct Message',
       content: `Hey [First Name], saw you guys are running ads for [Company Name]. One quick question: how fast does your sales team reply when an enquiry comes in?
 
-Most businesses lose over 60% of their ad spend simply because leads sit uncalled for hours. CloseCraft gives you a complete managed setup: targeted Meta/Google ads, under-15-minute qualification, plus vetted remote appointment setters and closers so nothing falls through the cracks.
+Most businesses lose over 60% of their ad spend simply because leads sit uncalled for hours. CloseCraft gives you a complete setup: targeted Meta ads, a disciplined follow-up system, and DSS Team Sprint training for your in-house setters and closers so nothing falls through the cracks. (They don\u2019t supply closers or setters — they train your team.)
 
 Take a look at their early access program here: ${referralUrl}`,
     },
@@ -201,7 +201,7 @@ Take a look at their early access program here: ${referralUrl}`,
 
 In reality, most companies are leaking revenue because of sluggish follow-up. If a prospect fills a form and doesn't get contacted within 15 minutes, their conversion likelihood drops by 80%.
 
-Instead of hiring expensive in-house SDRs or letting ads go cold, Closecraft connects targeted acquisition with dedicated remote appointment setters and trained high-ticket closers into one unified operational machine.
+Instead of letting ads go cold, CloseCraft connects targeted acquisition with a follow-up system and DSS training for your in-house setters and closers in one operational machine.
 
 If you are scaling revenue this quarter, check out their Early Access cohort: ${referralUrl}`,
     },
@@ -219,7 +219,7 @@ A major bottleneck most sales leaders face is that inbound enquiries don't get q
 Closecraft solves this by deploying a fully integrated growth system:
 1. Managed Meta & Google ad funnels
 2. Automated multi-channel triage (<15 min response window)
-3. Dedicated remote appointment setters & trained high-ticket closers
+3. DSS Team Sprint training for your in-house setters & closers
 
 You can explore their modular services and run a quick 2-minute diagnostic here: ${referralUrl}
 
@@ -233,9 +233,9 @@ ${userName}`,
 
 If you're already delivering branding, web design, or digital advertising for your clients, the #1 complaint clients have is usually: "The leads aren't turning into sales."
 
-CloseCraft allows agencies and consultants to plug in vetted remote sales closers, lead qualification pipelines, and Meta ad management without having to manage internal sales operations.
+CloseCraft allows agencies and consultants to offer clients lead qualification pipelines, Meta ad management and DSS training for their in-house sales teams.
 
-Explore how your clients can activate dedicated sales assistance: ${referralUrl}`,
+Explore how your clients can train their in-house team and fix follow-up: ${referralUrl}`,
     },
   ];
 
@@ -261,7 +261,7 @@ Explore how your clients can activate dedicated sales assistance: ${referralUrl}
       adSpend: '₦4,000 / day included',
       monthlyPrice: '₦130,000 / 4 weeks',
       commission: '₦19,500 (15%)',
-      deliverables: 'High-volume acquisition, dedicated appointment setter, custom conversion copy.',
+      deliverables: 'High-volume acquisition, follow-up setup, custom conversion copy.',
       tag: 'High Impact Option',
     },
     {
@@ -269,7 +269,7 @@ Explore how your clients can activate dedicated sales assistance: ${referralUrl}
       adSpend: 'Tailored weekly spend',
       monthlyPrice: 'Custom Quote',
       commission: '15% of total fees',
-      deliverables: 'Multi-brand campaigns, dedicated closer team, custom SLA reporting.',
+      deliverables: 'Multi-brand campaigns, Team Sprint training, weekly scorecard reporting.',
       tag: 'Enterprise Scale',
     },
   ];
@@ -409,7 +409,7 @@ Explore how your clients can activate dedicated sales assistance: ${referralUrl}
               <span>WhatsApp</span>
             </a>
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('CloseCraft converts more enquiries into paying customers with under-15-minute qualification and dedicated sales closers.')}&url=${encodeURIComponent(referralUrl)}`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('CloseCraft helps businesses convert more enquiries with disciplined follow-up and DSS training for their in-house sales team.')}&url=${encodeURIComponent(referralUrl)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-950/60 hover:bg-sky-900/60 text-sky-400 border border-sky-800/50 text-[11px] font-semibold transition-colors"

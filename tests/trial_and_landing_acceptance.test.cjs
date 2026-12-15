@@ -291,9 +291,11 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // and its "From ₦150,000" anchor existed only in the removed sr-only
   // block; managed sales is a quotation service reached via /services.
   // The modal flow itself (the actual conversion path) is unchanged.
+  // RE-PINNED 15 Dec 2026: managed-sales-with-supplied-closers copy
+  // replaced by audit/pilot/Team Sprint truth.
   it('verifies approved Managed Sales copy & button in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('Request Managed Sales Proposal'));
-    assert.ok(landingWrapperContent.includes('Custom quotation for managed follow-up and closing support.'));
+    assert.ok(landingWrapperContent.includes('Request an Audit, Pilot or Team Sprint Assessment'));
+    assert.ok(landingWrapperContent.includes('We do not currently supply closers or setters'));
     assert.ok(landingWrapperContent.includes("modalFormType === 'SERVICE_ENQUIRY'"));
   });
 

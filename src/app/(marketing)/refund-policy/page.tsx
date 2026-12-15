@@ -79,15 +79,15 @@ export default function RefundPolicyPage() {
           {/* Section 4 */}
           <section className="bg-surface-container-lowest p-6 sm:p-8 rounded-2xl border border-outline-variant/20 shadow-sm">
             <h2 className="text-xl font-bold text-on-surface mb-3 flex items-center gap-2">
-              <span className="text-primary font-mono text-sm">04.</span> Managed Sales Pilots & Professional Engagements
+              <span className="text-primary font-mono text-sm">04.</span> Service Engagements (Audit, Setup, Pilot, Kit, Team Sprint)
             </h2>
             <p className="text-on-surface-variant mb-3">
-              Fees for dedicated remote sales professionals (starting from ₦150,000 for 30-day pilots) are subject to custom terms agreed in the commercial worksheet:
+              Fees for service engagements (Lead Leak Audit ₦50,000 credited within 30 days; Follow-Up Setup from ₦150,000; 30-Day Ads + Follow-Up Pilot from ₦250,000 plus ad spend; First Campaign Kit from ₦100,000; DSS Team Sprint priced per team after assessment) are subject to the agreed statement of work. CloseCraft does not currently supply closers or appointment setters:
             </p>
             <ul className="space-y-2 text-on-surface-variant list-disc pl-5 text-sm">
-              <li>Pilot engagements require mutual prerequisite confirmation (accepted terms, sales brief approval, operator readiness) before activation.</li>
-              <li>If Closecraft is unable to provide an approved professional matching your agreed language and industry criteria within 14 days of proposal acceptance, your deposit will be refunded in full.</li>
-              <li>Once an engagement is activated and the professional begins lead outreach, fixed compensation and management fees are disbursed according to logged capacity and are non-refundable.</li>
+              <li>Engagements require mutual prerequisite confirmation (accepted terms, sales brief approval, named in-house closer for pilots) before activation.</li>
+              <li>If CloseCraft cannot start the agreed engagement for reasons within its control, fees paid for work not yet delivered will be refunded. The Lead Leak Audit fee is credited within 30 days toward a follow-on engagement; written findings are yours either way.</li>
+              <li>Once work has been delivered (setup installed, campaign launched, training delivered), fees for that delivered work are non-refundable. Ad spend paid to Meta and WhatsApp usage are separate and governed by those providers.</li>
             </ul>
           </section>
 

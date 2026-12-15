@@ -149,7 +149,7 @@ export default function AffiliateProgramClient({ currentUser, existingProfile }:
             </span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-            Refer businesses that need more customer enquiries, 15-minute qualification, or high-ticket sales closers. Earn reliable passive monthly commissions as long as their managed service or workspace remains active.
+            Refer businesses that need more customer enquiries, disciplined follow-up, or DSS training for their in-house sales team. Earn commissions as long as their service or workspace remains active. Please note: we do not currently supply closers or appointment setters.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -274,7 +274,7 @@ export default function AffiliateProgramClient({ currentUser, existingProfile }:
               <Building2 className="w-8 h-8 text-emerald-400 mb-4" />
               <h3 className="text-base font-bold text-white mb-2">Agencies & Consultants</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Add managed appointment setting and remote closers to your client retainers without hiring internal staff.
+                Add Follow-Up Setup, campaign pilots and DSS Team Sprint training for your clients\u2019 in-house teams to your retainers.
               </p>
             </div>
 

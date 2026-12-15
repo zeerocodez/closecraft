@@ -63,7 +63,7 @@ export default function SalesTrainingClient() {
     },
     {
       q: 'Is there a limit on how many team seats can participate?',
-      a: 'Standard enablement packages cover up to 5 sales representatives, with modular add-ons available for larger enterprise sales divisions.',
+      a: 'Team Sprint cohort size is set by trainer capacity and confirmed at assessment; ongoing enablement retainers are scoped separately after the sprint.',
     },
   ];
 
@@ -75,7 +75,7 @@ export default function SalesTrainingClient() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" />
-            Digital Sales School Corporate Enablement
+            DSS Team Sprint — Our Core People Offer
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-6 leading-tight">
             Turn your sales team into an elite,{' '}
@@ -84,7 +84,7 @@ export default function SalesTrainingClient() {
             </span>
           </h1>
           <p className="text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-            Stop relying on guesswork and unmonitored calls. Equip your reps with structured sales playbooks, adaptive AI buyer roleplays, and rigorous DSS coaching.
+            We do not currently supply closers or appointment setters — we train yours. DSS Team Sprint is 4 weeks, 12 workshops, 84 hours on your own pipeline, with per-rep scorecards (rubric pass 12 of 16) and a manager playbook. Priced per team after assessment; no published per-seat rate.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -92,13 +92,13 @@ export default function SalesTrainingClient() {
               onClick={() => setShowAssessment(true)}
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg"
             >
-              Request Team Training Assessment &rarr;
+              Request a Team Sprint Assessment &rarr;
             </button>
             <Link
-              href="/pricing"
+              href="/pricing/services"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-sm transition-all"
             >
-              View Training Retainers (From ₦160,000/mo)
+              See Services Pricing
             </Link>
           </div>
         </div>

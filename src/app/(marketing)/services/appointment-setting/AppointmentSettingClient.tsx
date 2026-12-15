@@ -29,33 +29,33 @@ export default function AppointmentSettingClient() {
     {
       icon: PhoneCall,
       title: 'Rapid Multi-Channel Outreach',
-      desc: 'Our setters reach prospects across WhatsApp, voice calls, and email within minutes of enquiry arrival.',
+      desc: 'Your in-house setters learn a speed-to-lead routine across WhatsApp, voice calls, and email, backed by the CloseCraft follow-up system.',
     },
     {
       icon: UserCheck,
-      title: 'Trained & Vetted via DSS',
-      desc: 'Every SDR is trained and certified through the Digital Sales School with rigorous roleplay drills and qualification rubrics.',
+      title: 'Trained via DSS Team Sprint',
+      desc: 'Your setters train through the Digital Sales School with rigorous roleplay drills and the 8-criterion qualification rubric (pass mark 12 of 16). We do not currently supply appointment setters.',
     },
     {
       icon: Calendar,
       title: 'Direct Calendar Integration',
-      desc: 'Meetings are placed directly into your Google or Outlook calendar with pre-call qualification notes and attendee reminders.',
+      desc: 'Follow-Up Setup wires meetings directly into your Google or Outlook calendar with pre-call qualification notes and attendee reminders.',
     },
     {
       icon: ShieldCheck,
       title: 'Attendance Confirmation Protocol',
-      desc: 'Automated 24-hour and 2-hour confirmation reminders ensure high meeting show-up rates, protecting your sales team time.',
+      desc: 'Calendar and reminder flows are configured in Follow-Up Setup to protect your sales team time and reduce no-shows.',
     },
   ];
 
   const faqs = [
     {
-      q: 'How does an external appointment setter represent our brand?',
-      a: 'Setters use customized scripts, agreed qualification checklists, and official company communication channels. They represent your company professionally and courteously.',
+      q: 'Do you supply appointment setters to work our leads?',
+      a: 'No. We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house sales team, and Follow-Up Setup (from ₦150,000) installs the qualification script, routing and calendar system your setters run. Graduate placement is a future, conditional interest list only — no dates, counts or hire guarantee.',
     },
     {
       q: 'What criteria determines if a lead is qualified?',
-      a: 'During onboarding, we define your exact Ideal Customer Profile (ICP), budget thresholds, authority requirements, and timeline parameters. Leads failing these criteria are not booked.',
+      a: 'During setup, we define your exact Ideal Customer Profile (ICP), budget thresholds, authority requirements, and timeline parameters with you, and train your setters to book only against those criteria.',
     },
     {
       q: 'How do our sales closers receive the booked meetings?',
@@ -63,7 +63,7 @@ export default function AppointmentSettingClient() {
     },
     {
       q: 'What is the commitment term?',
-      a: 'All appointment setting packages operate on standard 30-day agreements without long-term lock-in.',
+      a: 'Follow-Up Setup starts from ₦150,000 plus the Growth workspace (₦35,000/mo software). Team Sprint is priced per team after a short assessment — no published per-seat rate. Start with a Lead Leak Audit (₦50,000, credited within 30 days) if you want the diagnosis first.',
     },
   ];
 
@@ -75,7 +75,7 @@ export default function AppointmentSettingClient() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" />
-            Dedicated Remote SDRs
+            Appointment Setting for Your In-House Setters
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-6 leading-tight">
             Fill your sales calendar with{' '}
@@ -84,7 +84,7 @@ export default function AppointmentSettingClient() {
             </span>
           </h1>
           <p className="text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-            Stop forcing your closers to dial raw unverified leads. Our dedicated, DSS-trained appointment setters handle the dials, qualify decision makers, and book confirmed appointments.
+            Stop forcing your closers to dial raw unverified leads. We do not currently supply appointment setters — we train your in-house setters and install the follow-up system they use to qualify decision makers and book confirmed appointments.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -92,13 +92,13 @@ export default function AppointmentSettingClient() {
               onClick={() => setShowAssessment(true)}
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg"
             >
-              Get Dedicated Appointment Setters &rarr;
+              Request a Team Sprint Assessment &rarr;
             </button>
             <Link
-              href="/pricing"
+              href="/pricing/services"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-sm transition-all"
             >
-              View Setting Packages (From ₦150,000/mo)
+              Follow-Up Setup From ₦150,000
             </Link>
           </div>
         </div>
@@ -108,7 +108,7 @@ export default function AppointmentSettingClient() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">Operational Precision</h2>
-            <p className="text-3xl font-extrabold text-white">How our appointment setting team works</p>
+            <p className="text-3xl font-extrabold text-white">How we train your setters and install the system</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">

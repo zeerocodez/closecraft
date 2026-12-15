@@ -20,7 +20,7 @@ import {
 
 export const metadata = {
   title: 'Assigned Sales Professionals | Closecraft',
-  description: 'View vetted sales development reps and closers allocated to your active workspace engagements.',
+  description: 'View active service engagements for your workspace. CloseCraft does not currently supply closers or appointment setters; DSS Team Sprint trains your in-house team.',
 };
 
 export default async function AssignedProfessionalsPage() {
@@ -74,13 +74,13 @@ export default async function AssignedProfessionalsPage() {
         <div>
           <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-[#45bfae] bg-[#248277]/10 px-2.5 py-1 rounded-full border border-[#248277]/20 mb-2">
             <Users size={13} />
-            <span>Dedicated Sales Talent</span>
+            <span>Service Engagements</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-serif font-bold text-white tracking-tight">
-            Assigned Sales Professionals
+            Active Service Engagements
           </h1>
           <p className="text-xs md:text-sm text-gray-400 mt-1">
-            Vetted appointment setters and closers operating directly inside your workspace pipeline.
+            We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house team; graduate placement is a future, conditional interest list only.
           </p>
         </div>
 
@@ -90,7 +90,7 @@ export default async function AssignedProfessionalsPage() {
             className="px-4 py-2.5 rounded-xl bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-xs transition-all shadow-lg shadow-[#248277]/20 flex items-center gap-2"
           >
             <Plus size={15} />
-            <span>Request Additional Talent</span>
+            <span>Request an Assessment</span>
           </Link>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default async function AssignedProfessionalsPage() {
           <span>Tenant Boundary & Permission Policy</span>
         </div>
         <p className="text-[11px] leading-relaxed">
-          External appointment setters and closers only access leads and opportunities explicitly assigned to their engagement. They do not have unrestricted workspace membership, cannot export records, and their access is strictly revoked when assignments complete while preserving all historical work logs.
+          Your in-house team owns the pipeline. Any CloseCraft coaching or setup access is scoped to the agreed engagement, cannot export records beyond it, and is revoked when the engagement completes while preserving historical work logs.
         </p>
       </div>
 
@@ -113,9 +113,9 @@ export default async function AssignedProfessionalsPage() {
             <Users size={28} />
           </div>
           <div className="space-y-1">
-            <h3 className="font-serif font-bold text-base text-white">No Active Professional Assignments</h3>
+            <h3 className="font-serif font-bold text-base text-white">No Active Service Engagements</h3>
             <p className="text-xs text-gray-400 max-w-md mx-auto">
-              Your workspace currently does not have an active sales engagement with allocated setters or closers. Submit a service assessment to initiate staffing.
+              Your workspace has no active engagement. Request a Lead Leak Audit, Follow-Up Setup, a pilot, or a DSS Team Sprint assessment for your in-house team.
             </p>
           </div>
           <Link
@@ -187,7 +187,7 @@ export default async function AssignedProfessionalsPage() {
                           <div className="font-bold text-sm text-white">{prof.fullName}</div>
                           <div className="text-[11px] text-[#45bfae] flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            <span>Verified Talent Pool Rep</span>
+                            <span>Engagement Professional</span>
                           </div>
                         </div>
                       </div>
@@ -206,7 +206,7 @@ export default async function AssignedProfessionalsPage() {
                         <div>
                           <span className="text-gray-500 block text-[10px] uppercase font-bold">Experience Focus</span>
                           <p className="text-gray-300 line-clamp-3 mt-0.5">
-                            {prof.experienceSummary || 'Certified Digital Sales School graduate with assessed capability in outbound qualification and commercial objection resolution.'}
+                            {prof.experienceSummary || 'Engagement professional supporting your in-house team.'}
                           </p>
                         </div>
                       </div>
@@ -271,9 +271,9 @@ export default async function AssignedProfessionalsPage() {
                 ) : (
                   <div className="p-6 bg-[#0a0d12] rounded-2xl border border-white/5 text-center space-y-2">
                     <UserSearch size={32} className="text-[#45bfae] mx-auto" />
-                    <div className="font-bold text-sm text-white">Staffing In Progress</div>
+                    <div className="font-bold text-sm text-white">Engagement Setup In Progress</div>
                     <p className="text-xs text-gray-400 max-w-md mx-auto">
-                      Closecraft operators are vetting talent pool candidates for offer alignment. A certified setter or closer will be assigned prior to activation.
+                      CloseCraft is preparing your agreed setup, pilot or training scope. Your in-house team remains the sales team — we do not currently supply closers or setters.
                     </p>
                   </div>
                 )}

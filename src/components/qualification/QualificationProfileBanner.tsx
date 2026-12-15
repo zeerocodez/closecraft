@@ -48,7 +48,7 @@ export default function QualificationProfileBanner({
             Complete your qualification profile (Optional)
           </h4>
           <p className="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">
-            Tell us about your enquiry flow to unlock tailored follow-up recommendations and assess dedicated sales support options.
+            Tell us about your enquiry flow to unlock tailored follow-up recommendations and assess setup, pilot or Team Sprint fit.
           </p>
         </div>
       </div>

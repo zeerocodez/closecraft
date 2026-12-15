@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: 'One integrated growth system: acquire customers, manage enquiries, follow up fast, book appointments and close more sales with CloseCraft HQ.',
   openGraph: {
     title: 'CloseCraft Early Access',
-    description: 'Transform customer acquisition and sales conversion with an integrated growth system combining managed ads, CRM follow-up, remote setters, and trained closers.',
+    description: 'Transform customer acquisition and sales conversion with managed ads, CRM follow-up and DSS Team Sprint training for your in-house team. We do not currently supply closers or setters.',
     url: 'https://www.closecrafthq.com/early-access',
     siteName: 'Closecraft',
     locale: 'en_US',

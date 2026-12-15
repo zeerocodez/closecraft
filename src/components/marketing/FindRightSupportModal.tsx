@@ -263,9 +263,9 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
                   <ShieldCheck size={20} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-sm">We need external sales reps or appointment setters</h4>
+                  <h4 className="font-bold text-white text-sm">We need a follow-up system and coaching for our team</h4>
                   <p className="text-xs text-[#8A9CAE] mt-1 leading-relaxed">
-                    Scoped managed sales support or verified external SDRs/closers to work directly on your pipeline.
+                    Follow-Up Setup and the 30-Day Ads + Follow-Up Pilot: we install the system and coach your in-house closers. We do not currently supply closers or appointment setters.
                   </p>
                 </div>
               </button>
@@ -333,7 +333,7 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111C26] border border-white/15 text-white text-xs sm:text-sm focus:border-[#248277] focus:outline-none"
                   >
                     <option value="Internal team ready within 1 hour">Internal team ready within 1 hour</option>
-                    <option value="We need Closecraft external sales support">We need Closecraft external sales support</option>
+                    <option value="We need CloseCraft setup and team training">We need CloseCraft setup and training for our in-house team</option>
                     <option value="Unsure / looking for guidance">Unsure / looking for guidance</option>
                   </select>
                 </div>
@@ -480,7 +480,7 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
               </div>
             )}
 
-            {/* Branch D: Managed Sales */}
+            {/* Branch D: Pilot / follow-up system (legacy track key MANAGED_SALES) */}
             {selectedTrack === 'MANAGED_SALES' && (
               <div className="space-y-4">
                 <div>
@@ -492,8 +492,8 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
                     onChange={(e) => setManagedAnswers({ ...managedAnswers, workType: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111C26] border border-white/15 text-white text-xs sm:text-sm focus:border-[#248277] focus:outline-none"
                   >
-                    <option value="Appointment setting from incoming enquiries">Appointment setting from incoming enquiries</option>
-                    <option value="Sales closing on qualified calls">Sales closing on qualified calls</option>
+                    <option value="Appointment-setting system for our in-house setters">Appointment-setting system for our in-house setters</option>
+                    <option value="Closing coaching for our in-house closers">Closing coaching for our in-house closers</option>
                     <option value="Full follow-up coordination">Full follow-up coordination</option>
                   </select>
                 </div>
@@ -700,10 +700,10 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
               {selectedTrack === 'TEAM_TRAINING' && (
                 <div>
                   <h3 className="text-lg font-bold text-white">
-                    Sales Team Development (Digital Sales School)
+                    DSS Team Sprint — Train Your In-House Team
                   </h3>
                   <p className="text-xs text-[#A7B7C7] mt-1 leading-relaxed">
-                    Cohort-based drills focusing on objection handling, discovery calls, and appointment setting tailored to your offer.
+                    4 weeks, 12 workshops on your own pipeline: speed-to-lead, qualification, objection handling and closing drills, with per-rep scorecards. Priced per team after assessment.
                   </p>
                 </div>
               )}
@@ -711,10 +711,10 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
               {selectedTrack === 'MANAGED_SALES' && (
                 <div>
                   <h3 className="text-lg font-bold text-white">
-                    Closecraft Managed Follow-up Pilot (30 Days)
+                    30-Day Ads + Follow-Up Pilot / Follow-Up Setup
                   </h3>
                   <p className="text-xs text-[#A7B7C7] mt-1 leading-relaxed">
-                    Hands-on external appointment setters or sales closers working directly inside your workspace.
+                    We install the follow-up system and coach your in-house closers. We do not currently supply closers or appointment setters; graduate placement is future and conditional only.
                   </p>
                 </div>
               )}
@@ -731,7 +731,7 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
                   {selectedTrack === 'LEAD_GENERATION' && 'You have an active offer and dedicated ad budget, but need a structured way to turn Meta attention into qualified conversations.'}
                   {selectedTrack === 'SOFTWARE_FOLLOWUP' && 'You already receive enquiries each month. Organising ownership and next steps will unlock immediate revenue before spending more on ads.'}
                   {selectedTrack === 'TEAM_TRAINING' && 'Your team is working active leads, but losing opportunities to common buyer objections or hesitation. Practical practice will improve conversion velocity.'}
-                  {selectedTrack === 'MANAGED_SALES' && 'You have qualified enquiries waiting, but lack the dedicated sales capacity to follow up quickly and close consistently.'}
+                  {selectedTrack === 'MANAGED_SALES' && 'You have enquiries waiting and follow-up is inconsistent. A setup plus coaching for your named in-house closer fixes the system your team runs.'}
                 </p>
               </div>
 
@@ -744,7 +744,7 @@ export default function FindRightSupportModal({ isOpen, onClose, initialTrack }:
                   {selectedTrack === 'LEAD_GENERATION' && 'Access to your Facebook page & Meta ad account (ad spend is paid directly by you to Meta), plus an assigned person to respond.'}
                   {selectedTrack === 'SOFTWARE_FOLLOWUP' && 'Upload existing leads or connect your lead capture source. No credit card required for the 7-day trial.'}
                   {selectedTrack === 'TEAM_TRAINING' && 'Sample buyer objections, offer collateral, and a manager sponsor committed to weekly team progress.'}
-                  {selectedTrack === 'MANAGED_SALES' && 'Documented pricing, target customer qualification criteria, and access to calendar or CRM workspace.'}
+                  {selectedTrack === 'MANAGED_SALES' && 'Documented pricing, qualification criteria, a named in-house closer, calendar capacity, and ad spend paid separately to Meta on pilots.'}
                 </p>
               </div>
             </div>

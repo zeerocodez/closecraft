@@ -61,47 +61,47 @@ export default function EarlyAccessClient() {
   const getRecommendedPackage = () => {
     if (formData.currentLeads === 'Under 10 leads/mo' || formData.primaryBottleneck === 'Not enough new enquiries') {
       return {
-        title: 'Managed Facebook & Instagram Lead Generation',
-        slug: 'meta-ad-acquisition',
-        price: '₦180,000/mo',
-        description: 'Targeted paid customer acquisition on Meta & Instagram, connected directly to 15-minute qualification workflows.',
-        sla: '7 Days Setup SLA',
+        title: 'First Campaign Kit',
+        slug: 'first-campaign-kit',
+        price: 'From ₦100,000',
+        description: 'Flyer, UGC-style video, landing page wired via web form or click-to-WhatsApp, and VSL — connected to your follow-up workflow. Ad spend is separate.',
+        sla: 'Two revision rounds to brief',
         highlights: [
           'Custom creative design & ad copywriting',
-          'Pixel, conversion API & lead routing integration',
-          'Audience targeting & continuous split testing',
-          'Instant CRM lead synchronization',
+          'Landing page wired via web form or click-to-WhatsApp',
+          'VSL and creative to the agreed brief',
+          'Enquiries routed into your CloseCraft follow-up workflow',
         ],
       };
     }
 
     if (formData.primaryBottleneck === 'Closing high-value deals' || formData.targetService === 'SALES_CLOSING') {
       return {
-        title: 'High-Ticket Remote Sales Closing',
-        slug: 'high-ticket-sales-closing',
-        price: '₦250,000/mo',
-        description: 'Elite remote sales closers vetted and trained through DSS to manage pipeline discovery, negotiations, and deal closing.',
-        sla: 'Dedicated Certified Closer',
+        title: '30-Day Ads + Follow-Up Pilot + Team Sprint Coaching',
+        slug: 'ads-follow-up-pilot',
+        price: 'From ₦250,000 + ad spend',
+        description: 'We run one campaign and the follow-up system and coach your in-house closers. We do not currently supply closers — we are not the closers.',
+        sla: 'Bounded process guarantee; no revenue/ROAS guarantee',
         highlights: [
-          'Discovery & solution consultation calls',
-          'Objection handling & value-based negotiation',
-          'Pipeline management & deal acceleration',
-          'Strict audit trail & call recording reviews',
+          'Campaign creation and management (ad spend paid separately to Meta)',
+          'Closing coaching for your in-house closers',
+          'Speed-to-lead follow-up system your team runs',
+          'Weekly scorecard against the agreed process target',
         ],
       };
     }
 
     return {
-      title: 'Dedicated Remote Appointment Setting',
-      slug: 'remote-appointment-setting',
-      price: '₦150,000/mo',
-      description: 'Dedicated sales development representatives qualifying incoming leads and booking confirmed meetings directly into your sales calendar.',
-      sla: '15-Minute Response SLA',
+      title: 'Follow-Up Setup + DSS Team Sprint',
+      slug: 'follow-up-setup-team-sprint',
+      price: 'From ₦150,000',
+      description: 'Pipeline, routing, qualification script and calendar system installed for your in-house setters, plus DSS training for your team. We do not currently supply appointment setters.',
+      sla: 'Acceptance test included',
       highlights: [
-        'Rapid multi-channel qualification (WhatsApp, phone, email)',
-        'Pre-call qualification filters & attendance confirmation',
-        'Direct calendar booking into your team diary',
-        'Transparent conversion reporting',
+        'Qualification script for WhatsApp, phone and email',
+        'Routing, response deadlines and escalation',
+        'Calendar booking flow into your team diary',
+        'Per-rep scorecards and a manager playbook',
       ],
     };
   };
@@ -156,23 +156,23 @@ export default function EarlyAccessClient() {
   const faqs = [
     {
       q: 'What is the CloseCraft Early Access Programme?',
-      a: 'CloseCraft Early Access is an invitation-backed onboarding track for businesses looking to unify lead acquisition, instant qualification, remote appointment setting, and sales closing into one predictable system. Early access partners receive subsidized onboarding rates and direct revenue strategist assignment.',
+      a: 'CloseCraft Early Access is an onboarding track for businesses unifying lead acquisition, follow-up discipline and in-house team training into one predictable system: Lead Leak Audit, Follow-Up Setup, the 30-Day Ads + Follow-Up Pilot, First Campaign Kit and DSS Team Sprint.',
     },
     {
       q: 'Do you guarantee sales revenue or lead numbers?',
-      a: 'No. CloseCraft provides managed marketing infrastructure, rigorous operational execution, qualified human personnel, and revenue intelligence software. We do not fabricate leads or guarantee speculative financial returns. All performance is grounded in genuine market demand and rigorous follow-up execution.',
+      a: 'No. CloseCraft provides the follow-up system, campaign management on pilots, training for your in-house team, and revenue intelligence software. We do not currently supply closers or appointment setters, and we do not guarantee revenue or ROAS — pilots carry a bounded process guarantee agreed before launch.',
     },
     {
       q: 'How does CloseCraft integrate with our existing team?',
-      a: 'CloseCraft can operate as your complete remote revenue team or augment your current sales staff. If you already have closers, our appointment setters feed pre-qualified meetings into their calendar. If you have an in-house marketer, our CRM and setters handle the critical 15-minute qualification window.',
+      a: 'Your in-house team stays the sales team. DSS Team Sprint trains your setters and closers, Follow-Up Setup installs the system they run, and on a pilot we coach your closers while managing the campaign. Graduate placement is a future, conditional interest list only.',
     },
     {
-      q: 'How quickly can our campaigns and setters be deployed?',
-      a: 'Once your onboarding details and intake requirements are completed, our technical setup SLA is 5 to 7 business days for campaign architecture, CRM routing, and setter deployment.',
+      q: 'How do we start?',
+      a: 'Start with the Lead Leak Audit (₦50,000, credited within 30 days) for the diagnosis, fix order and eligibility verdict, or request a Team Sprint assessment for your in-house team.',
     },
     {
       q: 'Are there long-term locked contracts?',
-      a: 'No. All CloseCraft managed service packages operate on flexible 30-day terms. You retain complete ownership of your ad assets, lead database, customer contacts, and operational records.',
+      a: 'No long-term lock-in is required to start. You retain ownership of your ad account, lead database, customer contacts, WhatsApp number and operational records; ad spend and WhatsApp usage are separate.',
     },
   ];
 
@@ -198,13 +198,13 @@ export default function EarlyAccessClient() {
             CloseCraft Early Access Programme
           </div>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6 leading-[1.15]">
-            From lead generation to sales closing.{' '}
+            From lead generation to a trained in-house team.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
               One integrated growth system.
             </span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-            Stop losing qualified prospects to sluggish follow-up. CloseCraft brings together targeted Meta & Google acquisition, under-15-minute response, vetted remote appointment setters, and high-ticket closers into one unified operational machine.
+            Stop losing qualified prospects to sluggish follow-up. CloseCraft brings together targeted acquisition, a disciplined follow-up system, and DSS Team Sprint training for your in-house setters and closers. We do not currently supply closers or appointment setters.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -228,15 +228,15 @@ export default function EarlyAccessClient() {
               <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold mb-1">
                 <Clock className="w-4 h-4" /> &lt; 15 Mins
               </div>
-              <div className="text-slate-200 font-bold text-sm">Response Window</div>
-              <div className="text-slate-400 text-xs mt-0.5">Automated multi-channel reach</div>
+              <div className="text-slate-200 font-bold text-sm">Response Discipline</div>
+              <div className="text-slate-400 text-xs mt-0.5">Deadlines and escalation for your team</div>
             </div>
             <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
               <div className="flex items-center gap-2 text-teal-400 text-xs font-bold mb-1">
-                <Target className="w-4 h-4" /> 100% Vetted
+                <Target className="w-4 h-4" /> 12/16 Pass Mark
               </div>
-              <div className="text-slate-200 font-bold text-sm">Remote Setters</div>
-              <div className="text-slate-400 text-xs mt-0.5">Trained via Digital Sales School</div>
+              <div className="text-slate-200 font-bold text-sm">Your Team, Scored</div>
+              <div className="text-slate-400 text-xs mt-0.5">DSS Team Sprint per-rep scorecards</div>
             </div>
             <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
               <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold mb-1">
@@ -276,7 +276,7 @@ export default function EarlyAccessClient() {
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-800 text-xs text-emerald-400 font-semibold flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" /> CloseCraft delivers instant 15-minute qualification.
+                <CheckCircle2 className="w-4 h-4" /> Follow-Up Setup installs response deadlines your team is measured against.
               </div>
             </div>
 
@@ -285,13 +285,13 @@ export default function EarlyAccessClient() {
                 <div className="w-10 h-10 rounded-lg bg-amber-950/60 border border-amber-800/50 flex items-center justify-center text-amber-400 font-bold mb-4">
                   2
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">Hiring Remote Sales Talent is Risky</h3>
+                <h3 className="text-lg font-bold text-white mb-2">Untrained Teams Lose Winnable Deals</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">
-                  Recruiting, onboarding, and monitoring commission-only reps without standardized playbooks leads to ghosting, unprofessional communication, and wasted pipeline value.
+                  Reps without standardised playbooks, scored practice and follow-up discipline waste pipeline value — and nobody can tell who can sell, who can learn, or what it is costing.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-800 text-xs text-emerald-400 font-semibold flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" /> Pre-vetted, certified DSS setters and closers.
+                <CheckCircle2 className="w-4 h-4" /> DSS Team Sprint trains and scores your in-house team.
               </div>
             </div>
 
@@ -348,7 +348,7 @@ export default function EarlyAccessClient() {
                 <PhoneCall className="w-4 h-4 text-cyan-400" /> Setting
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Trained remote SDRs conduct qualification calls, filter out unqualified prospects, and book warm meetings.
+                Your in-house setters, trained by DSS, qualify prospects against agreed criteria and book warm meetings.
               </p>
             </div>
 
@@ -358,7 +358,7 @@ export default function EarlyAccessClient() {
                 <TrendingUp className="w-4 h-4 text-blue-400" /> Closing
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                High-ticket closers conduct discovery and proposal presentations to negotiate terms and collect payment.
+                Your closers, coached through Team Sprint, conduct discovery and proposal presentations to negotiate terms and collect payment.
               </p>
             </div>
 
@@ -544,8 +544,8 @@ export default function EarlyAccessClient() {
                     {[
                       { label: 'Not enough new enquiries', sub: 'Need paid ad acquisition setup' },
                       { label: 'Slow follow-up & qualification', sub: 'Leads get cold before we contact them' },
-                      { label: 'No dedicated appointment setters', sub: 'We need qualified SDRs booking meetings' },
-                      { label: 'Closing high-value deals', sub: 'Need experienced closers to pitch and convert' },
+                      { label: 'Appointment setting is weak', sub: 'Our setters need training and a booking system' },
+                      { label: 'Closing high-value deals', sub: 'Our closers need coaching to pitch and convert' },
                     ].map((item) => (
                       <button
                         type="button"
@@ -573,10 +573,10 @@ export default function EarlyAccessClient() {
                     onChange={(e) => handleInputChange('targetService', e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500"
                   >
-                    <option value="FULL_GROWTH_SYSTEM">Full Integrated System (Ads + Setting + Closing)</option>
+                    <option value="FULL_GROWTH_SYSTEM">Full Integrated System (Ads + Follow-Up + Team Training)</option>
                     <option value="LEAD_GENERATION">Lead Generation Only (Meta & Google Ads)</option>
-                    <option value="APPOINTMENT_SETTING">Remote Appointment Setting Only</option>
-                    <option value="SALES_CLOSING">High-Ticket Sales Closing Only</option>
+                    <option value="APPOINTMENT_SETTING">Appointment-Setting System & Setter Training</option>
+                    <option value="SALES_CLOSING">Closing Coaching for Our In-House Closers</option>
                     <option value="SALES_ENABLEMENT">Sales Training & DSS Enablement Playbooks</option>
                   </select>
                 </div>
@@ -710,7 +710,7 @@ export default function EarlyAccessClient() {
 
           {/* Legal Compliance Disclaimer */}
           <div className="mt-12 p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 text-center text-[11px] text-slate-500 leading-relaxed max-w-3xl mx-auto">
-            <strong>Notice & Operating Standard:</strong> CloseCraft provides managed sales and marketing infrastructure, vetted personnel, and revenue intelligence software. We do not advertise, promise, or fabricate guaranteed revenue outcomes or speculative lead quotas. Results depend on your product-market fit, offer positioning, and joint execution.
+            <strong>Notice & Operating Standard:</strong> CloseCraft provides follow-up infrastructure, campaign management on pilots, training for your in-house sales team, and revenue intelligence software. We do not currently supply closers or appointment setters; graduate placement is future and conditional only. We do not advertise, promise, or fabricate guaranteed revenue outcomes or speculative lead quotas. Results depend on your product-market fit, offer positioning, and joint execution.
           </div>
         </div>
       </section>

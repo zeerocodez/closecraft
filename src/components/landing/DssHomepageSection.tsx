@@ -36,7 +36,7 @@ export default function DssHomepageSection() {
             <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
               DSS trains setters and closers against AI buyers, scores them on one
               published rubric (pass mark: 12 of 16), and certifies only those who pass.
-              Graduates become eligible for Stage 5 live practice and placement.
+              Graduates become eligible for Stage 5 live practice; employer placement is future and conditional only, with no hire guarantee. For businesses, DSS Team Sprint trains your in-house sales team.
             </p>
             <p className="text-sm sm:text-base leading-relaxed text-mk-muted">
               <strong className="text-mk-ink">First-cohort scholarship (locked rate):</strong>{' '}

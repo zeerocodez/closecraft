@@ -32,23 +32,23 @@ export default function SalesOutsourcingClient() {
   const outsourcingFeatures = [
     {
       icon: Users2,
-      title: 'Full Dedicated Revenue Team',
-      desc: 'Receive qualified appointment setters, senior closers, and an account manager focused exclusively on working your inbound and outbound pipeline.',
+      title: 'Your Team, Trained as a Revenue Team',
+      desc: 'DSS Team Sprint trains your in-house setters and closers on your own pipeline. We do not currently supply closers or appointment setters.',
     },
     {
       icon: Target,
       title: 'Custom Sales Playbooks',
-      desc: 'We construct custom objection trees, qualifying scripts, and follow-up cadences tailored directly to your high-ticket offer.',
+      desc: 'We build custom objection trees, qualifying scripts, and follow-up cadences tailored to your offer — and train your team to run them.',
     },
     {
       icon: BarChart3,
       title: 'End-to-End Pipeline Visibility',
-      desc: 'Every call recording, CRM stage progression, lead status, and meeting note is synchronized directly inside your CloseCraft client workspace.',
+      desc: 'Follow-Up Setup puts CRM stages, lead status, and meeting notes inside your CloseCraft workspace, so your pipeline is visible end to end.',
     },
     {
       icon: ShieldCheck,
-      title: 'Zero Hiring & Training Overhead',
-      desc: 'Skip the costly 3-month recruiter search and ramp period. Our talent is pre-vetted, certified, and supervised daily by seasoned sales leaders.',
+      title: 'No Bench That Does Not Exist',
+      desc: 'We will not sell you a remote bench we do not have. Graduate placement is a future, conditional interest list only — no dates, counts or hire guarantee. Today, we train the team you have.',
     },
   ];
 
@@ -56,45 +56,45 @@ export default function SalesOutsourcingClient() {
     {
       step: '01',
       title: 'Offer Diagnostic & Economics Mapping',
-      desc: 'We analyze your current conversion rates, unit economics, target buyer persona, and average deal size to calibrate staffing ratios.',
+      desc: 'The Lead Leak Audit (₦50,000, credited within 30 days) analyses enquiry-to-close leakage, unit economics and fit — including a \u201cdo not proceed\u201d verdict where that is the honest answer.',
     },
     {
       step: '02',
       title: 'Scripting & Cadence Engineering',
-      desc: 'Our team formulates strict multi-touch follow-up rules, discovery questions, and calendar booking flows that prevent deal leakage.',
+      desc: 'Follow-Up Setup (from ₦150,000) installs pipeline, routing, response deadlines, templates, qualification script and calendar flows your team runs.',
     },
     {
       step: '03',
-      title: 'Deployment & Live Activation',
-      desc: 'Certified remote representatives begin engaging inbound leads within 15 minutes and prospecting qualified accounts under manager oversight.',
+      title: 'Team Sprint & Live Coaching',
+      desc: 'Your in-house team trains over 4 weeks / 12 workshops on speed-to-lead, qualification, follow-up cadences and closing drills, scored per rep.',
     },
     {
       step: '04',
       title: 'Ongoing Quality Assurance & Review',
-      desc: 'Weekly executive performance reviews, transcript spot-checks, and pipeline adjustments keep conversion velocity high.',
+      desc: 'Per-rep scorecards, a manager playbook and a weekly scorecard on pilots keep the discipline after training ends.',
     },
   ];
 
   const faqs = [
     {
-      q: 'What is managed sales outsourcing with CloseCraft?',
-      a: 'Managed sales outsourcing provides your business with a complete, fully trained remote sales team—including appointment setters, high-ticket closers, and pipeline supervisors—handling your leads from initial enquiry to signed agreement.',
+      q: 'Do you outsource a sales team to us?',
+      a: 'No. We do not currently supply closers, appointment setters or a remote sales team. The honest equivalent is DSS Team Sprint — we train your in-house sales team — plus Follow-Up Setup and the 30-Day Ads + Follow-Up Pilot, where we coach your closers and run the campaign and follow-up system. We are not the closers.',
     },
     {
-      q: 'How fast can our outsourced sales team deploy?',
-      a: 'Following your onboarding diagnostic and playbook calibration, your dedicated representatives typically activate within 5 to 7 business days.',
+      q: 'How do we start?',
+      a: 'Start with the Lead Leak Audit (₦50,000, credited within 30 days) for the diagnosis and fix order, or request a Team Sprint assessment. Team Sprint is priced per team after assessment — no published per-seat rate.',
     },
     {
-      q: 'How do you prevent reps from misrepresenting our brand?',
-      a: 'All representatives operate under strict certified playbooks. Calls and chat transcripts are recorded and audited daily by our quality assurance managers, with zero tolerance for manipulative or inaccurate promises.',
+      q: 'What about hiring DSS graduates later?',
+      a: 'Graduate placement is future and conditional only: join the interest list and you interview first when certified graduates exist. There is no hire, date or count guarantee, and CloseCraft holds no placement money.',
     },
     {
       q: 'What tools and CRM do you operate on?',
-      a: 'We integrate directly with your CloseCraft SaaS workspace, and can synchronize updates into HubSpot, Salesforce, or your existing lead database via automated webhooks.',
+      a: 'Your team works inside your CloseCraft workspace. You own your ad account, data and WhatsApp number; ad spend and WhatsApp usage are separate and never absorbed silently.',
     },
     {
-      q: 'Do you work on pure commission?',
-      a: 'No. Professional sales infrastructure requires dedicated operational capacity, quality assurance, and talent retention. We operate on a transparent monthly retainer plus success-based performance incentives.',
+      q: 'Do you guarantee revenue or ROAS?',
+      a: 'No. The 30-Day Ads + Follow-Up Pilot (from ₦250,000 plus ad spend paid separately to Meta) carries a bounded process guarantee agreed before launch — if the agreed process target is missed due to us, management continues fee-free for up to 14 more days. There is no sales or ROAS guarantee.',
     },
   ];
 
@@ -110,26 +110,26 @@ export default function SalesOutsourcingClient() {
         <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#248277]/10 border border-[#248277]/30 text-[#45bfae] text-xs font-semibold uppercase tracking-wider">
             <Sparkles size={13} />
-            <span>Managed Revenue Operations</span>
+            <span>Sales Team System & Training</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.15]">
-            Complete Sales Outsourcing <br className="hidden sm:inline" />
+            Your Sales Team, Trained <br className="hidden sm:inline" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#45bfae] to-[#248277]">
               Built For High-Ticket Growth
             </span>
           </h1>
 
           <p className="text-base sm:text-lg text-[#A7B7C7] max-w-2xl mx-auto leading-relaxed">
-            Deploy an elite team of certified remote setters, closers, and pipeline managers. We handle inbound response, discovery calls, and contract execution—so you focus entirely on delivery.
+            We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house sales team, and Follow-Up Setup installs the system they run — so the capability stays in your business.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
             <Link
-              href="/early-access"
+              href="/pricing/services"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white font-bold text-sm transition-all shadow-lg shadow-[#248277]/20 flex items-center justify-center gap-2"
             >
-              <span>Apply For Managed Outsourcing</span>
+              <span>Request a Team Sprint Assessment</span>
               <ArrowRight size={16} />
             </Link>
             <button
@@ -143,20 +143,20 @@ export default function SalesOutsourcingClient() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-10 border-t border-white/10 text-left">
             <div>
-              <p className="text-2xl font-bold text-white">15 Min</p>
-              <p className="text-xs text-[#8A9CAE] mt-0.5">Average First Response SLA</p>
+              <p className="text-2xl font-bold text-white">₦50k</p>
+              <p className="text-xs text-[#8A9CAE] mt-0.5">Lead Leak Audit, credited within 30 days</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-[#45bfae]">100%</p>
-              <p className="text-xs text-[#8A9CAE] mt-0.5">DSS Certified Representatives</p>
+              <p className="text-2xl font-bold text-[#45bfae]">12/16</p>
+              <p className="text-xs text-[#8A9CAE] mt-0.5">DSS rubric pass mark, per rep</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-white">Daily</p>
-              <p className="text-xs text-[#8A9CAE] mt-0.5">Pipeline QA & Manager Audit</p>
+              <p className="text-2xl font-bold text-white">4 wks</p>
+              <p className="text-xs text-[#8A9CAE] mt-0.5">Team Sprint: 12 workshops, your pipeline</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-[#45bfae]">Zero</p>
-              <p className="text-xs text-[#8A9CAE] mt-0.5">Internal Hiring Headaches</p>
+              <p className="text-xs text-[#8A9CAE] mt-0.5">Supplied closers promised — we train yours</p>
             </div>
           </div>
         </div>
@@ -167,10 +167,10 @@ export default function SalesOutsourcingClient() {
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Why Forward-Thinking Businesses Outsource With CloseCraft
+              Why Businesses Train Their Team With CloseCraft
             </h2>
             <p className="text-sm text-[#8A9CAE]">
-              We replace fragmented freelancers and expensive internal trial-and-error with a disciplined, audited sales engine.
+              We replace fragmented freelancers and unmeasured trial-and-error with a trained in-house team and a disciplined follow-up system.
             </p>
           </div>
 
@@ -202,7 +202,7 @@ export default function SalesOutsourcingClient() {
               How The Engagement Operates
             </h2>
             <p className="text-sm text-[#8A9CAE]">
-              From strategy alignment to real-time sales execution in four disciplined steps.
+              From diagnosis to a trained team running a visible system, in four disciplined steps.
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function SalesOutsourcingClient() {
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="text-center space-y-3">
             <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              What Is Included In Managed Sales Outsourcing
+              What Is Included — And Who Does What
             </h2>
             <p className="text-sm text-[#8A9CAE]">
               Clear deliverables, zero hidden fees, and transparent governance.
@@ -242,21 +242,21 @@ export default function SalesOutsourcingClient() {
               <thead className="bg-white/5 border-b border-white/10 text-white font-semibold">
                 <tr>
                   <th className="p-4">Operational Deliverable</th>
-                  <th className="p-4">CloseCraft Managed Scope</th>
+                  <th className="p-4">Scope & Owner</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-[#A7B7C7]">
                 <tr>
                   <td className="p-4 font-medium text-white">Inbound Lead Speed-to-Contact</td>
-                  <td className="p-4">&lt; 15 minutes during standard operational hours</td>
+                  <td className="p-4">Response deadlines and escalation installed in Follow-Up Setup; your team responds</td>
                 </tr>
                 <tr>
                   <td className="p-4 font-medium text-white">Appointment Setting & Calendar Booking</td>
-                  <td className="p-4">Direct qualification and sync to closer calendars</td>
+                  <td className="p-4">Qualification script and calendar sync installed; your in-house setters book</td>
                 </tr>
                 <tr>
                   <td className="p-4 font-medium text-white">Discovery & Closing Calls</td>
-                  <td className="p-4">Conducted by senior certified closers on recorded lines</td>
+                  <td className="p-4">Conducted by your closers, trained and coached through DSS Team Sprint</td>
                 </tr>
                 <tr>
                   <td className="p-4 font-medium text-white">Pipeline Governance & CRM Updates</td>
@@ -264,11 +264,11 @@ export default function SalesOutsourcingClient() {
                 </tr>
                 <tr>
                   <td className="p-4 font-medium text-white">Quality Assurance & Supervision</td>
-                  <td className="p-4">Dedicated Account Manager auditing transcripts daily</td>
+                  <td className="p-4">Per-rep scorecards and a manager playbook your manager runs</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-medium text-white">Weekly Strategic Executive Briefing</td>
-                  <td className="p-4">Conversion analytics, bottleneck review, and objection updates</td>
+                  <td className="p-4 font-medium text-white">Weekly Scorecard (Pilot)</td>
+                  <td className="p-4">Spend, response times, qualified, booked/held, quotes, closed and next actions</td>
                 </tr>
               </tbody>
             </table>
@@ -282,7 +282,7 @@ export default function SalesOutsourcingClient() {
           <div className="text-center space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white">Frequently Asked Questions</h2>
             <p className="text-xs sm:text-sm text-[#8A9CAE]">
-              Everything you need to know about partnering with CloseCraft for sales outsourcing.
+              Everything you need to know about training your in-house team with CloseCraft.
             </p>
           </div>
 
@@ -321,21 +321,21 @@ export default function SalesOutsourcingClient() {
             Stop Losing High-Value Enquiries to Slow Follow-Up
           </h2>
           <p className="text-xs sm:text-sm text-[#A7B7C7] max-w-xl mx-auto">
-            Book a confidential revenue diagnostic or apply for Early Access to deploy an outsourced sales team that closes for you.
+            Book a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment for your in-house team.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              href="/early-access"
+              href="/pricing/services"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white font-bold text-xs sm:text-sm transition-all shadow-lg flex items-center justify-center gap-2"
             >
-              <span>Apply For Early Access</span>
+              <span>See Services Pricing</span>
               <ArrowRight size={16} />
             </Link>
             <Link
               href="/contact"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs sm:text-sm transition-colors"
             >
-              Contact Sales Team
+              Contact Us
             </Link>
           </div>
         </div>

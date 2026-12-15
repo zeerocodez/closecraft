@@ -5,11 +5,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://www.closecrafthq.com/services/appointment-setting',
   },
-  title: 'Remote Appointment Setting Service',
-  description: 'Convert raw enquiries into confirmed calendar bookings. Dedicated, DSS-trained remote SDRs qualify inbound leads and schedule meetings for your closers.',
+  title: 'Appointment Setting for Your In-House Setters',
+  description: 'Convert raw enquiries into confirmed calendar bookings by training your in-house setters (DSS Team Sprint) and installing Follow-Up Setup from ₦150,000. We do not currently supply setters.',
   openGraph: {
-    title: 'Remote Appointment Setting Service',
-    description: 'Trained remote appointment setters qualifying your inbound enquiries and booking confirmed meetings directly into your sales diary.',
+    title: 'Appointment Setting for Your In-House Setters',
+    description: 'Train your in-house appointment setters and wire qualification, routing and calendar booking into your sales diary.',
     url: 'https://www.closecrafthq.com/services/appointment-setting',
     siteName: 'Closecraft',
     locale: 'en_US',
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Remote Appointment Setting Service',
-    description: 'Vetted remote SDRs qualifying leads and filling your sales calendar.',
+    title: 'Appointment Setting for Your In-House Setters',
+    description: 'Train your in-house setters and install the follow-up system that fills your sales calendar.',
     images: ['/images/closecraft-og.png'],
     creator: '@closecrafthq',
   },

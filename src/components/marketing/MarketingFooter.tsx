@@ -85,10 +85,10 @@ export default function MarketingFooter() {
           <div className="space-y-3">
             <h4 className="font-bold text-mk-ink text-xs uppercase tracking-wider">Sales Services</h4>
             <ul className="space-y-0">
-              <li><Link href="/services/appointment-setting" className={linkClass}>Appointment Setting</Link></li>
-              <li><Link href="/services/sales-closing" className={linkClass}>Sales Closing</Link></li>
-              <li><Link href="/services/sales-training" className={linkClass}>Team Training</Link></li>
-              <li><Link href="/services/sales-outsourcing" className={linkClass}>Sales Outsourcing</Link></li>
+              <li><Link href="/services/appointment-setting" className={linkClass}>Setter Training & System</Link></li>
+              <li><Link href="/services/sales-closing" className={linkClass}>Closing Coaching</Link></li>
+              <li><Link href="/services/sales-training" className={linkClass}>DSS Team Sprint</Link></li>
+              <li><Link href="/services/sales-outsourcing" className={linkClass}>Sales Team System</Link></li>
               <li><Link href="/services/lead-management" className={linkClass}>Lead Management</Link></li>
             </ul>
           </div>

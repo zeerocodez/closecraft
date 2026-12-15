@@ -27,42 +27,42 @@ export default function SalesClosingClient() {
   const closersFeatures = [
     {
       icon: Award,
-      title: 'Top-Decile DSS Certified Closers',
-      desc: 'Our closers have passed rigorous objective rubrics, simulated client objection roleplays, and behavioral vetting before deployment.',
+      title: 'DSS Team Sprint for Your Closers',
+      desc: 'We train and coach your in-house closers against the 8-criterion DSS rubric (pass mark 12 of 16) with simulated objection roleplays on your own pipeline. We do not currently supply closers.',
     },
     {
       icon: Briefcase,
       title: 'Solution & Consultative Discovery',
-      desc: 'Calls are structured around pain diagnostic, commercial urgency, and business value rather than high-pressure manipulative tactics.',
+      desc: 'Your closers learn to structure calls around pain diagnostic, commercial urgency, and business value rather than high-pressure manipulative tactics.',
     },
     {
       icon: FileCheck2,
       title: 'Strict Deal Pipeline Governance',
-      desc: 'Every call summary, proposal revision, and outcome is logged directly into your CloseCraft deal pipeline for executive auditability.',
+      desc: 'Your team logs every call summary, proposal revision, and outcome directly into your CloseCraft deal pipeline for executive auditability.',
     },
     {
       icon: TrendingUp,
-      title: 'Contract Acceleration & Collection',
-      desc: 'Closers guide qualified prospects through terms negotiation, contract signing, and initial invoice payment execution.',
+      title: 'Negotiation & Collection Drills',
+      desc: 'Closing drills on terms negotiation, contract signing, and initial invoice payment — practised by your closers, scored by DSS.',
     },
   ];
 
   const faqs = [
     {
-      q: 'What price point is appropriate for remote sales closers?',
-      a: 'Remote closers are ideal for offers priced at ₦150,000 ($100) and above, including B2B services, corporate training, high-ticket tech subscriptions, real estate, and professional consulting.',
+      q: 'Do you supply closers to close our deals for us?',
+      a: 'No. We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house sales team, and the 30-Day Ads + Follow-Up Pilot coaches your closers while we run the campaign and follow-up system — we are not the closers. Graduate placement is a future, conditional interest list only, with no dates, counts or hire guarantee.',
     },
     {
       q: 'Do you promise or guarantee closed revenue figures?',
-      a: 'No. As a matter of strict company policy, CloseCraft provides sales closers, structured playbooks, and revenue infrastructure. Deal closing velocity depends on genuine market fit and joint operational alignment.',
+      a: 'No. CloseCraft provides training, coaching, structured playbooks, and revenue infrastructure for your in-house team. There is no revenue or ROAS guarantee; closing velocity depends on genuine market fit and your team\u2019s execution. The pilot carries a bounded process guarantee only, agreed before launch.',
     },
     {
-      q: 'Can we listen to recordings of the sales calls?',
-      a: 'Yes. Full call logs, recordings, and lead notes are accessible within your secure client workspace for continuous quality assurance.',
+      q: 'How is our team assessed?',
+      a: 'Every rep gets a written scorecard against the 8-criterion DSS rubric (pass mark 12 of 16), with scored skill improvement reported. There is no sales or earnings guarantee.',
     },
     {
       q: 'How does the commercial model work?',
-      a: 'CloseCraft managed closing pairs a predictable monthly operational retainer with optional performance commissions agreed upon onboarding.',
+      a: 'Start with a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment — Team Sprint is priced per team after assessment, with no published per-seat rate. The 30-Day Ads + Follow-Up Pilot starts from ₦250,000 plus ad spend paid separately to Meta.',
     },
   ];
 
@@ -74,16 +74,16 @@ export default function SalesClosingClient() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" />
-            High-Ticket Remote Closers
+            Closing Coaching for Your In-House Closers
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-6 leading-tight">
-            Deploy elite sales closers trained to{' '}
+            Train your closers to{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
               convert high-value deals.
             </span>
           </h1>
           <p className="text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-            Stop letting qualified sales opportunities stall in the pipeline. Our remote sales closers conduct deep discovery consultations, handle complex objections, and accelerate contract closing.
+            Stop letting qualified sales opportunities stall in the pipeline. We do not currently supply closers — DSS Team Sprint trains your in-house closers in deep discovery, complex objection handling, and contract closing, on your own pipeline.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -91,13 +91,13 @@ export default function SalesClosingClient() {
               onClick={() => setShowAssessment(true)}
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg"
             >
-              Deploy Certified Closers &rarr;
+              Request a Team Sprint Assessment &rarr;
             </button>
             <Link
-              href="/pricing"
+              href="/pricing/services"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-sm transition-all"
             >
-              Explore Closing Packages
+              See Services Pricing
             </Link>
           </div>
         </div>
@@ -106,8 +106,8 @@ export default function SalesClosingClient() {
       <section className="py-16 bg-[#090e1a] border-y border-slate-800 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">Talent Standards</h2>
-            <p className="text-3xl font-extrabold text-white">Why DSS-trained closers stand out</p>
+            <h2 className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">Training Standards</h2>
+            <p className="text-3xl font-extrabold text-white">How DSS trains your closers</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -130,7 +130,7 @@ export default function SalesClosingClient() {
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-10">
             <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">Common Questions</h3>
-            <p className="text-2xl font-bold text-white">Sales Closing FAQ</p>
+            <p className="text-2xl font-bold text-white">Closing Coaching FAQ</p>
           </div>
 
           <div className="space-y-3">

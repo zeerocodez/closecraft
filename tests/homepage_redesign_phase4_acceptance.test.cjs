@@ -147,8 +147,10 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
     // the shared chrome: the header's Services dropdown opens the same
     // multi-service enquiry modal, and the footer lists the catalogue.
     assert.ok(landingContent.includes('onServiceEnquiry'), 'the multi-service enquiry modal is wired from the header');
-    assert.ok(landingContent.includes('Team Training'));
-    assert.ok(landingContent.includes('Managed Sales'));
+    // RE-PINNED 15 Dec 2026: dropdown sells Team Sprint/pilot/audit,
+    // not managed sales with supplied closers/setters.
+    assert.ok(landingContent.includes('DSS Team Sprint'));
+    assert.ok(landingContent.includes('Ads + Follow-Up Pilot'));
     assert.ok(landingContent.includes('href="/services"'), 'the services catalogue is linked');
     assert.ok(landingContent.includes('href="/services/sales-closing"'), 'sales services are linked in the footer');
   });
