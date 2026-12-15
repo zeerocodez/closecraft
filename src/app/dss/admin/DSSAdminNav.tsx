@@ -50,6 +50,14 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: '/dss/admin/students', label: 'Students', hint: 'Enrolled students and progress', icon: Users },
   {
+    href: '/dss/admin/claims',
+    label: 'Claims',
+    hint: 'Nestuge/Selar buyers to verify',
+    icon: ClipboardCheck,
+    badgeKey: 'pendingClaims',
+    badgeLabel: 'claims waiting',
+  },
+  {
     href: '/dss/admin/cohorts',
     label: 'Cohorts',
     hint: 'Classes, pods and coach feedback',

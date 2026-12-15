@@ -131,10 +131,12 @@ test('nav badges count waiting work and hide on query failure', async () => {
     helpRoomReport: { count: async () => 3 },
     practiceSession: { findMany: async () => [{ id: 's1' }, { id: 's2' }] },
     dssCoachFeedback: { findMany: async () => [{ sessionId: 's1' }] },
+    // External purchase claims waiting (15 Dec 2026).
+    dssExternalPurchaseClaim: { count: async () => 4 },
   };
   const badges = await getAdminNavBadges(db, 'org-1');
-  assert.deepEqual(badges, { applications: 2, helpRoomReports: 3, overdueFeedback: 1 });
-  assert.equal(totalNavBadge(badges), 6);
+  assert.deepEqual(badges, { applications: 2, helpRoomReports: 3, overdueFeedback: 1, pendingClaims: 4 });
+  assert.equal(totalNavBadge(badges), 10);
 
   const broken = {
     lead: { findMany: async () => { throw new Error('down'); } },
@@ -143,7 +145,7 @@ test('nav badges count waiting work and hide on query failure', async () => {
     dssCoachFeedback: { findMany: async () => [] },
   };
   const degraded = await getAdminNavBadges(broken, 'org-1');
-  assert.deepEqual(degraded, { applications: null, helpRoomReports: null, overdueFeedback: null });
+  assert.deepEqual(degraded, { applications: null, helpRoomReports: null, overdueFeedback: null, pendingClaims: null });
   assert.equal(totalNavBadge(degraded), 0);
 });
 

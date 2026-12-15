@@ -34,6 +34,10 @@ import {
   DSS32Data,
   DSS33Data,
   DSS34Data,
+  DSS35Data,
+  DSS36Data,
+  DSS37Data,
+  DSS38Data,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -963,6 +967,58 @@ export function renderDSS34(data: DSS34Data): RenderedEmail {
     'Restart Where I Stopped', data.dashboard_url, automationFooter(data.unsubscribe_url));
 }
 
+
+/* ------------------------------------------------------------------ */
+/* External purchase claims DSS-35..38 (15 Dec 2026): Nestuge/Selar   */
+/* buyers register at /dss/claim; admin verifies and approves.        */
+/* ------------------------------------------------------------------ */
+
+export function renderDSS35(data: DSS35Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-35', 'We received your DSS purchase claim',
+    'We are matching it to your payment — no need to pay again.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `Thank you. We received your claim for <strong>${escapeHtml(data.programme_name)}</strong> bought on ${escapeHtml(data.provider_name)} (order reference <strong>${escapeHtml(data.order_reference)}</strong>).`,
+     `What happens next: we match your reference to the ${escapeHtml(data.provider_name)} sale record, then email you a sign-in link to start. You do not need to enrol or pay again.`,
+     `If the email or reference on your receipt is different from what you submitted, reply to this email with your receipt.`],
+    'Get Help', data.help_url);
+}
+
+export function renderDSS36(data: DSS36Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const lines = [`Hi ${escapeHtml(firstName)},`,
+     `Your ${escapeHtml(data.provider_name)} purchase is confirmed. You are enrolled in <strong>${escapeHtml(data.programme_name)}</strong>.`,
+     `Tap the button below to set your password and start Lesson 1. The link is yours alone and expires in 7 days.`];
+  if (data.already_enrolled) {
+    lines.push(`Our records show you were already enrolled in this programme, so we have not created a second enrolment. If you paid twice, reply to this email and we will arrange a refund of the duplicate.`);
+  }
+  return simpleDssEmail('DSS-36', 'You are in — start your DSS programme',
+    'Your purchase is confirmed. Set your password and start Lesson 1.',
+    lines,
+    'Set Password and Start', data.claim_url);
+}
+
+export function renderDSS37(data: DSS37Data): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  return simpleDssEmail('DSS-37', 'We could not match your DSS purchase yet',
+    'Check your receipt details and submit again — do not pay again.',
+    [`Hi ${escapeHtml(firstName)},`,
+     `We could not yet match your ${escapeHtml(data.provider_name)} claim for <strong>${escapeHtml(data.programme_name)}</strong>.`,
+     escapeHtml(data.reason),
+     `Please check the order reference and the email on your receipt, then submit the claim again. Do not pay again — if you have a receipt, reply to this email with it and we will enrol you.`],
+    'Submit Claim Again', data.claim_url);
+}
+
+export function renderDSS38(data: DSS38Data): RenderedEmail {
+  return simpleDssEmail('DSS-38', `DSS claim waiting: ${data.provider_name} ${data.order_reference}`,
+    'A Nestuge/Selar buyer is waiting for verification.',
+    [`Hi Emmanuel,`,
+     `A new external purchase claim is waiting for verification.`,
+     `<strong>${escapeHtml(data.programme_name)}</strong> · ${escapeHtml(data.provider_name)} · order reference <strong>${escapeHtml(data.order_reference)}</strong> · buyer ${escapeHtml(data.buyer_email)}.`,
+     `Match it against the ${escapeHtml(data.provider_name)} sale record, then approve or reject it in DSS Admin. Approval enrols the buyer once and emails their sign-in link.`],
+    'Verify Claim', data.admin_url);
+}
+
 export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'DSS-01': return renderDSS01(data);
@@ -999,6 +1055,10 @@ export function renderDSSEmail(templateId: string, data: any): RenderedEmail {
     case 'DSS-32': return renderDSS32(data);
     case 'DSS-33': return renderDSS33(data);
     case 'DSS-34': return renderDSS34(data);
+    case 'DSS-35': return renderDSS35(data);
+    case 'DSS-36': return renderDSS36(data);
+    case 'DSS-37': return renderDSS37(data);
+    case 'DSS-38': return renderDSS38(data);
     default:
       throw new Error(`Unsupported DSS email template: ${templateId}`);
   }

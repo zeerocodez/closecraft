@@ -217,6 +217,10 @@ export default async function DSSAdminEmailsPage() {
     'DSS-32': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', balance_amount: '₦25,000', pay_url: `${baseUrl}/dss/dashboard` },
     'DSS-33': { first_name: 'Emmanuel', date_label: '2026-12-12', digest_lines: ['<strong>Nothing needs your decision today.</strong> The school ran itself.', 'Yesterday: 3 new application(s), 2 acceptance(s), 1 payment(s) totalling ₦25,000.', 'Scholarship: 20 of 25 seats remain.'], dashboard_url: `${baseUrl}/dss/admin` },
     'DSS-34': { first_name: 'Adeola', dashboard_url: `${baseUrl}/dss/dashboard`, unsubscribe_url: `${baseUrl}/dss/help` },
+    'DSS-35': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', provider_name: 'Nestuge', order_reference: 'NST-1001', help_url: `${baseUrl}/dss/help` },
+    'DSS-36': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', provider_name: 'Nestuge', claim_url: `${baseUrl}/dss/claim?token=preview` },
+    'DSS-37': { first_name: 'Adeola', programme_name: '4-Week Career Sprint', provider_name: 'Nestuge', reason: 'We could not find that order reference in our Nestuge sales.', claim_url: `${baseUrl}/dss/claim?provider=nestuge` },
+    'DSS-38': { first_name: 'Emmanuel', programme_name: '4-Week Career Sprint', provider_name: 'Nestuge', order_reference: 'NST-1001', buyer_email: 'adeola@example.com', admin_url: `${baseUrl}/dss/admin/claims` },
   };
   // Render previews for all 21 templates
   const previews: Record<string, { subject: string; preheader: string; html: string; text: string }> = {};

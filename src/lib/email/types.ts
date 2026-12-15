@@ -49,7 +49,11 @@ export type DSSTemplateId =
   | 'DSS-31'
   | 'DSS-32'
   | 'DSS-33'
-  | 'DSS-34';
+  | 'DSS-34'
+  | 'DSS-35'
+  | 'DSS-36'
+  | 'DSS-37'
+  | 'DSS-38';
 
 export type TemplateId = ClosecraftTemplateId | DSSTemplateId;
 
@@ -299,3 +303,8 @@ export type DSS31Data = BaseEmailData & { price_line: string; apply_url: string 
 export type DSS32Data = BaseEmailData & { programme_name: string; balance_amount: string; pay_url: string };
 export type DSS33Data = BaseEmailData & { date_label: string; digest_lines: string[]; dashboard_url: string };
 export type DSS34Data = BaseEmailData & { dashboard_url: string; unsubscribe_url: string };
+
+export type DSS35Data = BaseEmailData & { programme_name: string; provider_name: string; order_reference: string; help_url: string };
+export type DSS36Data = BaseEmailData & { programme_name: string; provider_name: string; claim_url: string; already_enrolled?: boolean };
+export type DSS37Data = BaseEmailData & { programme_name: string; provider_name: string; reason: string; claim_url: string };
+export type DSS38Data = BaseEmailData & { programme_name: string; provider_name: string; order_reference: string; buyer_email: string; admin_url: string };

@@ -128,6 +128,8 @@ export async function activatePaidEnrolment(
     /** Charged amount in integer kobo, as reported by Paystack. */
     amountKobo: number;
     metadata?: Record<string, any> | null;
+    /** Audit label for admin-verified external sales (Nestuge/Selar). */
+    paymentProviderLabel?: string;
   },
 ): Promise<PaidActivationResult> {
   const email = (input.email || '').trim().toLowerCase();
@@ -308,7 +310,7 @@ export async function activatePaidEnrolment(
       action: 'DSS_PAID_ENROLMENT_ACTIVATED',
       resourceType: 'Enrollment',
       resourceId: enrollment.id,
-      reason: `Paystack charge ${input.reference} for ${productSlug}`,
+      reason: `${input.paymentProviderLabel || 'Paystack'} charge ${input.reference} for ${productSlug}`,
       newState: 'ACTIVE',
       metadata: JSON.stringify({
         studentEmail: email,

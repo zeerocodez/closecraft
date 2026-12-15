@@ -74,6 +74,10 @@ export const ALL_TEMPLATES: TemplateMeta[] = [
   { id: 'DSS-32', name: 'Automation — instalment escalation', brand: 'DSS by Closecraft', trigger: 'Daily cron: balance outstanding 35+ days (45+ = Emmanuel exception)' },
   { id: 'DSS-33', name: 'Automation — daily digest to Emmanuel', brand: 'DSS by Closecraft', trigger: 'Daily cron: exception-first school digest + Monday snapshot' },
   { id: 'DSS-34', name: 'Automation — at-risk outreach', brand: 'DSS by Closecraft', trigger: 'Daily cron: student idle 7+ days, weekly, opt-out respected' },
+  { id: 'DSS-35', name: 'External claim received (Nestuge/Selar)', brand: 'DSS by Closecraft', trigger: 'Buyer submits /dss/claim — pending verification' },
+  { id: 'DSS-36', name: 'External claim approved — magic sign-in', brand: 'DSS by Closecraft', trigger: 'Admin approves claim in DSS Admin → Claims' },
+  { id: 'DSS-37', name: 'External claim not matched', brand: 'DSS by Closecraft', trigger: 'Admin rejects claim with reason' },
+  { id: 'DSS-38', name: 'External claim alert to Emmanuel', brand: 'DSS by Closecraft', trigger: 'New claim submitted — verify in DSS Admin → Claims' },
 ];
 
 export default function EmailPreviewClient({

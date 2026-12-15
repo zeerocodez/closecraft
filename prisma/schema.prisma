@@ -3964,3 +3964,30 @@ model DssEmailOptOut {
   email     String   @unique
   createdAt DateTime @default(now())
 }
+
+// External purchase claims (15 Dec 2026): DSS sold on Nestuge (free
+// plan, no webhooks) and Selar. The buyer registers the purchase at
+// /dss/claim; an admin matches it to the provider sale record and
+// approves, which enrols once. One claim per external order — the
+// unique pair is the double-charge guard. Additive only.
+model DssExternalPurchaseClaim {
+  id                 String    @id @default(cuid())
+  provider           String    // NESTUGE, SELAR
+  email              String    // normalized lowercase; the DSS account email
+  name               String?
+  orderReference     String    // normalized uppercase, spaces stripped
+  programmeSlug      String    // DSS product slug purchased
+  status             String    @default("PENDING") // PENDING, PROCESSING, APPROVED, REJECTED
+  userId             String?
+  enrollmentId       String?
+  duplicateEnrolment Boolean   @default(false) // already enrolled — refund check
+  rejectionReason    String?
+  reviewedById       String?
+  reviewedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([provider, orderReference])
+  @@index([status, createdAt])
+  @@index([email])
+}

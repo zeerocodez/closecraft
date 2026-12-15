@@ -11,17 +11,20 @@
  */
 
 import { countNewDssApplications, type ApplicationsDb } from './admin-applications';
+import { countPendingExternalClaims } from './external-claim';
 
 export type AdminNavBadges = {
   applications: number | null;
   helpRoomReports: number | null;
   overdueFeedback: number | null;
+  pendingClaims: number | null;
 };
 
 export type NavBadgesDb = ApplicationsDb & {
   helpRoomReport?: { count: (a: any) => Promise<number> };
   practiceSession?: { findMany: (a: any) => Promise<any[]> };
   dssCoachFeedback?: { findMany: (a: any) => Promise<any[]> };
+  dssExternalPurchaseClaim?: { count: (a: any) => Promise<number> };
 };
 
 const FEEDBACK_PROMISE_MS = 24 * 60 * 60 * 1000;
@@ -31,7 +34,7 @@ export async function getAdminNavBadges(
   organizationId: string,
   now: Date = new Date(),
 ): Promise<AdminNavBadges> {
-  const [applications, helpRoomReports, overdueFeedback] = await Promise.all([
+  const [applications, helpRoomReports, overdueFeedback, pendingClaims] = await Promise.all([
     countNewDssApplications(db, organizationId),
     (async (): Promise<number | null> => {
       try {
@@ -63,13 +66,14 @@ export async function getAdminNavBadges(
         return null;
       }
     })(),
+    countPendingExternalClaims(db as any),
   ]);
-  return { applications, helpRoomReports, overdueFeedback };
+  return { applications, helpRoomReports, overdueFeedback, pendingClaims };
 }
 
 /** Total waiting across sections, for the hamburger button badge. */
 export function totalNavBadge(badges: AdminNavBadges): number {
-  return [badges.applications, badges.helpRoomReports, badges.overdueFeedback]
+  return [badges.applications, badges.helpRoomReports, badges.overdueFeedback, badges.pendingClaims]
     .filter((n): n is number => typeof n === 'number')
     .reduce((sum, n) => sum + n, 0);
 }

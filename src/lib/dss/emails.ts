@@ -144,3 +144,87 @@ export async function sendNudgeEmail(db: any, input: {
     sourceEvent: 'DSS_INACTIVITY_NUDGE',
   });
 }
+
+/* External purchase claims (Nestuge/Selar, 15 Dec 2026). */
+export async function sendExternalClaimReceivedEmail(input: {
+  email: string; name?: string | null; programmeName: string; providerName: string; orderReference: string; claimId: string;
+}) {
+  return send({
+    templateId: 'DSS-35',
+    recipientEmail: input.email,
+    recipientName: input.name || '',
+    data: {
+      first_name: firstName(input.name),
+      programme_name: input.programmeName,
+      provider_name: input.providerName,
+      order_reference: input.orderReference,
+      help_url: `${dssBaseUrl()}/dss/help`,
+    },
+    deduplicationKey: `dss-external-claim-received-${input.claimId}`,
+    sourceEvent: 'DSS_EXTERNAL_CLAIM_SUBMITTED',
+  });
+}
+
+export async function sendExternalClaimAdminAlert(input: {
+  programmeName: string; providerName: string; orderReference: string; buyerEmail: string; claimId: string;
+}) {
+  const adminEmail = process.env.OPERATOR_ALERT_EMAIL || process.env.ADMIN_ALERT_EMAIL || 'zeerocodes@gmail.com';
+  return send({
+    templateId: 'DSS-38',
+    recipientEmail: adminEmail,
+    recipientName: 'Emmanuel',
+    data: {
+      first_name: 'Emmanuel',
+      programme_name: input.programmeName,
+      provider_name: input.providerName,
+      order_reference: input.orderReference,
+      buyer_email: input.buyerEmail,
+      admin_url: `${dssBaseUrl()}/dss/admin/claims`,
+    },
+    deduplicationKey: `dss-external-claim-admin-${input.claimId}`,
+    sourceEvent: 'DSS_EXTERNAL_CLAIM_SUBMITTED',
+  });
+}
+
+export async function sendExternalClaimApprovedEmail(input: {
+  email: string; name?: string | null; programmeName: string; providerName: string;
+  claimToken: string | null; claimId: string; alreadyEnrolled?: boolean;
+}) {
+  return send({
+    templateId: 'DSS-36',
+    recipientEmail: input.email,
+    recipientName: input.name || '',
+    data: {
+      first_name: firstName(input.name),
+      programme_name: input.programmeName,
+      provider_name: input.providerName,
+      claim_url: input.claimToken
+        ? `${dssBaseUrl()}/dss/claim?token=${encodeURIComponent(input.claimToken)}`
+        : `${dssBaseUrl()}/login`,
+      already_enrolled: Boolean(input.alreadyEnrolled),
+    },
+    deduplicationKey: `dss-external-claim-approved-${input.claimId}`,
+    sourceEvent: 'DSS_EXTERNAL_CLAIM_APPROVED',
+  });
+}
+
+export async function sendExternalClaimRejectedEmail(input: {
+  email: string; name?: string | null; programmeName: string; providerName: string;
+  reason: string; claimId: string; reviewedAt?: Date | null;
+}) {
+  return send({
+    templateId: 'DSS-37',
+    recipientEmail: input.email,
+    recipientName: input.name || '',
+    data: {
+      first_name: firstName(input.name),
+      programme_name: input.programmeName,
+      provider_name: input.providerName,
+      reason: input.reason,
+      claim_url: `${dssBaseUrl()}/dss/claim?provider=${input.providerName.toLowerCase()}`,
+    },
+    // Include review time so a re-rejection after re-submission sends again.
+    deduplicationKey: `dss-external-claim-rejected-${input.claimId}-${input.reviewedAt ? new Date(input.reviewedAt).getTime() : '1'}`,
+    sourceEvent: 'DSS_EXTERNAL_CLAIM_REJECTED',
+  });
+}
