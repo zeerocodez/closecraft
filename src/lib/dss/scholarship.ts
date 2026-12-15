@@ -30,6 +30,21 @@ import { getDSSProduct, splitIntoInstalments } from './products';
 import { normalizeLearnerEmail } from './tuition-plan';
 
 export const SCHOLARSHIP_PERCENT = 50;
+/**
+ * First-cohort scholarship payable, LOCKED at the rate advertised
+ * when the drive opened (11 Dec 2026), even though full tuition rose
+ * on 15 Dec 2026 when mentors/projects/career/interview prep were
+ * built in (Emmanuel: grandfather current scholarship/applicants).
+ * Sprint/routes pay ₦50,000; Both Routes pay ₦75,000. Copy must show
+ * full tuition / locked payable / amount saved — never claim this
+ * is 50% of the new tuition.
+ */
+export const SCHOLARSHIP_LOCKED_PAYABLE_NGN: Record<string, number> = {
+  'dss-career-sprint': 50000,
+  'dss-setters-route': 50000,
+  'dss-closers-route': 50000,
+  'dss-both-routes': 75000,
+};
 /** Programmes the first-cohort scholarship covers. */
 export const SCHOLARSHIP_ELIGIBLE_SLUGS = [
   'dss-career-sprint',
@@ -63,7 +78,7 @@ export function scholarshipPriceFor(productSlug: string): ScholarshipPrice | nul
   const product = getDSSProduct(productSlug);
   if (!product) return null;
   const full = product.priceNGN;
-  const payable = Math.round(full * (1 - SCHOLARSHIP_PERCENT / 100));
+  const payable = SCHOLARSHIP_LOCKED_PAYABLE_NGN[productSlug] ?? Math.round(full * (1 - SCHOLARSHIP_PERCENT / 100));
   const saved = full - payable;
   return {
     productSlug,
@@ -71,8 +86,8 @@ export function scholarshipPriceFor(productSlug: string): ScholarshipPrice | nul
     fullTuitionNGN: full,
     scholarshipPayableNGN: payable,
     savedNGN: saved,
-    percent: SCHOLARSHIP_PERCENT,
-    line: `Full tuition ${ngn(full)} · With ${SCHOLARSHIP_PERCENT}% scholarship you pay ${ngn(payable)} · You save ${ngn(saved)}`,
+    percent: Math.round((saved / full) * 100),
+    line: `Full tuition ${ngn(full)} · First-cohort scholarship (locked rate): you pay ${ngn(payable)} · You save ${ngn(saved)}`,
     instalments2NGN: splitIntoInstalments(payable * 100, 2).map((k) => k / 100),
     instalments3NGN: product.instalmentOptions.includes(3)
       ? splitIntoInstalments(payable * 100, 3).map((k) => k / 100)

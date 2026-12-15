@@ -29,12 +29,12 @@ import { getWorkshopVideos } from './youtube-resources';
 export const SPRINT_COURSE_SLUG = 'dss-remote-sales-sprint';
 
 /**
- * Display price for the Sprint LMS course: ₦100,000, the Career Sprint
+ * Display price for the Sprint LMS course: ₦150,000, the Career Sprint
  * fee Emmanuel set on 11 Dec 2026 (premium per week vs the flagship
  * bundle, below the bundle total). Display metadata only: checkout and
  * coupon flows price from products.ts and never read Course.price.
  */
-export const SPRINT_COURSE_PRICE_NGN = 100000;
+export const SPRINT_COURSE_PRICE_NGN = 150000;
 
 export type SprintLessonPlan = {
   /** Stable body key in sprint-lesson-bodies.ts (1–28; 25–28 are the

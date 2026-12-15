@@ -54,10 +54,10 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     tagline: 'Outbound Pipeline, Prospecting & Appointment Setting',
     description:
       'Master multi-channel outbound prospecting (WhatsApp, LinkedIn, Email), buyer qualification matrices, and calendar triage. Book high-intent qualified discovery calls into Closers’ pipelines.',
-    priceNGN: 100000,
-    priceUSD: 100,
-    priceKobo: 10000000, // ₦100,000 in kobo
-    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
+    priceNGN: 150000,
+    priceUSD: 150,
+    priceKobo: 15000000, // ₦150,000 in kobo (15 Dec 2026: mentors/projects/career/interview built in)
+    instalmentPlan: { count: 2, perInstalmentNGN: 75000, perInstalmentKobo: 7500000 }, // 2 × ₦75,000
     instalmentOptions: [2],
     badge: 'Pipeline Starter',
     isPopular: false,
@@ -79,8 +79,8 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'Scored Meeting-Booking Audio/Text Roleplay Submission',
     ],
     certificationName: 'Certified High-Ticket Appointment Setter (DSS-SDR)',
-    affiliateCommissionNGN: 35000, // 35%
-    affiliateCommissionUSD: 35,
+    affiliateCommissionNGN: 52500, // 35% of ₦150,000
+    affiliateCommissionUSD: 52.5,
   },
   {
     id: 'dss-closers-route',
@@ -90,10 +90,10 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     tagline: 'Diagnostic Discovery, High-Ticket Negotiation & Deal Closing',
     description:
       'Master diagnostic discovery calls, value framing, proposal engineering, and high-stakes negotiation. Turn hesitant, price-sensitive prospects into signed contracts and cleared payments.',
-    priceNGN: 100000,
-    priceUSD: 100,
-    priceKobo: 10000000,
-    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
+    priceNGN: 150000,
+    priceUSD: 150,
+    priceKobo: 15000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 75000, perInstalmentKobo: 7500000 }, // 2 × ₦75,000
     instalmentOptions: [2],
     badge: 'High-Ticket Specialist',
     isPopular: true,
@@ -115,8 +115,8 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'Objection Response Battlecard & Negotiation Submission',
     ],
     certificationName: 'Certified High-Ticket Remote Closer (DSS-CHTC)',
-    affiliateCommissionNGN: 35000, // 35%
-    affiliateCommissionUSD: 35,
+    affiliateCommissionNGN: 52500, // 35% of ₦150,000
+    affiliateCommissionUSD: 52.5,
   },
   {
     id: 'dss-live-roleplay-internship',
@@ -126,10 +126,10 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     tagline: 'Live Buyer Sparring, Observed Rubrics & Closer Pool Eligibility',
     description:
       'Intensive live sparring with simulated complex and hostile buyer personas, observed and scored directly by Emmanuel Effiong. Graduates can be considered for Closecraft live deal flow, where assigned client work pays commissions at the rate agreed for that assignment.',
-    priceNGN: 100000,
-    priceUSD: 100,
-    priceKobo: 10000000,
-    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 }, // 2 × ₦50,000
+    priceNGN: 150000,
+    priceUSD: 150,
+    priceKobo: 15000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 75000, perInstalmentKobo: 7500000 }, // 2 × ₦75,000
     instalmentOptions: [2],
     badge: 'Closer Pool Eligibility',
     isPopular: false,
@@ -151,23 +151,23 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'Closecraft Live Closer Pool Activation & Deal Routing Qualification',
     ],
     certificationName: 'DSS Verified Deal Closer & Network Fellow (DSS-VDC)',
-    affiliateCommissionNGN: 35000, // 35%
-    affiliateCommissionUSD: 35,
+    affiliateCommissionNGN: 52500, // 35% of ₦150,000
+    affiliateCommissionUSD: 52.5,
   },
   {
     id: 'dss-both-routes',
     slug: 'dss-both-routes',
     title: 'Both Routes (Setters + Closers Mastery)',
     shortTitle: 'Both Routes (Bundle)',
-    tagline: 'The Complete End-to-End Revenue Operating System (Save ₦50k / $50)',
+    tagline: 'The Complete End-to-End Revenue Operating System (Save ₦50,000 vs routes separately)',
     description:
       'The complete flagship sales academy curriculum. Covers the entire revenue lifecycle—from cold outreach and appointment setting all the way through to high-ticket discovery, negotiation, and closing.',
-    priceNGN: 150000,
-    priceUSD: 150,
-    priceKobo: 15000000,
-    instalmentPlan: { count: 2, perInstalmentNGN: 75000, perInstalmentKobo: 7500000 }, // 2 × ₦75,000
+    priceNGN: 250000,
+    priceUSD: 250,
+    priceKobo: 25000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 125000, perInstalmentKobo: 12500000 }, // 2 × ₦125,000
     instalmentOptions: [2, 3],
-    foundingPriceNGN: 130000,
+    foundingPriceNGN: 225000,
     savingsNGN: 50000,
     savingsUSD: 50,
     badge: 'Best Value • Full Academy',
@@ -183,7 +183,8 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'Student Study Edition Handbook & Practical Workbook (Digital)',
       'Closecraft AI CRM Sales Operating System Lifetime Trainee Access',
       'Dual Certification: Certified Setter + Certified High-Ticket Closer',
-      'Save ₦50,000 / $50 compared to buying both routes separately',
+      'Save ₦50,000 compared to buying both routes separately',
+      'Pod mentor, portfolio projects, interview prep and 90 days career support included',
     ],
     deliverables: [
       'Complete 8-Week Practical Submissions Portfolio',
@@ -191,8 +192,8 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'Both Setter & Closer Digital Credentials with Verification URL',
     ],
     certificationName: 'Master Revenue Professional (DSS Dual Certification)',
-    affiliateCommissionNGN: 52500, // 35% of ₦150,000
-    affiliateCommissionUSD: 52.5,
+    affiliateCommissionNGN: 87500, // 35% of ₦250,000
+    affiliateCommissionUSD: 87.5,
   },
   {
     id: 'dss-starter',
@@ -231,10 +232,10 @@ export const DSS_PRODUCTS: DSSProduct[] = [
     tagline: 'Four intensive weeks to job-ready setter and closer skills',
     description:
       'Twelve live workshops and AI-buyer practice over four weeks. You build appointment-setting and closing skills, get scored against a published standard, and graduate with assessed work you can show employers. Covered by a 30-day money-back guarantee.',
-    priceNGN: 100000,
-    priceUSD: 149,
-    priceKobo: 10000000,
-    instalmentPlan: { count: 2, perInstalmentNGN: 50000, perInstalmentKobo: 5000000 },
+    priceNGN: 150000,
+    priceUSD: 199,
+    priceKobo: 15000000,
+    instalmentPlan: { count: 2, perInstalmentNGN: 75000, perInstalmentKobo: 7500000 },
     instalmentOptions: [2],
     moneyBackGuaranteeDays: 30,
     badge: 'Most popular start',
@@ -248,7 +249,10 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'AI role-play studio practice with feedback',
       'Scored against the published 8-criterion rubric (pass mark 12 of 16)',
       'Verifiable certificate when you pass',
-      'Placement eligibility for the CloseCraft talent pool',
+      'Pod mentor: weekly clinic + 2 one-to-one checkpoints',
+      '4 portfolio projects with mentor feedback',
+      'Interview prep: group mock + scored mock interview',
+      '30 days career support + talent-pool eligibility when certified',
       '30-day money-back guarantee',
     ],
     deliverables: [
@@ -256,13 +260,13 @@ export const DSS_PRODUCTS: DSSProduct[] = [
       'Scored practice calls you can show employers',
     ],
     certificationName: 'DSS Career Sprint Certificate',
-    affiliateCommissionNGN: 35000,
-    affiliateCommissionUSD: 52,
+    affiliateCommissionNGN: 52500, // 35% of ₦150,000
+    affiliateCommissionUSD: 70,
   },
 ];
 
 /** Founding-cohort bundle price (January 2027 cohort), NGN. */
-export const DSS_FOUNDING_BUNDLE_NGN = 130000;
+export const DSS_FOUNDING_BUNDLE_NGN = 225000;
 /** Starter fee credited in full toward Sprint/Flagship on upgrade. */
 export const DSS_STARTER_CREDIT_NGN = 20000;
 export const DSS_STARTER_SLUG = 'dss-starter';
@@ -288,7 +292,7 @@ export const DSS_LADDER_SLUGS = [
 
 /**
  * What a learner actually pays for a product before starter credit:
- * the founding-cohort price where one applies (bundle ₦130,000 for the
+ * the founding-cohort price where one applies (bundle ₦225,000 for the
  * January 2027 cohort), otherwise list price. No discount codes —
  * pricing is published and identical for everyone.
  */
@@ -303,8 +307,8 @@ export function payableKoboForProduct(product: DSSProduct): number {
 /**
  * Splits a payable amount (integer kobo) into `count` instalments that
  * sum exactly to the payable. Remainder kobo go to the earliest
- * instalments: founding bundle ₦130,000 in 3 → ₦43,334 / ₦43,333 /
- * ₦43,333; standard bundle ₦150,000 in 3 → 3 × ₦50,000.
+ * instalments: founding bundle ₦225,000 in 3 → 3 × ₦75,000;
+ * standard bundle ₦250,000 in 3 → ₦83,334 / ₦83,333 / ₦83,333.
  */
 export function splitIntoInstalments(payableKobo: number, count: 2 | 3): number[] {
   // Whole-naira payables split in whole naira (founding bundle:
@@ -331,8 +335,8 @@ export function getDSSProduct(slug: string): DSSProduct | undefined {
  * Splits a payable amount (integer kobo, after any discount) into the
  * approved 2 equal instalments. The first instalment absorbs any odd
  * kobo so the two always sum exactly to the payable amount. For every
- * current DSS fee the split is exact: ₦100,000 → ₦50,000 + ₦50,000;
- * ₦150,000 → ₦75,000 + ₦75,000.
+ * current DSS fee the split is exact: ₦150,000 → ₦75,000 + ₦75,000;
+ * ₦250,000 → ₦125,000 + ₦125,000.
  */
 export function splitIntoTwoInstalments(payableKobo: number): {
   firstKobo: number;

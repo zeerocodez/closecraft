@@ -46,8 +46,8 @@ export default function ScholarshipPanel() {
   }
 
   return (
-    <section className={card} aria-label="50% scholarship drive">
-      <h2 className="text-xl font-bold text-[#0A2E6E]">First-cohort 50% scholarship drive</h2>
+    <section className={card} aria-label="First-cohort scholarship drive">
+      <h2 className="text-xl font-bold text-[#0A2E6E]">First-cohort scholarship drive (locked rate)</h2>
       <p className="mt-1 text-sm text-[#42566E]">
         Scholarship is awarded on application, readiness and acceptance. Set the seats, open the drive,
         then award accepted applicants below — checkout applies their half automatically.
@@ -98,7 +98,7 @@ export default function ScholarshipPanel() {
             <DssButton disabled={!award.learnerEmail} loading={busyAction === 'award'} loadingLabel="Awarding…"
               success={doneAction === 'award'} successLabel="Awarded"
               onClick={() => act({ action: 'award', ...award })}>
-              Award 50% scholarship
+              Award scholarship (locked rate)
             </DssButton>
           </div>
           {data.awards.length > 0 && (

@@ -53,7 +53,7 @@ export default async function DSSPage() {
     <>
       {seats.open ? (
         <div className="bg-[#0A2E6E] px-5 py-3 text-center text-sm font-semibold text-white">
-          First-cohort 50% scholarship open — {sprint.line}. {seats.remaining} of {seats.totalSeats} seats remain.{' '}
+          First-cohort scholarship open (locked rate) — {sprint.line}. {seats.remaining} of {seats.totalSeats} seats remain.{' '}
           <Link href="/dss/scholarship" className="underline">Apply free</Link>
         </div>
       ) : null}

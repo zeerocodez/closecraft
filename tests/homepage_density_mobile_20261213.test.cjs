@@ -55,9 +55,9 @@ test('homepage density pass: sticky mobile CTA, no newsletter, single FAQ', () =
 test('homepage density pass: DSS compressed to a bridge card', () => {
   assert.match(dss, /12 of 16/);
   assert.match(dss, /Stage 5 live practice and placement/);
-  assert.match(dss, /First-cohort 50% scholarship/);
-  assert.match(dss, /full tuition ₦100,000 · you pay ₦50,000 · you save ₦50,000/);
-  assert.match(dss, /full tuition ₦150,000 · you pay ₦75,000 · you save ₦75,000/);
+  assert.match(dss, /First-cohort scholarship \(locked rate\):/);
+  assert.match(dss, /full tuition ₦150,000 · you pay ₦50,000 · you save ₦100,000/);
+  assert.match(dss, /full tuition ₦250,000 · you pay ₦75,000 · you save ₦175,000/);
   assert.match(dss, /href="\/dss"/);
   assert.match(dss, /min-h-\[52px\]/);
   // Programme detail and earnings figures live on /dss, not the homepage.

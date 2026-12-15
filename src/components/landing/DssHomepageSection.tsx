@@ -39,9 +39,9 @@ export default function DssHomepageSection() {
               Graduates become eligible for Stage 5 live practice and placement.
             </p>
             <p className="text-sm sm:text-base leading-relaxed text-mk-muted">
-              <strong className="text-mk-ink">First-cohort 50% scholarship:</strong>{' '}
-              Sprint full tuition ₦100,000 · you pay ₦50,000 · you save ₦50,000.{' '}
-              Both routes full tuition ₦150,000 · you pay ₦75,000 · you save ₦75,000.
+              <strong className="text-mk-ink">First-cohort scholarship (locked rate):</strong>{' '}
+              Sprint full tuition ₦150,000 · you pay ₦50,000 · you save ₦100,000 — mentor, projects, interview prep included.{' '}
+              Both routes full tuition ₦250,000 · you pay ₦75,000 · you save ₦175,000.
             </p>
           </div>
           <div className="flex flex-col gap-3 min-w-0">

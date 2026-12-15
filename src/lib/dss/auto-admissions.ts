@@ -324,7 +324,7 @@ export async function processApplicant(
     programme,
     mode: scholarship ? 'scholarship-50' : 'standard',
     reason: scholarship
-      ? 'Auto-accepted with 50% scholarship (readiness passed)'
+      ? 'Auto-accepted with first-cohort scholarship, locked rate (readiness passed)'
       : 'Auto-accepted (readiness passed)',
   }).catch((err: unknown) => ({ ok: false, message: String(err) }));
 
@@ -367,7 +367,7 @@ export async function processApplicant(
     organizationId: input.organizationId, leadId: input.lead.id,
     action: scholarship ? 'DSS_AUTO_ACCEPTED_SCHOLARSHIP' : 'DSS_AUTO_ACCEPTED',
     reason: scholarship
-      ? `Auto-accepted with 50% scholarship. ${price?.line || ''}`
+      ? `Auto-accepted with first-cohort scholarship (locked rate). ${price?.line || ''}`
       : `Auto-accepted at published tuition. ${scholarshipNote} Scholarship waitlist noted.`,
     metadata: { email: input.lead.email, programme, scholarship, cohortId: result.cohortId, podId: result.podId },
   });

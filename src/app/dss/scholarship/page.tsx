@@ -7,24 +7,24 @@ import DSSPublicFooter from '@/components/dss/DSSPublicFooter';
 import { allScholarshipPrices, getScholarshipDriveState } from '@/lib/dss/scholarship';
 
 export const metadata: Metadata = {
-  title: 'First-cohort 50% scholarship | Digital Sales School',
+  title: 'First-cohort scholarship (locked rate) | Digital Sales School',
   description:
-    'Lead the first DSS cohort on a 50% scholarship: Career Sprint full tuition ₦100,000, you pay ₦50,000, you save ₦50,000. Apply free — scholarship awarded on application, readiness and acceptance.',
+    'Lead the first DSS cohort on a locked-rate scholarship: Career Sprint full tuition ₦150,000, you pay ₦50,000, you save ₦100,000 — mentors, projects, career support and interview prep included. Apply free.',
   alternates: { canonical: 'https://www.closecrafthq.com/dss/scholarship' },
   openGraph: {
-    title: '50% scholarship — first DSS cohort | Digital Sales School',
+    title: 'First-cohort scholarship — locked rate | Digital Sales School',
     description:
-      'Career Sprint full tuition ₦100,000, you pay ₦50,000, you save ₦50,000. Apply free — scholarship awarded on application, readiness and acceptance.',
+      'Career Sprint full tuition ₦150,000, you pay ₦50,000, you save ₦100,000. Apply free — scholarship awarded on application, readiness and acceptance.',
     url: 'https://www.closecrafthq.com/dss/scholarship',
     siteName: 'Digital Sales School',
     locale: 'en_US',
     type: 'website',
-    images: [{ url: '/images/dss-scholarship-og.png', width: 1200, height: 630, alt: 'Digital Sales School 50% scholarship — full ₦100,000, you pay ₦50,000, you save ₦50,000', type: 'image/png' }],
+    images: [{ url: '/images/dss-scholarship-og.png', width: 1200, height: 630, alt: 'Digital Sales School first-cohort scholarship — full ₦150,000, you pay ₦50,000, you save ₦100,000', type: 'image/png' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: '50% scholarship — first DSS cohort | Digital Sales School',
-    description: 'Full tuition ₦100,000, you pay ₦50,000, you save ₦50,000. Apply free.',
+    title: 'First-cohort scholarship — locked rate | Digital Sales School',
+    description: 'Full tuition ₦150,000, you pay ₦50,000, you save ₦100,000. Apply free.',
     images: ['/images/dss-scholarship-og.png'],
     creator: '@closecrafthq',
   },
@@ -51,13 +51,14 @@ export default async function DssScholarshipPage() {
         {/* Value in 10 seconds */}
         <p className="text-sm font-bold uppercase tracking-wide text-[#036DFF]">First cohort · January 2027</p>
         <h1 className="mt-2 text-3xl font-bold leading-tight text-[#0A2E6E] sm:text-4xl">
-          50% scholarship. Full skill. No shortcuts.
+          First-cohort scholarship. Locked rate. Full skill.
         </h1>
         <p className="mt-3 text-lg text-[#42566E]">
           Digital Sales School trains complete beginners into remote appointment setters and
-          closers who can compete for roles anywhere in the world. For our first cohort, half
-          your tuition is covered by scholarship — you bring the effort, we bring the training,
-          the coach, the pod and the proof.
+          closers who can compete for roles anywhere in the world. Tuition rose when mentors,
+          projects, career support and interview prep were built in — but first-cohort
+          scholarship students keep the locked rate they applied under. You bring the effort;
+          we bring the mentor, the pod, the projects and the proof.
         </p>
         <div className="mt-5 rounded-2xl border border-[#BFE0FF] bg-white p-5 shadow-sm">
           <p className="text-lg font-bold text-[#0A2E6E]">{sprint.line}</p>
@@ -89,12 +90,12 @@ export default async function DssScholarshipPage() {
             <div key={p.productSlug} className="rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-sm">
               <h3 className="font-bold text-[#0A2E6E]">{p.title}</h3>
               <p className="mt-1">
-                Full tuition <strong>{ngn(p.fullTuitionNGN)}</strong> · With 50% scholarship you
+                Full tuition <strong>{ngn(p.fullTuitionNGN)}</strong> · With first-cohort scholarship (locked rate) you
                 pay <strong>{ngn(p.scholarshipPayableNGN)}</strong> · You save{' '}
                 <strong>{ngn(p.savedNGN)}</strong>
               </p>
               <p className="mt-1 text-sm text-[#42566E]">
-                Instalments on your half: 2 × {ngn(p.instalments2NGN[0])}
+                Instalments on what you pay: 2 × {ngn(p.instalments2NGN[0])}
                 {p.instalments3NGN ? ` or 3 × ${ngn(p.instalments3NGN[0])}` : ''}.
               </p>
             </div>
@@ -118,9 +119,9 @@ export default async function DssScholarshipPage() {
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-[#26384F]">
           <li><strong>Apply free</strong> — tell us your goal and experience (beginner is fine).</li>
           <li><strong>Readiness check</strong> — a short, honest check of device, time and basics. It guides support; it never rejects you by itself.</li>
-          <li><strong>Acceptance</strong> — accepted applicants are awarded the 50% scholarship while seats remain.</li>
-          <li><strong>Pay your half</strong> — in full or instalments. Checkout applies your scholarship automatically.</li>
-          <li><strong>Start Lesson 1</strong> — pod, coach, weekend live class, AI-buyer practice, scored drills.</li>
+          <li><strong>Acceptance</strong> — accepted applicants are awarded the locked-rate scholarship while seats remain.</li>
+          <li><strong>Pay your locked rate</strong> — in full or instalments. Checkout applies your scholarship automatically.</li>
+          <li><strong>Start Lesson 1</strong> — pod mentor, weekly clinic, portfolio projects, AI-buyer practice, scored drills, mock interviews.</li>
         </ol>
 
         <h2 className="mt-10 text-2xl font-bold text-[#0A2E6E]">What you are training for — honestly</h2>
@@ -136,8 +137,9 @@ export default async function DssScholarshipPage() {
         <h2 className="mt-10 text-2xl font-bold text-[#0A2E6E]">Questions</h2>
         <div className="mt-3 space-y-4 text-[#26384F]">
           <p><strong>Is the scholarship real, or is the price inflated first?</strong><br />
-            The full tuition is our published price for everyone — {sprint.line} The scholarship
-            halves it for first-cohort seats.</p>
+            The full tuition is our published price for everyone — {sprint.line} First-cohort seats keep the locked rate
+            advertised when applications opened, even though full tuition rose when mentors,
+            projects, career support and interview prep were built in.</p>
           <p><strong>Can I pay in instalments?</strong><br />
             Yes. Instalments split what you actually pay: Sprint {ngn(sprint.scholarshipPayableNGN)}{' '}
             becomes 2 × {ngn(sprint.instalments2NGN[0])}.</p>

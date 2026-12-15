@@ -24,6 +24,14 @@
 import { getDSSProduct } from './products';
 import { scholarshipEligible, SCHOLARSHIP_PERCENT } from './scholarship';
 
+/** First-cohort USD scholarship payable locked at the advertised rate (15 Dec 2026 grandfathering). */
+export const SCHOLARSHIP_LOCKED_PAYABLE_USD: Record<string, number> = {
+  'dss-career-sprint': 74.5,
+  'dss-setters-route': 50,
+  'dss-closers-route': 50,
+  'dss-both-routes': 75,
+};
+
 export const DSS_BACHS_INVOICE_TYPE = 'DSS_TUITION';
 export const DSS_ENTITY = 'Zeerocodes Automation Limited';
 
@@ -46,7 +54,7 @@ export function scholarshipPriceUSDFor(productSlug: string): ScholarshipPriceUSD
   const product = getDSSProduct(productSlug);
   if (!product || !(product.priceUSD > 0)) return null;
   const full = product.priceUSD;
-  const payable = Math.round(full * (1 - SCHOLARSHIP_PERCENT / 100) * 100) / 100;
+  const payable = SCHOLARSHIP_LOCKED_PAYABLE_USD[productSlug] ?? Math.round(full * (1 - SCHOLARSHIP_PERCENT / 100) * 100) / 100;
   const saved = Math.round((full - payable) * 100) / 100;
   return {
     productSlug,
@@ -54,8 +62,8 @@ export function scholarshipPriceUSDFor(productSlug: string): ScholarshipPriceUSD
     fullTuitionUSD: full,
     scholarshipPayableUSD: payable,
     savedUSD: saved,
-    percent: SCHOLARSHIP_PERCENT,
-    line: `Full tuition ${formatUSD(full)} · With ${SCHOLARSHIP_PERCENT}% scholarship you pay ${formatUSD(payable)} · You save ${formatUSD(saved)}`,
+    percent: Math.round((saved / full) * 100),
+    line: `Full tuition ${formatUSD(full)} · First-cohort scholarship (locked rate): you pay ${formatUSD(payable)} · You save ${formatUSD(saved)}`,
   };
 }
 

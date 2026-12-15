@@ -17,7 +17,7 @@ export type AutoAdmissionsData = {
 };
 
 const ACTION_LABELS: Record<string, string> = {
-  DSS_AUTO_ACCEPTED_SCHOLARSHIP: 'Auto-accepted + 50% scholarship',
+  DSS_AUTO_ACCEPTED_SCHOLARSHIP: 'Auto-accepted + scholarship (locked rate)',
   DSS_AUTO_ACCEPTED: 'Auto-accepted (published tuition)',
   DSS_AUTO_READINESS_INVITED: 'Readiness invite sent',
   DSS_AUTO_NOT_YET: 'Not-yet support email sent',

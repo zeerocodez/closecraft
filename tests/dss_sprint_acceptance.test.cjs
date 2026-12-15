@@ -101,7 +101,7 @@ test('DSS Sprint Landing Page Acceptance & Compliance Suite', async (t) => {
   });
 
   await t.test('6. Sprint fee published; checkout real, no fake links', () => {
-    assert.match(productsFile, /slug: 'dss-career-sprint'[\s\S]*?priceNGN: 100000/);
+    assert.match(productsFile, /slug: 'dss-career-sprint'[\s\S]*?priceNGN: 150000/);
     assert.match(landingClientFile, /30-day money-back/);
     assert.ok(!landingClientFile.includes('https://selar.com/dss-sprint'), 'No fake checkout links');
     assert.ok(!landingClientFile.includes('cohort001'), 'Retired discount code absent');

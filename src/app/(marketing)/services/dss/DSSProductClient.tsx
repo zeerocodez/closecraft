@@ -37,28 +37,29 @@ export default function DSSProductClient() {
     {
       title: 'DSS 8-Week Flagship',
       badge: 'The Flagship',
-      price: '₦100,000',
-      frequency: '/route · ₦130,000 for both routes (founding cohort; full tuition ₦150,000, you save ₦20,000)',
+      price: '₦150,000',
+      frequency: '/route · ₦225,000 for both routes (founding cohort; full tuition ₦250,000, you save ₦25,000)',
       slug: 'dss-flagship',
       summary: 'The complete journey, from beginner to professional closer',
       highlights: [
         'Foundations → Setter (DSS-SDR) → Closer Core → Closer Professional (DSS-CHTC)',
         'Stage 5 Live Practice & Placement after the 8 weeks',
         'Verifiable Closecraft Certificate of Competence — 12 out of 16 pass mark',
-        'Instalments: 2 × ₦50,000 per route · 2 × ₦65,000 for both routes',
-        'First-cohort 50% scholarship: full tuition ₦150,000 · you pay ₦75,000 · you save ₦75,000 (Sprint: full ₦100,000 · pay ₦50,000 · save ₦50,000)',
+        'Instalments: 2 × ₦75,000 per route · 2 × ₦112,500 for both routes',
+        'Mentor, projects, interview prep and career support included',
+        'First-cohort scholarship (locked rate): Both Routes full tuition ₦250,000 · you pay ₦75,000 · you save ₦175,000 (Sprint: full ₦150,000 · pay ₦50,000 · save ₦100,000)',
         'Next cohort January 2027',
       ],
       ctaText: 'Explore the Flagship &rarr;',
       ctaLink: '/dss',
     },
     {
-      // Career Sprint priced at ₦100,000 for the 4 weeks (Emmanuel,
+      // Career Sprint priced at ₦150,000 for the 4 weeks (Emmanuel, 15 Dec 2026 mentor/career layer;
       // 11 Dec 2026) — premium per week against the flagship bundle,
       // below the bundle total. Supersedes the 2 Dec unpublished position.
       title: 'DSS 4-Week Career Sprint',
       badge: 'Individual Capability',
-      price: '₦100,000',
+      price: '₦150,000',
       frequency: 'for the 4 weeks',
       slug: 'dss-individual-sprint',
       summary: 'For ambitious individual reps & sales professionals',
@@ -69,7 +70,7 @@ export default function DSSProductClient() {
         'Standardized 8-criterion competency scoring',
         'Verifiable Closecraft Certificate of Competence',
         'Eligibility to be considered for the Closecraft remote talent pool',
-        'Instalments: 2 × ₦50,000',
+        'Instalments: 2 × ₦75,000',
       ],
       ctaText: 'Apply for Career Sprint &rarr;',
       ctaLink: '/dss/apply',
@@ -118,7 +119,7 @@ export default function DSSProductClient() {
     },
     {
       q: 'Sprint or the 8-week flagship — which should I choose?',
-      a: 'Choose the 4-Week Career Sprint (₦100,000, or 2 × ₦50,000 in instalments) if you already sell and want the core, compressed — 12 intensive workshops and eligibility to be considered for the Closecraft remote talent pool. Choose the 8-Week Flagship (₦100,000 per route, ₦130,000 for both routes for the founding cohort — full tuition ₦150,000, you save ₦20,000 — instalments available; first-cohort 50% scholarship: full tuition ₦150,000, you pay ₦75,000, you save ₦75,000) if you want the complete journey — Foundations, Setter, Closer Core and Closer Professional, then Stage 5 Live Practice & Placement. The flagship is the best value per week; the Sprint buys you speed. Both are certified to the same verifiable standard: 12 out of 16 on the 8-criterion rubric.',
+      a: 'Choose the 4-Week Career Sprint (₦150,000, or 2 × ₦75,000 in instalments) if you already sell and want the core, compressed — 12 intensive workshops and eligibility to be considered for the Closecraft remote talent pool. Choose the 8-Week Flagship (₦150,000 per route, ₦225,000 for both routes for the founding cohort — full tuition ₦250,000, you save ₦25,000 — instalments available; first-cohort scholarship locked rate: full tuition ₦250,000, you pay ₦75,000, you save ₦175,000) if you want the complete journey — Foundations, Setter, Closer Core and Closer Professional, then Stage 5 Live Practice & Placement. The flagship is the best value per week; the Sprint buys you speed. Both are certified to the same verifiable standard: 12 out of 16 on the 8-criterion rubric.',
     },
     {
       q: 'How does the AI Buyer Role-play Studio work?',
@@ -163,8 +164,8 @@ export default function DSSProductClient() {
     },
     {
       label: 'Price',
-      sprint: '₦100,000 for the 4 weeks · instalments 2 × ₦50,000',
-      flagship: '₦100,000 per route · ₦130,000 both routes founding cohort (full tuition ₦150,000 · you save ₦20,000) · instalments available',
+      sprint: '₦150,000 for the 4 weeks · instalments 2 × ₦75,000',
+      flagship: '₦150,000 per route · ₦225,000 both routes founding cohort (full tuition ₦250,000 · you save ₦25,000) · instalments available',
     },
   ];
 

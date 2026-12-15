@@ -127,10 +127,10 @@ test('products data carries the approved 2-instalment schedule for every product
       `${product.slug} instalment kobo sums to the full fee kobo`,
     );
   }
-  assert.equal(getDSSProduct('dss-setters-route').instalmentPlan.perInstalmentNGN, 50000);
-  assert.equal(getDSSProduct('dss-closers-route').instalmentPlan.perInstalmentNGN, 50000);
-  assert.equal(getDSSProduct('dss-live-roleplay-internship').instalmentPlan.perInstalmentNGN, 50000);
-  assert.equal(getDSSProduct('dss-both-routes').instalmentPlan.perInstalmentNGN, 75000);
+  assert.equal(getDSSProduct('dss-setters-route').instalmentPlan.perInstalmentNGN, 75000);
+  assert.equal(getDSSProduct('dss-closers-route').instalmentPlan.perInstalmentNGN, 75000);
+  assert.equal(getDSSProduct('dss-live-roleplay-internship').instalmentPlan.perInstalmentNGN, 75000);
+  assert.equal(getDSSProduct('dss-both-routes').instalmentPlan.perInstalmentNGN, 125000);
 });
 
 test('splitIntoTwoInstalments splits payables into two equal halves that always sum exactly', () => {

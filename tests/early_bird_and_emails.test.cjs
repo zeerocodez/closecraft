@@ -33,17 +33,17 @@ test('DSS Pricing Ladder & Transactional Email System Acceptance Suite', async (
   });
 
   await t.test('2. Published ladder prices', () => {
-    assert.match(productsFile, /DSS_FOUNDING_BUNDLE_NGN = 130000/);
+    assert.match(productsFile, /DSS_FOUNDING_BUNDLE_NGN = 225000/);
     assert.match(productsFile, /slug: 'dss-starter'[\s\S]*?priceNGN: 20000/);
-    assert.match(productsFile, /slug: 'dss-career-sprint'[\s\S]*?priceNGN: 100000[\s\S]*?priceUSD: 149/);
+    assert.match(productsFile, /slug: 'dss-career-sprint'[\s\S]*?priceNGN: 150000[\s\S]*?priceUSD: 199/);
     assert.match(productsFile, /moneyBackGuaranteeDays: 30/);
   });
 
   await t.test('3. Landing shows founding price, guarantee and starter credit', () => {
-    assert.match(landingClientFile, /130,000/);
+    assert.match(landingClientFile, /225,000/);
     assert.match(landingClientFile, /30-day money-back/);
     assert.match(landingClientFile, /credited/);
-    assert.match(landingClientFile, /\$149/);
+    assert.match(landingClientFile, /\$199/);
   });
 
   // --- SECTION 3: TRANSACTIONAL EMAIL SYSTEM ---

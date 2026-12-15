@@ -80,7 +80,7 @@ test('ready applicant: auto-accept + 50% award + full/pay/saved email', async ()
   assert.equal(out.outcome, 'ACCEPTED_SCHOLARSHIP');
   assert.equal(emails.length, 1);
   assert.equal(emails[0].templateId, 'DSS-26');
-  assert.match(emails[0].data.price_line, /Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000/);
+  assert.match(emails[0].data.price_line, /Full tuition ₦150,000 · First-cohort scholarship \(locked rate\): you pay ₦50,000 · You save ₦100,000/);
   assert.match(emails[0].data.cta_url, /\/dss\/claim\?token=tok123/);
   assert.equal(db.audits[0].action, 'DSS_AUTO_ACCEPTED_SCHOLARSHIP');
 });
@@ -95,7 +95,7 @@ test('seats exhausted: auto-accept at published tuition + waitlist email', async
   assert.equal(emails[0].templateId, 'DSS-27');
   const rendered = renderDSSEmail('DSS-27', emails[0].data);
   assert.match(rendered.text, /scholarship waitlist/i);
-  assert.match(rendered.text, /₦100,000/);
+  assert.match(rendered.text, /₦150,000/);
   assert.equal(db.audits[0].action, 'DSS_AUTO_ACCEPTED');
 });
 

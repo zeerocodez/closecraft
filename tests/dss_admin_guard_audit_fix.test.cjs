@@ -62,17 +62,17 @@ test('bundle quote matches charged founding price with full/pay/saved', () => {
   // price detail lives on /dss, so no bundle price is quoted here.
   assert.doesNotMatch(home, /₦130,000/);
   // Scholarship visible on homepage section, full/pay/saved.
-  assert.match(home, /First-cohort 50% scholarship/);
-  assert.match(home, /you pay ₦50,000 · you save ₦50,000/);
-  assert.match(home, /you pay ₦75,000 · you save ₦75,000/);
+  assert.match(home, /First-cohort scholarship \(locked rate\):/);
+  assert.match(home, /you pay ₦50,000 · you save ₦100,000/);
+  assert.match(home, /you pay ₦75,000 · you save ₦175,000/);
   assert.match(home, /href="\/dss\/scholarship"/);
 
   const services = read('src/app/(marketing)/services/dss/DSSProductClient.tsx');
-  assert.match(services, /₦130,000 for both routes/);
-  assert.doesNotMatch(services, /₦150,000 for both routes/);
-  assert.doesNotMatch(services, /₦150,000 both routes/);
-  assert.match(services, /full tuition ₦150,000 · you pay ₦75,000 · you save ₦75,000/);
-  assert.match(services, /2 × ₦65,000 for both routes/);
+  assert.match(services, /₦225,000 for both routes/);
+  assert.doesNotMatch(services, /₦250,000 for both routes/);
+  assert.doesNotMatch(services, /₦250,000 both routes/);
+  assert.match(services, /full tuition ₦250,000 · you pay ₦75,000 · you save ₦175,000/);
+  assert.match(services, /2 × ₦112,500 for both routes/);
 });
 
 test('verify page makes no cryptographic-ledger claim', () => {

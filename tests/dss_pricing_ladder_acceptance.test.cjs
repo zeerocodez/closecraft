@@ -30,14 +30,14 @@ test('ladder catalogue: starter, sprint, founding bundle', () => {
   const starter = getDSSProduct('dss-starter');
   assert.equal(starter.priceNGN, 20000);
   const sprint = getDSSProduct('dss-career-sprint');
-  assert.equal(sprint.priceNGN, 100000);
-  assert.equal(sprint.priceUSD, 149);
+  assert.equal(sprint.priceNGN, 150000);
+  assert.equal(sprint.priceUSD, 199);
   assert.equal(sprint.moneyBackGuaranteeDays, 30);
   assert.deepEqual(sprint.instalmentOptions, [2]);
   const bundle = getDSSProduct('dss-both-routes');
-  assert.equal(bundle.priceNGN, 150000);
+  assert.equal(bundle.priceNGN, 250000);
   assert.equal(payableNGNForProduct(bundle), DSS_FOUNDING_BUNDLE_NGN);
-  assert.equal(payableNGNForProduct(bundle), 130000);
+  assert.equal(payableNGNForProduct(bundle), 225000);
   assert.deepEqual(bundle.instalmentOptions, [2, 3]);
   // Ladder coherence: founding bundle stays above the Sprint.
   assert.ok(payableNGNForProduct(bundle) > sprint.priceNGN);

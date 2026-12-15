@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Home, BookOpen, MessagesSquare, TrendingUp, Award,
-  BadgeCheck, Briefcase, FileText, LifeBuoy, HeartHandshake, Settings, Menu, X,
+  BadgeCheck, Briefcase, Compass, FileText, LifeBuoy, HeartHandshake, Settings, Menu, X,
 } from 'lucide-react';
 import { DSSLogo } from '@/components/ui/Logo';
 
@@ -38,6 +38,7 @@ export default function TraineeNavClient({
   ];
   const moreLinks = [
     { href: '/dss/certificates', label: 'My certificate', icon: BadgeCheck },
+    { href: '/dss/career', label: 'Mentors, projects & career', icon: Compass },
     { href: '/dss/placement', label: 'Work Placement', icon: Briefcase },
     { href: '/dss/help-room', label: 'Help room — classmates', icon: HeartHandshake },
     { href: '/dss/resources', label: 'Guides & scripts', icon: FileText },

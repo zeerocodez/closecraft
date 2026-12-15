@@ -26,7 +26,7 @@ export default function DSSAffiliateProgramPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // 35% commission on ₦100,000 route is ₦35,000 ($35); on ₦150,000 route is ₦52,500 ($52.50)
+  // 35% commission on ₦150,000 route is ₦52,500 ($52.50); on ₦250,000 Both Routes is ₦87,500 ($87.50)
   const commissionPerSale = 35000;
   const totalProjectedEarnings = referralCount * commissionPerSale;
 
@@ -464,7 +464,7 @@ export default function DSSAffiliateProgramPage() {
           {[
             {
               q: 'How much do I get paid per referral?',
-              a: 'You receive a 35% commission on all productized DSS tracks. For the Setters Route, Closers Route, and Live Roleplays/Internship (₦100,000 / $100), your commission is ₦35,000 ($35). For the Both Routes bundle (₦150,000 / $150), your commission is ₦52,500 ($52.50) per paid student.',
+              a: 'You receive a 35% commission on all productized DSS tracks. For the Setters Route, Closers Route, and Live Roleplays/Internship (₦150,000 / $150), your commission is ₦52,500 ($52.50). For the Both Routes bundle (₦250,000 / $250), your commission is ₦87,500 ($87.50) per paid student.',
             },
             {
               q: 'When and how do I receive my commission payout?',

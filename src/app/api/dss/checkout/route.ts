@@ -441,7 +441,7 @@ export async function POST(req: Request) {
         scholarshipLine: scholarshipAwardId ? scholarshipPriceFor(productSlug)?.line ?? null : null,
         starterCreditNGN,
         discountLabel: scholarshipAwardId
-          ? `50% scholarship — full tuition ₦${originalFeeNGN.toLocaleString()}, you pay ₦${payableNGN.toLocaleString()}, you save ₦${scholarshipSavedNGN.toLocaleString()}`
+          ? `First-cohort scholarship (locked rate) — full tuition ₦${originalFeeNGN.toLocaleString()}, you pay ₦${payableNGN.toLocaleString()}, you save ₦${scholarshipSavedNGN.toLocaleString()}`
           : foundingApplied
           ? 'Founding-cohort price (January 2027)'
           : starterCreditNGN > 0

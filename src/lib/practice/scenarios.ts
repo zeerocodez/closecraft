@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma';
 import { DSS_SPRINT_SCENARIOS } from './seed-data';
+import { DSS_INTERVIEW_SCENARIOS } from './interview-scenarios';
 import { StudentScenarioProjection, RubricCriterionKey, ApprovedOfferFacts } from './types';
 
 /**
@@ -52,7 +53,7 @@ export function projectStudentScenario(rawScenario: any): StudentScenarioProject
  * Automatically seeds all DSS sprint and draft scenarios if they don't exist yet.
  */
 export async function seedScenariosIfEmpty() {
-  for (const item of DSS_SPRINT_SCENARIOS) {
+  for (const item of [...DSS_SPRINT_SCENARIOS, ...DSS_INTERVIEW_SCENARIOS]) {
     const existing = await prisma.practiceScenario.findUnique({
       where: { slug: item.slug },
     });

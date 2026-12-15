@@ -52,7 +52,7 @@ export default function DSSApplyPage() {
             Digital Sales School Cohort Application
           </h1>
           <p className="text-lg text-gray-400">
-            Tell us what you want to improve, your schedule availability, and select your preferred route (Setters Route: ₦100,000 / $100 • Closers Route: ₦100,000 / $100 • Live Role Plays/Internship: ₦100,000 / $100 • Both Routes: ₦150,000 / $150). This form requests a fit review; it does not reserve a paid place. Read the full program breakdown at <Link href="/dss" className="text-dss-green hover:underline">the landing page</Link> before submitting.
+            Tell us what you want to improve, your schedule availability, and select your preferred route (Setters Route: ₦150,000 / $150 • Closers Route: ₦150,000 / $150 • Live Role Plays/Internship: ₦150,000 / $150 • Both Routes: ₦250,000 / $250 (founding cohort ₦225,000)). This form requests a fit review; it does not reserve a paid place. Read the full program breakdown at <Link href="/dss" className="text-dss-green hover:underline">the landing page</Link> before submitting.
           </p>
         </div>
 
@@ -120,9 +120,9 @@ export default function DSSApplyPage() {
                 <option value="DSS Four-Week Remote Sales Sprint (Business Builder)">
                   DSS Four-Week Remote Sales Sprint — Business Builder
                 </option>
-                <option value="Setters Route (₦100,000 / $100)">Setters Route (₦100,000 / $100) — Outbound Prospecting & Appointment Setting</option>
-                <option value="Closers Route (₦100,000 / $100)">Closers Route (₦100,000 / $100) — High-Ticket Discovery & Deal Closing</option>
-                <option value="Live Role Plays / Internship Track (₦100,000 / $100)">Live Role Plays / Internship Track (₦100,000 / $100) — Live Role-Play Practice Sessions</option>
+                <option value="Setters Route (₦150,000 / $150)">Setters Route (₦150,000 / $150) — Outbound Prospecting & Appointment Setting</option>
+                <option value="Closers Route (₦150,000 / $150)">Closers Route (₦150,000 / $150) — High-Ticket Discovery & Deal Closing</option>
+                <option value="Live Role Plays / Internship Track (₦150,000 / $150)">Live Role Plays / Internship Track (₦150,000 / $150) — Live Role-Play Practice Sessions</option>
                 <option value="Both Routes Bundle (₦150,000 / $150)">Both Routes Bundle (₦150,000 / $150) — Complete Sales Mastery</option>
               </select>
             </div>
@@ -201,9 +201,9 @@ export default function DSSApplyPage() {
               <p className="text-xs text-gray-500 mb-2">This is not a credit application or an immediate commitment to pay.</p>
               <select name="payment" required className="w-full h-12 px-3 rounded-lg bg-canvas text-white border border-white/10 focus:border-dss-green focus:outline-none">
                 <option value="">Select answer...</option>
-                <option>Setters Route (₦100,000 / $100 Full Payment)</option>
-                <option>Closers Route (₦100,000 / $100 Full Payment)</option>
-                <option>Live Role Plays / Internship Track (₦100,000 / $100 Full Payment)</option>
+                <option>Setters Route (₦150,000 / $150 Full Payment)</option>
+                <option>Closers Route (₦150,000 / $150 Full Payment)</option>
+                <option>Live Role Plays / Internship Track (₦150,000 / $150 Full Payment)</option>
                 <option>Both Routes Bundle (₦150,000 / $150 Full Payment - Save ₦50k/$50)</option>
                 <option>Two-Part Installment Arrangement</option>
                 <option>Corporate / Employer Direct Invoice</option>

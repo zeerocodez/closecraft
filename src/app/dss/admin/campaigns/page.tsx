@@ -37,8 +37,8 @@ export default async function DSSAdminPricingPage() {
           </h1>
           <p className="mt-1 text-xs text-on-surface-variant sm:text-sm">
             No discount codes. Free masterclass → Starter ₦20,000 (fully credited on
-            upgrade) → Career Sprint ₦100,000 → Flagship. Founding-cohort bundle
-            ₦130,000 for January 2027. Sprint carries a 30-day money-back guarantee.
+            upgrade) → Career Sprint ₦150,000 → Flagship. Founding-cohort bundle
+            ₦225,000 for January 2027. Sprint carries a 30-day money-back guarantee.
           </p>
         </div>
 

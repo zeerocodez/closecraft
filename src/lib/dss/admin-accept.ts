@@ -360,6 +360,6 @@ export async function acceptApplication(
     seatsRemaining,
     message: scholarship
       ? `${input.lead.name} accepted with a ${input.mode === 'scholarship-full' ? 'full' : 'partial'} scholarship into ${cohortName}. ${seatsRemaining} sponsored seat${seatsRemaining === 1 ? '' : 's'} remaining.`
-      : `${input.lead.name} accepted into ${PROGRAMME_LABELS[input.programme]} (${cohortName})${input.mode === 'scholarship-50' ? ' with a 50% scholarship' : ''}${waitlisted ? ' — waitlisted until a seat opens' : ''}.`,
+      : `${input.lead.name} accepted into ${PROGRAMME_LABELS[input.programme]} (${cohortName})${input.mode === 'scholarship-50' ? ' with a first-cohort scholarship (locked rate)' : ''}${waitlisted ? ' — waitlisted until a seat opens' : ''}.`,
   };
 }

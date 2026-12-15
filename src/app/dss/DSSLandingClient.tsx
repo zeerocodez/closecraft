@@ -17,6 +17,7 @@ import {
 import { scholarshipPriceFor } from '@/lib/dss/scholarship';
 import { formatUSD, scholarshipPriceUSDFor } from '@/lib/dss/bachs-tuition';
 import { SPRINT_WEEKS } from '@/lib/dss/sprint-curriculum';
+import { DSS_CAREER_PILLARS, DSS_GRANDFATHER_NOTE, DSS_CAREER_HONESTY } from '@/lib/dss/career-programme';
 
 /* Digital Sales School landing — lean, near-white, plain language.
    Palette: deep navy #0A2E6E primary, electric blue #036DFF sparing
@@ -58,6 +59,8 @@ const PLAIN: Record<
       'Practice calls with AI buyers, with feedback',
       'Scored openly: pass mark 12 of 16 (see above)',
       'Certificate employers can verify, plus assessed work to show',
+      'Pod mentor, 4 portfolio projects, mock interviews',
+      '30 days career support after you finish',
     ],
     cta: 'Enrol in the Sprint',
   },
@@ -90,6 +93,8 @@ const PLAIN: Record<
       'Setters Route + Closers Route together (8 weeks)',
       'Guided lessons, handbook and workbook',
       'Two certificates: Setter and Closer',
+      'Pod mentor, capstone project, mock interviews',
+      '90 days career support + Stage 5 matching when certified',
       'Founding-cohort price for the January 2027 group',
     ],
     cta: 'Enrol — Both Routes',
@@ -130,11 +135,27 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'I am outside Nigeria. Can I join?',
-    a: 'Yes — everything is online. The Sprint international price is $149. You can pay in US dollars at checkout — choose "Outside Nigeria" when you enrol.',
+    a: 'Yes — everything is online. The Sprint international price is $199. You can pay in US dollars at checkout — choose "Outside Nigeria" when you enrol.',
   },
   {
     q: 'What is a cohort? What is the rubric?',
     a: 'A cohort is simply a group of students who start together. The rubric is our published marking sheet: 8 skills, 0–2 points each, 16 points total. You need 12 of 16 to pass — you see the marks, nothing is hidden.',
+  },
+  {
+    q: 'Do I get a mentor?',
+    a: 'On the Sprint and Flagship, yes. You learn in a pod of 10–15 students with a named pod coach: a weekly clinic, two one-to-one checkpoints, and project feedback within 24 hours. Your mentor is confirmed and introduced before your cohort starts. Starter is self-paced with no mentor — we say that plainly.',
+  },
+  {
+    q: 'What projects will I build?',
+    a: 'Four portfolio projects in the Sprint: offer and buyer research, an outreach and follow-up sequence, a scored discovery call with proposal, and a final proof pack with your 60-second pitch. Flagship adds an end-to-end capstone campaign. These become the assessed work you show employers.',
+  },
+  {
+    q: 'What career support and interview prep is included?',
+    a: 'Sprint: 30 days of group career support after completion. Flagship: 90 days. Both include CV and LinkedIn proof-pack review, a weekly job-search clinic during your window, a group mock interview and a scored mock interview with mentor feedback. Certified graduates join the talent pool for Stage 5 live practice matching.',
+  },
+  {
+    q: 'Why did prices rise? I applied earlier.',
+    a: 'Mentors, projects, career support and interview prep are now built into Sprint and Flagship, so full tuition rose on 15 December 2026. If you applied, enrolled or were awarded a scholarship before that date, the price you were shown is honoured — first-cohort scholarship students still pay their locked rate (₦50,000 Sprint/routes, ₦75,000 Both Routes).',
   },
   {
     q: 'Will you get me a job?',
@@ -144,7 +165,7 @@ const FAQS: Array<{ q: string; a: string }> = [
 
 /** Instalment amounts in whole naira for display: exact split via
  *  splitIntoInstalments, rounded so parts sum to the payable
- *  (₦130,000 in 3 → ₦43,334 / ₦43,333 / ₦43,333). */
+ *  (₦225,000 in 3 → 3 × ₦75,000). */
 function displaySplits(payableNGN: number, count: 2 | 3): number[] {
   const parts = splitIntoInstalments(payableNGN * 100, count).map((k) =>
     Math.round(k / 100),
@@ -215,7 +236,7 @@ function PriceBlock({ product }: { product: DSSProduct }) {
       </p>
       {scholarshipPriceFor(product.slug) ? (
         <p className="mt-2 rounded-lg px-2 py-1 text-[13px] font-semibold leading-relaxed" style={{ color: NAVY, background: '#EAF3FF' }}>
-          First-cohort 50% scholarship: {scholarshipPriceFor(product.slug)!.line}.{' '}
+          First-cohort scholarship: {scholarshipPriceFor(product.slug)!.line}.{' '}
           <a href="/dss/scholarship" className="underline">How to apply</a>
         </p>
       ) : null}
@@ -495,8 +516,8 @@ export default function DSSLandingClient({
             {[
               ['1 · Free', 'Masterclass', 'See if sales fits you'],
               ['2 · ₦20,000', 'DSS Starter', 'Fully credited on upgrade'],
-              ['3 · ₦100,000', '4-Week Career Sprint', '30-day money-back guarantee'],
-              ['4 · ₦100,000+', 'Flagship routes', 'Go deeper, route by route'],
+              ['3 · ₦150,000', '4-Week Career Sprint', 'Mentor, projects, interview prep + guarantee'],
+              ['4 · ₦150,000+', 'Flagship routes', 'Mentor + 90 days career support'],
             ].map(([price, name, note]) => (
               <li key={name} className="rounded-2xl px-4 py-4" style={{ background: TINT }}>
                 <p
@@ -584,6 +605,39 @@ export default function DSSLandingClient({
               <li>✓ A verifiable certificate when you pass 12 of 16</li>
               <li>✓ A clear next step, whichever programme you choose</li>
             </ul>
+          </div>
+        </div>
+      </section>
+
+
+      {/* Mentors, projects, career support, interview prep (15 Dec 2026) */}
+      <section id="career-support" className="border-y bg-white" style={{ borderColor: LINE }}>
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <SectionHead
+            eyebrow="Mentors · Projects · Career · Interviews"
+            title="Not a course you watch. A programme that walks with you into work."
+            sub="Sprint and Flagship now include a pod mentor, portfolio projects, interview preparation and career support after you finish. Starter stays self-paced."
+          />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {DSS_CAREER_PILLARS.map((pillar) => (
+              <article key={pillar.id} className="rounded-3xl border p-6" style={{ borderColor: LINE, background: TINT }}>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: ELECTRIC }}>{pillar.plain}</p>
+                <h3 className="mt-1 text-lg font-extrabold" style={{ color: NAVY }}>{pillar.title}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed" style={{ color: MUTED }}>{pillar.summary}</p>
+                <ul className="mt-3 space-y-1.5 text-[14px] leading-relaxed" style={{ color: MUTED }}>
+                  {pillar.points.map((point) => (<li key={point}>✓ {point}</li>))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <div className="mt-6 rounded-3xl border p-6" style={{ borderColor: LINE }}>
+            <h3 className="font-extrabold" style={{ color: NAVY }}>The offer, in the open</h3>
+            <ul className="mt-3 space-y-2 text-[14px] leading-relaxed" style={{ color: MUTED }}>
+              <li><strong style={{ color: INK }}>Career Sprint:</strong> Full tuition ₦150,000 · First-cohort scholarship (locked rate): you pay ₦50,000 · You save ₦100,000. Or 2 × ₦75,000 instalments. 30-day money-back guarantee.</li>
+              <li><strong style={{ color: INK }}>Both Routes Flagship:</strong> Full tuition ₦250,000 · Founding January cohort ₦225,000 (you save ₦25,000) · First-cohort scholarship (locked rate): you pay ₦75,000 · You save ₦175,000.</li>
+              <li><strong style={{ color: INK }}>Starter:</strong> ₦20,000, fully credited toward Sprint or Flagship. {DSS_GRANDFATHER_NOTE}</li>
+            </ul>
+            <p className="mt-3 text-[13px] leading-relaxed" style={{ color: MUTED }}>{DSS_CAREER_HONESTY}</p>
           </div>
         </div>
       </section>
@@ -684,7 +738,7 @@ export default function DSSLandingClient({
             >
               <p>
                 <strong style={{ color: INK }}>Split any fee in 2.</strong>{' '}
-                ₦100,000 becomes 2 × ₦50,000. Both Routes can also split in 3.
+                ₦150,000 becomes 2 × ₦75,000. Both Routes can also split in 3.
               </p>
               <p>
                 <strong style={{ color: INK }}>Same total.</strong> Splitting
@@ -777,7 +831,7 @@ export default function DSSLandingClient({
               className="mt-5 space-y-2 text-[15px] leading-relaxed"
               style={{ color: MUTED }}
             >
-              <li>✓ Outside Nigeria? Pay the $149 Sprint price in US dollars at checkout.</li>
+              <li>✓ Outside Nigeria? Pay the $199 Sprint price in US dollars at checkout.</li>
               <li>✓ Unsure between programmes? We will recommend one.</li>
               <li>✓ Ready now? You can also enrol directly above.</li>
             </ul>
@@ -973,7 +1027,7 @@ export default function DSSLandingClient({
             Photos on this page are illustrative, not DSS students. Prices are
             published and identical for everyone; the Both Routes founding-cohort
             price applies to the January 2027 group. Pay in naira in Nigeria,
-            or in US dollars outside Nigeria — Sprint international price $149.
+            or in US dollars outside Nigeria — Sprint international price $199.
           </p>
         </div>
       </section>

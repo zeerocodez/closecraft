@@ -19,5 +19,5 @@ test('preview cards: OG + Twitter meta with branded 1200x630 images', () => {
     assert.strictEqual(buf.readUInt32BE(20), 630, img);
   }
   const schol = fs.readFileSync('src/app/dss/scholarship/page.tsx', 'utf8');
-  assert.ok(schol.includes('you pay ₦50,000') && schol.includes('you save ₦50,000'));
+  assert.ok(schol.includes('you pay ₦50,000') && schol.includes('you save ₦100,000'));
 });

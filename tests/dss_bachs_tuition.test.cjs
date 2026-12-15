@@ -8,14 +8,14 @@ const {
   scholarshipPriceUSDFor, formatUSD, fulfilDssBachsInvoice, parseDssBachsMetadata,
 } = require('../src/lib/dss/bachs-tuition.ts');
 
-test('USD pricing: Sprint $149 scholarship $74.50, bundle $150 -> $75, full/pay/saved', () => {
+test('USD pricing: Sprint $199 scholarship locked $74.50, bundle $250 -> $75, full/pay/saved', () => {
   const sprint = scholarshipPriceUSDFor('dss-career-sprint');
-  assert.equal(sprint.fullTuitionUSD, 149);
+  assert.equal(sprint.fullTuitionUSD, 199);
   assert.equal(sprint.scholarshipPayableUSD, 74.5);
-  assert.equal(sprint.savedUSD, 74.5);
-  assert.match(sprint.line, /Full tuition \$149 · With 50% scholarship you pay \$74\.50 · You save \$74\.50/);
+  assert.equal(sprint.savedUSD, 124.5);
+  assert.match(sprint.line, /Full tuition \$199 · First-cohort scholarship \(locked rate\): you pay \$74\.50 · You save \$124\.50/);
   const bundle = scholarshipPriceUSDFor('dss-both-routes');
-  assert.equal(bundle.fullTuitionUSD, 150);
+  assert.equal(bundle.fullTuitionUSD, 250);
   assert.equal(bundle.scholarshipPayableUSD, 75);
   assert.equal(scholarshipPriceUSDFor('dss-starter'), null);
   assert.equal(formatUSD(74.5), '$74.50');

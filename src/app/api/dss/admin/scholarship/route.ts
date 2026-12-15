@@ -94,7 +94,7 @@ export async function POST(req: Request) {
           recipientName: award.learnerName || '',
           data: {
             first_name: (award.learnerName || '').split(' ')[0] || 'there',
-            price_line: price?.line || `Full tuition ₦${award.fullTuitionNGN.toLocaleString()} · With 50% scholarship you pay ₦${award.payableNGN.toLocaleString()} · You save ₦${(award.fullTuitionNGN - award.payableNGN).toLocaleString()}`,
+            price_line: price?.line || `Full tuition ₦${award.fullTuitionNGN.toLocaleString()} · With first-cohort scholarship (locked rate) you pay ₦${award.payableNGN.toLocaleString()} · You save ₦${(award.fullTuitionNGN - award.payableNGN).toLocaleString()}`,
             seats_line: 'Your scholarship seat is reserved for you. Complete checkout with this email address and your half-price tuition applies automatically — in full or instalments.',
             apply_url: `${dssBaseUrl()}/dss/scholarship`,
             unsubscribe_url: `${dssBaseUrl()}/api/dss/email-optout?email=${encodeURIComponent(award.learnerEmail)}&token=${emailOptOutToken(award.learnerEmail)}`,

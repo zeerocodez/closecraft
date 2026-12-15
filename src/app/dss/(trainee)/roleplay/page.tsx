@@ -145,6 +145,14 @@ export default async function DSSPracticeStudioPage({
             You are never tested on what you were not taught.
           </p>
           <p className="mt-2 text-sm text-student-muted">{SCORE_STORY}</p>
+          <p className="mt-2 max-w-2xl text-sm text-student-muted">
+            Interview prep lives here too: AI interviewer drills (experience trap, pay talk,
+            trial tasks, final round) unlock in Part 4, after your proof-pack lessons —{' '}
+            <Link href="/dss/roleplay?sprint=4" className="font-bold text-student-blue underline">
+              see Part 4 drills
+            </Link>
+            . You see your brief and plain feedback; the interviewer’s hidden concerns stay hidden, like a real interview.
+          </p>
         </header>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

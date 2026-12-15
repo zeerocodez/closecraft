@@ -81,7 +81,7 @@ test('new DSS email templates render with plain next steps, no password', () => 
 
 test('help centre covers required topics with real prices', () => {
   const all = DSS_HELP_GROUPS.flatMap((g) => g.articles.map((a) => `${a.q} ${a.a}`)).join(' ');
-  for (const needle of ['₦100,000', '₦20,000', '30-day', '12 of 16', 'weekend', 'readiness', 'instalment', 'dss@closecrafthq.com']) {
+  for (const needle of ['₦150,000', '₦20,000', '30-day', '12 of 16', 'weekend', 'readiness', 'instalment', 'dss@closecrafthq.com']) {
     assert.ok(all.toLowerCase().includes(needle.toLowerCase()), needle);
   }
   assert.ok(!/guaranteed job|guarantee you a job/i.test(all));

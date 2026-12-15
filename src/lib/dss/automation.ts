@@ -249,7 +249,7 @@ export async function runDssAutomation(db: any, now: Date = new Date()): Promise
           recipientName: award.learnerName || '',
           data: {
             first_name: firstName(award.learnerName),
-            price_line: `Full tuition ₦${award.fullTuitionNGN.toLocaleString()} · With 50% scholarship you pay ₦${award.payableNGN.toLocaleString()} · You save ₦${(award.fullTuitionNGN - award.payableNGN).toLocaleString()}`,
+            price_line: `Full tuition ₦${award.fullTuitionNGN.toLocaleString()} · With first-cohort scholarship (locked rate) you pay ₦${award.payableNGN.toLocaleString()} · You save ₦${(award.fullTuitionNGN - award.payableNGN).toLocaleString()}`,
             apply_url: `${dssBaseUrl()}/dss/scholarship`,
           },
           deduplicationKey: `dss-scholarship-expired-${award.id}`,

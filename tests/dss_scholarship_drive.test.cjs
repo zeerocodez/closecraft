@@ -16,12 +16,12 @@ const {
   scholarshipStepDue,
 } = require('../src/lib/dss/scholarship.ts');
 
-test('pricing shape: 50% off list, full/scholarship/saved side by side', () => {
+test('pricing shape: locked first-cohort payable, full/scholarship/saved side by side', () => {
   const sprint = scholarshipPriceFor('dss-career-sprint');
-  assert.equal(sprint.fullTuitionNGN, 100000);
+  assert.equal(sprint.fullTuitionNGN, 150000);
   assert.equal(sprint.scholarshipPayableNGN, 50000);
-  assert.equal(sprint.savedNGN, 50000);
-  assert.match(sprint.line, /Full tuition ₦100,000 · With 50% scholarship you pay ₦50,000 · You save ₦50,000/);
+  assert.equal(sprint.savedNGN, 100000);
+  assert.match(sprint.line, /Full tuition ₦150,000 · First-cohort scholarship \(locked rate\): you pay ₦50,000 · You save ₦100,000/);
   assert.deepEqual(sprint.instalments2NGN, [25000, 25000]);
 
   const route = scholarshipPriceFor('dss-setters-route');
@@ -29,9 +29,9 @@ test('pricing shape: 50% off list, full/scholarship/saved side by side', () => {
 
   // Bundle: ₦75,000 supersedes founding ₦130,000 for scholarship seats.
   const bundle = scholarshipPriceFor('dss-both-routes');
-  assert.equal(bundle.fullTuitionNGN, 150000);
+  assert.equal(bundle.fullTuitionNGN, 250000);
   assert.equal(bundle.scholarshipPayableNGN, 75000);
-  assert.equal(bundle.savedNGN, 75000);
+  assert.equal(bundle.savedNGN, 175000);
   assert.deepEqual(bundle.instalments2NGN, [37500, 37500]);
   assert.deepEqual(bundle.instalments3NGN, [25000, 25000, 25000]);
 
@@ -100,7 +100,7 @@ test('award lifecycle: accept, idempotent, seat cap, reserve/confirm/release', a
   });
   assert.equal(first.ok, true);
   assert.equal(first.award.status, 'ACCEPTED');
-  assert.equal(first.award.fullTuitionNGN, 100000);
+  assert.equal(first.award.fullTuitionNGN, 150000);
   assert.equal(first.award.payableNGN, 50000);
 
   // Idempotent re-accept.
@@ -168,7 +168,7 @@ test('wiring: checkout, webhook, landing, templates carry full+scholarship+saved
   const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
   const checkout = read('src/app/api/dss/checkout/route.ts');
   assert.match(checkout, /reserveScholarship/);
-  assert.match(checkout, /50% scholarship — full tuition/);
+  assert.match(checkout, /First-cohort scholarship \(locked rate\) — full tuition/);
   // Starter credit does not stack on a scholarship.
   assert.match(checkout, /if \(!scholarshipAwardId && productSlug !== DSS_STARTER_SLUG\)/);
   const webhook = read('src/app/api/webhooks/paystack/route.ts');
@@ -184,5 +184,5 @@ test('wiring: checkout, webhook, landing, templates carry full+scholarship+saved
     assert.match(templates, new RegExp(`'${id}'`));
   }
   const catalogue = read('src/app/dss/DSSLandingClient.tsx');
-  assert.match(catalogue, /First-cohort 50% scholarship/);
+  assert.match(catalogue, /First-cohort scholarship/);
 });

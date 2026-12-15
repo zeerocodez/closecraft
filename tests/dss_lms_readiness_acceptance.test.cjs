@@ -93,7 +93,7 @@ test('flagship plan: 8 modules, 32 lessons, bundle price, week order', () => {
   assert.equal(plan.slug, FLAGSHIP_COURSE_SLUG);
   assert.equal(plan.modules.length, 8);
   assert.equal(plan.modules.reduce((a, m) => a + m.lessons.length, 0), 32);
-  assert.equal(plan.priceNGN, 150000);
+  assert.equal(plan.priceNGN, 250000);
   plan.modules.forEach((m, i) => {
     assert.equal(m.orderIndex, i);
     assert.ok(m.title.startsWith(`Week ${i + 1}:`));
@@ -137,7 +137,7 @@ test('flagship loader adopts seed-script rows instead of duplicating', async () 
   assert.equal(summary.created.lessons, 0);
   assert.equal(tables.modules.length, 8);
   assert.equal(tables.lessons.length, 32);
-  assert.equal(tables.courses[0].price, 150000, 'stale seed price refreshed');
+  assert.equal(tables.courses[0].price, 250000, 'stale seed price refreshed');
   assert.deepEqual(
     tables.modules.map((m) => m.orderIndex).sort((a, b) => a - b),
     [0, 1, 2, 3, 4, 5, 6, 7],

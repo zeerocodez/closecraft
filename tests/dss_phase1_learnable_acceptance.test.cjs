@@ -170,7 +170,7 @@ test('sprint plan: every lesson has a full beginner lesson body', () => {
   }
   // Display price is the Career Sprint fee Emmanuel set 11 Dec 2026
   // (₦100,000; supersedes the earlier bundle-mirroring ₦150,000 pin).
-  assert.equal(plan.priceNGN, 100000);
+  assert.equal(plan.priceNGN, 150000);
   assert.equal(plan.currency, 'NGN');
 });
 

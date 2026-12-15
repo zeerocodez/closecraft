@@ -83,6 +83,10 @@ const LEARN_ITEMS = [
     body: 'Companies want experience. Beginners have none. DSS: train, get scored (pass mark 12 of 16), get certified, get put in front of work.',
   },
   {
+    title: 'Mentor-hosted demo + cold-sales practice',
+    body: 'Weekend masterclasses are hosted by DSS mentors: watch the full sales process demonstrated live, try a cold opener yourself, and get kind, specific feedback on the spot.',
+  },
+  {
     title: 'Live Q&A',
     body: 'Ask anything. “Am I too shy?” “Do I need a laptop?” “Where do the jobs come from?” Straight answers, live.',
   },
@@ -131,9 +135,9 @@ export default function DSSMasterclassPage() {
   const sprint = getDSSProduct('dss-career-sprint');
 
   const starterPrice = formatPrice(starter?.priceNGN ?? 20000);
-  const sprintPrice = formatPrice(sprint?.priceNGN ?? 100000);
+  const sprintPrice = formatPrice(sprint?.priceNGN ?? 150000);
   const sprintInstalment = formatPrice(
-    sprint?.instalmentPlan.perInstalmentNGN ?? 50000,
+    sprint?.instalmentPlan.perInstalmentNGN ?? 75000,
   );
   const flagshipFoundingPrice = formatPrice(DSS_FOUNDING_BUNDLE_NGN);
 
@@ -148,7 +152,7 @@ export default function DSSMasterclassPage() {
       step: 'Step 2',
       name: 'Career Sprint',
       price: sprintPrice,
-      body: `Four weeks, 12 live workshops. Pay in two parts: 2 × ${sprintInstalment}. Covered by a 30-day money-back guarantee.`,
+      body: `Four weeks, 12 live workshops, pod mentor, portfolio projects, interview prep and 30 days career support. Pay in two parts: 2 × ${sprintInstalment}. Covered by a 30-day money-back guarantee.`,
     },
     {
       step: 'Step 3',
