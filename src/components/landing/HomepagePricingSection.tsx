@@ -151,34 +151,34 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Heading + Trial Notice */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-lime/10 border border-accent-lime/30 text-accent-lime text-[11px] font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mk-accent-soft border border-mk-accent/30 text-mk-accent-strong text-[11px] font-mono font-bold uppercase tracking-wider">
             <Sparkles size={13} />
             <span>Workspace Pricing &amp; Commercial Infrastructure</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight text-mk-ink">
             Transparent Pricing Built for Real Revenue Operations
           </h2>
 
-          <p className="text-sm sm:text-base text-zinc-400">
+          <p className="text-sm sm:text-base text-mk-muted">
             Pricing is based primarily on business workspace and usage capacity — not per-user licence penalties.
           </p>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mkt-notice border border-accent-deep/40 text-xs font-semibold text-accent-lime">
-            <ShieldCheck size={15} className="text-brand-teal" />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mkt-notice border border-mk-accent/30 text-xs font-semibold text-mk-accent-strong">
+            <ShieldCheck size={15} className="text-mk-accent-strong" />
             <span>Experience CloseCraft HQ free for 7 days. No credit card required.</span>
           </div>
         </div>
 
         {/* Offer B1: The 7-Day Follow-Up Fix */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-mkt-band to-mkt-band-deep border border-accent-lime/50 text-center space-y-3 shadow-2xl shadow-accent-lime/5">
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-accent-lime/20 text-accent-lime font-bold uppercase tracking-wider border border-accent-lime/40">
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-mkt-band to-mkt-band-deep border border-mk-accent/40 text-center space-y-3 shadow-2xl shadow-mk-accent/5">
+          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-mk-accent-soft text-mk-accent-strong font-bold uppercase tracking-wider border border-mk-accent/30">
             The 7-Day Follow-Up Fix
           </span>
-          <h3 className="text-2xl sm:text-3xl font-heading font-extrabold text-white tracking-tight">
+          <h3 className="text-2xl sm:text-3xl font-heading font-extrabold text-mk-ink tracking-tight">
             You paid for the ads. The enquiries came. Then&hellip; silence.
           </h3>
-          <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-3xl mx-auto">
+          <p className="text-sm sm:text-base text-mk-muted leading-relaxed max-w-3xl mx-auto">
             That&apos;s where the sale dies &mdash; not at the advert, in the follow-up. Connect your Meta Ads and WhatsApp,
             get every enquiry into one inbox with a follow-up deadline on each, and let AI draft your replies while you run
             your business. Pick the plan that fits below: 7 days free, no credit card &mdash; the trial cannot silently
@@ -189,8 +189,8 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
         {/* Regional Currency & Billing Interval Controls */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-mkt-bar border border-mkt-bar-line">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-zinc-400 font-semibold inline-flex items-center gap-1.5 mr-1">
-              <Globe size={14} className="text-brand-teal" />
+            <span className="text-xs text-mk-muted font-semibold inline-flex items-center gap-1.5 mr-1">
+              <Globe size={14} className="text-mk-accent-strong" />
               Market:
             </span>
             {(Object.keys(MARKET_META) as MarketCode[]).map((code) => (
@@ -201,7 +201,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   market === code
                     ? 'bg-accent-lime text-deep-ink'
-                    : 'bg-mkt-chip text-zinc-300 hover:bg-mkt-chip-hover'
+                    : 'bg-mkt-chip text-mk-muted hover:bg-mkt-chip-hover'
                 }`}
               >
                 {MARKET_META[code].label}
@@ -214,7 +214,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
               type="button"
               onClick={() => setInterval('MONTHLY')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                interval === 'MONTHLY' ? 'bg-white text-deep-ink' : 'text-zinc-400 hover:text-white'
+                interval === 'MONTHLY' ? 'bg-mk-ink text-mk-canvas' : 'text-mk-muted hover:text-mk-ink'
               }`}
             >
               Monthly Billing
@@ -223,7 +223,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
               type="button"
               onClick={() => setInterval('ANNUAL')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                interval === 'ANNUAL' ? 'bg-accent-lime text-deep-ink' : 'text-zinc-400 hover:text-white'
+                interval === 'ANNUAL' ? 'bg-accent-lime text-deep-ink' : 'text-mk-muted hover:text-mk-ink'
               }`}
             >
               <span>Annual Billing</span>
@@ -250,13 +250,13 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                 key={plan.code}
                 className={`p-6 rounded-3xl flex flex-col justify-between gap-6 border transition-all ${
                   isRecommended
-                    ? 'bg-gradient-to-b from-mkt-band to-mkt-band-deep border-accent-lime shadow-2xl shadow-accent-lime/10'
+                    ? 'bg-gradient-to-b from-mkt-band to-mkt-band-deep border-mk-accent shadow-2xl shadow-mk-accent/10'
                     : 'bg-mkt-card border-mkt-card-line'
                 }`}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xl font-heading font-extrabold text-white">{plan.name}</h3>
+                    <h3 className="text-xl font-heading font-extrabold text-mk-ink">{plan.name}</h3>
                     {isRecommended && (
                       <span className="px-2.5 py-0.5 rounded-full bg-accent-lime text-deep-ink text-[10px] font-extrabold uppercase tracking-wider">
                         RECOMMENDED PLAN
@@ -264,42 +264,42 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                     )}
                   </div>
 
-                  <p className="text-xs text-zinc-400 leading-relaxed min-h-[38px]">{plan.tagline}</p>
+                  <p className="text-xs text-mk-muted leading-relaxed min-h-[38px]">{plan.tagline}</p>
 
                   <div className="pt-1">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl font-mono font-black text-white">
+                      <span className="text-3xl font-mono font-black text-mk-ink">
                         {formatPlanPrice(monthly)}
                       </span>
                       {monthly !== null && (
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-xs text-mk-muted">
                           / {interval === 'ANNUAL' ? 'year' : 'month'}
                         </span>
                       )}
                     </div>
                     {monthly !== null && interval === 'ANNUAL' && annualSavings !== null && (
-                      <p className="text-[11px] font-mono font-bold text-accent-lime mt-1">
+                      <p className="text-[11px] font-mono font-bold text-mk-accent-strong mt-1">
                         Save {meta.symbol}{annualSavings.toLocaleString()} / year (2 months free)
                       </p>
                     )}
                     {monthly === null && (
-                      <p className="text-[11px] font-mono text-zinc-400 mt-1">
+                      <p className="text-[11px] font-mono text-mk-muted mt-1">
                         Custom quotation configured by Superadmin
                       </p>
                     )}
                   </div>
 
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-1 text-[11px] font-mono text-zinc-300">
+                  <div className="p-3 rounded-xl bg-mk-raised border border-mk-line space-y-1 text-[11px] font-mono text-mk-muted">
                     <div>{plan.limits.workspaces}</div>
                     <div>{plan.limits.leads}</div>
                     <div>{plan.limits.seats}</div>
-                    <div className="text-brand-teal">{plan.limits.aiOps}</div>
+                    <div className="text-mk-accent-strong">{plan.limits.aiOps}</div>
                   </div>
 
-                  <ul className="space-y-2 text-xs text-zinc-300 pt-1">
+                  <ul className="space-y-2 text-xs text-mk-muted pt-1">
                     {plan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
-                        <CheckCircle2 size={14} className="text-accent-lime shrink-0 mt-0.5" />
+                        <CheckCircle2 size={14} className="text-mk-accent-strong shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -310,7 +310,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                   <button
                     type="button"
                     onClick={onOpenEnterpriseModal}
-                    className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-mk-raised hover:bg-mk-line border border-mk-line text-mk-ink font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <span>{plan.ctaLabel}</span>
                     <ArrowRight size={14} />
@@ -321,7 +321,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                     className={`w-full py-3 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-colors ${
                       isRecommended
                         ? 'bg-accent-lime hover:bg-accent-lime-soft text-deep-ink'
-                        : 'bg-mkt-cta hover:bg-mkt-cta-hover text-white border border-white/10'
+                        : 'bg-mkt-cta hover:bg-mkt-cta-hover text-mk-ink border border-mk-line'
                     }`}
                   >
                     <span>{plan.ctaLabel}</span>
@@ -338,60 +338,60 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           <button
             type="button"
             onClick={() => setShowCompare((prev) => !prev)}
-            className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
+            className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-mk-raised transition-colors cursor-pointer"
           >
             <div>
-              <span className="text-sm font-bold text-white">Compare SaaS Plan Capacities &amp; Governance</span>
-              <p className="text-xs text-zinc-400">
+              <span className="text-sm font-bold text-mk-ink">Compare SaaS Plan Capacities &amp; Governance</span>
+              <p className="text-xs text-mk-muted">
                 Workspaces, active lead caps, team seats, AI operations, and Service Level Agreement (SLA) protections
               </p>
             </div>
-            {showCompare ? <ChevronUp size={18} className="text-zinc-400" /> : <ChevronDown size={18} className="text-zinc-400" />}
+            {showCompare ? <ChevronUp size={18} className="text-mk-muted" /> : <ChevronDown size={18} className="text-mk-muted" />}
           </button>
 
           {showCompare && (
             <div className="overflow-x-auto border-t border-mkt-card-line">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-mkt-table-head text-zinc-300 border-b border-mkt-card-line">
+                  <tr className="bg-mkt-table-head text-mk-muted border-b border-mkt-card-line">
                     <th className="p-4 font-bold">Capability</th>
                     <th className="p-4 font-bold">Starter</th>
-                    <th className="p-4 font-bold text-accent-lime">Growth</th>
+                    <th className="p-4 font-bold text-mk-accent-strong">Growth</th>
                     <th className="p-4 font-bold">Scale</th>
                     <th className="p-4 font-bold">Enterprise</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-mkt-table-line text-zinc-300">
+                <tbody className="divide-y divide-mkt-table-line text-mk-muted">
                   <tr>
-                    <td className="p-4 font-semibold text-white">Business Workspaces</td>
+                    <td className="p-4 font-semibold text-mk-ink">Business Workspaces</td>
                     <td className="p-4">1</td>
                     <td className="p-4">1</td>
                     <td className="p-4">1 (Multi-Pipeline)</td>
                     <td className="p-4">Multiple / Branches</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-semibold text-white">Active Leads Cap</td>
+                    <td className="p-4 font-semibold text-mk-ink">Active Leads Cap</td>
                     <td className="p-4 font-mono">500</td>
-                    <td className="p-4 font-mono text-accent-lime font-bold">2,000</td>
+                    <td className="p-4 font-mono text-mk-accent-strong font-bold">2,000</td>
                     <td className="p-4 font-mono">10,000</td>
                     <td className="p-4 font-mono">Configurable</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-semibold text-white">Team Seats</td>
+                    <td className="p-4 font-semibold text-mk-ink">Team Seats</td>
                     <td className="p-4 font-mono">2</td>
                     <td className="p-4 font-mono">5</td>
                     <td className="p-4 font-mono">15</td>
                     <td className="p-4 font-mono">Configurable</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-semibold text-white">AI Qualification &amp; Metering</td>
+                    <td className="p-4 font-semibold text-mk-ink">AI Qualification &amp; Metering</td>
                     <td className="p-4">Limited allowance</td>
                     <td className="p-4">1,000 AI ops / mo</td>
                     <td className="p-4">3,500 AI ops / mo</td>
                     <td className="p-4">Custom Workflows &amp; Cap</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-semibold text-white">Trial &amp; Grace Protection</td>
+                    <td className="p-4 font-semibold text-mk-ink">Trial &amp; Grace Protection</td>
                     <td className="p-4" colSpan={4}>
                       7-day free trial · 5-day payment grace period · Existing customer data is never deleted on expiry
                     </td>

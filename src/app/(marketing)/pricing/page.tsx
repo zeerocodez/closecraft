@@ -22,7 +22,7 @@ export const metadata = {
 
 export default function PricingPage() {
   return (
-    <div className="min-h-screen bg-mkt-canvas text-white font-sans">
+    <div className="min-h-screen bg-mkt-canvas text-mk-ink font-sans">
       {/* Top Navbar */}
       <MarketingHeader />
 
@@ -32,7 +32,7 @@ export default function PricingPage() {
         {/* Phase 3: services pricing lives one click deeper, on its own page */}
         <section className="border-t border-mkt-section-line bg-mkt-canvas px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-heading text-2xl font-extrabold tracking-tight text-white">
+            <h2 className="font-heading text-2xl font-extrabold tracking-tight text-mk-ink">
               Services Pricing
             </h2>
             <Link

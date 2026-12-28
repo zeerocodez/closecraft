@@ -26,7 +26,7 @@ export const metadata: Metadata = {
  */
 export default function ServicesPricingPage() {
   return (
-    <div className="min-h-screen bg-mkt-canvas text-white font-sans">
+    <div className="min-h-screen bg-mkt-canvas text-mk-ink font-sans">
       <MarketingHeader />
 
       <main className="pt-20">
