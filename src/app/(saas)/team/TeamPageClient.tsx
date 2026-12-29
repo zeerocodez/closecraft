@@ -109,11 +109,11 @@ export default function TeamPageClient({
   // New member form
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newRole, setNewRole] = useState<'SETTER' | 'CLOSER' | 'ADMIN' | 'MANAGER' | 'MEMBER'>('CLOSER');
+  const [newRole, setNewRole] = useState<'SETTER' | 'CLOSER' | 'ADMIN' | 'MANAGER' | 'MEMBER' | 'VIEWER'>('CLOSER');
 
   const canManageTeam = ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'].includes(currentUserRole);
 
-  const internalMembers = members.filter(m => m.role !== 'EXTERNAL_PROFESSIONAL');
+  const internalMembers = members.filter(m => !['EXTERNAL_PROFESSIONAL', 'VIEWER', 'READ_ONLY_REVIEWER'].includes(m.role));
   const maxSeats = subscription?.maxInternalSeats ?? 3;
   const seatsUsed = internalMembers.length;
   const isSeatLimitReached = seatsUsed >= maxSeats;
@@ -679,6 +679,7 @@ export default function TeamPageClient({
                   <option value="MANAGER">Sales Manager (Team oversight & lead routing)</option>
                   <option value="ADMIN">Administrator (Full workspace & billing access)</option>
                   <option value="MEMBER">General Member</option>
+                  <option value="VIEWER">Client Viewer (Read-only scoreboard, no billing or export)</option>
                 </select>
               </div>
 

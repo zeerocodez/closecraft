@@ -1,11 +1,20 @@
 import { db } from '@/lib/db';
+import {
+  normalizeTenantRole,
+  TENANT_ROLE_PERMISSIONS,
+  TenantRole,
+} from '@/lib/tenancy/roles';
 
-export type WorkspaceRole = 
-  | 'OWNER'
-  | 'ADMIN'
+/**
+ * Canonical tenant roles live in src/lib/tenancy/roles.ts. Legacy strings
+ * (SALES_MANAGER, INTERNAL_MEMBER, READ_ONLY_REVIEWER) remain accepted here
+ * because existing membership/invite rows may still carry them; they are
+ * normalised before any permission decision.
+ */
+export type WorkspaceRole =
+  | TenantRole
   | 'SALES_MANAGER'
   | 'INTERNAL_MEMBER'
-  | 'EXTERNAL_PROFESSIONAL'
   | 'READ_ONLY_REVIEWER';
 
 export type PlatformRole =
@@ -44,6 +53,13 @@ export type Permission =
   | 'team:view'
   | 'team:invite'
   | 'team:manage_roles'
+  | 'team:remove'
+  // Integrations, export, remote queue & client digest (Slice G)
+  | 'integrations:manage_tokens'
+  | 'data:export'
+  | 'queue:work'
+  | 'queue:manage'
+  | 'digest:view'
   // Pilot & Managed Services
   | 'engagements:view'
   | 'engagements:request'
@@ -77,57 +93,23 @@ export type Permission =
   | 'workforce:view_metrics'
   | 'clients:assign_team';
 
+/**
+ * Workspace permission sets are defined once in src/lib/tenancy/roles.ts
+ * (least-privilege: SETTER/CLOSER assigned-only with no billing/token/export,
+ * VIEWER read-only). Legacy role strings map onto the canonical sets.
+ */
 const WORKSPACE_PERMISSIONS: Record<WorkspaceRole, Permission[]> = {
-  OWNER: [
-    'leads:view_all', 'leads:view_assigned', 'leads:create', 'leads:edit', 'leads:delete', 'leads:export', 'leads:archive', 'leads:merge',
-    'deals:view_all', 'deals:view_assigned', 'deals:create', 'deals:edit', 'deals:delete',
-    'proposals:view', 'proposals:create', 'proposals:approve', 'proposals:accept',
-    'billing:view', 'billing:manage', 'billing:refund',
-    'team:view', 'team:invite', 'team:manage_roles',
-    'engagements:view', 'engagements:request', 'engagements:accept_terms', 'engagements:review',
-    'handover:create', 'handover:acknowledge',
-    'compensation:view_all',
-    'tasks:view_all', 'tasks:client_approve',
-  ],
-  ADMIN: [
-    'leads:view_all', 'leads:view_assigned', 'leads:create', 'leads:edit', 'leads:delete', 'leads:export', 'leads:archive', 'leads:merge',
-    'deals:view_all', 'deals:view_assigned', 'deals:create', 'deals:edit', 'deals:delete',
-    'proposals:view', 'proposals:create', 'proposals:approve',
-    'billing:view', 'billing:manage',
-    'team:view', 'team:invite',
-    'engagements:view', 'engagements:request', 'engagements:review',
-    'handover:create', 'handover:acknowledge',
-    'tasks:view_all', 'tasks:client_approve',
-  ],
-  SALES_MANAGER: [
-    'leads:view_all', 'leads:view_assigned', 'leads:create', 'leads:edit', 'leads:archive', 'leads:merge',
-    'deals:view_all', 'deals:view_assigned', 'deals:create', 'deals:edit',
-    'proposals:view', 'proposals:create',
-    'team:view',
-    'engagements:view',
-    'handover:create',
-  ],
-  INTERNAL_MEMBER: [
-    'leads:view_all', 'leads:view_assigned', 'leads:create', 'leads:edit',
-    'deals:view_assigned', 'deals:create', 'deals:edit',
-    'proposals:view',
-    'team:view',
-    'engagements:view',
-  ],
-  EXTERNAL_PROFESSIONAL: [
-    'leads:view_assigned', 'leads:edit',
-    'deals:view_assigned', 'deals:edit',
-    'proposals:view',
-    'engagements:work',
-    'compensation:view_own',
-  ],
-  READ_ONLY_REVIEWER: [
-    'leads:view_all', 'leads:view_assigned',
-    'deals:view_all', 'deals:view_assigned',
-    'proposals:view',
-    'team:view',
-    'engagements:view',
-  ],
+  OWNER: TENANT_ROLE_PERMISSIONS.OWNER,
+  ADMIN: TENANT_ROLE_PERMISSIONS.ADMIN,
+  MANAGER: TENANT_ROLE_PERMISSIONS.MANAGER,
+  SALES_MANAGER: TENANT_ROLE_PERMISSIONS.MANAGER,
+  SETTER: TENANT_ROLE_PERMISSIONS.SETTER,
+  CLOSER: TENANT_ROLE_PERMISSIONS.CLOSER,
+  MEMBER: TENANT_ROLE_PERMISSIONS.MEMBER,
+  INTERNAL_MEMBER: TENANT_ROLE_PERMISSIONS.MEMBER,
+  VIEWER: TENANT_ROLE_PERMISSIONS.VIEWER,
+  READ_ONLY_REVIEWER: TENANT_ROLE_PERMISSIONS.VIEWER,
+  EXTERNAL_PROFESSIONAL: TENANT_ROLE_PERMISSIONS.EXTERNAL_PROFESSIONAL,
 };
 
 const PLATFORM_PERMISSIONS: Record<PlatformRole, Permission[]> = {
@@ -254,15 +236,33 @@ export function getStaffRoleLabel(role: string): string {
 }
 
 export function hasWorkspacePermission(role: string, permission: Permission): boolean {
-  // Normalize role string (e.g. MANAGER -> SALES_MANAGER, CLOSER/SETTER/MEMBER -> INTERNAL_MEMBER)
-  let normalizedRole = role as WorkspaceRole;
-  if (role === 'MANAGER') normalizedRole = 'SALES_MANAGER';
-  if (role === 'CLOSER' || role === 'SETTER' || role === 'MEMBER') normalizedRole = 'INTERNAL_MEMBER';
-
-  const perms = WORKSPACE_PERMISSIONS[normalizedRole];
-  if (!perms) return false;
-  return perms.includes(permission);
+  // Canonical normalisation (SALES_MANAGER -> MANAGER, INTERNAL_MEMBER ->
+  // MEMBER, READ_ONLY_REVIEWER -> VIEWER). SETTER and CLOSER keep their own
+  // least-privilege sets; they no longer inherit MEMBER's view-all leads.
+  // Unknown roles fail closed.
+  const normalizedRole = normalizeTenantRole(role);
+  if (!normalizedRole) return false;
+  return WORKSPACE_PERMISSIONS[normalizedRole].includes(permission);
 }
+
+/**
+ * Permissions a platform role (CloseCraft staff) may exercise inside a
+ * tenant workspace WITHOUT membership. Deliberately narrow: operator
+ * review of engagements/compensation only. Tenant data and money
+ * permissions (leads:*, deals:*, billing:*, team:*, data:export,
+ * integrations:manage_tokens) are never granted cross-tenant by platform
+ * role — staff use time-bounded, audited emergency support access instead.
+ */
+export const PLATFORM_CROSS_TENANT_PERMISSIONS: Permission[] = [
+  'operator:assess',
+  'operator:propose',
+  'operator:emergency_access',
+  'engagements:view',
+  'engagements:review',
+  'compensation:view_all',
+  'compensation:propose_payable',
+  'compensation:approve_payout',
+];
 
 export function hasPlatformPermission(role: string, permission: Permission): boolean {
   const perms = PLATFORM_PERMISSIONS[role as PlatformRole];
@@ -293,13 +293,37 @@ export async function assertWorkspacePermission(
     return { granted: true, role: member.role, isEmergencyAccess: false };
   }
 
-  // 2. Check platform user & emergency support access (audit required)
+  // 2. Platform staff may exercise only the narrow operator-review
+  // permissions cross-tenant, and every such grant is audit-logged in the
+  // tenant's own audit trail. Everything else requires membership (above)
+  // or time-bounded emergency support access (below).
   const user = await db.user.findUnique({
     where: { id: userId },
     select: { role: true, email: true }
   });
 
-  if (user && hasPlatformPermission(user.role, permission)) {
+  if (
+    user &&
+    PLATFORM_CROSS_TENANT_PERMISSIONS.includes(permission) &&
+    hasPlatformPermission(user.role, permission)
+  ) {
+    try {
+      await db.auditLog.create({
+        data: {
+          organizationId,
+          actorId: userId,
+          actorType: 'USER',
+          actorRole: user.role,
+          action: 'PLATFORM_OPERATOR_OPERATION',
+          resourceType: 'PERMISSION',
+          resourceId: permission,
+          metadata: JSON.stringify({ permission, platformRole: user.role }),
+        }
+      });
+    } catch {
+      // Fail closed: unaudited cross-tenant operator access is not granted.
+      throw new Error(`Access Denied: Missing required permission '${permission}' in this workspace.`);
+    }
     return { granted: true, role: user.role, isEmergencyAccess: false };
   }
 

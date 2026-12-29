@@ -95,14 +95,19 @@ describe('CloseCraft HQ Phase 10: Settings, Team Management & User Roles Accepta
   });
 
   test('7. Server Actions strictly allow OWNER, ADMIN, and MANAGER to govern team and lead routing', () => {
-    const actionsPath = path.join(ROOT, 'src/app/(saas)/actions.ts');
+    // Slice G: team governance lives in actions/teamActions.ts and is
+    // enforced by membership re-read + rank ceilings (tenancy/roles.ts),
+    // not by inline role string comparisons.
+    const actionsPath = path.join(ROOT, 'src/app/(saas)/actions/teamActions.ts');
     const content = fs.readFileSync(actionsPath, 'utf8');
 
-    assert.match(content, /caller\?\.role !== 'OWNER' && caller\?\.role !== 'ADMIN' && caller\?\.role !== 'MANAGER'/, 'Allows OWNER in addTenantTeamMember');
-    assert.match(content, /internalCount >= sub\.maxInternalSeats/, 'Enforces commercial seat limit on member addition');
+    assert.match(content, /requireMembership\(organizationId, userId\)/, 'Re-reads caller membership in addTenantTeamMember');
+    assert.match(content, /canAssignRole\(caller\.role, role\)/, 'Role ceiling enforced on member addition');
+    assert.match(content, /assertSeatAvailable/, 'Enforces commercial seat limit on member addition');
     assert.match(content, /updateTenantRoutingMode/, 'Routing mode update action');
     assert.match(content, /toggleMemberAvailability/, 'Availability toggle action');
-    assert.match(content, /updateMemberCommission/, 'Commission update action');
+    const barrel = fs.readFileSync(path.join(ROOT, 'src/app/(saas)/actions.ts'), 'utf8');
+    assert.match(barrel, /updateMemberCommission/, 'Commission update action');
   });
 });
 

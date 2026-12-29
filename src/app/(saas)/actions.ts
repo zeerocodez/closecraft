@@ -108,6 +108,18 @@ export async function addTenantTeamMember(...args: Parameters<typeof team.addTen
   return team.addTenantTeamMember(...args);
 }
 
+export async function inviteTenantTeamMember(...args: Parameters<typeof team.inviteTenantTeamMember>) {
+  return team.inviteTenantTeamMember(...args);
+}
+
+export async function revokeTenantTeamInvite(...args: Parameters<typeof team.revokeTenantTeamInvite>) {
+  return team.revokeTenantTeamInvite(...args);
+}
+
+export async function changeTenantMemberRole(...args: Parameters<typeof team.changeTenantMemberRole>) {
+  return team.changeTenantMemberRole(...args);
+}
+
 export async function removeTenantTeamMember(...args: Parameters<typeof team.removeTenantTeamMember>) {
   return team.removeTenantTeamMember(...args);
 }
