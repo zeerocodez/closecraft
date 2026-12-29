@@ -9,7 +9,7 @@ const faqs = fs.readFileSync(path.join(root, 'src/lib/data/homepage-faqs.ts'), '
 
 test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', () => {
   for (const s of [
-    'Your enquiries should become booked calls. We build the system that gets them there.',
+    'Your enquiries should become booked calls.', 'We build the system that gets them there.',
     'Clinics &amp; education first',
     '5 qualified booked calls in 14 days from ads-live',
     '₦195,000 founding',
@@ -38,3 +38,22 @@ test('teardown CTAs instrumented for iteration', () => {
   assert.ok(wrapper.includes('generate_lead'));
   assert.ok(wrapper.includes('TeardownClick'));
 });
+
+test('premium editorial hero image and signature mechanism, no fake proof', () => {
+  assert.ok(wrapper.includes('/images/closecraft-premium-hero.webp'));
+  assert.ok(wrapper.includes('The Click-to-Call System'));
+  assert.ok(wrapper.includes('Click to call path'));
+  assert.ok(wrapper.includes('No case-study theatre'));
+  assert.ok(!/award-winning|trusted by|testimonial/i.test(wrapper));
+  const img = fs.statSync(path.join(root, 'public/images/closecraft-premium-hero.webp'));
+  assert.ok(img.size < 150000, `hero image ${img.size} bytes`);
+});
+
+test('rebuild promise, mechanism, inbox, ownership, guardrails, DSS strip', () => {
+  for (const s of ['turn paid enquiries into qualified booked calls','Capture','Respond < 1 min','Qualify','Book','Scoreboard','Team inbox','Client ownership','Guardrails','January cohort','No job guarantee'])
+    assert.ok(wrapper.includes(s), s);
+});
+
+test('foundation services prominent',()=>{assert.ok(wrapper.includes('Foundation services — done for you'));assert.ok(wrapper.includes('Page, Instagram and ad-account setup'));});
+
+test('revenue engine honest, one primary CTA repeated',()=>{assert.ok(wrapper.includes('end-to-end revenue engine'));assert.ok(wrapper.includes('we do not supply closers or invent results'));assert.ok((wrapper.match(/Get My Free Lead Leak Teardown/g)||[]).length>=2);});
