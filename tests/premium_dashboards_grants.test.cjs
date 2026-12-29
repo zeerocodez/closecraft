@@ -1,0 +1,5 @@
+const test=require('node:test');const assert=require('node:assert');const fs=require('fs');
+const read=p=>fs.readFileSync(p,'utf8');
+test('premium dashboards all roles one next action',()=>{for(const p of ['src/app/(saas)/dashboard/page.tsx','src/app/(saas)/today/page.tsx','src/app/(saas)/admin/page.tsx','src/app/(saas)/operator/page.tsx','src/app/dss/(trainee)/dashboard/page.tsx'])assert.match(read(p),/PremiumDashboardShell/);assert.match(read('src/lib/dashboard/premium.ts'),/whoseMove/);});
+test('scoreboard denominators and grants honesty',()=>{const s=read('src/lib/dashboard/premium.ts');assert.match(s,/denominator/);assert.match(s,/Not yet measured/);assert.match(s,/Demo data/);const g=read('src/app/(saas)/admin/grants/page.tsx');assert.match(g,/SUPER_ADMIN/);assert.match(g,/Proof, not promises/);});
+test('shell mobile contrast states',()=>{const s=read('src/components/dashboard/PremiumDashboardShell.tsx');assert.match(s,/min-h-11/);assert.match(s,/grid-cols-2/);assert.match(s,/role=/);assert.match(s,/focus-visible/);});

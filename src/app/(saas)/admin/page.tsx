@@ -4,6 +4,8 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { getAllAffiliateStoreData } from '@/lib/dss/affiliate-store';
 import AdminDashboardClient from './AdminDashboardClient';
+import PremiumDashboardShell from '@/components/dashboard/PremiumDashboardShell';
+import { pickNextAction } from '@/lib/dashboard/premium';
 
 export default async function AdminPage() {
   const session = await auth();
@@ -310,8 +312,7 @@ export default async function AdminPage() {
     }
   }));
 
-  return (
-    <AdminDashboardClient
+  return (<div className="space-y-6"><PremiumDashboardShell eyebrow="Admin dashboard" title="Platform health, honestly" subtitle="Tenants, leads and approvals with denominators. Grants evidence at /admin/grants." next={pickNextAction('admin',{applications:pendingOrgs})} rows={[{label:'Approved workspaces',value:approvedOrgs,denominator:totalOrgs},{label:'Pending',value:pendingOrgs,denominator:totalOrgs},{label:'Leads',value:totalLeads,denominator:totalLeads}]} /><AdminDashboardClient
       organizations={organizations}
       users={users}
       wonDeals={wonDeals}
@@ -332,6 +333,6 @@ export default async function AdminPage() {
       }}
       finances={finances}
       commercialAnalytics={commercialAnalytics}
-    />
+    /></div>
   );
 }

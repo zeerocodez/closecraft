@@ -15,6 +15,8 @@ import { honestDrillCounters, scoreSentence, SCORE_STORY } from '@/lib/dss/stude
 import { StudentPage, Card, JourneyMap, ProgressBar, btnPrimary, btnQuiet } from '../student-ui';
 import TuitionPlanCard from './TuitionPlanCard';
 import LiveClassCard from './LiveClassCard';
+import PremiumDashboardShell from '@/components/dashboard/PremiumDashboardShell';
+import { pickNextAction } from '@/lib/dashboard/premium';
 import { cohortPacing, WEEKLY_RHYTHM } from '@/lib/dss/cohort-system';
 
 export const metadata = {
@@ -232,6 +234,7 @@ export default async function DSSDashboardPage() {
 
   return (
     <StudentPage>
+<PremiumDashboardShell eyebrow="DSS dashboard" title="Learn. Practise. Get scored." subtitle="World-class standard, step by step. Completion is not certification; no job guarantee." next={pickNextAction('dss',{})} rows={[]} empty="Your lessons and scored practice appear below. Start with the next lesson." />
       <div className="min-w-0 space-y-6">
         <header>
           <h1 className="text-3xl font-bold leading-tight text-student-navy">Hello, {firstName}</h1>

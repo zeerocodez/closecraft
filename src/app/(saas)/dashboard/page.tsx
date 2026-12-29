@@ -10,6 +10,8 @@ import { AddLeadModal } from '@/app/(saas)/leads/AddLeadModal';
 import { QualificationPolicyModal } from '@/components/revenue-engine/QualificationPolicyModal';
 import OnboardingChecklistCard from '@/components/dashboard/OnboardingChecklistCard';
 import { ResultsPanel } from '@/components/dashboard/ResultsPanel';
+import PremiumDashboardShell from '@/components/dashboard/PremiumDashboardShell';
+import { pickNextAction } from '@/lib/dashboard/premium';
 import { getResultsSummary } from '@/lib/dal/results';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -218,6 +220,7 @@ export default async function CommandCentrePage({
 
   return (
     <div className="flex flex-col gap-8 w-full max-w-7xl mx-auto pb-16">
+      <PremiumDashboardShell eyebrow="Client dashboard" title="Your booked-call scoreboard" subtitle="One next action, whose move it is, and every rate with its denominator. Zero is shown as zero." next={pickNextAction('client',{overdue:overdueFollowUpsCount,hot:hotLeadsCount,unread:unreadInboxCount,pending:metrics.pendingHumanActions})} rows={[{label:'New leads',value:metrics.newLeads,denominator:metrics.newLeads},{label:'Appointments',value:metrics.upcomingAppointments,denominator:metrics.newLeads},{label:'Deals won',value:metrics.closedWon,denominator:metrics.newLeads},{label:'Open leaks',value:metrics.openLeaks,denominator:metrics.newLeads}]} />
       {/* ========================================================================= */}
       {/* 1. TOP HEADER & PERSONALISED GREETING                                     */}
       {/* ========================================================================= */}

@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import { getTodayViewData } from '@/lib/dal/lead';
 import TodayViewClient from '@/components/today/TodayViewClient';
+import PremiumDashboardShell from '@/components/dashboard/PremiumDashboardShell';
+import { pickNextAction } from '@/lib/dashboard/premium';
 
 export const metadata = {
   title: 'Today | Closecraft',
@@ -159,8 +161,7 @@ export default async function TodayPage() {
     role: m.role,
   }));
 
-  return (
-    <TodayViewClient
+  return (<div className="space-y-6"><PremiumDashboardShell eyebrow="Setter dashboard" title="Your queue, clear and calm" subtitle="Claim, respond, qualify, book. Internal notes stay team-only; STOP always wins." next={pickNextAction('setter',{unread:unrespondedCount})} rows={[{label:'Waiting enquiries',value:unrespondedCount,denominator:unrespondedCount}]} /><TodayViewClient
       data={todayData}
       currentUserId={session.user.id}
       userRole={userRole}
@@ -172,6 +173,6 @@ export default async function TodayPage() {
       activeEngagement={activeEngagement}
       campaignMetrics={campaignMetrics}
       launchChecklist={launchChecklist}
-    />
+    /></div>
   );
 }

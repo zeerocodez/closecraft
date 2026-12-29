@@ -3,6 +3,8 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import OperatorDashboardClient from '@/components/operator/OperatorDashboardClient';
+import PremiumDashboardShell from '@/components/dashboard/PremiumDashboardShell';
+import { pickNextAction } from '@/lib/dashboard/premium';
 import { getCertifiedGraduates } from '@/lib/dss/bridge';
 
 export const metadata = {
@@ -187,7 +189,7 @@ export default async function OperatorPage() {
   const certifiedGraduates = await getCertifiedGraduates();
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div className="flex-1 overflow-y-auto space-y-6 p-4 sm:p-6"><PremiumDashboardShell eyebrow="Provider dashboard" title="Assigned work, clear pay, no confusion" subtitle="Remote fulfilment with deadlines, QA and audit. Least-privilege access only." next={pickNextAction('provider',{pending:requests.length})} rows={[{label:'Qualified',value:qualifiedLeads,denominator:totalLeads},{label:'Appointments',value:totalAppointments,denominator:totalLeads},{label:'Won',value:totalWonDeals,denominator:totalLeads}]} />
       <OperatorDashboardClient
         requests={requests as any}
         engagements={engagements as any}
