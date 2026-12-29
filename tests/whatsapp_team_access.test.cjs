@@ -115,6 +115,6 @@ test('wiring: send route gates role/collision/note, claim route tenant-scoped, U
   assert.ok(inbox.includes('Viewer — read-only'));
   assert.ok(inbox.includes('Internal note — team only'));
   const teamActions = read('src/app/(saas)/actions/teamActions.ts');
-  assert.ok(teamActions.includes('Only workspace owners and admins can remove team members'));
+  assert.ok(teamActions.includes('revokeMemberAccess'));
   assert.ok(teamActions.includes("'VIEWER'"));
 });

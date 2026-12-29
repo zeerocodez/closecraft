@@ -329,7 +329,7 @@ describe('guardrail wiring (source assertions)', () => {
 
   it('export reports truncation instead of silently capping', () => {
     const src = read('src/app/api/privacy/export/route.ts');
-    assert.ok(src.includes('totalCount'));
+    assert.ok(src.includes('nextLeadCursor'));
     assert.ok(src.includes('truncated'));
   });
 
