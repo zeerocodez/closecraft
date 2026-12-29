@@ -253,37 +253,38 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // sr-only preservation block (Simplicity Audit Finding 9 — block
   // removed). The pins below assert the redesigned hero's VISIBLE copy.
   it('verifies approved Hero copy in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
-    assert.ok(landingWrapperContent.includes('For real-estate and education businesses running Meta ads'));
-    assert.ok(landingWrapperContent.includes('Start My 7-Day Free Trial'));
-    assert.ok(landingWrapperContent.includes('Request a Revenue Audit'));
-    assert.ok(landingWrapperContent.includes('NO CREDIT CARD REQUIRED'));
+    assert.ok(landingWrapperContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
+    assert.ok(landingWrapperContent.includes('Done-for-you client acquisition'));
+    assert.ok(landingWrapperContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingWrapperContent.includes('Or request the ₦50,000 Audit'));
+    assert.ok(landingWrapperContent.includes('5 qualified booked calls in 14 days from ads-live'));
+    assert.ok(landingWrapperContent.includes('wa.me/2349026365853'));
   });
 
   it('verifies approved Problem section copy in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('You paid to get their attention. What happens after they enquire?'));
-    assert.ok(landingWrapperContent.includes('An interested buyer should not disappear into a spreadsheet or an unanswered message.'));
-    assert.ok(landingWrapperContent.includes('More leads will not fix a broken follow-up process.'));
+    assert.ok(landingWrapperContent.includes('Ads are not your problem. The leak after the click is.'));
+    assert.ok(landingWrapperContent.includes("Enquiries land on one person&apos;s phone. Replies take hours."));
+    assert.ok(landingWrapperContent.includes('We take over the whole path from ad click to booked call.'));
   });
 
   it('verifies approved Product demonstration copy and NO literal placeholder sentence', () => {
-    assert.ok(landingWrapperContent.includes('See the next step behind the status.'));
-    assert.ok(landingWrapperContent.includes('A lead marked "Qualified" still needs action.'));
-    assert.ok(landingWrapperContent.includes('Closecraft brings the opportunity\'s status together with its follow-up context.'));
+    assert.ok(landingWrapperContent.includes('Everything between the ad and the booked call.'));
+    assert.ok(landingWrapperContent.includes('&ldquo;Qualified&rdquo; means criteria we agree and sign before launch — not raw leads.'));
+    assert.ok(landingWrapperContent.includes('Reminders, no-show follow-up and daily dashboard'));
     // Ensure the builder placeholder sentence was NOT rendered literally!
     assert.strictEqual(landingWrapperContent.includes('[Insert a current product screenshot'), false);
     assert.strictEqual(landingWrapperContent.includes('Visual placement:'), false);
-    // Ensure labeled demo data is present
-    assert.ok(landingWrapperContent.includes('DEMO DATA'));
+    // Ensure the no-fake-proof honesty line is present
+    assert.ok(landingWrapperContent.includes('No invented results.'));
   });
 
   // RE-PINNED (LIO redesign, 2026-12-06): the old 4-step How It Works
   // lived only in the removed sr-only block. The redesigned homepage
   // carries the process as three numbered sections (01/02/03).
   it('verifies approved How It Works sections in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('Every enquiry from your Meta ads, in one place.'));
-    assert.ok(landingWrapperContent.includes('Drafted in minutes. Approved by you. Sent in business hours.'));
-    assert.ok(landingWrapperContent.includes('Worked to a closed sale — with every step visible.'));
+    assert.ok(landingWrapperContent.includes('We build the foundation'));
+    assert.ok(landingWrapperContent.includes('AI drafts, a named human sends'));
+    assert.ok(landingWrapperContent.includes('We qualify and book'));
     assert.ok(landingWrapperContent.includes('id="how-it-works"'));
   });
 
@@ -304,11 +305,12 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // prices). The trial line stays on the homepage; the canonical tiers
   // are asserted in the visible FAQ data and on the pricing page.
   it('verifies approved Pricing tiers for the homepage surfaces', () => {
-    assert.ok(landingWrapperContent.includes('Try CloseCraft free for 7 days'));
+    assert.ok(landingWrapperContent.includes('CloseCraft software from ₦15,000/month, 7-day free trial'));
+    assert.ok(landingWrapperContent.includes('₦195,000'));
     const faqDataContent = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
     assert.ok(faqDataContent.includes('₦15,000'));
-    assert.ok(faqDataContent.includes('₦35,000'));
-    assert.ok(faqDataContent.includes('₦75,000'));
+    assert.ok(faqDataContent.includes('₦195,000'));
+    assert.ok(faqDataContent.includes('₦295,000'));
     assert.ok(pricingContent.includes('₦15,000'));
     assert.ok(pricingContent.includes('₦35,000'));
     assert.ok(pricingContent.includes('₦75,000'));
@@ -356,7 +358,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   });
 
   it('verifies CloseCraft HQ SEO title and description in Marketing page metadata', () => {
-    assert.ok(marketingPageContent.includes('AI Revenue Operations & Lead Recovery | CloseCraft HQ'));
-    assert.ok(marketingPageContent.includes('CloseCraft HQ unifies WhatsApp and Meta Ads enquiries in one inbox'));
+    assert.ok(marketingPageContent.includes('Done-For-You Qualified Booked Calls | CloseCraft HQ'));
+    assert.ok(marketingPageContent.includes('5 qualified booked calls in 14 days from ads-live, or we work free. Clinics and education first.'));
   });
 });

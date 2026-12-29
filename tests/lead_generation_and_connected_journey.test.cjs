@@ -28,62 +28,63 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
   // unchanged — that offering still exists in full on its own route.
 
   await t.test('1. Homepage Hero (visible, redesigned)', () => {
-    assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
+    assert.ok(landingContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
     assert.ok(
       landingContent.includes(
-        'For real-estate and education businesses running Meta ads'
+        'Done-for-you client acquisition'
       )
     );
-    assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
-    assert.ok(landingContent.includes('Request a Revenue Audit'));
-    assert.ok(landingContent.includes('DEMO DATA — SAMPLE WORKSPACE'));
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
+    assert.ok(landingContent.includes('No invented results.'));
   });
 
   await t.test('2. The Enquiry Problem, Stated Once (recovery band)', () => {
     // The old 500-enquiry scenario's questions are answered by the new
     // page structure; its core problem statement survives visibly in
     // the lead-recovery band.
-    assert.ok(landingContent.includes('You paid to get their attention. What happens after they enquire?'));
-    assert.ok(landingContent.includes('An interested buyer should not disappear into a spreadsheet or an unanswered message.'));
-    assert.ok(landingContent.includes('More leads will not fix a broken follow-up process.'));
-    assert.ok(landingContent.includes('Start Recovering Leads'));
+    assert.ok(landingContent.includes('Ads are not your problem. The leak after the click is.'));
+    assert.ok(landingContent.includes("Enquiries land on one person&apos;s phone. Replies take hours."));
+    assert.ok(landingContent.includes('nobody books, nobody follows up. You paid for attention — then watched it go cold.'));
+    assert.ok(landingContent.includes('See exactly where your enquiries leak. Free.'));
     // Managed lead generation itself is sold on its own page now
     assert.ok(leadGenPageContent.includes('Managed Meta Lead Generation'));
   });
 
   await t.test('3. Connected Journey: the Numbered Sections', () => {
     // Capture → follow-up → close, one idea per numbered section
-    assert.ok(landingContent.includes('Every enquiry from your Meta ads, in one place.'));
-    assert.ok(landingContent.includes('Drafted in minutes. Approved by you. Sent in business hours.'));
-    assert.ok(landingContent.includes('Worked to a closed sale — with every step visible.'));
+    assert.ok(landingContent.includes('We build the foundation'));
+    assert.ok(landingContent.includes('AI drafts, a named human sends'));
+    assert.ok(landingContent.includes('We qualify and book'));
     assert.ok(landingContent.includes('id="how-it-works"'));
-    assert.ok(landingContent.includes('See the next step behind the status.'));
+    assert.ok(landingContent.includes('Three steps. We do the work.'));
   });
 
   await t.test('4. The Process, in the Sections\u2019 Own Words', () => {
-    // Enquiries arrive with source attribution
-    assert.ok(landingContent.includes('with the campaign that produced each enquiry attached'));
-    // First response drafted within minutes; Tier-3 act-with-approval
-    // (re-pinned 12 Dec 2026: homepage claim aligned to approval reality)
-    assert.ok(landingContent.includes('drafts the first response within'));
-    assert.ok(landingContent.includes('Nothing sends without your approval'));
-    assert.ok(landingContent.includes('First reply drafted — you approve, it sends'));
-    // Tracked through qualification to a recorded outcome
-    assert.ok(landingContent.includes('appointment booked, proposal sent, won, or lost with a reason'));
-    assert.ok(landingContent.includes('every lead has an owner, a next action and a recorded'));
+    // Assets are built in the client's name; access is revocable
+    assert.ok(landingContent.includes('created in your name, owned by you. CloseCraft gets revocable partner access only.'));
+    // Fast first response in coverage, human-sent (DFY truth guardrail)
+    assert.ok(landingContent.includes('WhatsApp enquiries answered in under a minute in coverage.'));
+    assert.ok(landingContent.includes('AI drafts, a named human sends.'));
+    assert.ok(landingContent.includes('We do not supply closers, promise revenue, or run autonomous AI on your customers.'));
+    // Qualified against signed criteria, booked, reminded, reported
+    assert.ok(landingContent.includes('We qualify against criteria you sign off, book, remind, and report daily.'));
+    assert.ok(landingContent.includes('WhatsApp qualification and appointment booking'));
+    assert.ok(landingContent.includes('Reminders, no-show follow-up and daily dashboard'));
+    assert.ok(landingContent.includes('Weekly scorecard with real denominators'));
   });
 
   await t.test('5. Clear Entry Points', () => {
-    // Product first, then the two launch markets, then recovery
-    assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
-    assert.ok(landingContent.includes('See CloseCraft for real estate'));
-    assert.ok(landingContent.includes('See CloseCraft for education'));
-    assert.ok(landingContent.includes('Start Recovering Leads'));
-    // Services (training, managed sales, lead generation) are reached
-    // through the shared chrome and their own pages; the homepage's own
-    // routes point at solutions and services pricing
-    assert.ok(landingContent.includes('href="/solutions"'));
-    assert.ok(landingContent.includes('href="/pricing/services"'));
+    // DFY teardown first, clinics/education first, then the secondary
+    // software/DSS strip for self-serve visitors
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingContent.includes('Clinics &amp; education first'));
+    assert.ok(landingContent.includes('Prefer to run it yourself?'));
+    assert.ok(landingContent.includes('Software pricing'));
+    assert.ok(landingContent.includes('Digital Sales School'));
+    assert.ok(landingContent.includes('href="/pricing"'));
+    assert.ok(landingContent.includes('href="/dss"'));
+    assert.ok(landingContent.includes('wa.me/2349026365853'));
   });
 
   await t.test('6. Dedicated Lead Generation Page Copy & Architecture', () => {
@@ -148,8 +149,8 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
 
     // The homepage's own guarantee answer, in its FAQ data:
     const homepageFaqData = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
-    assert.ok(homepageFaqData.includes('Do you guarantee leads or sales?'));
-    assert.ok(homepageFaqData.includes('We do not guarantee a specific number of leads or closed sales.'));
+    assert.ok(homepageFaqData.includes('What exactly is guaranteed?'));
+    assert.ok(homepageFaqData.includes('We do not guarantee revenue or closed sales — closing stays with you.'));
   });
 
   await t.test('8. Interactive Diagnostic Assessment Flow', () => {

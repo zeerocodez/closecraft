@@ -8,20 +8,10 @@ import {
   CheckCircle2,
   ChevronRight,
   MessageCircle,
-  Megaphone,
-  Globe,
-  Clock,
-  Building2,
-  GraduationCap,
-  RotateCcw,
-  Inbox,
-  ListTodo,
-  Bell,
   Check
 } from 'lucide-react';
 
 import HomepageFaqSection from '@/components/landing/HomepageFaqSection';
-import DssHomepageSection from '@/components/landing/DssHomepageSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
@@ -195,323 +185,258 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
       <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('AUDIT')} />
 
       <main className="pt-20">
-        {/* HERO — value upfront: one line, one sentence, one visual, one CTA */}
-        <section id="hero" className="relative pt-8 pb-12 sm:pt-20 sm:pb-24 overflow-hidden">
+        {/* HERO — 10-second test: what, who, benefit, price, guarantee, one CTA */}
+        <section id="hero" className="relative pt-10 pb-14 sm:pt-24 sm:pb-28 overflow-hidden bg-gradient-to-b from-mk-accent-soft/60 via-mk-canvas to-mk-canvas">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="max-w-3xl mx-auto text-center space-y-5 sm:space-y-6">
+            <div className="max-w-3xl mx-auto text-center space-y-5">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">
-                CloseCraft HQ — AI Revenue Operations
+                Done-for-you client acquisition · Clinics &amp; education first
               </p>
-              <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-mk-ink leading-[1.08]">
-                Stop Losing Revenue to Unfollowed Leads.
+              <h1 className="font-serif-display text-[2.6rem] sm:text-6xl lg:text-7xl font-semibold tracking-tight text-mk-ink leading-[1.04]">
+                Your enquiries should become booked calls. We build the system that gets them there.
               </h1>
               <p className="text-base sm:text-xl text-mk-muted leading-relaxed max-w-2xl mx-auto">
-                For real-estate and education businesses running Meta ads: every Meta and
-                WhatsApp enquiry in one place, followed up until it becomes a sale — or a
-                clear no. <strong className="text-mk-ink font-semibold">Drafted in minutes.
-                Approved by you. Sent in business hours.</strong>
+                No Page, Instagram or ad account? We create them, build your landing page,
+                launch Meta ads, answer WhatsApp in under a minute in coverage, qualify
+                every enquiry and book the call. <strong className="text-mk-ink font-semibold">You own every asset — and you close the sale.</strong>
               </p>
+              <div className="rounded-2xl bg-mk-accent-soft border border-mk-accent/30 px-5 py-4 text-left sm:text-center">
+                <p className="text-sm sm:text-base font-bold text-mk-ink">
+                  5 qualified booked calls in 14 days from ads-live — or we work free for up to 30 more days until delivered.
+                </p>
+                <p className="text-xs sm:text-sm text-mk-muted mt-1">
+                  Conditions: proven offer, ticket ₦100,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.
+                </p>
+              </div>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
-                <Link
-                  href="/signup"
+                <a
+                  href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown"
+                  target="_blank" rel="noopener noreferrer"
                   className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 text-center group"
                 >
-                  <span>Start My 7-Day Free Trial</span>
+                  <MessageCircle size={18} />
+                  <span>Get My Free Lead Leak Teardown</span>
                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <a
-                  href="#how-it-works"
-                  className="min-h-[48px] px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center justify-center gap-1.5"
-                >
-                  <span>See How It Works</span>
-                  <ChevronRight size={15} />
                 </a>
+                <button type="button" onClick={() => openAudit('AUDIT')} className="min-h-[48px] px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>Or request the ₦50,000 Audit</span><ChevronRight size={15} />
+                </button>
               </div>
               <p className="text-sm sm:text-base text-mk-muted">
-                <strong className="text-mk-ink font-bold">From ₦15,000/month</strong>
-                {' · '}7-day free trial{' · '}
-                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-mk-faint">NO CREDIT CARD REQUIRED</span>
-                {' · '}Priced and paid in naira.
+                <strong className="text-mk-ink font-bold">14-Day Qualified Pipeline Sprint: ₦195,000 founding</strong>
+                {' · '}2 founding clients only{' · '}Audit ₦50,000 credited toward it.
               </p>
-            </div>
-
-            {/* Hero visual: a faithful render of the real workspace
-                dashboard (priority list + pipeline), labelled as the
-                demo data it is. */}
-            <div className="pt-8 sm:pt-12">
-              <DashboardPreview />
+              <p className="text-xs sm:text-sm text-mk-muted">
+                You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — founding terms because proof is being built with you.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* 01 — CAPTURE */}
-        <section id="how-it-works" className="py-14 sm:py-24 bg-mk-surface border-y border-mk-line scroll-mt-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-5 min-w-0">
-              <p className="flex items-baseline gap-3">
-                <span className="font-mono text-sm font-bold text-mk-accent">01</span>
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Capture</span>
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
-                Every enquiry from your Meta ads, in one place.
-              </h2>
-              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
-                Meta Lead Ads, click-to-WhatsApp ads and your website forms all land in one
-                inbox — with the campaign that produced each enquiry attached. Nothing sits
-                inside an ad account waiting to be exported, and nothing lives on one
-                person&apos;s phone.
-              </p>
-              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Your own ad account and your own WhatsApp Business number — your audience stays yours.</span></li>
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Every enquiry arrives with its source, so you can see which ads earn their spend.</span></li>
-              </ul>
-            </div>
-            <div className="min-w-0">
-              <div className="rounded-3xl bg-mk-canvas border border-mk-line p-5 sm:p-6 space-y-3 shadow-sm min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">One inbox — every source</p>
-                {[
-                  { icon: Megaphone, source: 'Meta Lead Ads', detail: 'Lekki duplex campaign', time: '2m ago' },
-                  { icon: MessageCircle, source: 'WhatsApp', detail: 'Clicked your ad — asked for prices', time: '5m ago' },
-                  { icon: Globe, source: 'Website form', detail: 'Pricing page enquiry', time: '9m ago' },
-                ].map((row) => (
-                  <div key={row.source} className="flex items-center gap-3.5 rounded-2xl bg-mk-surface border border-mk-line px-4 py-3.5">
-                    <span className="w-9 h-9 rounded-xl bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center shrink-0">
-                      <row.icon size={17} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-bold text-mk-ink truncate">{row.source}</span>
-                      <span className="block text-xs text-mk-muted truncate">{row.detail}</span>
-                    </span>
-                    <span className="text-[11px] text-mk-faint shrink-0">{row.time}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-mk-accent-soft text-mk-accent shrink-0">New</span>
-                  </div>
-                ))}
-                <p className="text-xs text-mk-muted pt-1">Every enquiry lands here the moment it happens — with its source attached.</p>
-              </div>
-              <p className="text-[11px] text-mk-faint mt-3 text-right">Sample data</p>
-            </div>
+        {/* PAIN */}
+        <section className="py-14 sm:py-20 bg-mk-surface border-y border-mk-line">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+            <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Ads are not your problem. The leak after the click is.</h2>
+            <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
+              Enquiries land on one person&apos;s phone. Replies take hours. Nobody qualifies,
+              nobody books, nobody follows up. You paid for attention — then watched it go cold.
+              We take over the whole path from ad click to booked call.
+            </p>
           </div>
         </section>
 
-        {/* 02 — FOLLOW-UP (Lead Recovery Agent) */}
-        <section className="py-14 sm:py-24">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-5 lg:order-2">
-              <p className="flex items-baseline gap-3">
-                <span className="font-mono text-sm font-bold text-mk-accent">02</span>
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Follow-Up</span>
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
-                Drafted in minutes. Approved by you. Sent in business hours.
-              </h2>
-              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
-                When a new enquiry lands, the Lead Recovery Agent drafts the first response within
-                minutes and prepares each follow-up for you. Nothing sends without your approval —
-                you tap approve, edit, or reject, and approved messages go
-                out in business hours (08:00–20:00 Lagos). A lead who goes quiet gets a
-                second, third and fourth conversation — not silence — and your team can
-                step into any chat.
-              </p>
-              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Follow-up stops the moment the lead replies — no robotic pestering.</span></li>
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Hot leads are escalated to a person, with the full conversation attached.</span></li>
-              </ul>
-            </div>
-            <div className="lg:order-1">
-              <div className="rounded-3xl bg-mk-surface border border-mk-line p-5 sm:p-6 shadow-sm">
-                <div className="flex items-center justify-between pb-4 border-b border-mk-line">
-                  <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">Follow-up sequence</p>
-                  <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-mk-accent-soft text-mk-accent">Approved by you</span>
-                </div>
-                <ol className="pt-4 space-y-4">
-                  {[
-                    { when: 'Minute 0', what: 'First reply drafted — you approve, it sends' },
-                    { when: 'Day 1', what: 'A gentle check-in, ready for your approval' },
-                    { when: 'Day 3', what: 'Answers the question they asked — your call to send' },
-                    { when: 'Day 7', what: 'Final nudge for approval — then the sequence ends' },
-                  ].map((step) => (
-                    <li key={step.when} className="flex gap-3.5">
-                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mk-accent-soft text-mk-accent shrink-0">
-                        <Clock size={14} />
-                      </span>
-                      <span className="text-sm">
-                        <span className="block font-bold text-mk-ink">{step.when}</span>
-                        <span className="block text-mk-muted">{step.what}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <div className="mt-5 rounded-2xl bg-mk-canvas border border-mk-line px-4 py-3.5">
-                  <p className="text-sm text-mk-ink italic">&ldquo;Yes — can we talk on Thursday?&rdquo;</p>
-                  <p className="text-xs text-mk-muted mt-1">The lead replied on Day 7. The sequence stopped, and the conversation moved to your team.</p>
-                </div>
-              </div>
-              <p className="text-[11px] text-mk-faint mt-3 text-right">Sample data</p>
-            </div>
-          </div>
-        </section>
-
-        {/* 03 — CLOSE */}
-        <section className="py-14 sm:py-24 bg-mk-surface border-y border-mk-line">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-5">
-              <p className="flex items-baseline gap-3">
-                <span className="font-mono text-sm font-bold text-mk-accent">03</span>
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Close</span>
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
-                Worked to a closed sale — with every step visible.
-              </h2>
-              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
-                See the next step behind the status. A lead marked "Qualified" still needs action. Closecraft brings the opportunity's status together with its follow-up context. That is how every lead has an owner, a next action and a recorded outcome: appointment booked, proposal sent, won, or lost with a reason.
-              </p>
-              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Response times, follow-ups sent and deals won — one dashboard, no spreadsheets.</span></li>
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Nothing is a black box: every automated action is on the lead&apos;s record.</span></li>
-              </ul>
-            </div>
-            <div>
-              <div className="rounded-3xl bg-mk-canvas border border-mk-line p-5 sm:p-6 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-wider text-mk-faint pb-4">Pipeline — this week</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {[
-                    { stage: 'New', cards: ['David — ABC Consulting', 'Aisha B. — asked for a quote'] },
-                    { stage: 'Engaged', cards: ['Somtochukwu O. — replied Thursday'] },
-                    { stage: 'Qualified', cards: ['Tunde A. — inspection booked'] },
-                    { stage: 'Won', cards: ['Proposal accepted — deposit paid'] },
-                  ].map((col) => (
-                    <div key={col.stage} className="space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-mk-accent">{col.stage}</p>
-                      {col.cards.map((card) => (
-                        <div key={card} className="rounded-xl bg-mk-surface border border-mk-line px-3 py-2.5 text-xs font-medium text-mk-ink leading-snug">
-                          {card}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-mk-muted pt-4">Every card carries its next action and the person who owns it.</p>
-              </div>
-              <p className="text-[11px] text-mk-faint mt-3 text-right">Sample data</p>
-            </div>
-          </div>
-        </section>
-
-        {/* CHOOSE YOUR BUSINESS */}
-        <section className="py-14 sm:py-24">
+        {/* MECHANISM */}
+        <section id="how-it-works" className="py-14 sm:py-20 scroll-mt-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl space-y-4 mb-10">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Choose Your Business</p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
-                Built for businesses that sell through conversation.
-              </h2>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">How it works</p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Three steps. We do the work.</h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
-                <span className="w-11 h-11 rounded-2xl bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center">
-                  <Building2 size={20} />
-                </span>
-                <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Real Estate</h3>
-                <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
-                  Your buyers enquire at midnight and inspect on Saturday. CloseCraft drafts
-                  a reply to every property enquiry in minutes for your approval, helps book
-                  the inspection, and follows up the people who went quiet after viewing —
-                  while you are still on site.
-                </p>
-                <Link href="/solutions" className="min-h-[48px] inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
-                  <span>See CloseCraft for real estate</span>
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
-              <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
-                <span className="w-11 h-11 rounded-2xl bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center">
-                  <GraduationCap size={20} />
-                </span>
-                <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Education &amp; Training</h3>
-                <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
-                  Parents and students compare schools fast, and the first school that responds
-                  properly usually wins the conversation. CloseCraft drafts admissions replies
-                  in minutes for your approval and follows up, politely, until enrolment — or
-                  a clear no.
-                </p>
-                <Link href="/solutions" className="min-h-[48px] inline-flex items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors">
-                  <span>See CloseCraft for education</span>
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[
+                { n: '01', t: 'We build the foundation', d: 'Facebook Page, Instagram, ad account, pixel, landing page and funnel — created in your name, owned by you. CloseCraft gets revocable partner access only.' },
+                { n: '02', t: 'We launch and manage ads', d: 'Meta campaign, creative and copy built for one offer and one audience, with tracking, daily optimisation and kill/scale rules agreed before spend.' },
+                { n: '03', t: 'We qualify and book', d: 'WhatsApp enquiries answered in under a minute in coverage. AI drafts, a named human sends. We qualify against criteria you sign off, book, remind, and report daily.' },
+              ].map((s) => (
+                <div key={s.n} className="rounded-3xl bg-mk-surface border border-mk-line p-7 space-y-3">
+                  <p className="font-mono text-sm font-bold text-mk-accent">{s.n}</p>
+                  <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">{s.t}</h3>
+                  <p className="text-sm sm:text-base text-mk-muted leading-relaxed">{s.d}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* LEAD RECOVERY — the dead-leads story */}
-        <section className="py-14 sm:py-24 bg-mk-accent-soft border-y border-mk-line">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">
-              <RotateCcw size={14} />
-              <span>Lead Recovery</span>
-            </p>
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink leading-tight">
-              You paid to get their attention. What happens after they enquire?
-            </h2>
-            <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
-              An interested buyer should not disappear into a spreadsheet or an unanswered message. More leads will not fix a broken follow-up process. CloseCraft imports
-              the enquiries you already paid for — from spreadsheets and chat exports — removes
-              anyone who opted out, and runs a WhatsApp reactivation campaign with messages you
-              approve before anything sends.
-            </p>
-            <p className="text-sm font-semibold text-mk-ink">
-              Campaigns from ₦25,000, priced by contact volume.
-            </p>
-            <div className="pt-1">
-              <Link
-                href="/pricing/services"
-                className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95 group"
-              >
-                <span>Start Recovering Leads</span>
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
+        {/* DELIVERABLES + PRICING */}
+        <section className="py-14 sm:py-20 bg-mk-surface border-y border-mk-line">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+            <div className="space-y-5">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">What you get</p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Everything between the ad and the booked call.</h2>
+              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
+                {['Page, Instagram and ad-account setup (yours, not ours)','Landing page and funnel for one offer','Meta ads: creative, copy, audiences, tracking','WhatsApp qualification and appointment booking','Reminders, no-show follow-up and daily dashboard','Weekly scorecard with real denominators'].map((item) => (
+                  <li key={item} className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>{item}</span></li>
+                ))}
+              </ul>
+              <p className="text-sm text-mk-muted">You close the sale. We do not supply closers, promise revenue, or run autonomous AI on your customers.</p>
+            </div>
+            <div className="rounded-3xl bg-mk-canvas border border-mk-line p-7 sm:p-8 space-y-4 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">14-Day Qualified Pipeline Sprint</p>
+              <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦195,000 <span className="text-base text-mk-muted font-sans">founding · ₦295,000 standard</span></p>
+              <ul className="space-y-2 text-sm text-mk-muted">
+                <li>2 founding clients only · 50% to start, 50% at ads-live</li>
+                <li>Free Lead Leak Teardown first — no pitch if we cannot help</li>
+                <li>Or start with the ₦50,000 Audit, credited toward the Sprint</li>
+                <li>Continuation ₦450,000/month founding after proof</li>
+                <li>Ad spend is yours, paid directly to Meta — we never hold it</li>
+              </ul>
+              <a href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
+                <MessageCircle size={18} /><span>Start With the Free Teardown</span>
+              </a>
             </div>
           </div>
         </section>
 
-        {/* DIGITAL SALES SCHOOL — train the people who close */}
-        <DssHomepageSection />
+        {/* GUARANTEE / ELIGIBILITY / TIMELINE */}
+        <section className="py-14 sm:py-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-3xl bg-mk-accent-soft border border-mk-accent/30 p-7 sm:p-8 space-y-4">
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">The guarantee, plainly.</h2>
+              <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
+                5 qualified booked calls within 14 days of ads going live. Miss it and we work
+                free for up to 30 more days until delivered, then credit the fee pro-rata.
+                &ldquo;Qualified&rdquo; means criteria we agree and sign before launch — not raw leads.
+              </p>
+              <p className="text-sm font-semibold text-mk-ink">Clinics and education first — that is where the maths works at this budget.</p>
+            </div>
+            <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">Who this is for — and the timeline.</h2>
+              <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, ticket ₦100,000 or more, calendar capacity to take calls.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>At least ₦250,000 ad spend, paid by you directly to Meta.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Approvals within 48 hours. Build takes 3–5 extra days if starting from zero assets; the 14-day clock starts at ads-live.</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-        {/* FAQ */}
+        {/* POINT OF VIEW / SIGNATURE MECHANISM */}
+        <section className="py-14 sm:py-24">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+            <div className="space-y-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">Our point of view</p>
+              <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">Leads are not the product. Booked calls are.</h2>
+              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
+                Most agencies sell reach, clicks and raw leads, then leave you to chase them.
+                We sell one measured outcome — qualified booked calls — and we show our working daily.
+                Economics first: if your ticket and ad budget cannot support the guarantee, we decline the Sprint.
+              </p>
+              <p className="text-sm font-semibold text-mk-ink">Founder-led. Named humans on every send. AI drafts; people decide.</p>
+            </div>
+            <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-5 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">The Click-to-Call System</p>
+              {[
+                ['Creative testing system','3 angles × 2 formats at launch, refreshed on Day 7, killed or scaled on cost per qualified booked call — not vanity metrics.'],
+                ['Radical transparency','Daily dashboard and weekly scorecard with denominators: spend, enquiries, qualified, booked, showed.'],
+                ['Selectivity','Two founding clients. Clinics and education first. Eligibility checked before money changes hands.'],
+              ].map(([t,d]) => (
+                <div key={t} className="space-y-1">
+                  <h3 className="font-serif-display text-xl font-semibold text-mk-ink">{t}</h3>
+                  <p className="text-sm text-mk-muted leading-relaxed">{d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* COMPARISON — premium positioning, no named disparagement */}
+        <section className="py-14 sm:py-24 bg-mk-surface border-y border-mk-line">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl space-y-4 mb-10">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">Why CloseCraft</p>
+              <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">Not another agency. Not another tool you must run.</h2>
+            </div>
+            <div className="overflow-x-auto rounded-3xl border border-mk-line bg-mk-canvas shadow-sm">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead><tr className="border-b border-mk-line text-mk-ink">
+                  <th className="px-5 py-4 font-bold"> </th><th className="px-5 py-4 font-bold">Typical agency</th><th className="px-5 py-4 font-bold">Automation tool</th><th className="px-5 py-4 font-bold text-mk-accent">CloseCraft Sprint</th>
+                </tr></thead>
+                <tbody className="text-mk-muted">
+                  {[
+                    ['Builds Page, funnel and ads','Sometimes','No','Yes — in your name'],
+                    ['Answers and qualifies on WhatsApp','Rarely','Automated replies','Human-sent, under a minute in coverage'],
+                    ['Books and reminds','No','No','Yes, to signed criteria'],
+                    ['You own assets and ad money','Often unclear','Yes','Always — revocable access only'],
+                    ['Guarantee','Reports and reach','None','5 qualified booked calls, or we work free'],
+                  ].map((r) => (
+                    <tr key={r[0]} className="border-b border-mk-line last:border-0">
+                      <td className="px-5 py-4 font-semibold text-mk-ink">{r[0]}</td><td className="px-5 py-4">{r[1]}</td><td className="px-5 py-4">{r[2]}</td><td className="px-5 py-4 font-semibold text-mk-ink">{r[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {/* Dashboard visual — labelled demo */}
+            <div className="mt-10 rounded-3xl bg-mk-canvas border border-mk-line shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-3 border-b border-mk-line">
+                <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">Your daily dashboard</p>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-mk-accent-soft text-mk-accent">Demo data</span>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-mk-line">
+                {[['Enquiries','—'],['Qualified','—'],['Booked calls','5 guaranteed'],['First reply','< 1 min in coverage']].map(([k,v]) => (
+                  <div key={k} className="px-5 py-6 space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-mk-faint">{k}</p>
+                    <p className="font-serif-display text-xl sm:text-2xl font-semibold text-mk-ink">{v}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="px-5 py-4 text-xs text-mk-muted border-t border-mk-line">Every enquiry, reply time, qualification and booking — visible daily, with denominators. No screenshot theatre.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* TRUST WITHOUT FAKE PROOF */}
+        <section className="py-14 sm:py-20">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink text-center">Burned by an agency before? Read this first.</h2>
+            <div className="space-y-4 text-sm sm:text-base text-mk-muted leading-relaxed">
+              <p><strong className="text-mk-ink">No invented results.</strong> We are taking two founding clients at ₦195,000 because our proof will be built in the open — daily dashboard, weekly scorecard, real denominators.</p>
+              <p><strong className="text-mk-ink">You can fire us and keep everything.</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Our access is revocable partner access, never sole admin.</p>
+              <p><strong className="text-mk-ink">We will tell you not to buy.</strong> If your offer, ticket or ad budget cannot support the guarantee, the free teardown will say so before you spend a naira with us.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* SECONDARY: SaaS + DSS, deliberately small */}
+        <section className="py-10 bg-mk-surface border-y border-mk-line">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+            <p className="text-sm text-mk-muted"><strong className="text-mk-ink">Prefer to run it yourself?</strong> CloseCraft software from ₦15,000/month, 7-day free trial. DSS trains your in-house sales team.</p>
+            <div className="flex gap-4 shrink-0">
+              <Link href="/pricing" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">Software pricing</Link>
+              <Link href="/dss" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">Digital Sales School</Link>
+            </div>
+          </div>
+        </section>
+
         <HomepageFaqSection />
 
-        {/* CLOSING CTA — the single closing call to action */}
-        <section className="py-14 sm:py-24 bg-mk-surface border-t border-mk-line">
+        {/* FINAL CTA */}
+        <section className="py-14 sm:py-20 bg-mk-surface border-t border-mk-line">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">
-              Your next enquiry deserves a drafted reply in minutes.
+              See exactly where your enquiries leak. Free.
             </h2>
             <p className="text-base sm:text-lg text-mk-muted leading-relaxed max-w-xl mx-auto">
-              Try CloseCraft free for 7 days — from ₦15,000/month after that, priced and
-              paid in naira. Connect your ads and your WhatsApp number, and watch every
-              enquiry get a reply drafted for your approval, followed up and accounted for.
+              We test your ad-to-WhatsApp path and show you the reply-time and follow-up gaps
+              with screenshots. If the Sprint cannot work for your offer, we will say so.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
-              <Link
-                href="/signup"
-                className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 group"
-              >
-                <span>Start My 7-Day Free Trial</span>
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => openAudit('AUDIT')}
-                className="min-h-[48px] px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Request a Revenue Audit</span>
-                <ChevronRight size={15} />
-              </button>
-            </div>
+            <a href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95">
+              <MessageCircle size={18} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={18} />
+            </a>
           </div>
         </section>
 
-        {/* FOOTER (shared) */}
         <MarketingFooter />
       </main>
 
@@ -521,16 +446,17 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden bg-mk-surface/95 backdrop-blur-xl border-t border-mk-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-3 max-w-xl mx-auto">
             <p className="text-xs leading-tight text-mk-muted shrink-0">
-              <span className="block text-sm font-bold text-mk-ink">From ₦15,000/mo</span>
-              7-day free trial · no card
+              <span className="block text-sm font-bold text-mk-ink">Free teardown</span>
+              Sprint ₦195,000 founding
             </p>
-            <Link
-              href="/signup"
+            <a
+              href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown"
+              target="_blank" rel="noopener noreferrer"
               className="flex-1 min-h-[52px] whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
             >
-              <span>Start free trial</span>
+              <span>Get free teardown</span>
               <ArrowRight size={18} />
-            </Link>
+            </a>
           </div>
         </div>
       )}
@@ -878,105 +804,3 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
   );
 }
 
-/**
- * A faithful render of the real CloseCraft workspace dashboard — the
- * priority-first layout the SaaS ships (Phase 4): a "needs attention"
- * list with each lead's next action, over a compact pipeline. Rendered
- * in code (not an image) so it follows the light/dark theme, and
- * labelled as demo data: the names and numbers are samples, never
- * presented as customer results.
- */
-function DashboardPreview() {
-  return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex justify-center pb-4">
-        <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-mk-accent-soft text-mk-accent border border-mk-line">
-          DEMO DATA — SAMPLE WORKSPACE
-        </span>
-      </div>
-      <div className="rounded-3xl bg-mk-surface border border-mk-line shadow-2xl overflow-hidden text-left">
-        {/* Window chrome */}
-        <div className="flex items-center gap-2 px-5 py-3 border-b border-mk-line bg-mk-canvas">
-          <span className="w-2.5 h-2.5 rounded-full bg-mk-line" />
-          <span className="w-2.5 h-2.5 rounded-full bg-mk-line" />
-          <span className="w-2.5 h-2.5 rounded-full bg-mk-line" />
-          <span className="ml-3 text-[11px] font-mono text-mk-faint">app.closecrafthq.com</span>
-        </div>
-        <div className="flex">
-          {/* Sidebar (hidden on small screens, like the app's own shell) */}
-          <div className="hidden md:flex flex-col w-48 shrink-0 border-r border-mk-line bg-mk-canvas px-3 py-4 space-y-1">
-            {[
-              { icon: Inbox, label: 'Overview', active: true },
-              { icon: MessageCircle, label: 'Inbox', active: false },
-              { icon: ListTodo, label: 'Pipeline', active: false },
-              { icon: Bell, label: 'Follow-ups', active: false },
-            ].map((item) => (
-              <span
-                key={item.label}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${
-                  item.active ? 'bg-mk-accent-soft text-mk-accent' : 'text-mk-muted'
-                }`}
-              >
-                <item.icon size={14} />
-                {item.label}
-              </span>
-            ))}
-            <span className="mt-auto pt-4">
-              <span className="block text-center text-[10px] font-bold uppercase tracking-wide px-2 py-1.5 rounded-lg border border-mk-line text-mk-muted">
-                7-Day Starter Trial
-              </span>
-            </span>
-          </div>
-          {/* Main panel */}
-          <div className="flex-1 min-w-0 p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-serif-display text-lg sm:text-xl font-semibold text-mk-ink">Needs your attention</p>
-              <span className="text-[11px] font-semibold text-mk-muted">Tuesday · Lagos</span>
-            </div>
-            <div className="rounded-2xl border border-mk-line bg-mk-canvas px-4 py-4 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-mk-accent text-mk-on-accent inline-flex items-center justify-center text-xs font-bold">D</span>
-                <span className="text-sm font-bold text-mk-ink">David — ABC Consulting</span>
-                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 border border-amber-500/30">
-                  Active (32m waiting)
-                </span>
-              </div>
-              <p className="text-xs text-mk-muted">
-                <span className="font-bold text-mk-ink">Next step:</span> Schedule Discovery Call & confirm commercial scope
-              </p>
-              <div className="flex gap-2 pt-1">
-                <span className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-mk-accent text-mk-on-accent">Reply on WhatsApp</span>
-                <span className="text-[11px] font-semibold px-3 py-1.5 rounded-lg border border-mk-line text-mk-muted">Assign to me</span>
-              </div>
-            </div>
-            <div className="rounded-2xl border border-mk-line bg-mk-canvas px-4 py-4 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-mk-accent-soft text-mk-accent inline-flex items-center justify-center text-xs font-bold">S</span>
-                <span className="text-sm font-bold text-mk-ink">Somtochukwu O.</span>
-                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 border border-emerald-500/30">
-                  Replied · 12m ago
-                </span>
-              </div>
-              <p className="text-xs text-mk-muted">
-                <span className="font-bold text-mk-ink">Next step:</span> Send the proposal and confirm a start date
-              </p>
-            </div>
-            <div className="grid grid-cols-4 gap-2.5 pt-1">
-              {[
-                { stage: 'New', count: '12' },
-                { stage: 'Engaged', count: '8' },
-                { stage: 'Qualified', count: '5' },
-                { stage: 'Won', count: '3' },
-              ].map((s) => (
-                <div key={s.stage} className="rounded-xl bg-mk-canvas border border-mk-line px-1 sm:px-3 py-2.5 text-center min-w-0">
-                  <p className="font-serif-display text-lg font-semibold text-mk-ink leading-none">{s.count}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-normal sm:tracking-wide text-mk-faint pt-1 truncate">{s.stage}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}

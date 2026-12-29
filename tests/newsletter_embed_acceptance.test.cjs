@@ -33,9 +33,9 @@ test('Closecraft & DSS Newsletter Embed Acceptance Tests', async (t) => {
     assert.ok(!landingContent.includes('BrevoNewsletterSection'));
 
     // Preserved hero and core product messaging
-    assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
-    assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
-    assert.ok(landingContent.includes('Request a Revenue Audit'));
+    assert.ok(landingContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
   });
 
   await t.test('2. Digital Sales School (DSS) Landing Page Integration', () => {

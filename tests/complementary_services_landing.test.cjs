@@ -26,26 +26,26 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
 
   await t.test('1. Hero & Core Offering (visible, redesigned homepage)', () => {
     // The one hero line of value, and the one supporting sentence
-    assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
+    assert.ok(landingContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
     assert.ok(
       landingContent.includes(
-        'For real-estate and education businesses running Meta ads'
+        'Done-for-you client acquisition'
       )
     );
 
     // The single primary CTA, repeated only as the closing CTA
-    assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
-    assert.ok(landingContent.includes('Request a Revenue Audit'));
-    assert.ok(landingContent.includes('NO CREDIT CARD REQUIRED'));
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
+    assert.ok(landingContent.includes('14-Day Qualified Pipeline Sprint: ₦195,000 founding'));
+    assert.ok(landingContent.includes('wa.me/2349026365853'));
 
-    // The hero visual is a faithful render of the workspace, labelled
-    // as the demo data it is — visibly, not in a hidden block
-    assert.ok(landingContent.includes('DEMO DATA — SAMPLE WORKSPACE'));
-    assert.ok(landingContent.includes('7-Day Starter Trial'));
-    assert.ok(landingContent.includes('David — ABC Consulting'));
-    assert.ok(landingContent.includes('Somtochukwu O.'));
-    assert.ok(landingContent.includes('Active (32m waiting)'));
-    assert.ok(landingContent.includes('Schedule Discovery Call & confirm commercial scope'));
+    // DFY rework (29 Dec 2026): no demo-workspace visual and no fake
+    // proof — the trust section states the honesty boundary visibly
+    assert.ok(landingContent.includes('No invented results.'));
+    assert.ok(landingContent.includes('No case-study theatre'));
+    assert.ok(landingContent.includes('You can fire us and keep everything.'));
+    assert.ok(landingContent.includes('We will tell you not to buy.'));
+    assert.ok(landingContent.includes('5 qualified booked calls in 14 days from ads-live'));
 
     // The hidden duplicate block itself is gone (its signature was a
     // screen-reader-only, aria-hidden copy of the whole page)
@@ -53,18 +53,18 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(!landingContent.includes('className="sr-only" aria-hidden="true"'));
   });
 
-  await t.test('2. Numbered Product Sections (01 Capture, 02 Follow-Up, 03 Close)', () => {
-    assert.ok(landingContent.includes('Every enquiry from your Meta ads, in one place.'));
-    assert.ok(landingContent.includes('Drafted in minutes. Approved by you. Sent in business hours.'));
-    assert.ok(landingContent.includes('Worked to a closed sale — with every step visible.'));
-    // The Lead Recovery Agent is the follow-up story
-    assert.ok(landingContent.includes('Lead Recovery Agent'));
-    // Choose-your-business: the two launch markets
-    assert.ok(landingContent.includes('Real Estate'));
-    assert.ok(landingContent.includes('Education &amp; Training'));
-    // Lead recovery: the dead-leads story, with its honest price anchor
-    assert.ok(landingContent.includes('You paid to get their attention. What happens after they enquire?'));
-    assert.ok(landingContent.includes('Campaigns from ₦25,000, priced by contact volume.'));
+  await t.test('2. Numbered DFY Sections (01 Build, 02 Ads, 03 Qualify & Book)', () => {
+    assert.ok(landingContent.includes('We build the foundation'));
+    assert.ok(landingContent.includes('AI drafts, a named human sends'));
+    assert.ok(landingContent.includes('We qualify and book'));
+    // Step 02 is the managed-ads story
+    assert.ok(landingContent.includes('We launch and manage ads'));
+    // Who it is for first: clinics and education, with eligibility maths
+    assert.ok(landingContent.includes('Clinics &amp; education first'));
+    assert.ok(landingContent.includes('Clinics and education first — that is where the maths works at this budget.'));
+    // The leak story, with its honest price anchor
+    assert.ok(landingContent.includes('Ads are not your problem. The leak after the click is.'));
+    assert.ok(landingContent.includes('founding · ₦295,000 standard'));
     // Complementary services are one click away in the shared chrome
     assert.ok(landingContent.includes('href="/services"'));
     assert.ok(landingContent.includes('href="/dss"'));
@@ -74,20 +74,20 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // The guarantee disclaimer now lives in the visible homepage FAQ
     // data (src/lib/data/homepage-faqs.ts), rendered by HomepageFaqSection.
     const faqData = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
-    assert.ok(faqData.includes('Do you guarantee leads or sales?'));
+    assert.ok(faqData.includes('What exactly is guaranteed?'));
     assert.ok(
       faqData.includes(
-        'We do not guarantee a specific number of leads or closed sales.'
+        'We do not guarantee revenue or closed sales — closing stays with you.'
       )
     );
     assert.ok(
       faqData.includes(
-        'Training and managed sales services are available separately from the software, and training does not guarantee employment.'
+        'Nothing autonomous, no supplied closers.'
       )
     );
-    // And the demo-data honesty boundary is stated where buyers ask it
-    assert.ok(faqData.includes('Are the numbers and results on this page real?'));
-    assert.ok(faqData.includes('CloseCraft does not publish invented results'));
+    // And the honesty boundary is stated where buyers ask it
+    assert.ok(faqData.includes('What is the free Lead Leak Teardown?'));
+    assert.ok(faqData.includes('the teardown is the honest first step, not a pitch in disguise'));
   });
 
   await t.test('4. Discoverability & Navigation Menu', () => {
@@ -106,22 +106,24 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(!landingContent.includes('External Sales Professionals'));
 
     // Primary action remains unchanged
-    assert.ok(landingContent.includes('Start My 7-Day Free Trial'));
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
   });
 
   await t.test('5. Targeted FAQ Answers (homepage FAQ data)', () => {
     const faqData = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
-    // Meta Ads + WhatsApp connection questions are answered on the page
-    assert.ok(faqData.includes('How do enquiries from Meta Ads and WhatsApp get into CloseCraft?'));
-    assert.ok(faqData.includes('Meta Lead Ads, click-to-WhatsApp ads and your website forms'));
-    assert.ok(faqData.includes('Do I need my own WhatsApp Business number?'));
+    // DFY scope and asset-ownership questions are answered on the page
+    assert.ok(faqData.includes('What does CloseCraft do?'));
+    assert.ok(faqData.includes('Meta ads, WhatsApp qualification and appointment booking'));
+    assert.ok(faqData.includes('Who owns the assets and data?'));
+    assert.ok(faqData.includes('revocable partner access and is never your sole admin'));
     // Approval and human-judgement boundaries
-    assert.ok(faqData.includes('Will the AI message my customers without my approval?'));
-    assert.ok(faqData.includes('Does CloseCraft replace my sales team?'));
-    // Canonical pricing and trial terms
-    assert.ok(faqData.includes('Starter is \u20a615,000/month'));
-    assert.ok(faqData.includes('Growth is \u20a635,000/month'));
-    assert.ok(faqData.includes('Scale is \u20a675,000/month'));
+    assert.ok(faqData.includes('Will AI message my customers on its own?'));
+    assert.ok(faqData.includes('Can I just use the software instead?'));
+    // Canonical DFY pricing, plus the secondary software trial terms
+    assert.ok(faqData.includes('₦195,000 for two founding clients'));
+    assert.ok(faqData.includes('₦295,000 standard'));
+    assert.ok(faqData.includes('₦50,000 Audit is credited toward the Sprint'));
+    assert.ok(faqData.includes('starts at ₦15,000/month'));
     assert.ok(faqData.includes('7-day free trial'));
   });
 

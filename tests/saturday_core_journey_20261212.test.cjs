@@ -85,7 +85,7 @@ test('recovery revenue label is honest (all won deals, not attributed)', () => {
 
 test('homepage autonomy claim matches Tier-3 act-with-approval', () => {
   const landing = read('src/app/(marketing)/LandingClientWrapper.tsx');
-  assert.ok(landing.includes('Nothing sends without your approval'));
+  assert.ok(landing.includes('AI drafts, a named human sends'));
   assert.ok(!landing.includes('Agent sends the first response'));
   const page = read('src/app/(marketing)/page.tsx');
   assert.ok(!page.includes('automates follow-up'));

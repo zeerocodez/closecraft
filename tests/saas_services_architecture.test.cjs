@@ -408,28 +408,28 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
 
       // Hero headline
       assert.ok(
-        content.includes('Stop Losing Revenue to Unfollowed Leads.'),
-        'Hero headline "Stop Losing Revenue to Unfollowed Leads." must be preserved'
+        content.includes('Your enquiries should become booked calls. We build the system that gets them there.'),
+        'Hero headline "Your enquiries should become booked calls. We build the system that gets them there." must be preserved'
       );
 
       // Hero subtext
       assert.ok(
-        content.includes('For real-estate and education businesses running Meta ads'),
+        content.includes('Done-for-you client acquisition'),
         'Hero subtext must be preserved'
       );
 
-      // Primary CTA & trial terms
+      // Primary CTA & guarantee terms
       assert.ok(
-        content.includes('Start My 7-Day Free Trial'),
-        'Primary CTA "Start My 7-Day Free Trial" must be preserved'
+        content.includes('Get My Free Lead Leak Teardown'),
+        'Primary CTA "Get My Free Lead Leak Teardown" must be preserved'
       );
       assert.ok(
-        content.includes('NO CREDIT CARD REQUIRED'),
-        'Hero trial terms must be preserved verbatim'
+        content.includes('5 qualified booked calls in 14 days from ads-live'),
+        'Hero guarantee terms must be preserved verbatim'
       );
       assert.ok(
-        content.includes('Try CloseCraft free for 7 days'),
-        'Closing trial line must be preserved'
+        content.includes('CloseCraft software from ₦15,000/month, 7-day free trial'),
+        'Secondary software trial line must be preserved'
       );
     });
   });

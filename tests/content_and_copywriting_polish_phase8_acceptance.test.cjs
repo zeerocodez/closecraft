@@ -29,10 +29,10 @@ test('CloseCraft HQ Phase 8: Content, Copywriting Polish & Editorial Consistency
   const revEngineContent = fs.readFileSync(revenueEnginePagePath, 'utf8');
 
   await t.test('1. Core Strategic Positioning & Brand Promise', () => {
-    assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
-    assert.ok(landingContent.includes('Every enquiry deserves a follow-up. Every opportunity deserves a clear next step.'));
-    assert.ok(landingContent.includes('You spend money getting potential customers interested in your business. But when enquiries go unanswered and follow-ups are forgotten, those opportunities can turn into lost sales.'));
-    assert.ok(landingContent.includes('CloseCraft helps you capture enquiries, respond faster, follow up consistently and convert more prospects into paying customers.'));
+    assert.ok(landingContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
+    assert.ok(landingContent.includes('Ads are not your problem. The leak after the click is.'));
+    assert.ok(landingContent.includes('You paid for attention — then watched it go cold.'));
+    assert.ok(landingContent.includes('We take over the whole path from ad click to booked call.'));
   });
 
   await t.test('2. Four Connected Stages (Attract -> Capture -> Follow Up -> Build Capability)', () => {
@@ -44,9 +44,10 @@ test('CloseCraft HQ Phase 8: Content, Copywriting Polish & Editorial Consistency
   });
 
   await t.test('3. Exact CTA Standards Across Surfaces', () => {
-    // Primary Homepage CTA
-    assert.ok(landingContent.includes("LET'S FIX YOUR FOLLOW-UP"));
-    assert.ok(landingContent.includes('SEE HOW IT WORKS'));
+    // Primary Homepage CTA (DFY teardown, WhatsApp destination)
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingContent.includes('wa.me/2349026365853'));
+    assert.ok(landingContent.includes('Start With the Free Teardown'));
 
     // Professional Growth Services must strictly use GET STARTED
     assert.ok(servicesDirContent.includes('GET STARTED'));
@@ -73,7 +74,10 @@ test('CloseCraft HQ Phase 8: Content, Copywriting Polish & Editorial Consistency
   });
 
   await t.test('6. Who We Help & Why CloseCraft Comparison Structure', () => {
-    assert.ok(whoWeHelpContent.includes('Built for Businesses That Cannot Afford to Keep Losing Opportunities.'));
+    // DFY homepage who-section (clinics/education + eligibility); the
+    // old WhoWeHelpSection component is no longer composed on the homepage
+    assert.ok(landingContent.includes('Clinics and education first — that is where the maths works at this budget.'));
+    assert.ok(landingContent.includes('Proven offer, ticket ₦100,000 or more, calendar capacity to take calls.'));
     assert.ok(whyCloseCraftContent.includes('Stop Depending on Memory. Build a Process That Follows Through.'));
     assert.ok(whyCloseCraftContent.includes('Without a Reliable System'));
     assert.ok(whyCloseCraftContent.includes('With CloseCraft System'));
@@ -81,9 +85,11 @@ test('CloseCraft HQ Phase 8: Content, Copywriting Polish & Editorial Consistency
 
   await t.test('7. Proof, Trust & Final Conversion Action', () => {
     assert.ok(proofTrustContent.includes('Better Follow-Up Starts With Better Visibility.'));
-    assert.ok(landingContent.includes('How Many Interested Customers Are You Losing Because Nobody Followed Up?'));
-    assert.ok(landingContent.includes('Zeerocodes Automation Limited. RC 8181339.'));
-    assert.ok(landingContent.includes('+234 902 636 5853'));
+    assert.ok(landingContent.includes('See exactly where your enquiries leak. Free.'));
+    // Identity/contact live in the shared footer composed on the homepage
+    const footerContent = fs.readFileSync(path.join(__dirname, '../src/components/marketing/MarketingFooter.tsx'), 'utf8');
+    assert.ok(footerContent.includes('Zeerocodes Automation Limited. RC 8181339.'));
+    assert.ok(footerContent.includes('+234 902 636 5853'));
   });
 
   await t.test('8. Core Explanatory Questions Answered on Dedicated Subpages', () => {

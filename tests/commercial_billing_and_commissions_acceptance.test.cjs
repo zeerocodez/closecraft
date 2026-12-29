@@ -135,29 +135,30 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.ok(!adminPage.includes('Math.round(gmv * 0.42)'), 'Must not contain fake 42%/28%/19%/11% multipliers');
   });
 
-  test('10. CloseCraft HQ Homepage, Demo Case Studies Disclaimer, Market Focus, 14 FAQs & Meta Pixel are in place', () => {
+  test('10. CloseCraft HQ Homepage, Demo Case Studies Disclaimer, Market Focus, 9 DFY FAQs & Meta Pixel are in place', () => {
     const page = readRel('src/app/(marketing)/page.tsx');
-    assert.match(page, /AI Revenue Operations & Lead Recovery \| CloseCraft HQ/);
+    assert.match(page, /Done-For-You Qualified Booked Calls \| CloseCraft HQ/);
 
     // Phase M-1: the header/footer were extracted into shared components,
     // so the homepage's content now spans the wrapper + both components.
     const wrapper = readRel('src/app/(marketing)/LandingClientWrapper.tsx')
       + readRel('src/components/marketing/MarketingHeader.tsx')
       + readRel('src/components/marketing/MarketingFooter.tsx');
-    assert.match(wrapper, /Stop Losing Revenue to Unfollowed Leads\./);
+    assert.match(wrapper, /Your enquiries should become booked calls\. We build the system that gets them there\./);
     // RE-PINNED (LIO light-theme homepage redesign, 2026-12-06): the
     // RECOVER/CONVERT/DELIVER hero pills were part of the old hero
     // saying its value four times (Simplicity Audit Finding 8). The
     // redesigned hero says it once; the three ideas now live as the
     // numbered sections 01/02/03 and the lead-recovery band.
-    assert.match(wrapper, /Every enquiry from your Meta ads, in one place\./);
-    assert.match(wrapper, /Drafted in minutes\. Approved by you\. Sent in business hours\./);
-    assert.match(wrapper, /Worked to a closed sale — with every step visible\./);
-    assert.match(wrapper, /Lead Recovery/);
+    assert.match(wrapper, /We build the foundation/);
+    assert.match(wrapper, /AI drafts, a named human sends/);
+    assert.match(wrapper, /We qualify and book/);
+    assert.match(wrapper, /Ads are not your problem\. The leak after the click is\./);
     assert.ok(!wrapper.includes('REVENUE OPERATIONS PLATFORM'), 'Top hero clutter badge removed');
     assert.ok(!wrapper.includes('Interactive Walkthrough &rarr;'), 'Top hero walkthrough pill removed');
-    assert.match(wrapper, /Start My 7-Day Free Trial/);
-    assert.match(wrapper, /NO CREDIT CARD REQUIRED/);
+    assert.match(wrapper, /Get My Free Lead Leak Teardown/);
+    assert.match(wrapper, /5 qualified booked calls in 14 days from ads-live/);
+    assert.match(wrapper, /14-Day Qualified Pipeline Sprint: ₦195,000 founding/);
     // The audit path is still on the page (closing CTA + header open
     // the same modal); the calculator, demo case studies and pricing
     // table now live on their own routes (/calculator, /demo,
@@ -165,7 +166,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     // (Simplicity Audit Findings 8 & 11). The hero visual carries the
     // demo-data honesty label visibly:
     assert.match(wrapper, /Request My Revenue Audit/);
-    assert.match(wrapper, /DEMO DATA — SAMPLE WORKSPACE/);
+    assert.match(wrapper, /No invented results\./);
     assert.ok(!wrapper.includes('Certified Setter & Closer Talent Pool'), 'Finding 5: the non-existent talent pool is not sold');
     assert.match(wrapper, /CloseCraft HQ is a revenue operations platform for businesses\. It is not affiliated with CloseCraft App\./);
 
@@ -190,7 +191,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
 
     const faqs = readRel('src/lib/data/homepage-faqs.ts');
     const faqMatches = faqs.match(/\bq:\s*'/g) || [];
-    assert.ok(faqMatches.length >= 14, `Expected >= 14 FAQ items, found ${faqMatches.length}`);
+    assert.strictEqual(faqMatches.length, 9, `Expected 9 DFY FAQ items, found ${faqMatches.length}`);
 
     const pixel = readRel('src/components/analytics/AnalyticsScripts.tsx');
     assert.match(pixel, /NEXT_PUBLIC_META_PIXEL_ID/);

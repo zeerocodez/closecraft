@@ -11,23 +11,27 @@ const faqs = read('src/lib/data/homepage-faqs.ts');
 const homepage = landing + dss + faqSection + faqs;
 
 test('homepage density pass 13 Dec 2026: one-screen hero', () => {
-  // Audience, entry price, trial and naira payment all in the hero,
-  // before the dashboard preview.
-  const hero = landing.slice(landing.indexOf('id="hero"'), landing.indexOf('<DashboardPreview'));
-  assert.match(hero, /For real-estate and education businesses running Meta ads/);
-  assert.match(hero, /From ₦15,000\/month/);
-  assert.match(hero, /7-day free trial/);
-  assert.match(hero, /NO CREDIT CARD REQUIRED/);
-  assert.match(hero, /Priced and paid in naira\./);
-  assert.match(hero, /min-h-\[52px\][^"]*Start My 7-Day Free Trial|Start My 7-Day Free Trial/);
+  // Audience, Sprint price, guarantee and its conditions all in the
+  // hero section itself (before the pain section) — DFY rework.
+  const hero = landing.slice(landing.indexOf('id="hero"'), landing.indexOf('{/* PAIN */}'));
+  assert.match(hero, /Done-for-you client acquisition/);
+  assert.match(hero, /Clinics &amp; education first/);
+  assert.match(hero, /14-Day Qualified Pipeline Sprint: ₦195,000 founding/);
+  assert.match(hero, /5 qualified booked calls in 14 days from ads-live/);
+  assert.match(hero, /ticket ₦100,000\+/);
+  assert.match(hero, /₦250,000 ad spend paid directly to Meta/);
+  assert.match(hero, /You own every asset/);
+  assert.match(hero, /wa\.me\/2349026365853/);
+  assert.match(hero, /min-h-\[52px\][^"]*Get My Free Lead Leak Teardown|Get My Free Lead Leak Teardown/);
 });
 
 test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
-  const line = 'Drafted in minutes. Approved by you. Sent in business hours.';
-  assert.ok(homepage.replace(/\s+/g, ' ').split(line).length - 1 >= 3, 'honest line in hero, follow-up section and FAQ');
-  assert.match(homepage, /Nothing sends without your approval/);
-  assert.match(homepage, /08:00–20:00 Lagos/);
-  assert.match(landing, /Day 7/);
+  const line = 'AI drafts, a named human sends';
+  assert.ok(homepage.replace(/\s+/g, ' ').split(line).length - 1 >= 2, 'honest line in how-it-works and FAQ');
+  assert.match(homepage, /Nothing autonomous, no supplied closers/);
+  assert.match(landing, /We do not supply closers, promise revenue, or run autonomous AI on your customers\./);
+  assert.match(homepage, /answered in under a minute in coverage/);
+  assert.match(landing, /the 14-day clock starts at ads-live/);
   // No autonomous-sending claims survive on the homepage.
   for (const banned of [
     'replies within minutes',
@@ -45,7 +49,7 @@ test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
 test('homepage density pass: sticky mobile CTA, no newsletter, single FAQ', () => {
   assert.match(landing, /fixed inset-x-0 bottom-0 z-40 lg:hidden/);
   assert.match(landing, /env\(safe-area-inset-bottom\)/);
-  assert.match(landing, /flex-1 min-h-\[52px\][\s\S]{0,400}Start free trial/);
+  assert.match(landing, /flex-1 min-h-\[52px\][\s\S]{0,400}Get free teardown/);
   assert.ok(!landing.includes('BrevoNewsletterSection'), 'newsletter interrupt removed from homepage');
   assert.strictEqual((landing.match(/<HomepageFaqSection \/>/g) || []).length, 1, 'exactly one FAQ section');
   assert.match(faqSection, /useState<number \| null>\(null\)/, 'FAQ accordion collapsed by default');

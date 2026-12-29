@@ -30,9 +30,10 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
 
   await t.test('1. Section 1 (Navigation) & Strategic CTA', () => {
     assert.ok(landingContent.includes("LET'S FIX YOUR FOLLOW-UP"));
-    assert.ok(landingContent.includes('href="#how-it-works"'));
-    assert.ok(landingContent.includes('href="#solutions"'));
-    assert.ok(landingContent.includes('href="#services"'));
+    assert.ok(landingContent.includes('href="/#how-it-works"'));
+    assert.ok(landingContent.includes('id="how-it-works"'));
+    assert.ok(landingContent.includes('href="/platform"'));
+    assert.ok(landingContent.includes('href="/services"'));
     assert.ok(landingContent.includes('/dss'));
     assert.ok(landingContent.includes('/about'));
     assert.ok(landingContent.includes('/login'));
@@ -40,21 +41,21 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
 
   await t.test('2. Section 2 (Hero) Positioning & Side-by-Side Contrast Model', () => {
     // Exact primary headline
-    assert.ok(landingContent.includes('Stop Losing Revenue to Unfollowed Leads.'));
+    assert.ok(landingContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
     // Supporting copy
     assert.ok(
       landingContent.includes(
-        'You spend money getting potential customers interested in your business. But when enquiries go unanswered and follow-ups are forgotten, those opportunities can turn into lost sales.'
+        'No Page, Instagram or ad account? We create them'
       )
     );
     assert.ok(
       landingContent.includes(
-        'CloseCraft helps you capture enquiries, respond faster, follow up consistently and convert more prospects into paying customers.'
+        'You own every asset — and you close the sale.'
       )
     );
-    // Primary and secondary CTAs
-    assert.ok(landingContent.includes("LET'S FIX YOUR FOLLOW-UP"));
-    assert.ok(landingContent.includes('SEE HOW IT WORKS'));
+    // Primary and secondary CTAs (DFY teardown + Audit)
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
 
     // Hero Contrast Visual: Without System vs With CloseCraft
     assert.ok(heroVisualContent.includes('Without a System'));
@@ -156,14 +157,11 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
   });
 
   await t.test('8. Section 9 (Who We Help) & Section 10 (Why CloseCraft)', () => {
-    assert.ok(
-      whoWeHelpContent.includes(
-        'Built for Businesses That Cannot Afford to Keep Losing Opportunities.'
-      )
-    );
-    assert.ok(whoWeHelpContent.includes('Meta Advertisers'));
-    assert.ok(whoWeHelpContent.includes('WhatsApp & Social Sellers'));
-    assert.ok(whoWeHelpContent.includes('Service Businesses with Reps'));
+    // DFY homepage who-section: clinics/education first + eligibility
+    // (the old WhoWeHelpSection is no longer composed on the homepage)
+    assert.ok(landingContent.includes('Clinics &amp; education first'));
+    assert.ok(landingContent.includes('Proven offer, ticket ₦100,000 or more, calendar capacity to take calls.'));
+    assert.ok(landingContent.includes('At least ₦250,000 ad spend, paid by you directly to Meta.'));
 
     assert.ok(
       whyCloseCraftContent.includes(
@@ -174,45 +172,35 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
     assert.ok(whyCloseCraftContent.includes('With CloseCraft System'));
   });
 
-  await t.test('9. Section 11 (Proof and Trust) & Section 12 (11 Verified FAQs)', () => {
+  await t.test('9. Section 11 (Proof and Trust) & Section 12 (9 DFY FAQs)', () => {
     assert.ok(
       proofTrustContent.includes(
         'Better Follow-Up Starts With Better Visibility.'
       )
     );
-    assert.ok(faqContent.includes('What exactly does CloseCraft do?'));
-    assert.ok(faqContent.includes('Is CloseCraft only an AI chatbot?'));
-    assert.ok(
-      faqContent.includes(
-        'Can CloseCraft help us manage leads from Facebook and Instagram ads?'
-      )
-    );
-    assert.ok(faqContent.includes('Can it support WhatsApp enquiries?'));
-    assert.ok(faqContent.includes('Does Revenue Engine replace our sales team?'));
-    assert.ok(
-      faqContent.includes('Can we use CloseCraft without buying every product?')
-    );
-    assert.ok(
-      faqContent.includes('Can we request advertising and creative services?')
-    );
-    assert.ok(
-      faqContent.includes('Can we combine multiple professional services?')
-    );
-    assert.ok(
-      faqContent.includes('How does the partner consultation process work?')
-    );
-    assert.ok(faqContent.includes('Does CloseCraft train sales teams?'));
-    assert.ok(faqContent.includes('How do we get started?'));
+    // FAQ copy lives in homepage-faqs.ts (feeds visible FAQ + JSON-LD)
+    const faqData = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
+    for (const q of [
+      'What does CloseCraft do?',
+      'Who is the Sprint for?',
+      'What exactly is guaranteed?',
+      'What does it cost, in full?',
+      'I have no Page, Instagram or ad account. Can you still help?',
+      'Who owns the assets and data?',
+      'Will AI message my customers on its own?',
+      'What is the free Lead Leak Teardown?',
+      'Can I just use the software instead?',
+    ]) assert.ok(faqData.includes(q), `homepage FAQ missing: ${q}`);
   });
 
   await t.test('10. Section 13 (Final Conversion) & Section 14 (Semantic Footer)', () => {
     assert.ok(
       landingContent.includes(
-        'How Many Interested Customers Are You Losing Because Nobody Followed Up?'
+        'See exactly where your enquiries leak. Free.'
       )
     );
-    assert.ok(landingContent.includes("LET'S FIX YOUR FOLLOW-UP"));
-    assert.ok(landingContent.includes('EXPLORE OUR SOLUTIONS'));
+    assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
+    assert.ok(landingContent.includes('Start With the Free Teardown'));
     assert.ok(landingContent.includes('Zeerocodes Automation Limited. RC 8181339.'));
     assert.ok(landingContent.includes('+234 902 636 5853'));
   });

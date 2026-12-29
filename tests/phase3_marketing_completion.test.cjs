@@ -172,5 +172,5 @@ test('homepage pruning: one diagnostic moment, no duplicated final CTA block', (
   // audit modal, and the single trial CTA is the hero/closing button.
   assert.ok(!home.includes('RevenueLeakSection'), 'calculator moved to its own route, off the homepage');
   assert.ok(home.includes('Request My Revenue Audit'), 'the audit modal remains');
-  assert.ok(home.includes('Start My 7-Day Free Trial'), 'the single hero trial CTA remains');
+  assert.ok(home.includes('Get My Free Lead Leak Teardown'), 'the single hero teardown CTA remains');
 });
