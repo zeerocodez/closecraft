@@ -5,6 +5,9 @@ import { Icon } from '@/components/ui/Icon';
 import { updateLeadFollowUp, recordFastEnquiry, saveClientBlocker, resolveBlockerAction } from '@/app/(saas)/actions';
 import QualificationProfileBanner from '@/components/qualification/QualificationProfileBanner';
 import { formatWhatsAppUrl, normalizeWhatsAppNumber } from '@/lib/whatsapp';
+import Link from 'next/link';
+import { roleLabel, todayNextAction } from '@/lib/onboarding/journey';
+import { NextActionCard, primaryActionClass, secondaryActionClass } from '@/components/onboarding/JourneyRail';
 
 interface TodayLeadItem {
   id: string;
@@ -294,7 +297,7 @@ export default function TodayViewClient({
       });
 
       if (res.duplicateWarning) {
-        alert(res.duplicateWarning);
+        setFeedbackMsg({ type: 'error', text: res.duplicateWarning });
       }
 
       setFeedbackMsg({ type: 'success', text: `Enquiry for ${qaName} created and scheduled.` });
@@ -325,7 +328,7 @@ export default function TodayViewClient({
       setBlockerNeeded('');
       window.location.reload();
     } catch (err: any) {
-      alert(err.message || 'Failed to save blocker');
+      setFeedbackMsg({ type: 'error', text: `${err.message || 'Failed to save blocker'} Your entries are still in the form — submit again to retry.` });
     } finally {
       setIsSubmitting(false);
     }
@@ -333,7 +336,7 @@ export default function TodayViewClient({
 
   const handleResolveBlocker = async (blockerId: string) => {
     if (!resolutionText.trim()) {
-      alert('Please enter resolution notes.');
+      setFeedbackMsg({ type: 'error', text: 'Please enter resolution notes before confirming.' });
       return;
     }
     try {
@@ -342,7 +345,7 @@ export default function TodayViewClient({
       setResolutionText('');
       window.location.reload();
     } catch (err: any) {
-      alert(err.message || 'Failed to resolve blocker');
+      setFeedbackMsg({ type: 'error', text: `${err.message || 'Failed to resolve blocker'} Nothing was changed — try again.` });
     }
   };
 
@@ -369,7 +372,7 @@ export default function TodayViewClient({
       );
       if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
     } else {
-      alert('No valid WhatsApp phone number found for this contact or workspace.');
+      setFeedbackMsg({ type: 'error', text: 'No valid WhatsApp phone number for this contact or workspace. Add one on the enquiry, or connect WhatsApp in Settings.' });
     }
   };
 
@@ -399,7 +402,8 @@ export default function TodayViewClient({
             </span>
           </div>
           <p className="text-sm text-on-surface-variant mt-1">
-            Know who is following up. Clear responsibility and visibility into the next action.
+            {roleLabel(userRole)} view for {organizationName || 'your workspace'}: who to respond to, qualify and
+            book today — one next action at a time.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -413,14 +417,54 @@ export default function TodayViewClient({
         </div>
       </div>
 
+      {(() => {
+        const next = todayNextAction({
+          overdueCount: data.metrics.overdueCount,
+          dueTodayCount: data.metrics.dueTodayCount,
+          missingActionCount: data.metrics.missingActionCount,
+          unassignedCount: data.metrics.unassignedCount,
+          blockersCount: data.metrics.blockersCount,
+          unrespondedCount: unrespondedEnquiriesCount ?? 0,
+          userRole,
+        });
+        return (
+          <NextActionCard
+            nextAction={next}
+            action={
+              <>
+                {next.tab ? (
+                  <button type="button" onClick={() => setActiveTab(next.tab!)} className={primaryActionClass}>
+                    {next.ctaLabel}
+                  </button>
+                ) : next.href ? (
+                  <Link href={next.href} className={primaryActionClass}>
+                    {next.ctaLabel}
+                  </Link>
+                ) : null}
+                <button type="button" onClick={() => setIsQuickAddOpen(true)} className={secondaryActionClass}>
+                  Add an enquiry
+                </button>
+                <Link
+                  href="/onboarding#tour"
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  New here? Take the tour
+                </Link>
+              </>
+            }
+          />
+        );
+      })()}
+
       {feedbackMsg && (
         <div
+          role={feedbackMsg.type === 'error' ? 'alert' : 'status'}
           className={`p-3 rounded-lg text-sm flex items-center justify-between ${
             feedbackMsg.type === 'success' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
           }`}
         >
           <span>{feedbackMsg.text}</span>
-          <button onClick={() => setFeedbackMsg(null)} className="text-xs opacity-75 hover:opacity-100">Dismiss</button>
+          <button type="button" onClick={() => setFeedbackMsg(null)} className="min-h-11 rounded-lg px-3 text-sm underline opacity-90 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Dismiss</button>
         </div>
       )}
 
@@ -439,7 +483,9 @@ export default function TodayViewClient({
             </div>
           </div>
           <button
-            onClick={() => setActiveTab('unassigned')}
+            role="tab"
+          aria-selected={activeTab === 'unassigned'}
+          onClick={() => setActiveTab('unassigned')}
             className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-bold transition-all self-start sm:self-auto cursor-pointer"
           >
             View Enquiries
@@ -486,7 +532,12 @@ export default function TodayViewClient({
           <div className="flex items-center justify-between pt-2 border-t border-outline-variant/20">
             <span className="text-xs text-on-surface-variant">Weekly status sync with your account manager</span>
             <button
-              onClick={() => alert(`Reviewing action: ${activeEngagement.nextAction}`)}
+              onClick={() =>
+                setFeedbackMsg({
+                  type: 'success',
+                  text: `CloseCraft's move: your campaign manager shares the creative for your approval. Your move when it arrives: ${activeEngagement.nextAction}.`,
+                })
+              }
               className="px-4 py-2 rounded-xl bg-primary text-on-primary font-bold text-xs hover:opacity-90 transition-all shadow-sm active:scale-95 cursor-pointer"
             >
               Review campaign creative
@@ -603,8 +654,10 @@ export default function TodayViewClient({
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-outline-variant/20 pb-2">
+      <div role="tablist" aria-label="Follow-up lists" className="flex flex-wrap items-center gap-2 border-b border-outline-variant/20 pb-2">
         <button
+          role="tab"
+          aria-selected={activeTab === 'today'}
           onClick={() => setActiveTab('today')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeTab === 'today'
@@ -620,6 +673,8 @@ export default function TodayViewClient({
         </button>
 
         <button
+          role="tab"
+          aria-selected={activeTab === 'overdue'}
           onClick={() => setActiveTab('overdue')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeTab === 'overdue'
@@ -637,6 +692,8 @@ export default function TodayViewClient({
         </button>
 
         <button
+          role="tab"
+          aria-selected={activeTab === 'missing'}
           onClick={() => setActiveTab('missing')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeTab === 'missing'
@@ -669,6 +726,8 @@ export default function TodayViewClient({
         )}
 
         <button
+          role="tab"
+          aria-selected={activeTab === 'blockers'}
           onClick={() => setActiveTab('blockers')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeTab === 'blockers'
@@ -692,6 +751,8 @@ export default function TodayViewClient({
           <LeadListSection
             leads={data.dueTodayLeads}
             emptyMessage="No follow-up tasks due today. All active opportunities have actions scheduled for upcoming days."
+            emptyActionLabel="Add a new enquiry"
+            onEmptyAction={() => setIsQuickAddOpen(true)}
             onOpenFollowUp={openFollowUpModal}
             onOpenWhatsApp={openWhatsAppDraft}
             onQuickSend={openQuickSend}
@@ -706,6 +767,8 @@ export default function TodayViewClient({
           <LeadListSection
             leads={data.overdueLeads}
             emptyMessage="Zero overdue follow-ups! Every lead has received timely attention."
+            emptyActionLabel="See today's follow-ups"
+            onEmptyAction={() => setActiveTab('today')}
             isOverdue
             onOpenFollowUp={openFollowUpModal}
             onOpenWhatsApp={openWhatsAppDraft}
@@ -721,6 +784,8 @@ export default function TodayViewClient({
           <LeadListSection
             leads={data.missingActionLeads}
             emptyMessage="No opportunities without a next action. Keep it up!"
+            emptyActionLabel="Recover older enquiries"
+            emptyActionHref="/recovery"
             onOpenFollowUp={openFollowUpModal}
             onOpenWhatsApp={openWhatsAppDraft}
             onQuickSend={openQuickSend}
@@ -735,6 +800,8 @@ export default function TodayViewClient({
           <LeadListSection
             leads={data.unassignedLeads}
             emptyMessage="No unassigned enquiries. All records have an accountable owner."
+            emptyActionLabel="See today's follow-ups"
+            onEmptyAction={() => setActiveTab('today')}
             onOpenFollowUp={openFollowUpModal}
             onOpenWhatsApp={openWhatsAppDraft}
             onQuickSend={openQuickSend}
@@ -754,6 +821,13 @@ export default function TodayViewClient({
                 <p className="text-xs text-on-surface-variant mt-1">
                   When work requires information or approval from a client, log a blocker to track response deadlines.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('today')}
+                  className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-outline-variant/50 px-4 text-sm font-semibold text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Back to today&apos;s follow-ups
+                </button>
               </div>
             ) : (
               data.openBlockers.map((b) => (
@@ -1225,6 +1299,9 @@ export default function TodayViewClient({
 function LeadListSection({
   leads,
   emptyMessage,
+  emptyActionLabel,
+  emptyActionHref,
+  onEmptyAction,
   isOverdue = false,
   onOpenFollowUp,
   onOpenWhatsApp,
@@ -1233,6 +1310,9 @@ function LeadListSection({
 }: {
   leads: TodayLeadItem[];
   emptyMessage: string;
+  emptyActionLabel?: string;
+  emptyActionHref?: string;
+  onEmptyAction?: () => void;
   isOverdue?: boolean;
   onOpenFollowUp: (lead: TodayLeadItem) => void;
   onOpenWhatsApp: (phone: string, name: string) => void;
@@ -1241,9 +1321,19 @@ function LeadListSection({
 }) {
   if (leads.length === 0) {
     return (
-      <div className="text-center py-12 bg-surface-container-low rounded-xl border border-outline-variant/30">
-        <Icon name="CheckCircle2" size={32} className="mx-auto text-emerald-400 mb-2" />
-        <p className="text-sm font-medium text-on-surface">{emptyMessage}</p>
+      <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low px-4 py-10 text-center">
+        <Icon name="CheckCircle2" size={32} className="mx-auto mb-2 text-primary" />
+        <p className="mx-auto max-w-md text-sm font-medium leading-relaxed text-on-surface">{emptyMessage}</p>
+        {emptyActionLabel && emptyActionHref && (
+          <Link href={emptyActionHref} className={`${primaryActionClass} mt-4`}>
+            {emptyActionLabel}
+          </Link>
+        )}
+        {emptyActionLabel && onEmptyAction && (
+          <button type="button" onClick={onEmptyAction} className={`${primaryActionClass} mt-4`}>
+            {emptyActionLabel}
+          </button>
+        )}
       </div>
     );
   }

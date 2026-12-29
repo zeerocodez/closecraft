@@ -127,7 +127,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
             )}
           </div>
 
-          <nav className="flex-1 px-3 py-4 space-y-1">
+          <nav aria-label="Partner" className="flex-1 px-3 py-4 space-y-1">
             {proNavItems.map((item) => {
               const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
               return (
@@ -135,8 +135,9 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                   key={item.href}
                   href={item.href}
                   onClick={() => isMobile && setIsOpen(false)}
+                  aria-current={isActive ? 'page' : undefined}
                   title={!isExpanded && !isMobile ? item.label : undefined}
-                  className={`flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
+                  className={`flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     isActive
                       ? 'bg-primary/15 text-primary-fixed font-bold border border-primary/30 shadow-sm shadow-primary/10'
                       : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -172,6 +173,8 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
               onClick={toggleExpanded}
               className="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors shrink-0"
               title="Toggle sidebar"
+              aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+              aria-expanded={isExpanded}
             >
               {isExpanded ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
             </button>
@@ -270,7 +273,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
         </div>
 
         {/* Navigation Sections */}
-        <nav className="flex-1 px-3 py-4 space-y-4">
+        <nav aria-label="Workspace" className="flex-1 px-3 py-4 space-y-4">
           {productNavSections.map((section, sectionIndex) => {
             const visibleItems = section.items.filter((item) => item.visible !== false);
             return (
@@ -295,8 +298,9 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                       key={item.href}
                       href={item.href}
                       onClick={() => isMobile && setIsOpen(false)}
+                      aria-current={isActive ? 'page' : undefined}
                       title={!isExpanded && !isMobile ? item.label : undefined}
-                      className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-all group relative overflow-hidden ${
+                      className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-all group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         isActive
                           ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/35 shadow-sm shadow-emerald-500/10'
                           : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
@@ -332,7 +336,8 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                               : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                           }`}
                         >
-                          {count > 99 ? '99+' : count}
+                          <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
+                          <span className="sr-only">{count} waiting</span>
                         </span>
                       )}
                       {count !== undefined && count > 0 && !isExpanded && !isMobile && (
@@ -359,7 +364,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                 href="/work"
                 onClick={() => isMobile && setIsOpen(false)}
                 title={!isExpanded && !isMobile ? 'My Work' : undefined}
-                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
+                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   pathname.startsWith('/work')
                     ? 'bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30'
                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -384,7 +389,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                 href="/operator"
                 onClick={() => isMobile && setIsOpen(false)}
                 title={!isExpanded && !isMobile ? 'Operator Queue' : undefined}
-                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
+                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   pathname.startsWith('/operator')
                     ? 'bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30'
                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -409,7 +414,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
                 href="/admin"
                 onClick={() => isMobile && setIsOpen(false)}
                 title={!isExpanded && !isMobile ? 'Commercial Control' : undefined}
-                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden ${
+                className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   pathname.startsWith('/admin')
                     ? 'bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30'
                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -459,6 +464,8 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
             onClick={toggleExpanded}
             className="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors shrink-0"
             title="Toggle sidebar"
+            aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
           </button>

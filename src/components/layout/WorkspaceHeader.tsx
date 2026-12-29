@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/Icon';
 import Logo from '@/components/ui/Logo';
 import ProductSwitcher, { getActiveProduct } from '@/components/ui/ProductSwitcher';
 import { Badge } from '@/components/ui/Badge';
+import { roleLabel } from '@/lib/onboarding/journey';
 import {
   Bell,
   Plus,
@@ -23,29 +24,46 @@ export interface WorkspaceHeaderProps {
   user: any;
   onMenuClick: () => void;
   isMobile: boolean;
+  menuOpen?: boolean;
 }
 
 export default function WorkspaceHeader({
   user,
   onMenuClick,
   isMobile,
+  menuOpen = false,
 }: WorkspaceHeaderProps) {
   const pathname = usePathname() || '';
   const activeProduct = getActiveProduct(pathname);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+  const alertsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
         setProfileOpen(false);
       }
+      if (alertsRef.current && !alertsRef.current.contains(event.target as Node)) {
+        setAlertsOpen(false);
+      }
     }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setProfileOpen(false);
+        setAlertsOpen(false);
+      }
+    }
+    document.addEventListener('keydown', handleEscape);
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
-  const orgName = user?.organization?.name || 'Workspace';
+  const orgName = user?.organizationName || user?.organization?.name || 'Workspace';
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
 
   return (
@@ -56,8 +74,9 @@ export default function WorkspaceHeader({
           <button
             type="button"
             onClick={onMenuClick}
-            className="w-9 h-9 rounded-xl border border-outline-variant/40 hover:bg-surface-container-high flex items-center justify-center text-on-surface transition-colors shrink-0"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-outline-variant/40 text-on-surface transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Open navigation menu"
+            aria-expanded={menuOpen}
           >
             <Icon name="Menu" size={18} />
           </button>
@@ -88,6 +107,13 @@ export default function WorkspaceHeader({
         </Link>
 
         <Link
+          href="/services"
+          className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-outline-variant/40 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high text-xs font-bold transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <span>Growth Services</span>
+        </Link>
+
+        <Link
           href="/leads?action=new"
           className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-all shadow-sm shadow-emerald-950/20 select-none active:scale-95"
         >
@@ -105,16 +131,57 @@ export default function WorkspaceHeader({
           </Link>
         )}
 
-        {/* Notification Bell */}
-        <button
-          type="button"
-          className="relative w-9 h-9 rounded-xl border border-outline-variant/30 hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
-          title="Notifications"
-          aria-label="View notifications"
-        >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
-        </button>
+        {/* Alerts: what actually notifies you, and where it lives.
+            No per-user preference toggles exist yet, so none are faked. */}
+        <div ref={alertsRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setAlertsOpen(!alertsOpen)}
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-outline-variant/30 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            title="Alerts"
+            aria-label="View alerts"
+            aria-expanded={alertsOpen}
+            aria-haspopup="true"
+          >
+            <Bell className="w-4 h-4" aria-hidden="true" />
+          </button>
+          {alertsOpen && (
+            <div
+              role="menu"
+              aria-label="Alerts"
+              className="absolute right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-2xl"
+            >
+              <h2 className="text-sm font-bold text-on-surface">What alerts you</h2>
+              <ul className="mt-2 space-y-2 text-sm leading-relaxed text-on-surface-variant">
+                <li>
+                  <strong className="text-on-surface">Follow-ups due</strong> and overdue work appear on{' '}
+                  <Link href="/today" onClick={() => setAlertsOpen(false)} className="font-semibold text-primary underline">
+                    Today
+                  </Link>{' '}
+                  and as counts in the menu.
+                </li>
+                <li>
+                  <strong className="text-on-surface">New enquiries</strong> land in your{' '}
+                  <Link href="/inbox" onClick={() => setAlertsOpen(false)} className="font-semibold text-primary underline">
+                    Inbox
+                  </Link>{' '}
+                  with an unread count.
+                </li>
+                <li>
+                  Channel connections (WhatsApp, Meta Lead Ads) are managed in{' '}
+                  <Link href="/settings" onClick={() => setAlertsOpen(false)} className="font-semibold text-primary underline">
+                    Settings
+                  </Link>
+                  .
+                </li>
+              </ul>
+              <p className="mt-3 border-t border-outline-variant/20 pt-3 text-xs leading-relaxed text-on-surface-variant">
+                Per-person notification preferences are not available yet — alerts follow your workspace role.
+                Nothing here is a toggle that changes nothing.
+              </p>
+            </div>
+          )}
+        </div>
 
         {/* User Profile Popover */}
         <div ref={profileRef} className="relative">
@@ -146,7 +213,7 @@ export default function WorkspaceHeader({
                 </div>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <Badge variant="primary" size="sm">
-                    {user?.role || 'MEMBER'}
+                    {roleLabel(user?.role)}
                   </Badge>
                   {user?.organization?.plan && (
                     <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-gray-300">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/ui/Icon';
 import { 
@@ -26,15 +26,26 @@ import { recordFastEnquiry } from '@/app/(saas)/actions';
 import EconomicsWorksheet from '@/components/qualification/EconomicsWorksheet';
 import BoundedPilotCard from '@/components/qualification/BoundedPilotCard';
 import PracticalActivationCard from '@/components/qualification/PracticalActivationCard';
+import { WIZARD_STEP_STAGE, roleLabel } from '@/lib/onboarding/journey';
+import { JourneyRail } from './JourneyRail';
 
 interface OnboardingWizardClientProps {
   initialQualification?: any;
   organizationName: string;
+  /** OWNER or ADMIN — copy is role-aware; other roles never reach here. */
+  userRole?: string;
+  whatsappConnected?: boolean;
+  metaConnected?: boolean;
+  leadCount?: number;
 }
 
 export default function OnboardingWizardClient({
   initialQualification,
   organizationName,
+  userRole = 'OWNER',
+  whatsappConnected = false,
+  metaConnected = false,
+  leadCount = 0,
 }: OnboardingWizardClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -142,6 +153,30 @@ export default function OnboardingWizardClient({
   const [leadErrorMsg, setLeadErrorMsg] = useState<string | null>(null);
 
   const wantsManaged = primaryNeed === 'MANAGED_SALES_PRO' || primaryNeed === 'BOTH';
+  const totalSteps = wantsManaged ? 4 : 3;
+
+  // Growth-service interests are a local shortlist shown back on the
+  // results step — they are not saved or sent anywhere by selecting.
+  const [growthInterests, setGrowthInterests] = useState<string[]>([]);
+  const toggleGrowthInterest = (key: string) =>
+    setGrowthInterests((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+
+  // Autosave failures surface (non-blocking) instead of vanishing into
+  // the console; the last failed action can be retried in place.
+  const [autosaveWarning, setAutosaveWarning] = useState<string | null>(null);
+  const [retryAction, setRetryAction] = useState<(() => void) | null>(null);
+
+  // Move focus to the step heading on step change so keyboard and
+  // screen-reader users land at the top of the new step, not nowhere.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
 
   // Toggle Tracking Checkbox
   const toggleTracking = (method: FollowUpTrackingMethod) => {
@@ -221,6 +256,13 @@ export default function OnboardingWizardClient({
       });
     } catch (err) {
       console.warn('Progress autosave failed (non-blocking):', err);
+      setAutosaveWarning(
+        'Your answers are on this screen but could not be saved just now. Check your connection, then retry — nothing is lost yet.'
+      );
+      setRetryAction(() => () => {
+        setAutosaveWarning(null);
+        void saveProgress(nextStep);
+      });
     }
   };
 
@@ -304,7 +346,11 @@ export default function OnboardingWizardClient({
       setCompletedResult(result);
       setStep(5);
     } catch (err: any) {
-      setFeedback(err.message || 'Submission failed. Your responses were preserved.');
+      setFeedback(err.message || 'Submission failed. Your responses were preserved — retry when ready.');
+      setRetryAction(() => () => {
+        setFeedback(null);
+        void handleSubmit();
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -349,9 +395,9 @@ export default function OnboardingWizardClient({
             <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-primary/20 text-primary uppercase">
               {wsName || organizationName}
             </span>
-            <span className="text-xs text-on-surface-variant font-medium">Business Owner Onboarding</span>
+            <span className="text-xs text-on-surface-variant font-medium">{roleLabel(userRole)} setup</span>
           </div>
-          <h2 className="font-heading font-semibold text-2xl text-on-surface mt-1">
+          <h2 ref={headingRef} tabIndex={-1} className="font-heading font-semibold text-2xl text-on-surface mt-1 focus:outline-none">
             {step === 1 && '1. Essential Workspace Setup'}
             {step === 2 && '2. Intended Use'}
             {step === 3 && '3. Short Business Qualification'}
@@ -363,60 +409,92 @@ export default function OnboardingWizardClient({
         {step < 5 && (
           <div className="flex items-center gap-3 shrink-0">
             <button
+              type="button"
               onClick={handleSkip}
               disabled={isPending}
-              className="text-xs text-on-surface-variant hover:text-on-surface underline py-1 px-2"
+              className="min-h-11 rounded-lg px-3 text-sm text-on-surface-variant underline hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
               title="Skip qualification questions and begin using Closecraft software directly"
             >
               Skip for now
             </button>
-            <div className="flex items-center gap-1 font-mono text-xs text-primary font-bold">
-              <span>Step {step}</span>
-              <span className="text-on-surface-variant font-normal">/ {wantsManaged ? '4' : '3'}</span>
+            <div className="flex items-center gap-1 font-mono text-xs text-primary font-bold" aria-label={`Step ${step} of ${totalSteps}`}>
+              <span aria-hidden="true">Step {step}</span>
+              <span aria-hidden="true" className="text-on-surface-variant font-normal">/ {totalSteps}</span>
             </div>
           </div>
         )}
       </div>
 
+      <JourneyRail currentStage={WIZARD_STEP_STAGE[step] ?? 'capture'} />
+
+      {step < 5 && (
+        <div>
+          <div
+            role="progressbar"
+            aria-label="Setup questions progress"
+            aria-valuemin={0}
+            aria-valuemax={totalSteps}
+            aria-valuenow={step}
+            aria-valuetext={`Step ${step} of ${totalSteps}`}
+            className="h-2 overflow-hidden rounded-full bg-surface-container-high"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-all"
+              style={{ width: `${Math.round((step / totalSteps) * 100)}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-xs text-on-surface-variant">
+            Your move: answer honestly — low enquiry volume never blocks software access. CloseCraft&apos;s move:
+            turn your answers into a fit recommendation, with no charge and no paid engagement created.
+          </p>
+        </div>
+      )}
+
       {feedback && (
-        <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center justify-between">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/40 bg-error/10 p-3.5 text-sm text-on-surface">
           <span>{feedback}</span>
-          <button onClick={() => setFeedback(null)} className="text-xs opacity-70 hover:opacity-100">Dismiss</button>
+          <span className="flex items-center gap-2">
+            {retryAction && (
+              <button type="button" onClick={retryAction} className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                Retry
+              </button>
+            )}
+            <button type="button" onClick={() => setFeedback(null)} className="min-h-11 rounded-lg px-3 text-on-surface-variant underline hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Dismiss</button>
+          </span>
+        </div>
+      )}
+
+      {autosaveWarning && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-sm text-on-surface">
+          <span>{autosaveWarning}</span>
+          {retryAction && (
+            <button type="button" onClick={retryAction} className="min-h-11 rounded-lg border border-outline-variant/50 px-4 font-semibold text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              Retry saving
+            </button>
+          )}
         </div>
       )}
 
       {step < 5 && (
-        <div className="p-3.5 rounded-2xl bg-surface-container-low/80 border border-outline-variant/25 space-y-2">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="font-bold uppercase tracking-wider text-on-surface-variant">10-Step CloseCraft HQ Launch Checklist</span>
-            <span className="font-mono text-primary font-semibold">Interactive Setup</span>
-          </div>
-          <div className="flex flex-wrap gap-1.5 text-[10px]">
-            {[
-              { label: '1. Business Profile', done: Boolean(wsName) },
-              { label: '2. Industry', done: Boolean(wsIndustry) },
-              { label: '3. Business Type', done: Boolean(wsBusinessType) },
-              { label: '4. Intended Use', done: step > 2 },
-              { label: '5. Lead Sources', done: step > 3 },
-              { label: '6. Team Invite (/team)', done: false },
-              { label: '7. Channel Connect (/settings)', done: false },
-              { label: '8. 7-Day Trial / Plan (/billing)', done: false },
-              { label: '9. First Lead Import (/recovery)', done: false },
-              { label: '10. First Follow-up Workflow', done: false },
-            ].map((item) => (
-              <span
-                key={item.label}
-                className={`px-2 py-0.5 rounded-full border ${
-                  item.done
-                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                    : 'bg-surface-container border-outline-variant/25 text-on-surface-variant'
-                }`}
-              >
-                {item.done ? '✓ ' : ''}{item.label}
-              </span>
-            ))}
-          </div>
-        </div>
+        <ul aria-label="Setup status so far" className="flex flex-wrap gap-1.5 text-xs">
+          {[
+            { label: whatsappConnected ? 'WhatsApp connected' : 'WhatsApp not connected yet', done: whatsappConnected },
+            { label: metaConnected ? 'Meta Lead Ads connected' : 'Meta Lead Ads not connected yet', done: metaConnected },
+            { label: leadCount > 0 ? `${leadCount} ${leadCount === 1 ? 'enquiry' : 'enquiries'} captured` : 'No enquiries captured yet', done: leadCount > 0 },
+            { label: 'Team invites, billing and imports live in Settings, Team and Billing', done: false },
+          ].map((item) => (
+            <li
+              key={item.label}
+              className={`rounded-full border px-2.5 py-1 ${
+                item.done
+                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  : 'border-outline-variant/40 bg-surface-container text-on-surface-variant'
+              }`}
+            >
+              {item.done ? '✓ ' : ''}{item.label}
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* STEP 1: ESSENTIAL WORKSPACE SETUP */}
@@ -433,9 +511,11 @@ export default function OnboardingWizardClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-on-surface">Workspace Name</label>
+              <label htmlFor="ws-name" className="text-xs font-semibold text-on-surface">Workspace Name</label>
               <input
+                id="ws-name"
                 type="text"
+                autoComplete="organization"
                 value={wsName}
                 onChange={(e) => setWsName(e.target.value)}
                 placeholder="e.g. Sterling Properties"
@@ -444,8 +524,9 @@ export default function OnboardingWizardClient({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-on-surface">Industry</label>
+              <label htmlFor="ws-industry" className="text-xs font-semibold text-on-surface">Industry</label>
               <select
+                id="ws-industry"
                 value={wsIndustry}
                 onChange={(e) => setWsIndustry(e.target.value)}
                 className="w-full py-2.5 px-3 rounded-xl bg-surface-container-low text-on-surface border border-outline-variant/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
@@ -460,8 +541,9 @@ export default function OnboardingWizardClient({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-on-surface">Business Model</label>
+              <label htmlFor="ws-business-type" className="text-xs font-semibold text-on-surface">Business Model</label>
               <select
+                id="ws-business-type"
                 value={wsBusinessType}
                 onChange={(e) => setWsBusinessType(e.target.value)}
                 className="w-full py-2.5 px-3 rounded-xl bg-surface-container-low text-on-surface border border-outline-variant/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
@@ -474,8 +556,9 @@ export default function OnboardingWizardClient({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-on-surface">Operating Currency</label>
+              <label htmlFor="ws-currency" className="text-xs font-semibold text-on-surface">Operating Currency</label>
               <select
+                id="ws-currency"
                 value={wsCurrency}
                 onChange={(e) => {
                   setWsCurrency(e.target.value);
@@ -490,38 +573,42 @@ export default function OnboardingWizardClient({
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-on-surface">Current Sales Team Structure</label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <span id="team-size-label" className="text-xs font-semibold text-on-surface">Current Sales Team Structure</span>
+            <div role="radiogroup" aria-labelledby="team-size-label" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { id: 'SOLO', title: 'Solo Founder / Operator', desc: 'I personally handle calls and enquiries' },
                 { id: 'SMALL_TEAM', title: 'Small Team (2–5 members)', desc: 'Founder plus 1–4 sales representatives' },
                 { id: 'GROWING', title: 'Scaling Team (6+ members)', desc: 'In-house closers, setters & managers' },
               ].map((opt) => (
-                <div
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={teamSize === opt.id}
                   key={opt.id}
                   onClick={() => setTeamSize(opt.id as any)}
-                  className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
+                  className={`min-h-11 p-3.5 rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     teamSize === opt.id
                       ? 'bg-surface-container-high border-primary shadow-sm'
                       : 'bg-surface-container-low border-outline-variant/30 hover:border-outline-variant/60'
                   }`}
                 >
                   <strong className="block text-xs text-on-surface mb-0.5">{opt.title}</strong>
-                  <span className="text-[11px] text-on-surface-variant leading-snug">{opt.desc}</span>
-                </div>
+                  <span className="text-xs text-on-surface-variant leading-snug">{opt.desc}</span>
+                </button>
               ))}
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-on-surface">Primary Inbound Channels</label>
-            <div className="flex flex-wrap gap-2">
+            <span id="channels-label" className="text-xs font-semibold text-on-surface">Primary Inbound Channels (Attract stage — where enquiries start)</span>
+            <div role="group" aria-labelledby="channels-label" className="flex flex-wrap gap-2">
               {['WhatsApp', 'Website forms', 'Instagram/Facebook Ads', 'Phone calls', 'Referrals/Direct'].map((ch) => (
                 <button
                   type="button"
+                  aria-pressed={channels.includes(ch)}
                   key={ch}
                   onClick={() => toggleChannel(ch)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     channels.includes(ch)
                       ? 'bg-primary/20 text-primary border-primary/40'
                       : 'bg-surface-container text-on-surface-variant border-outline-variant/30'
@@ -534,16 +621,16 @@ export default function OnboardingWizardClient({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-outline-variant/30">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/30">
             <button
               onClick={handleSkip}
-              className="text-xs text-on-surface-variant hover:text-on-surface"
+              className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Skip setup for now
             </button>
             <button
               onClick={handleNext}
-              className="py-2.5 px-5 rounded-xl bg-primary text-on-primary font-bold text-xs hover:opacity-90 transition-all shadow-sm flex items-center gap-1.5"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span>Next: Intended Use</span>
               <Icon name="ArrowRight" size={14} />
@@ -564,7 +651,7 @@ export default function OnboardingWizardClient({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div role="radiogroup" aria-label="How you plan to use CloseCraft" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               {
                 id: 'SOFTWARE_ORGANIZING',
@@ -595,10 +682,13 @@ export default function OnboardingWizardClient({
                 tag: 'Exploratory',
               },
             ].map((opt) => (
-              <div
+              <button
+                type="button"
+                role="radio"
+                aria-checked={primaryNeed === opt.id}
                 key={opt.id}
                 onClick={() => setPrimaryNeed(opt.id as PrimaryHelpNeed)}
-                className={`p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                className={`p-5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   primaryNeed === opt.id
                     ? 'bg-surface-container-high border-primary shadow-lg shadow-primary/10'
                     : 'bg-surface-container-low border-outline-variant/30 hover:border-outline-variant/60'
@@ -618,7 +708,7 @@ export default function OnboardingWizardClient({
                   <span>{primaryNeed === opt.id ? 'Selected' : 'Select'}</span>
                   {primaryNeed === opt.id && <Icon name="Check" size={14} />}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
 
@@ -629,8 +719,9 @@ export default function OnboardingWizardClient({
                 <h4 className="text-xs font-bold text-on-surface">
                   Are you interested in CloseCraft Concierge Growth Services? (Optional)
                 </h4>
-                <p className="text-[11px] text-on-surface-variant">
-                  Select any services you would like tailored consultation and proposals for:
+                <p className="text-xs text-on-surface-variant">
+                  Tap any you are interested in. This only builds your shortlist for the results step — nothing is
+                  saved, sent or charged by selecting.
                 </p>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/20 text-primary font-bold">
@@ -646,32 +737,40 @@ export default function OnboardingWizardClient({
                 { key: 'LANDING_PAGE', label: 'High-Converting Landing Page Design' },
                 { key: 'VSL_DESIGN', label: 'Video Sales Letter (VSL) Design' },
               ].map((svc) => (
-                <div
+                <button
+                  type="button"
                   key={svc.key}
-                  className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-xs flex items-center gap-2 text-on-surface hover:border-primary/50 transition-colors"
+                  aria-pressed={growthInterests.includes(svc.key)}
+                  onClick={() => toggleGrowthInterest(svc.key)}
+                  className={`min-h-11 p-2.5 rounded-xl border text-xs flex items-center gap-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    growthInterests.includes(svc.key)
+                      ? 'bg-primary/15 border-primary/50 text-on-surface'
+                      : 'bg-surface-container border-outline-variant/30 text-on-surface-variant hover:border-primary/50'
+                  }`}
                 >
-                  <span className="text-primary font-bold">✓</span>
-                  <span className="text-[11px] font-medium">{svc.label}</span>
-                </div>
+                  <span aria-hidden="true" className="text-primary font-bold">{growthInterests.includes(svc.key) ? '✓' : '+'}</span>
+                  <span className="text-xs font-medium">{svc.label}</span>
+                </button>
               ))}
             </div>
-            <p className="text-[10px] text-on-surface-variant italic">
-              Selecting growth services preserves your existing software onboarding and unlocks custom scoped proposals inside your workspace.
+            <p className="text-xs text-on-surface-variant italic">
+              Your shortlist is shown back to you on the results step, where you can browse the services catalogue.
+              DFY Sprint and DSS Team Sprint stay available either way.
             </p>
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-outline-variant/30">
-            <button onClick={handleBack} className="text-xs text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/30">
+            <button onClick={handleBack} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Icon name="ArrowLeft" size={14} />
               <span>Back</span>
             </button>
             <div className="flex items-center gap-3">
-              <button onClick={handleSkip} className="text-xs text-on-surface-variant hover:text-on-surface">
+              <button onClick={handleSkip} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 Skip for now
               </button>
               <button
                 onClick={handleNext}
-                className="py-2.5 px-5 rounded-xl bg-primary text-on-primary font-bold text-xs hover:opacity-90 transition-all shadow-sm flex items-center gap-1.5"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span>Next: Short Qualification</span>
                 <Icon name="ArrowRight" size={14} />
@@ -721,6 +820,7 @@ export default function OnboardingWizardClient({
                   <button
                     key={item.range}
                     type="button"
+                    aria-pressed={newEnquiriesRange === item.range}
                     onClick={() => setNewEnquiriesRange(item.range as EnquiryRange)}
                     className={`py-2 px-2.5 rounded-lg text-xs font-medium border text-center transition-all ${
                       newEnquiriesRange === item.range
@@ -738,6 +838,7 @@ export default function OnboardingWizardClient({
                 min="0"
                 value={newEnquiriesExact}
                 onChange={(e) => setNewEnquiriesExact(e.target.value)}
+                aria-label="Exact number of new enquiries in the last 30 days"
                 placeholder="e.g. 25"
                 className="w-full max-w-xs py-2 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
               />
@@ -772,6 +873,7 @@ export default function OnboardingWizardClient({
                   <button
                     key={item.range}
                     type="button"
+                    aria-pressed={olderRange === item.range}
                     onClick={() => setOlderRange(item.range as EnquiryRange)}
                     className={`py-2 px-2.5 rounded-lg text-xs font-medium border text-center transition-all ${
                       olderRange === item.range
@@ -789,6 +891,7 @@ export default function OnboardingWizardClient({
                 min="0"
                 value={olderExact}
                 onChange={(e) => setOlderExact(e.target.value)}
+                aria-label="Exact number of older opportunities awaiting a decision"
                 placeholder="e.g. 12"
                 className="w-full max-w-xs py-2 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
               />
@@ -813,6 +916,7 @@ export default function OnboardingWizardClient({
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={whoFollowsUp === item.id}
                     onClick={() => setWhoFollowsUp(item.id as WhoFollowsUp)}
                     className={`py-2 px-3 rounded-lg text-xs font-medium border text-left transition-all ${
                       whoFollowsUp === item.id
@@ -841,6 +945,7 @@ export default function OnboardingWizardClient({
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={howFollowUpChecked.includes(item.id as FollowUpTrackingMethod)}
                     onClick={() => toggleTracking(item.id as FollowUpTrackingMethod)}
                     className={`py-2 px-3 rounded-lg text-xs font-medium border text-left flex items-center justify-between ${
                       howFollowUpChecked.includes(item.id as FollowUpTrackingMethod)
@@ -873,6 +978,7 @@ export default function OnboardingWizardClient({
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={forgottenOption === opt.id}
                   onClick={() => setForgottenOption(opt.id as ForgottenEnquiryOption)}
                   className={`py-2 px-3 rounded-lg text-xs font-medium border text-left transition-all ${
                     forgottenOption === opt.id
@@ -891,6 +997,7 @@ export default function OnboardingWizardClient({
                   type="text"
                   value={forgottenNarrative}
                   onChange={(e) => setForgottenNarrative(e.target.value)}
+                  aria-label="What the forgotten enquiry was about"
                   placeholder="What was the enquiry about? (e.g. Inbound enquiry for enterprise software package)"
                   className="w-full py-2 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                 />
@@ -898,6 +1005,7 @@ export default function OnboardingWizardClient({
                   type="text"
                   value={forgottenAftermath}
                   onChange={(e) => setForgottenAftermath(e.target.value)}
+                  aria-label="What happened to that enquiry"
                   placeholder="What happened? (e.g. Nobody called back for 4 days and prospect bought elsewhere)"
                   className="w-full py-2 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                 />
@@ -921,6 +1029,7 @@ export default function OnboardingWizardClient({
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={difficulties.includes(item.id as DifficultyOption)}
                   onClick={() => toggleDifficulty(item.id as DifficultyOption)}
                   className={`py-2 px-3 rounded-lg text-xs font-medium border text-left flex items-center justify-between ${
                     difficulties.includes(item.id as DifficultyOption)
@@ -937,19 +1046,19 @@ export default function OnboardingWizardClient({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-outline-variant/30">
-            <button onClick={handleBack} className="text-xs text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/30">
+            <button onClick={handleBack} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Icon name="ArrowLeft" size={14} />
               <span>Back</span>
             </button>
             <div className="flex items-center gap-3">
-              <button onClick={handleSkip} className="text-xs text-on-surface-variant hover:text-on-surface">
+              <button onClick={handleSkip} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 Skip for now
               </button>
               <button
                 onClick={handleNext}
                 disabled={isSubmitting}
-                className="py-2.5 px-5 rounded-xl bg-primary text-on-primary font-bold text-xs hover:opacity-90 disabled:opacity-50 transition-all shadow-sm flex items-center gap-1.5"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <div className="w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin" />
@@ -992,6 +1101,7 @@ export default function OnboardingWizardClient({
                 <button
                   key={item.range}
                   type="button"
+                  aria-pressed={qualifiedConversationsRange === item.range}
                   onClick={() => setQualifiedConversationsRange(item.range as any)}
                   className={`py-2 px-3 rounded-lg text-xs font-medium border text-center transition-all ${
                     qualifiedConversationsRange === item.range
@@ -1010,8 +1120,8 @@ export default function OnboardingWizardClient({
             onChange={(ans) => setEconomicsAnswers(ans)}
           />
 
-          <div className="flex items-center justify-between pt-4 border-t border-outline-variant/30">
-            <button onClick={handleBack} className="text-xs text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/30">
+            <button onClick={handleBack} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Icon name="ArrowLeft" size={14} />
               <span>Back</span>
             </button>
@@ -1019,14 +1129,14 @@ export default function OnboardingWizardClient({
               <button
                 type="button"
                 onClick={handleSaveDraftAndExit}
-                className="text-xs text-on-surface-variant hover:text-on-surface"
+                className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Save draft & finish later
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="py-2.5 px-5 rounded-xl bg-primary text-on-primary font-bold text-xs hover:opacity-90 disabled:opacity-50 transition-all shadow-sm flex items-center gap-1.5"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <div className="w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin" />
@@ -1074,7 +1184,7 @@ export default function OnboardingWizardClient({
                   <p className="text-on-surface-variant leading-relaxed">
                     {completedResult.serviceRecommendationReason}
                   </p>
-                  <p className="text-[11px] text-emerald-400 mt-1 font-medium">
+                  <p className="mt-1 text-xs font-medium text-primary">
                     ✓ Recommendation saved without creating a paid engagement or triggering billing.
                   </p>
                 </div>
@@ -1107,25 +1217,30 @@ export default function OnboardingWizardClient({
             </div>
 
             {leadSuccessMsg && (
-              <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+              <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3.5 text-sm text-on-surface">
                 <Icon name="CheckCircle" size={16} />
                 <span>{leadSuccessMsg}</span>
+                <button type="button" onClick={() => router.push('/today')} className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  See it on Today
+                </button>
               </div>
             )}
 
             {leadErrorMsg && (
-              <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-error/40 bg-error/10 p-3.5 text-sm text-on-surface">
                 <Icon name="AlertCircle" size={16} />
-                <span>{leadErrorMsg}</span>
+                <span>{leadErrorMsg} Your entries are still in the form — fix and submit again to retry.</span>
               </div>
             )}
 
             <form onSubmit={handleAddFirstEnquiry} className="space-y-3 pt-2">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-on-surface">Prospect Name / Business</label>
+                  <label htmlFor="lead-name" className="text-xs font-semibold text-on-surface">Prospect Name / Business</label>
                   <input
+                    id="lead-name"
                     type="text"
+                    autoComplete="name"
                     required
                     value={leadName}
                     onChange={(e) => setLeadName(e.target.value)}
@@ -1134,9 +1249,11 @@ export default function OnboardingWizardClient({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-on-surface">WhatsApp / Phone Number</label>
+                  <label htmlFor="lead-phone" className="text-xs font-semibold text-on-surface">WhatsApp / Phone Number</label>
                   <input
-                    type="text"
+                    id="lead-phone"
+                    type="tel"
+                    autoComplete="tel"
                     required
                     value={leadPhone}
                     onChange={(e) => setLeadPhone(e.target.value)}
@@ -1148,9 +1265,11 @@ export default function OnboardingWizardClient({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-on-surface">Email Address (Optional)</label>
+                  <label htmlFor="lead-email" className="text-xs font-semibold text-on-surface">Email Address (Optional)</label>
                   <input
+                    id="lead-email"
                     type="email"
+                    autoComplete="email"
                     value={leadEmail}
                     onChange={(e) => setLeadEmail(e.target.value)}
                     placeholder="e.g. tunde@enterprise.ng"
@@ -1158,10 +1277,12 @@ export default function OnboardingWizardClient({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-on-surface">Estimated Deal Value ({wsCurrency})</label>
+                  <label htmlFor="lead-value" className="text-xs font-semibold text-on-surface">Estimated Deal Value ({wsCurrency})</label>
                   <input
+                    id="lead-value"
                     type="number"
                     min="0"
+                    inputMode="numeric"
                     value={leadValue}
                     onChange={(e) => setLeadValue(e.target.value)}
                     className="w-full py-2 px-3 rounded-lg bg-surface-container-low text-on-surface border border-outline-variant/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
@@ -1170,8 +1291,9 @@ export default function OnboardingWizardClient({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-on-surface">Next Action to Take</label>
+                <label htmlFor="lead-next-action" className="text-xs font-semibold text-on-surface">Next Action to Take</label>
                 <input
+                  id="lead-next-action"
                   type="text"
                   required
                   value={leadNextAction}
@@ -1219,6 +1341,31 @@ export default function OnboardingWizardClient({
           </div>
 
           {/* Practical Activation Steps */}
+          {growthInterests.length > 0 && (
+            <p className="text-sm text-on-surface-variant">
+              Your growth-services shortlist: {growthInterests.length}{' '}
+              {growthInterests.length === 1 ? 'service' : 'services'} selected. Nothing was saved or charged —
+              browse the catalogue below when you are ready to request a proposal.
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/40 bg-surface-container p-5">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">Next action · Your move</p>
+              <p className="mt-1 text-sm text-on-surface-variant">
+                Setup is done. Your daily work — who to respond to, qualify and book — now lives on Today.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push('/today')}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span>Go to Today</span>
+              <Icon name="ArrowRight" size={14} />
+            </button>
+          </div>
+
           <PracticalActivationCard
             softwareFit={completedResult.softwareFit}
             recommendedAction={completedResult.softwareFitAction || 'Start by adding your current enquiries and assigning the next follow-up.'}
