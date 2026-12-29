@@ -79,21 +79,21 @@ export default async function SaasLayout({ children }: { children: React.ReactNo
       )}
 
       {subscription?.status === 'TRIALING' && subscription.trialHoursLeft <= 72 && (
-        <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div className="mb-6 p-4 rounded-2xl bg-warning/10 border border-warning/40 text-on-surface text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-amber-400 text-[20px] shrink-0">timer</span>
+            <span className="material-symbols-outlined text-warning text-[20px] shrink-0">timer</span>
             <div>
-              <p className="font-bold text-white text-xs">
+              <p className="font-bold text-on-surface text-sm">
                 Starter Trial Ending Soon: {subscription.trialHoursLeft} hours remaining
               </p>
-              <p className="text-amber-300/80 text-[11px] mt-0.5">
+              <p className="text-on-surface-variant text-[11px] mt-0.5">
                 Upgrade now to maintain active lead SLA monitoring, automated reminders, and multi-channel webhook routing.
               </p>
             </div>
           </div>
           <Link
             href="/billing"
-            className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 shadow-sm"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-xl bg-primary px-4 py-2 text-sm font-bold text-on-primary shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-auto"
           >
             <span>Upgrade Plan</span>
             <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -102,21 +102,21 @@ export default async function SaasLayout({ children }: { children: React.ReactNo
       )}
 
       {subscription?.status === 'EXPIRED' && (
-        <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div className="mb-6 p-4 rounded-2xl bg-error/10 border border-error/40 text-on-surface text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-red-400 text-[20px] shrink-0">warning</span>
+            <span className="material-symbols-outlined text-error text-[20px] shrink-0">warning</span>
             <div>
-              <p className="font-bold text-white text-xs">
+              <p className="font-bold text-on-surface text-sm">
                 Your 7-Day Free Trial Has Ended
               </p>
-              <p className="text-red-300/80 text-[11px] mt-0.5">
+              <p className="text-on-surface-variant text-[11px] mt-0.5">
                 Choose a plan to resume active lead SLA processing and automated outbound actions. Your account data remains preserved.
               </p>
             </div>
           </div>
           <Link
             href="/billing"
-            className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 shadow-sm"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-xl bg-primary px-4 py-2 text-sm font-bold text-on-primary shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-auto"
           >
             <span>Choose Plan</span>
             <span className="material-symbols-outlined text-[14px]">arrow_forward</span>

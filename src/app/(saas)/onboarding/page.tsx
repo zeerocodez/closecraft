@@ -4,6 +4,14 @@ import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import OnboardingWizardClient from '@/components/onboarding/OnboardingWizardClient';
 import ActivationFirstSteps from '@/components/onboarding/ActivationFirstSteps';
+import WalkthroughTour from '@/components/onboarding/WalkthroughTour';
+import {
+  ChecklistCard,
+  DssPathCard,
+  GlossaryCard,
+  HelpCard,
+  MilestonesCard,
+} from '@/components/onboarding/GuideCards';
 
 export const metadata = {
   title: 'Set Up Your Workspace | CloseCraft HQ',
@@ -51,12 +59,20 @@ export default async function OnboardingPage() {
 
   // Activation state, shown above the qualification questions: channel
   // definitions mirror the Settings page exactly.
-  const [metaIntegration, leadCount] = await Promise.all([
+  const [metaIntegration, leadCount, replyCount, appointmentCount] = await Promise.all([
     db.metaIntegration.findUnique({
       where: { organizationId },
       select: { status: true },
     }),
     db.lead.count({ where: { organizationId } }),
+    // Same definitions the Overview checklist uses: real human replies,
+    // organisation-scoped. Appointments exclude cancelled bookings.
+    db.message.count({
+      where: { senderType: 'HUMAN', conversation: { organizationId } },
+    }),
+    db.appointment.count({
+      where: { organizationId, status: { not: 'CANCELLED' } },
+    }),
   ]);
   const whatsappConnected = Boolean(org.whatsappPhoneNumberId && org.whatsappAccessToken);
   const metaConnected = metaIntegration?.status === 'CONNECTED';
@@ -74,10 +90,44 @@ export default async function OnboardingPage() {
         metaConnected={metaConnected}
         leadCount={leadCount}
       />
+      <div className="mx-auto mb-6 w-full max-w-3xl px-4 sm:px-0">
+        <WalkthroughTour />
+      </div>
       <OnboardingWizardClient
         initialQualification={latestQualification ? JSON.parse(JSON.stringify(latestQualification)) : null}
         organizationName={org.name}
+        userRole={member.role}
+        whatsappConnected={whatsappConnected}
+        metaConnected={metaConnected}
+        leadCount={leadCount}
       />
+      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-4 px-4 pb-6 sm:px-0">
+        <ChecklistCard
+          state={{
+            whatsappConnected,
+            metaConnected,
+            leadCount,
+            qualificationComplete: latestQualification?.status === 'COMPLETED',
+            qualificationSkipped: latestQualification?.status === 'SKIPPED',
+            replyCount,
+            appointmentCount,
+          }}
+        />
+        <MilestonesCard
+          state={{
+            whatsappConnected,
+            metaConnected,
+            leadCount,
+            qualificationComplete: latestQualification?.status === 'COMPLETED',
+            qualificationSkipped: latestQualification?.status === 'SKIPPED',
+            replyCount,
+            appointmentCount,
+          }}
+        />
+        <GlossaryCard />
+        <DssPathCard />
+        <HelpCard />
+      </div>
     </div>
   );
 }
