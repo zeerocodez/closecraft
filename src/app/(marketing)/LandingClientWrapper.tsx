@@ -2,6 +2,7 @@
 
 import React, { useState, FormEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowRight,
   X,
@@ -207,81 +208,102 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
       <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('AUDIT')} />
 
       <main className="pt-20">
-        {/* HERO — 10-second test: what, who, benefit, price, guarantee, one CTA */}
-        <section id="hero" className="relative pt-10 pb-14 sm:pt-24 sm:pb-28 overflow-hidden bg-gradient-to-b from-mk-accent-soft/60 via-mk-canvas to-mk-canvas">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="max-w-3xl mx-auto text-center space-y-5">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">
-                Done-for-you client acquisition · Clinics &amp; education first
-              </p>
-              <h1 className="font-serif-display text-[2.6rem] sm:text-6xl lg:text-7xl font-semibold tracking-tight text-mk-ink leading-[1.04]">
-                Your enquiries should become booked calls. We build the system that gets them there.
-              </h1>
-              <p className="text-base sm:text-xl text-mk-muted leading-relaxed max-w-2xl mx-auto">
-                No Page, Instagram or ad account? We create them, build your landing page,
-                launch Meta ads, answer WhatsApp in under a minute in coverage, qualify
-                every enquiry and book the call. <strong className="text-mk-ink font-semibold">You own every asset — and you close the sale.</strong>
-              </p>
-              <div className="rounded-2xl bg-mk-accent-soft border border-mk-accent/30 px-5 py-4 text-left sm:text-center">
-                <p className="text-sm sm:text-base font-bold text-mk-ink">
-                  5 qualified booked calls in 14 days from ads-live — or we work free for up to 30 more days until delivered.
-                </p>
-                <p className="text-xs sm:text-sm text-mk-muted mt-1">
-                  Conditions: proven offer, ticket ₦100,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.
-                </p>
-              </div>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
-                <a
-                  href={teardownHref('hero')} onClick={() => trackTeardown('hero')} data-cta-location="hero"
-                  target="_blank" rel="noopener noreferrer"
-                  className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 text-center group"
-                >
-                  <MessageCircle size={18} />
-                  <span>Get My Free Lead Leak Teardown</span>
-                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                </a>
-                <button type="button" onClick={() => openAudit('AUDIT')} className="min-h-[48px] px-4 py-3 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                  <span>Or request the ₦50,000 Audit</span><ChevronRight size={15} />
-                </button>
-              </div>
-              <p className="text-sm sm:text-base text-mk-muted">
-                <strong className="text-mk-ink font-bold">14-Day Qualified Pipeline Sprint: ₦195,000 founding</strong>
-                {' · '}2 founding clients only{' · '}Audit ₦50,000 credited toward it.
-              </p>
-              <p className="text-xs sm:text-sm text-mk-muted">
-                You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — founding terms because proof is being built with you.
-              </p>
+        {/* HERO — editorial grid: one idea, price/guarantee/CTA in 10 seconds */}
+        <section id="hero" className="relative overflow-hidden border-b border-mk-line bg-mk-canvas">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 h-[34rem] w-[34rem] rounded-full bg-mk-accent-soft blur-3xl opacity-70" />
+          <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16 lg:px-12 lg:pb-28 lg:pt-20">
+            <div className="mb-10 flex items-center justify-between gap-4 border-b border-mk-line pb-5 text-[11px] font-bold uppercase tracking-[0.22em] text-mk-muted sm:mb-14">
+              <span className="text-mk-accent">Done-for-you client acquisition</span>
+              <span className="hidden sm:inline">Clinics &amp; education first</span>
+              <span>01 / Booked calls</span>
             </div>
+            <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+              <div className="space-y-7 lg:col-span-7 motion-safe:animate-[fadeInUp_.8s_cubic-bezier(.2,.8,.2,1)_both]">
+                <p className="text-xs font-bold uppercase tracking-[0.24em] text-mk-accent sm:hidden">Clinics &amp; education first</p>
+                <h1 className="max-w-3xl font-serif-display text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.035em] text-mk-ink sm:text-6xl lg:text-[5.4rem]">
+                  Your enquiries should become booked calls. We build the system that gets them there.
+                </h1>
+                <p className="max-w-2xl text-base leading-relaxed text-mk-muted sm:text-xl">
+                  No Page, Instagram or ad account? We create them, build your landing page,
+                  launch Meta ads, answer WhatsApp in under a minute in coverage, qualify
+                  every enquiry and book the call. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
+                </p>
+                <p className="border-l-2 border-mk-accent pl-4 text-sm font-semibold leading-relaxed text-mk-ink sm:text-base">We turn paid enquiries into qualified booked calls — visibly, fast, with proof: every reply timed, every qualification scored, every booking on your daily scoreboard.</p>
+                <div className="grid gap-0 border-y border-mk-line sm:grid-cols-2">
+                  <div className="border-b border-mk-line py-5 pr-0 sm:border-b-0 sm:border-r sm:pr-7">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-faint">The guarantee</p>
+                    <p className="mt-2 text-base font-bold leading-snug text-mk-ink">5 qualified booked calls in 14 days from ads-live — or we work free for up to 30 more days until delivered.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.</p>
+                  </div>
+                  <div className="py-5 sm:pl-7">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-faint">Founding Sprint</p>
+                    <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight text-mk-ink">₦195,000 <span className="font-sans text-sm font-bold text-mk-accent">founding</span></p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted"><strong className="text-mk-ink">14-Day Qualified Pipeline Sprint: ₦195,000 founding</strong> · 2 founding clients only · Audit ₦50,000 credited toward it.</p>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <a href={teardownHref('hero')} onClick={() => trackTeardown('hero')} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-mk-ink px-8 py-4 text-center text-base font-bold text-mk-canvas transition-all hover:bg-mk-accent hover:text-mk-on-accent active:scale-[0.98] sm:w-auto">
+                    <MessageCircle size={18} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                  </a>
+                  <button type="button" onClick={() => openAudit('AUDIT')} className="inline-flex min-h-[48px] items-center justify-center gap-1.5 px-3 py-3 text-sm font-semibold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong">
+                    <span>Or request the ₦50,000 Audit</span><ChevronRight size={15} />
+                  </button>
+                </div>
+                <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — founding terms because proof is being built with you.</p>
+              </div>
+              <figure className="relative mx-auto w-full max-w-[30rem] lg:col-span-5 lg:max-w-none motion-safe:animate-[fadeInUp_.9s_cubic-bezier(.2,.8,.2,1)_.12s_both]">
+                <div aria-hidden="true" className="absolute -left-4 top-8 hidden h-full w-full rounded-t-[12rem] border border-mk-accent/30 sm:block" />
+                <div className="relative overflow-hidden rounded-t-[10rem] rounded-b-[1.75rem] bg-mk-accent-soft shadow-2xl shadow-mk-ink/10">
+                  <Image src="/images/closecraft-premium-hero.webp" alt="Premium clinic owner holding a phone in an elegant reception" width={1080} height={1350} priority sizes="(max-width: 1024px) 92vw, 40vw" className="aspect-[4/5] h-auto w-full object-cover object-top" />
+                </div>
+                <figcaption className="relative mx-4 -mt-10 flex items-center justify-between gap-4 rounded-2xl border border-mk-line bg-mk-surface/95 px-3 py-4 sm:px-5 shadow-xl shadow-mk-ink/10 backdrop-blur sm:mx-8">
+                  <span><span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-mk-faint">Signature mechanism</span><span className="mt-1 block font-serif-display text-lg font-semibold text-mk-ink">The Click-to-Call System</span></span>
+                  <span className="shrink-0 rounded-full bg-mk-accent-soft px-3 py-1.5 text-xs font-bold text-mk-accent">Ad → Booked</span>
+                </figcaption>
+              </figure>
+            </div>
+            <ol aria-label="Click to call path" className="mt-14 grid grid-cols-2 border-t border-mk-line sm:grid-cols-3 lg:grid-cols-5">
+              {[['01','Capture'],['02','Respond < 1 min'],['03','Qualify'],['04','Book'],['05','Scoreboard']].map(([n,t]) => (
+                <li key={n} className="relative border-b border-r border-mk-line px-4 py-5 last:border-r-0 sm:px-6 lg:border-b-0">
+                  <span aria-hidden="true" className="absolute -top-[5px] left-4 h-2.5 w-2.5 rounded-full bg-mk-accent ring-4 ring-mk-canvas sm:left-6" />
+                  <span className="font-mono text-xs font-bold text-mk-accent">{n}</span>
+                  <span className="mt-1 block text-sm font-bold text-mk-ink sm:text-base">{t}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
         {/* PAIN */}
-        <section className="py-14 sm:py-20 bg-mk-surface border-y border-mk-line">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Ads are not your problem. The leak after the click is.</h2>
-            <p className="text-base sm:text-lg text-mk-muted leading-relaxed">
+        <section className="bg-mk-surface py-16 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent lg:col-span-3">The leak</p>
+            <div className="space-y-6 lg:col-span-9">
+            <h2 className="max-w-4xl font-serif-display text-4xl font-semibold leading-[1.02] tracking-tight text-mk-ink sm:text-6xl">Ads are not your problem. The leak after the click is.</h2>
+            <p className="max-w-3xl text-base leading-relaxed text-mk-muted sm:text-xl">
               Enquiries land on one person&apos;s phone. Replies take hours. Nobody qualifies,
               nobody books, nobody follows up. You paid for attention — then watched it go cold.
               We take over the whole path from ad click to booked call.
             </p>
+            </div>
           </div>
         </section>
 
         {/* MECHANISM */}
-        <section id="how-it-works" className="py-14 sm:py-20 scroll-mt-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-4 mb-10">
+        <section id="how-it-works" className="scroll-mt-20 py-16 sm:py-28">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+            <div className="mb-12 max-w-3xl space-y-4">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">How it works</p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Three steps. We do the work.</h2>
+              <h2 className="font-serif-display text-4xl font-semibold leading-[1.02] tracking-tight text-mk-ink sm:text-6xl">Three steps. We do the work.</h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 border-t border-mk-line md:grid-cols-3">
               {[
                 { n: '01', t: 'We build the foundation', d: 'Facebook Page, Instagram, ad account, pixel, landing page and funnel — created in your name, owned by you. CloseCraft gets revocable partner access only.' },
                 { n: '02', t: 'We launch and manage ads', d: 'Meta campaign, creative and copy built for one offer and one audience, with tracking, daily optimisation and kill/scale rules agreed before spend.' },
                 { n: '03', t: 'We qualify and book', d: 'WhatsApp enquiries answered in under a minute in coverage. AI drafts, a named human sends. We qualify against criteria you sign off, book, remind, and report daily.' },
               ].map((s) => (
-                <div key={s.n} className="rounded-3xl bg-mk-surface border border-mk-line p-7 space-y-3">
-                  <p className="font-mono text-sm font-bold text-mk-accent">{s.n}</p>
+                <div key={s.n} className="space-y-4 border-b border-mk-line py-8 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0 md:last:pr-0">
+                  <p className="font-serif-display text-6xl font-semibold leading-none text-mk-accent/25">{s.n}</p>
                   <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">{s.t}</h3>
                   <p className="text-sm sm:text-base text-mk-muted leading-relaxed">{s.d}</p>
                 </div>
@@ -290,12 +312,43 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           </div>
         </section>
 
+        {/* TEAM INBOX / OWNERSHIP / GUARDRAILS — proof you can inspect */}
+        <section className="border-y border-mk-line bg-mk-ink py-16 text-mk-canvas sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+            <div className="space-y-6 lg:col-span-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">Inside the system</p>
+              <h2 className="font-serif-display text-4xl font-semibold leading-[1.02] tracking-tight sm:text-5xl">One team inbox. <span className="text-mk-accent">Nothing goes cold in silence.</span></h2>
+              <p className="text-base leading-relaxed opacity-75 sm:text-lg">Every enquiry lands in one place with an owner, a reply clock and a next step. AI drafts; a named human reviews, sends and books. You see the same scoreboard we do.</p>
+              <ul className="space-y-3 text-sm sm:text-base">
+                <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Client ownership:</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Revocable partner access only.</span></li>
+                <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Guardrails:</strong> signed qualification criteria, STOP honoured, no cold WhatsApp blasts, no autonomous AI sends.</span></li>
+                <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Proof, daily:</strong> spend, enquiries, reply time, qualified, booked, showed — with denominators.</span></li>
+              </ul>
+            </div>
+            <div className="lg:col-span-7">
+              <div className="overflow-hidden rounded-[1.75rem] border border-white/15 bg-mk-surface text-mk-ink shadow-2xl">
+                <div className="flex items-center justify-between border-b border-mk-line px-5 py-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Team inbox</p>
+                  <span className="rounded-full bg-mk-accent-soft px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-mk-accent">Demo data</span>
+                </div>
+                {[['New enquiry','Capture · owner assigned','0:42'],['First reply sent','Respond · human-approved','< 1 min'],['Criteria checked','Qualify · signed rules','Qualified'],['Appointment set','Book · reminder queued','Booked'],['Daily scoreboard','Proof · denominators shown','Live']].map(([a,b,c]) => (
+                  <div key={a} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-mk-line px-5 py-4 last:border-b-0 sm:grid-cols-[1.2fr_1fr_auto]">
+                    <p className="font-serif-display text-lg font-semibold">{a}</p>
+                    <p className="hidden text-sm text-mk-muted sm:block">{b}</p>
+                    <span className="rounded-full border border-mk-line px-3 py-1 text-xs font-bold text-mk-accent">{c}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* DELIVERABLES + PRICING */}
-        <section className="py-14 sm:py-20 bg-mk-surface border-y border-mk-line">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+        <section className="py-16 sm:py-24 bg-mk-surface border-y border-mk-line">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
             <div className="space-y-5">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">What you get</p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Everything between the ad and the booked call.</h2>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Foundation services — done for you</p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Foundation services. Everything between the ad and the booked call.</h2>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
                 {['Page, Instagram and ad-account setup (yours, not ours)','Landing page and funnel for one offer','Meta ads: creative, copy, audiences, tracking','WhatsApp qualification and appointment booking','Reminders, no-show follow-up and daily dashboard','Weekly scorecard with real denominators'].map((item) => (
                   <li key={item} className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>{item}</span></li>
@@ -321,8 +374,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         </section>
 
         {/* GUARANTEE / ELIGIBILITY / TIMELINE */}
-        <section className="py-14 sm:py-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section className="py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="rounded-3xl bg-mk-accent-soft border border-mk-accent/30 p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">The guarantee, plainly.</h2>
               <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
@@ -344,8 +397,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         </section>
 
         {/* POINT OF VIEW / SIGNATURE MECHANISM */}
-        <section className="py-14 sm:py-24">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+        <section className="py-16 sm:py-28">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
             <div className="space-y-5">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">Our point of view</p>
               <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">Leads are not the product. Booked calls are.</h2>
@@ -354,7 +407,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 We sell one measured outcome — qualified booked calls — and we show our working daily.
                 Economics first: if your ticket and ad budget cannot support the guarantee, we decline the Sprint.
               </p>
-              <p className="text-sm font-semibold text-mk-ink">Founder-led. Named humans on every send. AI drafts; people decide.</p>
+              <p className="text-sm font-semibold text-mk-ink">An end-to-end revenue engine, founder-led: capture, response, qualification, booking and scoreboard in one accountable system. Named humans on every send. AI drafts; people decide. You close — we do not supply closers or invent results.</p>
             </div>
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">The Click-to-Call System</p>
@@ -373,16 +426,16 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         </section>
 
         {/* COMPARISON — premium positioning, no named disparagement */}
-        <section className="py-14 sm:py-24 bg-mk-surface border-y border-mk-line">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-16 sm:py-28 bg-mk-surface border-y border-mk-line">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
             <div className="max-w-2xl space-y-4 mb-10">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">Why CloseCraft</p>
               <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">Not another agency. Not another tool you must run.</h2>
             </div>
-            <div className="overflow-x-auto rounded-3xl border border-mk-line bg-mk-canvas shadow-sm">
-              <table className="w-full min-w-[640px] text-left text-sm">
+            <div className="overflow-hidden rounded-[1.75rem] border border-mk-line bg-mk-canvas">
+              <table className="w-full text-left text-xs sm:text-sm">
                 <thead><tr className="border-b border-mk-line text-mk-ink">
-                  <th className="px-5 py-4 font-bold"> </th><th className="px-5 py-4 font-bold">Typical agency</th><th className="px-5 py-4 font-bold">Automation tool</th><th className="px-5 py-4 font-bold text-mk-accent">CloseCraft Sprint</th>
+                  <th className="px-3 py-4 sm:px-5 font-bold"> </th><th className="px-3 py-4 sm:px-5 font-bold">Typical agency</th><th className="px-3 py-4 sm:px-5 font-bold">Automation tool</th><th className="px-3 py-4 sm:px-5 font-bold text-mk-accent">CloseCraft Sprint</th>
                 </tr></thead>
                 <tbody className="text-mk-muted">
                   {[
@@ -393,7 +446,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     ['Guarantee','Reports and reach','None','5 qualified booked calls, or we work free'],
                   ].map((r) => (
                     <tr key={r[0]} className="border-b border-mk-line last:border-0">
-                      <td className="px-5 py-4 font-semibold text-mk-ink">{r[0]}</td><td className="px-5 py-4">{r[1]}</td><td className="px-5 py-4">{r[2]}</td><td className="px-5 py-4 font-semibold text-mk-ink">{r[3]}</td>
+                      <td className="px-3 py-4 sm:px-5 font-semibold text-mk-ink">{r[0]}</td><td className="px-3 py-4 sm:px-5">{r[1]}</td><td className="px-3 py-4 sm:px-5">{r[2]}</td><td className="px-3 py-4 sm:px-5 font-semibold text-mk-ink">{r[3]}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -405,21 +458,21 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">Your daily dashboard</p>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-mk-accent-soft text-mk-accent">Demo data</span>
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-mk-line">
+              <div className="grid grid-cols-2 lg:grid-cols-4">
                 {[['Enquiries','—'],['Qualified','—'],['Booked calls','5 guaranteed'],['First reply','< 1 min in coverage']].map(([k,v]) => (
-                  <div key={k} className="px-5 py-6 space-y-1">
+                  <div key={k} className="space-y-1 border-b border-r border-mk-line px-5 py-6 even:border-r-0 lg:border-b-0 lg:even:border-r lg:last:border-r-0">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-mk-faint">{k}</p>
                     <p className="font-serif-display text-xl sm:text-2xl font-semibold text-mk-ink">{v}</p>
                   </div>
                 ))}
               </div>
-              <p className="px-5 py-4 text-xs text-mk-muted border-t border-mk-line">Every enquiry, reply time, qualification and booking — visible daily, with denominators. No screenshot theatre.</p>
+              <p className="px-3 py-4 sm:px-5 text-xs text-mk-muted border-t border-mk-line">Every enquiry, reply time, qualification and booking — visible daily, with denominators. No screenshot theatre.</p>
             </div>
           </div>
         </section>
 
         {/* TRUST WITHOUT FAKE PROOF */}
-        <section className="py-14 sm:py-20">
+        <section className="py-16 sm:py-24">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
             <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink text-center">Burned by an agency before? Read this first.</h2>
             <div className="space-y-4 text-sm sm:text-base text-mk-muted leading-relaxed">
@@ -432,11 +485,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
 
         {/* SECONDARY: SaaS + DSS, deliberately small */}
         <section className="py-10 bg-mk-surface border-y border-mk-line">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-            <p className="text-sm text-mk-muted"><strong className="text-mk-ink">Prefer to run it yourself?</strong> CloseCraft software from ₦15,000/month, 7-day free trial. DSS trains your in-house sales team.</p>
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+            <p className="text-sm text-mk-muted"><strong className="text-mk-ink">Prefer to run it yourself?</strong> CloseCraft software from ₦15,000/month, 7-day free trial. Digital Sales School January cohort trains setters and closers with scored practice and mentorship. No job guarantee.</p>
             <div className="flex gap-4 shrink-0">
               <Link href="/pricing" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">Software pricing</Link>
-              <Link href="/dss" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">Digital Sales School</Link>
+              <Link href="/dss" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">DSS January cohort</Link>
             </div>
           </div>
         </section>
@@ -444,7 +497,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         <HomepageFaqSection />
 
         {/* FINAL CTA */}
-        <section className="py-14 sm:py-20 bg-mk-surface border-t border-mk-line">
+        <section className="py-16 sm:py-24 bg-mk-surface border-t border-mk-line">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">
               See exactly where your enquiries leak. Free.
