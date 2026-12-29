@@ -81,12 +81,22 @@ export async function updateAiSettings(
       merged[key] = patch[key] as boolean;
     }
   }
+  // Preserve sibling keys stored in the same JSON (booking settings
+  // live under aiSettings.booking; see src/lib/booking/service.ts).
+  // Writing only the AI toggles would silently wipe them.
+  const org = (await db.organization.findUnique({
+    where: { id: organizationId },
+  })) as { aiSettings?: unknown } | null;
+  const existing =
+    org?.aiSettings && typeof org.aiSettings === 'object' && !Array.isArray(org.aiSettings)
+      ? (org.aiSettings as Record<string, unknown>)
+      : {};
   // The generated Prisma client picks up aiSettings from the schema
   // (prebuild runs `prisma generate`); the cast keeps older generated
   // clients type-checking during the rollout window.
   await db.organization.update({
     where: { id: organizationId },
-    data: { aiSettings: merged } as never,
+    data: { aiSettings: { ...existing, ...merged } } as never,
   });
   return merged;
 }

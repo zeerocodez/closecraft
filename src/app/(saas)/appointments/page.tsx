@@ -2,11 +2,12 @@ import React from 'react';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
+import { getBookingSettings } from '@/lib/booking/service';
 import AppointmentsClient from './AppointmentsClient';
 
 export const metadata = {
   title: 'Appointment Operations & Calendar | CloseCraft HQ',
-  description: 'Sales appointments stored in CloseCraft, with your own meeting links and manual WhatsApp reminders. Calendar sync is not available yet.',
+  description: 'Native CloseCraft booking: availability windows, no double-booking, WhatsApp reminders, your own meeting links. Google Calendar sync is not available yet.',
 };
 
 export default async function AppointmentsPage() {
@@ -20,9 +21,13 @@ export default async function AppointmentsPage() {
     redirect('/login');
   }
 
-  // Fetch appointments for this organization
+  // Appointments for this organization: recent past (for no-show /
+  // completed review) plus everything upcoming.
   const appointments = await db.appointment.findMany({
-    where: { organizationId },
+    where: {
+      organizationId,
+      scheduledAt: { gte: new Date(new Date().setDate(new Date().getDate() - 30)) },
+    },
     include: {
       lead: {
         select: {
@@ -42,7 +47,8 @@ export default async function AppointmentsPage() {
         }
       }
     },
-    orderBy: { scheduledAt: 'asc' }
+    orderBy: { scheduledAt: 'asc' },
+    take: 300,
   });
 
   // Fetch leads so user can schedule an appointment for any prospect
@@ -54,7 +60,8 @@ export default async function AppointmentsPage() {
       email: true,
       phone: true,
     },
-    orderBy: { createdAt: 'desc' }
+    orderBy: { createdAt: 'desc' },
+    take: 500,
   });
 
   // Fetch team members
@@ -68,10 +75,15 @@ export default async function AppointmentsPage() {
     orderBy: { createdAt: 'asc' }
   });
 
-  // Fetch caller's membership
+  // Fetch caller's membership (also gates booking-hours editing)
   const member = await db.organizationMember.findFirst({
     where: { userId: session.user.id, organizationId }
   });
+  if (!member) {
+    redirect('/login');
+  }
+
+  const bookingSettings = await getBookingSettings(organizationId);
 
   return (
     <div className="w-full h-full p-4 md:p-6 max-w-[1600px] mx-auto">
@@ -84,8 +96,8 @@ export default async function AppointmentsPage() {
           name: session.user.name,
           email: session.user.email || '',
         }}
-        googleCalendarConnected={member?.googleCalendarConnected ?? false}
-        googleCalendarEmail={member?.googleCalendarEmail}
+        bookingSettings={bookingSettings}
+        canEditBookingSettings={member.role === 'OWNER' || member.role === 'ADMIN'}
       />
     </div>
   );

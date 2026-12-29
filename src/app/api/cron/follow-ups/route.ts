@@ -25,14 +25,32 @@ export async function GET(request: Request) {
     // Failure-isolated inside runLeadRecoveryTick; never in test mode.
     const leadRecovery = isTest ? null : await runLeadRecoveryTick();
 
+    // Appointment reminders / no-show recovery: dispatched by the
+    // Inngest sweep every 15 minutes; this daily cron is the backstop
+    // if Inngest is down. The processor claims tasks atomically and
+    // re-validates appointment state, opt-out and tenant at dispatch,
+    // so racing the sweep cannot double-send. Never in test mode.
+    let bookingReminders = null;
+    if (!isTest) {
+      try {
+        const { processDueBookingTasks } = await import('@/lib/booking/reminders');
+        bookingReminders = await processDueBookingTasks();
+      } catch (err) {
+        console.error('[Follow-Up Engine] Booking reminder dispatch failed:', err);
+      }
+    }
+
     // 1. Process explicit scheduled follow-up tasks.
     // AGENT_TOUCH tasks are cadence timers owned by the Lead Recovery
     // Agent executor — they are approval-gated and must never be sent
     // directly from here, so they are excluded explicitly below.
+    // APPOINTMENT_* tasks are owned by the booking dispatcher above
+    // (their reason is a JSON payload, not sendable text) and are
+    // likewise excluded from this generic sender.
     const scheduledTasks = await db.followUpTask.findMany({
       where: {
         status: 'PENDING',
-        actionType: { not: 'AGENT_TOUCH' },
+        actionType: { notIn: ['AGENT_TOUCH', 'APPOINTMENT_REMINDER', 'APPOINTMENT_NO_SHOW_RECOVERY'] },
         scheduledFor: {
           lte: new Date()
         }
@@ -80,6 +98,7 @@ export async function GET(request: Request) {
         pilotMode: true,
         processedTasks: executedTaskCount,
         leadRecovery,
+        bookingReminders,
       });
     }
 
@@ -158,7 +177,8 @@ export async function GET(request: Request) {
       success: true, 
       processedConversations: processedCount, 
       processedTasks: executedTaskCount,
-      leadRecovery
+      leadRecovery,
+      bookingReminders
     }, { status: 200 });
 
   } catch (error) {

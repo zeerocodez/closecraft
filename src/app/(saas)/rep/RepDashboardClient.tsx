@@ -169,6 +169,7 @@ export default function RepDashboardClient({
   // Appointment schedule state
   const [apptTitle, setApptTitle] = useState('');
   const [apptTime, setApptTime] = useState('');
+  const [apptOutsideHours, setApptOutsideHours] = useState(false);
   const [apptDuration, setApptDuration] = useState(30);
   const [apptNotes, setApptNotes] = useState('');
 
@@ -285,7 +286,8 @@ export default function RepDashboardClient({
           scheduledAt: apptTime,
           durationMinutes: Number(apptDuration),
           notes: apptNotes,
-          closerId: member.user.id
+          closerId: member.user.id,
+          allowOutsideAvailability: apptOutsideHours
         });
         setShowScheduleModal(null);
         setApptTitle('');
@@ -1638,6 +1640,15 @@ export default function RepDashboardClient({
                   required
                 />
               </div>
+
+              <label className="flex items-center gap-2 text-xs text-on-surface-variant">
+                <input
+                  type="checkbox"
+                  checked={apptOutsideHours}
+                  onChange={(e) => setApptOutsideHours(e.target.checked)}
+                />
+                Book outside booking hours (overlap still blocked; reminders still queued)
+              </label>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-secondary mb-1">

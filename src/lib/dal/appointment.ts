@@ -1,14 +1,23 @@
-// @ts-nocheck
 import { db } from "@/lib/db";
+import { bookAppointment } from "@/lib/booking/service";
 
+/**
+ * Tenant-scoped appointment reads/writes.
+ *
+ * Previously this module wrote `startTime`/`endTime`/`organizerId`
+ * fields that do not exist on the Appointment model (hidden behind
+ * @ts-nocheck), so createAppointment failed at runtime. Writes now go
+ * through the booking service, which enforces availability, overlap
+ * prevention and reminder scheduling.
+ */
 export async function getAppointmentsForTenant(organizationId: string) {
-  return await db.appointment.findMany({
+  return db.appointment.findMany({
     where: { organizationId },
     include: {
       lead: true,
-      organizer: true
+      closer: true,
     },
-    orderBy: { startTime: 'asc' }
+    orderBy: { scheduledAt: 'asc' },
   });
 }
 
@@ -20,25 +29,16 @@ export async function createAppointmentForTenant(data: {
   organizerId: string;
   organizationId: string;
 }) {
-  // Enforce tenant isolation on the lead
-  const lead = await db.lead.findFirst({
-    where: { id: data.leadId, organizationId: data.organizationId },
-    select: { id: true },
-  });
-
-  if (!lead) {
-    throw new Error('Cannot create appointment: Lead not found or does not belong to this organization');
-  }
-
-  return await db.appointment.create({
-    data: {
-      title: data.title,
-      startTime: data.startTime,
-      endTime: data.endTime,
-      status: 'SCHEDULED',
-      leadId: data.leadId,
-      organizerId: data.organizerId,
-      organizationId: data.organizationId
-    }
+  const durationMinutes = Math.round(
+    (data.endTime.getTime() - data.startTime.getTime()) / 60_000,
+  );
+  return bookAppointment({
+    organizationId: data.organizationId,
+    actorUserId: data.organizerId,
+    leadId: data.leadId,
+    title: data.title,
+    scheduledAt: data.startTime,
+    durationMinutes,
+    closerId: data.organizerId,
   });
 }
