@@ -17,6 +17,19 @@
  *                   activated per workspace on purpose, after review of
  *                   its approval queue behaviour. Off = kill switch:
  *                   no new agent actions, pending ones are cancelled.
+ *   automationPaused — tenant-wide automation kill switch (Slice C
+ *                   guardrails). DEFAULT OFF. When ON: automated
+ *                   (AI-sender) WhatsApp dispatch is blocked at the
+ *                   sender, the Lead Recovery Agent is treated as off
+ *                   (pending approvals cancelled on flip), and AI
+ *                   qualification degrades to the deterministic
+ *                   fallback. Human-typed replies still send — pausing
+ *                   automation must never stop the client answering
+ *                   their own customers.
+ *   firstResponseSlaMinutes — respond-SLA target for the first
+ *                   outbound response to a new lead (default 15,
+ *                   clamped 5–1440). Measurement only; see
+ *                   src/lib/guardrails/sla.ts.
  *
  * Reads are defensive: any failure (including the window before the
  * aiSettings migration is applied to a database) returns the defaults
@@ -31,6 +44,22 @@ export interface AiSettings {
   draftReplies: boolean;
   leadBriefs: boolean;
   leadRecoveryAgent: boolean;
+  automationPaused: boolean;
+  firstResponseSlaMinutes: number;
+}
+
+export const DEFAULT_FIRST_RESPONSE_SLA_MINUTES = 15;
+export const MIN_FIRST_RESPONSE_SLA_MINUTES = 5;
+export const MAX_FIRST_RESPONSE_SLA_MINUTES = 1440;
+
+export function clampFirstResponseSlaMinutes(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return DEFAULT_FIRST_RESPONSE_SLA_MINUTES;
+  }
+  return Math.min(
+    MAX_FIRST_RESPONSE_SLA_MINUTES,
+    Math.max(MIN_FIRST_RESPONSE_SLA_MINUTES, Math.round(value))
+  );
 }
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
@@ -41,19 +70,31 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   // per workspace as an explicit activation step (see AGENTIC plan §5.8
   // runbook), never as a silent default.
   leadRecoveryAgent: false,
+  // Kill switch default OFF (automation runs); SLA target default 15m.
+  automationPaused: false,
+  firstResponseSlaMinutes: DEFAULT_FIRST_RESPONSE_SLA_MINUTES,
 };
 
-const KEYS = Object.keys(DEFAULT_AI_SETTINGS) as (keyof AiSettings)[];
+const BOOLEAN_KEYS = [
+  'qualification',
+  'draftReplies',
+  'leadBriefs',
+  'leadRecoveryAgent',
+  'automationPaused',
+] as const satisfies readonly (keyof AiSettings)[];
 
-/** Merge a stored/unknown value over the defaults; booleans only. */
+/** Merge a stored/unknown value over the defaults; booleans only for toggles. */
 export function parseAiSettings(raw: unknown): AiSettings {
   const out: AiSettings = { ...DEFAULT_AI_SETTINGS };
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const obj = raw as Record<string, unknown>;
-    for (const key of KEYS) {
+    for (const key of BOOLEAN_KEYS) {
       if (typeof obj[key] === 'boolean') {
         out[key] = obj[key] as boolean;
       }
+    }
+    if (typeof obj.firstResponseSlaMinutes === 'number') {
+      out.firstResponseSlaMinutes = clampFirstResponseSlaMinutes(obj.firstResponseSlaMinutes);
     }
   }
   return out;
@@ -76,10 +117,13 @@ export async function updateAiSettings(
 ): Promise<AiSettings> {
   const current = await getAiSettings(organizationId);
   const merged: AiSettings = { ...current };
-  for (const key of KEYS) {
+  for (const key of BOOLEAN_KEYS) {
     if (typeof patch[key] === 'boolean') {
       merged[key] = patch[key] as boolean;
     }
+  }
+  if (typeof patch.firstResponseSlaMinutes === 'number') {
+    merged.firstResponseSlaMinutes = clampFirstResponseSlaMinutes(patch.firstResponseSlaMinutes);
   }
   // The generated Prisma client picks up aiSettings from the schema
   // (prebuild runs `prisma generate`); the cast keeps older generated

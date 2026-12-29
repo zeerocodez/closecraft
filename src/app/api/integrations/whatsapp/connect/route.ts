@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { encryptToken } from '@/lib/integrations/meta/crypto';
+import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
 import {
   requireIntegrationManager,
   fetchWhatsAppPhoneNumberInfo,
@@ -117,8 +118,24 @@ export async function POST(req: Request) {
       },
     });
 
+    const auditLogged = await writeSensitiveAuditLog({
+      organizationId,
+      actorId: guard.userId,
+      action: 'WHATSAPP_CONNECTED',
+      resourceType: 'Organization',
+      resourceId: organizationId,
+      reason: 'Tenant WhatsApp Business number connected by workspace manager',
+      metadata: {
+        phoneNumberId,
+        hasWabaId: Boolean(businessAccountId),
+        subscriptionAttempted: subscription.attempted,
+        subscribed: subscription.subscribed,
+      },
+    });
+
     return NextResponse.json({
       success: true,
+      auditLogged,
       message: `WhatsApp connected: ${info.verifiedName || 'Business'} ${info.displayPhoneNumber || ''}`.trim(),
       connection: summarizeWhatsAppConnection(org),
       subscription,

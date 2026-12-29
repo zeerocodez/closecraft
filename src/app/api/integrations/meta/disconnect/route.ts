@@ -1,20 +1,29 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { unsubscribePageFromLeadgenWebhook } from '@/lib/integrations/meta/client';
+import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
+import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
 
-export async function POST(req: Request) {
+/**
+ * Disconnects the client's Meta access (Slice C guardrails).
+ *
+ * Role-gated like every other integration mutation (Owner/Admin/
+ * Manager/SUPER_ADMIN) — previously any signed-in member of the
+ * workspace, including setters/closers, could disconnect the
+ * client's Page/ad access. Disconnecting wipes ALL stored Meta
+ * credential material (integration token, per-Page tokens, and the
+ * legacy organisation Meta token) so "revocable access" is true in
+ * the database, not just in the UI. The client's Page, ad account
+ * and data remain theirs in their own Business Portfolio.
+ */
+export async function POST() {
   try {
-    const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const guard = await requireIntegrationManager();
+    if (!guard.ok) {
+      return NextResponse.json({ error: guard.error }, { status: guard.status });
     }
-
-    const organizationId = (session as any)?.organizationId;
-    if (!organizationId) {
-      return NextResponse.json({ error: 'Organization context required' }, { status: 400 });
-    }
+    const { organizationId, userId } = guard;
 
     const integration = await db.metaIntegration.findUnique({
       where: { organizationId },
@@ -39,7 +48,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Update integration status to DISCONNECTED and deactivate pages & forms
+    // Update integration status to DISCONNECTED, deactivate pages,
+    // forms and ad accounts, and wipe every stored Meta token.
     await db.$transaction([
       db.metaIntegration.update({
         where: { id: integration.id },
@@ -55,6 +65,7 @@ export async function POST(req: Request) {
           isActive: false,
           isSubscribed: false,
           leadAccessStatus: 'DISCONNECTED',
+          pageAccessToken: null,
         },
       }),
       db.metaLeadForm.updateMany({
@@ -62,6 +73,16 @@ export async function POST(req: Request) {
         data: {
           isActive: false,
         },
+      }),
+      db.metaAdAccount.updateMany({
+        where: { metaIntegrationId: integration.id },
+        data: {
+          isActive: false,
+        },
+      }),
+      db.organization.update({
+        where: { id: organizationId },
+        data: { metaAccessToken: null },
       }),
       db.metaLeadSyncLog.create({
         data: {
@@ -73,7 +94,21 @@ export async function POST(req: Request) {
       }),
     ]);
 
-    return NextResponse.json({ success: true, message: 'Meta Lead Ads integration disconnected successfully.' });
+    const auditLogged = await writeSensitiveAuditLog({
+      organizationId,
+      actorId: userId,
+      action: 'META_INTEGRATION_DISCONNECTED',
+      resourceType: 'MetaIntegration',
+      resourceId: integration.id,
+      reason: 'Meta access disconnected and stored tokens wiped by workspace manager',
+      metadata: { pagesDisconnected: integration.pages.length },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: 'Meta Lead Ads integration disconnected successfully. Stored Meta tokens were wiped; your Page and ad account remain in your Business Portfolio.',
+      auditLogged,
+    });
   } catch (err: any) {
     console.error('[Meta Disconnect] Error:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });

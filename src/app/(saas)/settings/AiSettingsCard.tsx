@@ -4,7 +4,9 @@ import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import type { AiSettings } from '@/lib/ai/settings';
 
-const TOGGLES: { key: keyof AiSettings; label: string; description: string }[] = [
+type AiToggleKey = 'qualification' | 'draftReplies' | 'leadBriefs' | 'leadRecoveryAgent';
+
+const TOGGLES: { key: AiToggleKey; label: string; description: string }[] = [
   {
     key: 'qualification',
     label: 'AI lead qualification',
@@ -33,11 +35,11 @@ const TOGGLES: { key: keyof AiSettings; label: string; description: string }[] =
 
 export function AiSettingsCard({ initialSettings }: { initialSettings: AiSettings }) {
   const [settings, setSettings] = useState<AiSettings>(initialSettings);
-  const [savingKey, setSavingKey] = useState<keyof AiSettings | null>(null);
+  const [savingKey, setSavingKey] = useState<AiToggleKey | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  async function toggle(key: keyof AiSettings) {
+  async function toggle(key: AiToggleKey) {
     const next = !settings[key];
     const previous = settings;
     setSettings({ ...settings, [key]: next });
@@ -116,8 +118,9 @@ export function AiSettingsCard({ initialSettings }: { initialSettings: AiSetting
       )}
 
       <p className="text-[11px] text-gray-500 leading-relaxed">
-        AI qualification counts against your plan&rsquo;s monthly AI allowance. Reply drafting and
-        conversation briefs are not metered.
+        AI qualification, reply drafting and conversation briefs all count against your
+        plan&rsquo;s monthly AI allowance. When the allowance is exhausted, AI features stop
+        until the next period or a credit pack is added — there are no automatic overage charges.
       </p>
     </div>
   );

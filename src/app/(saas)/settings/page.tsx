@@ -10,6 +10,7 @@ import { MetaAdsConfigCard } from './MetaAdsConfigCard';
 import { WhatsAppConfigCard } from './WhatsAppConfigCard';
 import { WhatsAppTemplateRegistryCard } from './WhatsAppTemplateRegistryCard';
 import { AiSettingsCard } from './AiSettingsCard';
+import { GuardrailsCard } from './GuardrailsCard';
 import { SettingsTabs } from './SettingsTabs';
 import { parseAiSettings } from '@/lib/ai/settings';
 // Webhook verify token is read server-side only and passed to the settings
@@ -519,9 +520,15 @@ export default async function SettingsPage() {
               <span>Data Export & Backup</span>
             </h3>
             <p className="text-[11px] text-gray-400 leading-relaxed">
-              Full workspace data export (CSV/JSON) is available to Organization Owners and Admins upon request to engineering.
+              Workspace Owners and Admins can export the workspace archive (JSON) directly from
+              the ownership checklist below. The export reports its record count and whether it
+              was truncated — it never silently drops records.
             </p>
           </div>
+        </div>
+
+        <div className="pt-4 border-t border-white/5">
+          <GuardrailsCard />
         </div>
       </section>
       </div>

@@ -1,21 +1,20 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { fetchHistoricalLeads, fetchAdAttribution } from '@/lib/integrations/meta/client';
 import { RevenueEngine } from '@/lib/revenue-engine/engine';
+import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
+import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Integration mutation (bulk lead import + AI qualification
+    // spend): Owner/Admin/Manager only (Slice C guardrails).
+    const guard = await requireIntegrationManager();
+    if (!guard.ok) {
+      return NextResponse.json({ error: guard.error }, { status: guard.status });
     }
-
-    const organizationId = (session as any)?.organizationId;
-    if (!organizationId) {
-      return NextResponse.json({ error: 'Organization context required' }, { status: 400 });
-    }
+    const { organizationId, userId } = guard;
 
     const body = await req.json();
     const { formId, since, until, limit } = body;
@@ -181,8 +180,19 @@ export async function POST(req: Request) {
       }
     }
 
+    const auditLogged = await writeSensitiveAuditLog({
+      organizationId,
+      actorId: userId,
+      action: 'META_LEADS_IMPORTED',
+      resourceType: 'MetaLeadForm',
+      resourceId: form.id,
+      reason: 'Historical Meta leads imported by workspace manager',
+      metadata: { formId: form.formId, importedCount, skippedCount, errorCount: errors.length },
+    });
+
     return NextResponse.json({
       success: true,
+      auditLogged,
       importedCount,
       skippedCount,
       errors: errors.slice(0, 5),

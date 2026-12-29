@@ -23,6 +23,12 @@ export async function shouldRunAiQualification(
   rawAiSettings?: unknown
 ): Promise<QualificationGateResult> {
   const settings = parseAiSettings(rawAiSettings);
+  if (settings.automationPaused) {
+    return {
+      run: false,
+      reason: 'Automation is paused for this workspace (kill switch on); deterministic analysis used instead.',
+    };
+  }
   if (!settings.qualification) {
     return { run: false, reason: 'AI qualification is turned off for this workspace (Settings → AI).' };
   }

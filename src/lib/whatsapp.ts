@@ -234,6 +234,42 @@ export async function sendWhatsAppMessage(
     convId = conv.id;
   }
 
+  // 1b. Tenant automation kill switch (Slice C guardrails): when the
+  // workspace has paused automation (Organization.aiSettings
+  // .automationPaused, canonical parser in src/lib/ai/settings.ts),
+  // automated dispatch stops here — every AI-sender caller (Lead
+  // Recovery Agent, follow-up cron, recovery campaigns) is blocked at
+  // this single gate. Human-typed replies (senderType 'HUMAN') still
+  // send: pausing automation must never stop the client answering
+  // their own customers. The blocked attempt is persisted as
+  // CANCELLED so it stays visible in the thread, never silently lost.
+  if (senderType === 'AI') {
+    const orgSettings = await db.organization
+      .findUnique({ where: { id: organizationId }, select: { aiSettings: true } })
+      .catch(() => null);
+    const rawSettings: unknown = orgSettings?.aiSettings;
+    const automationPaused =
+      !!rawSettings &&
+      typeof rawSettings === 'object' &&
+      !Array.isArray(rawSettings) &&
+      (rawSettings as Record<string, unknown>).automationPaused === true;
+    if (automationPaused) {
+      const errorMsg =
+        'Automation is paused for this workspace (kill switch on). Automated messages are blocked until an owner/admin resumes automation in Settings.';
+      console.warn(`[WhatsApp Dispatch] Blocked automated send to lead ${leadId}: automation paused.`);
+      await db.message.create({
+        data: {
+          conversationId: convId,
+          content: text || `[Template: ${templateName}]`,
+          senderType,
+          status: 'CANCELLED',
+          errorMessage: errorMsg,
+        },
+      });
+      return { success: false, deliveryStatus: 'CANCELLED', error: errorMsg };
+    }
+  }
+
   // 2. 24-Hour Customer Service Window Verification
   if (messageType === 'text') {
     const lastCustomerMsg = await db.message.findFirst({

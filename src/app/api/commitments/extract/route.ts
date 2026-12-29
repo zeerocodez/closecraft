@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
-import { extractCommitmentsFromText } from '@/lib/commitments/commitmentService';
+import { extractCommitmentsWithSource } from '@/lib/commitments/commitmentService';
 import { rateLimit } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
@@ -24,9 +24,37 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Text is too long. Please shorten it to 8,000 characters or less.' }, { status: 400 });
     }
 
-    const suggestions = await extractCommitmentsFromText(body.text);
+    // AI spend cap (Slice C guardrails): extraction draws from the
+    // same monthly AI-operations pool as qualification/drafting.
+    // Allowance exhausted (or subscription inactive) -> deterministic
+    // fallback, never unmetered spend past the cap.
+    const { assertEntitlementLimit, recordMeteredUsage } = await import('@/lib/billing/entitlements');
+    let allowAi = true;
+    try {
+      await assertEntitlementLimit(organizationId, 'AI_REQUESTS');
+    } catch {
+      allowAi = false;
+    }
 
-    return NextResponse.json({ success: true, suggestions });
+    const { commitments: suggestions, source } = await extractCommitmentsWithSource(body.text, { allowAi });
+
+    if (source === 'AI') {
+      await recordMeteredUsage({
+        organizationId,
+        type: 'AI_REQUEST',
+        units: 1,
+        estimatedProviderCostUsd: 0.002,
+      }).catch(() => {});
+    }
+
+    return NextResponse.json({
+      success: true,
+      suggestions,
+      source,
+      ...(allowAi
+        ? {}
+        : { notice: 'Monthly AI allowance exhausted — suggestions were produced with the rules-based extractor. No AI spend was incurred.' }),
+    });
   } catch (err: any) {
     console.error('[API /commitments/extract Error]:', err);
     return NextResponse.json({ error: 'Failed to extract commitments' }, { status: 500 });

@@ -1,20 +1,20 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
+import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { subscribePageToLeadgenWebhook, unsubscribePageFromLeadgenWebhook } from '@/lib/integrations/meta/client';
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Integration mutation: Owner/Admin/Manager only (Slice C
+    // guardrails — previously any workspace member could toggle the
+    // client's Page access).
+    const guard = await requireIntegrationManager();
+    if (!guard.ok) {
+      return NextResponse.json({ error: guard.error }, { status: guard.status });
     }
-
-    const organizationId = (session as any)?.organizationId;
-    if (!organizationId) {
-      return NextResponse.json({ error: 'Organization context required' }, { status: 400 });
-    }
+    const { organizationId, userId } = guard;
 
     const body = await req.json();
     const { pageId, isActive, subscribeWebhook } = body;
@@ -59,7 +59,22 @@ export async function POST(req: Request) {
       data: updateData,
     });
 
-    return NextResponse.json({ success: true, page: updated });
+    const auditLogged = await writeSensitiveAuditLog({
+      organizationId,
+      actorId: userId,
+      action: 'META_PAGE_TOGGLED',
+      resourceType: 'MetaConnectedPage',
+      resourceId: page.id,
+      reason: 'Connected Page settings changed by workspace manager',
+      oldState: { isActive: page.isActive, isSubscribed: page.isSubscribed },
+      newState: { isActive: updated.isActive, isSubscribed: updated.isSubscribed },
+      metadata: { pageId: page.pageId, pageName: page.pageName },
+    });
+
+    // Never return credential material to the client — the stored
+    // (encrypted) Page token stays server-side.
+    const { pageAccessToken: _omittedToken, ...safePage } = updated;
+    return NextResponse.json({ success: true, page: safePage, auditLogged });
   } catch (err: any) {
     console.error('[Meta Page Toggle] Error:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
