@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { acceptWorkspaceInvite } from '@/lib/auth/accessService';
+import { acceptWorkspaceInvite, findInviteByPresentedToken } from '@/lib/auth/accessService';
 import bcrypt from 'bcryptjs';
 import { auth } from '@/lib/auth';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -24,10 +24,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invitation token is required.' }, { status: 400 });
     }
 
-    const invite = await db.workspaceInvite.findUnique({
-      where: { token },
-      include: { organization: true },
-    });
+    const invite = await findInviteByPresentedToken(token);
 
     if (!invite) {
       return NextResponse.json({ error: 'Invalid or missing invitation.' }, { status: 404 });
@@ -42,6 +39,7 @@ export async function POST(req: Request) {
     }
 
     let userId: string;
+    let accountEmail: string;
     const session = await auth();
 
     if (session?.user?.id) {
@@ -53,6 +51,7 @@ export async function POST(req: Request) {
         );
       }
       userId = session.user.id;
+      accountEmail = session.user.email || '';
     } else {
       // Find or create member account
       let user = await db.user.findUnique({
@@ -83,10 +82,17 @@ export async function POST(req: Request) {
         });
       }
       userId = user.id;
+      accountEmail = user.email;
     }
 
-    // Accept invite - enrolls user with invited role into the existing workspace
-    const result = await acceptWorkspaceInvite(token, userId);
+    // Accept invite - enrolls user with invited role into the existing
+    // workspace. Email binding, conditional claim, no-downgrade and seat
+    // checks are enforced inside acceptWorkspaceInvite.
+    const { getOrCreateWorkspaceSubscription } = await import('@/lib/payments/subscription');
+    const sub = await getOrCreateWorkspaceSubscription(invite.organizationId);
+    const result = await acceptWorkspaceInvite(token, userId, accountEmail, db, {
+      maxInternalSeats: sub.maxInternalSeats,
+    });
 
     return NextResponse.json({
       success: true,

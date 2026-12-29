@@ -211,7 +211,13 @@ test('webhook forgery: signatures are verified before processing, with replay wi
 test('privacy export/delete are owner/admin powers with database membership re-check', () => {
   for (const rel of ['src/app/api/privacy/export/route.ts', 'src/app/api/privacy/delete/route.ts']) {
     const route = read(rel);
-    assert.ok(route.includes("['OWNER', 'ADMIN']"), `${rel} gates on owner/admin`);
+    // Export gates via the data:export permission (OWNER/ADMIN only in
+    // tenancy/roles.ts, asserted in tenancy_isolation_20261229); delete
+    // still gates on the literal role list.
+    assert.ok(
+      route.includes("['OWNER', 'ADMIN']") || route.includes("'data:export'"),
+      `${rel} gates on owner/admin`
+    );
     assert.ok(route.includes('organizationMember.findFirst'), `${rel} re-checks membership`);
     assert.ok(route.includes('rateLimit'), `${rel} rate limits`);
   }

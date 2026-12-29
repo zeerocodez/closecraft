@@ -1,5 +1,6 @@
 import React from 'react';
 import { db } from '@/lib/db';
+import { inviteTokenLookupCandidates } from '@/lib/tenancy/invites';
 import { auth } from '@/lib/auth';
 import Link from 'next/link';
 import AcceptInviteForm from './AcceptInviteForm';
@@ -8,13 +9,18 @@ export default async function InviteAcceptancePage({ params }: { params: Promise
   const resolvedParams = await params;
   const token = resolvedParams.token;
 
-  const invite = await db.workspaceInvite.findUnique({
-    where: { token },
-    include: {
-      organization: { select: { id: true, name: true, slug: true } },
-      invitedByUser: { select: { name: true, email: true } },
-    },
-  });
+  // Invite tokens are stored hashed; legacy plaintext invites still resolve.
+  let invite = null;
+  for (const candidate of inviteTokenLookupCandidates(token)) {
+    invite = await db.workspaceInvite.findUnique({
+      where: { token: candidate },
+      include: {
+        organization: { select: { id: true, name: true, slug: true } },
+        invitedByUser: { select: { name: true, email: true } },
+      },
+    });
+    if (invite) break;
+  }
 
   const session = await auth();
 
