@@ -60,7 +60,10 @@ describe('CloseCraft HQ Phase 8: Appointment Operations & Calendar Acceptance Te
     assert.match(content, /Calendar Synchronization/, 'Calendar sync card');
     assert.match(content, /Not available yet/, 'Sync honestly labelled unavailable');
     assert.match(content, /Google Calendar sync is not connected yet/, 'No sync claim');
-    assert.match(content, /Manual for now/, 'Reminders honestly labelled manual');
+    // Slice B: reminders are now queued automatically (durable tasks +
+    // dispatch), so the panel must say that — and what gates sending.
+    assert.match(content, /Queued automatically/, 'Reminders labelled as queued');
+    assert.match(content, /has not opted out/, 'Reminder send conditions stated');
     assert.doesNotMatch(content, /Google Calendar Synced|Connected & Active|synced with Google Calendar/, 'No fabricated sync claims');
     assert.doesNotMatch(content, /< 1\.8%|&lt; 1\.8%/, 'No fabricated no-show rate');
   });

@@ -6,6 +6,7 @@ import { gradeSubmission } from '@/lib/inngest/dss';
 import { processBillingEvent } from '@/lib/inngest/billing';
 import { executeAutomations } from '@/lib/automations/engine';
 import { closecraftWelcomeSequence } from '@/lib/inngest/marketing';
+import { appointmentReminderSweep } from '@/lib/inngest/booking';
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
@@ -19,5 +20,6 @@ export const { GET, POST, PUT } = serve({
     processBillingEvent,
     executeAutomations,
     closecraftWelcomeSequence,
+    appointmentReminderSweep,
   ],
 });

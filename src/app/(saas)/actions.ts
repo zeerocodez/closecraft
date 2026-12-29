@@ -82,6 +82,26 @@ export async function updateAppointmentStatus(...args: Parameters<typeof appoint
   return appointments.updateAppointmentStatus(...args);
 }
 
+export async function rescheduleAppointmentAction(...args: Parameters<typeof appointments.rescheduleAppointmentAction>) {
+  return appointments.rescheduleAppointmentAction(...args);
+}
+
+export async function cancelAppointmentAction(...args: Parameters<typeof appointments.cancelAppointmentAction>) {
+  return appointments.cancelAppointmentAction(...args);
+}
+
+export async function getAvailableSlots(...args: Parameters<typeof appointments.getAvailableSlots>) {
+  return appointments.getAvailableSlots(...args);
+}
+
+export async function getBookingSettingsAction(...args: Parameters<typeof appointments.getBookingSettingsAction>) {
+  return appointments.getBookingSettingsAction(...args);
+}
+
+export async function updateBookingSettingsAction(...args: Parameters<typeof appointments.updateBookingSettingsAction>) {
+  return appointments.updateBookingSettingsAction(...args);
+}
+
 // Revenue Engine Actions
 export async function runAIQualification(...args: Parameters<typeof revEngine.runAIQualification>) {
   return revEngine.runAIQualification(...args);

@@ -260,8 +260,8 @@ test('wiring: schedules, hooks, schema, defaults', () => {
   assert.ok(webhook.includes('cancelLeadRecoveryChain'), 'webhook cancels the chain on opt-out');
   assert.ok(read('src/app/api/cron/engine/route.ts').includes('runLeadRecoveryTick'),
     'engine cron runs the agent executor');
-  assert.ok(read('src/app/api/cron/follow-ups/route.ts').includes("actionType: { not: 'AGENT_TOUCH' }"),
-    'legacy follow-ups cron never executes agent timers');
+  assert.ok(/actionType: \{ notIn: \['AGENT_TOUCH'/.test(read('src/app/api/cron/follow-ups/route.ts')),
+    'legacy follow-ups cron never executes agent timers (booking tasks excluded alongside)');
   assert.ok(read('prisma/schema.prisma').includes('payload          Json?'),
     'RevenueAction.payload exists');
   assert.ok(fs.existsSync(path.join(ROOT, 'prisma/migrations/20261203_lead_recovery_agent_payload/migration.sql')),
