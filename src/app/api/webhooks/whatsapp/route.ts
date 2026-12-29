@@ -5,6 +5,7 @@ import { timingSafeEqualString } from '@/lib/apiSecurity';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { normalizeWhatsAppNumber } from '@/lib/whatsapp';
 import { isOptOutMessage } from '@/lib/whatsapp/optOut';
+import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
 import crypto from 'crypto';
 
 export async function GET(request: Request) {
@@ -309,6 +310,14 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
     where: { id: lead.id },
     data: { updatedAt: new Date() },
   }).catch(() => null);
+
+  // Slice A: canonical capture attribution. A Click-to-WhatsApp ad puts a
+  // referral object on the first message; first-touch wins, so an existing
+  // lead keeps the source that originally produced it. Failure-isolated.
+  await recordCaptureSafe(db as unknown as CaptureDb, lead.id, {
+    source: 'WHATSAPP',
+    whatsappReferral: message.referral || null,
+  });
 
   // 5. Create Message record
   await db.message.create({

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { qualifyLead } from "@/lib/ai/qualification";
+import { applyEditableText } from "@/lib/capture/scoring";
 
 const ClaimActionSchema = z.object({
   actionId: z.string().min(1, "Action ID is required")
@@ -113,9 +114,15 @@ export async function updateQualificationPolicy(policy: string, reprocessExistin
   const organizationId = (session as any)?.organizationId;
   if (!organizationId) throw new Error("Unauthorized");
 
+  // Slice A: a free-text Settings save must not clobber the structured
+  // qualification config (fit/disqualifiers) stored in the same column.
+  const existing = await db.organization.findUnique({
+    where: { id: organizationId },
+    select: { qualificationPolicy: true },
+  });
   await db.organization.update({
     where: { id: organizationId },
-    data: { qualificationPolicy: policy }
+    data: { qualificationPolicy: applyEditableText(existing?.qualificationPolicy, policy) }
   });
 
   if (reprocessExisting) {

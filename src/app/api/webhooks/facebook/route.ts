@@ -9,6 +9,7 @@ import crypto from 'crypto';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { fetchLeadDetails, fetchAdAttribution } from '@/lib/integrations/meta/client';
 import { ensureEnquiryThread } from '@/lib/inbox/enquiryThread';
+import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -250,6 +251,15 @@ export async function POST(req: Request) {
               metaAdName: adName,
               metaRawSubmission: JSON.stringify(rawResponses),
             },
+          });
+
+          // 8a. Canonical capture attribution + deterministic qualification
+          // (Slice A). Failure-isolated: never blocks ingestion.
+          await recordCaptureSafe(db as unknown as CaptureDb, lead.id, {
+            source: 'FACEBOOK_LEAD_AD',
+            campaignId, campaignName, adSetId, adSetName, adId, adName,
+            formId, formName: matchedForm?.formName || undefined,
+            pageId, pageName: connectedPage?.pageName || undefined,
           });
 
           // 8b. Surface the enquiry in the Unified Inbox as a thread, so a

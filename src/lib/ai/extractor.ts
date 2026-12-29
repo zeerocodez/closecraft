@@ -2,6 +2,7 @@ import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { AI_MODELS, hasOpenAiKey } from '@/lib/ai/config';
 import { z } from 'zod';
+import { policyToEditableText } from '@/lib/capture/scoring';
 
 export interface LeadQualificationResult {
   intentScore: number;
@@ -64,7 +65,9 @@ export function deterministicAnalyze(
   qualificationPolicy?: string | null
 ): LeadQualificationResult {
   const text = (message + ' ' + (customData || '')).toLowerCase();
-  const policyText = (qualificationPolicy || '').toLowerCase();
+  // Slice A: structured qualification config lives in the same column as
+  // JSON — evaluate against its human-readable offer/KB text, never raw JSON.
+  const policyText = policyToEditableText(qualificationPolicy).toLowerCase();
   
   // 1. Calculate Intent
   let intentScore = typeof explicitIntent === 'number' && !isNaN(explicitIntent) && explicitIntent > 0 
@@ -302,7 +305,7 @@ export async function extractLeadQualificationData(
       prompt: `Analyze the following lead information for the Closecraft Revenue Engine according to the Tenant's Specific Qualification Policy.
 
 TENANT QUALIFICATION POLICY (MANDATORY - YOU MUST SCORE AND QUALIFY STRICTLY ACCORDING TO THIS POLICY):
-${qualificationPolicy || 'Default: Score leads on intent, budget, authority, need, and urgency.'}
+${policyToEditableText(qualificationPolicy) || 'Default: Score leads on intent, budget, authority, need, and urgency.'}
 
 CRITICAL ACCURACY GUIDELINES:
 1. Do NOT fabricate or assume budget figures. If the prospect did not mention a numerical budget or currency amount, set estimatedValue to 0 and leave budget undefined.

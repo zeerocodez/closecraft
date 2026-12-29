@@ -4,6 +4,7 @@ import { checkDuplicateLead } from '@/lib/dal/lead';
 import { normalizeWhatsAppNumber } from '@/lib/whatsapp';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { ensureEnquiryThread } from '@/lib/inbox/enquiryThread';
+import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
 
 /**
  * Public Lead Capture Endpoint
@@ -42,6 +43,8 @@ export async function POST(req: NextRequest) {
       source,
       estimatedValue,
       currency,
+      utm_source, utm_medium, utm_campaign, utm_content, utm_term,
+      referralCode, ref, landingUrl, pageUrl, referrer,
     } = body;
 
     // 1. Mandatory workspace validation via public slug (never trust arbitrary organizationId)
@@ -128,6 +131,16 @@ export async function POST(req: NextRequest) {
         nextAction: 'Initial inquiry review and follow-up outreach',
         nextActionDueAt: new Date(Date.now() + 86400000), // Default 24h SLA
       }
+    });
+
+    // 5a. Canonical capture attribution (UTM/referral/landing) +
+    // deterministic qualification (Slice A). Failure-isolated.
+    await recordCaptureSafe(db as unknown as CaptureDb, lead.id, {
+      source: source || 'PUBLIC_WEBSITE',
+      utmSource: utm_source, utmMedium: utm_medium, utmCampaign: utm_campaign,
+      utmContent: utm_content, utmTerm: utm_term,
+      referralCode: referralCode || ref,
+      landingUrl: landingUrl || pageUrl, referrer,
     });
 
     // 5b. Surface the enquiry in the Unified Inbox as a thread.

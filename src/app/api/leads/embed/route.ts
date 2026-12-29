@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { ensureEnquiryThread } from '@/lib/inbox/enquiryThread';
+import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -40,6 +41,9 @@ export async function POST(req: NextRequest) {
       phone,
       message,
       estimatedValue,
+      source,
+      utm_source, utm_medium, utm_campaign, utm_content, utm_term,
+      referralCode, ref, landingUrl, pageUrl, referrer,
     } = body;
 
     // 2. Input validation and string bounds
@@ -149,6 +153,16 @@ export async function POST(req: NextRequest) {
         nextAction: 'Triage Inbound Website Lead',
         nextActionDueAt: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2-hour SLA
       }
+    });
+
+    // Canonical capture attribution (UTM/referral/landing) +
+    // deterministic qualification (Slice A). Failure-isolated.
+    await recordCaptureSafe(db as unknown as CaptureDb, lead.id, {
+      source: source || 'WEBSITE_WIDGET',
+      utmSource: utm_source, utmMedium: utm_medium, utmCampaign: utm_campaign,
+      utmContent: utm_content, utmTerm: utm_term,
+      referralCode: referralCode || ref,
+      landingUrl: landingUrl || pageUrl, referrer,
     });
 
     // Surface the enquiry in the Unified Inbox as a thread.
