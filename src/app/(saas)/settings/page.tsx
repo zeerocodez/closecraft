@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { getOrCreateWorkspaceSubscription } from '@/lib/payments/subscription';
 import { SettingsForm } from './SettingsForm';
+import { policyToEditableText } from '@/lib/capture/scoring';
 import { WorkspaceIdentityForm } from './WorkspaceIdentityForm';
 import { MetaAdsConfigCard } from './MetaAdsConfigCard';
 import { WhatsAppConfigCard } from './WhatsAppConfigCard';
@@ -259,7 +260,7 @@ export default async function SettingsPage() {
           </p>
         </div>
 
-        <SettingsForm initialPolicy={org.qualificationPolicy || ""} />
+        <SettingsForm initialPolicy={policyToEditableText(org.qualificationPolicy)} />
 
         <AiSettingsCard initialSettings={parseAiSettings((org as { aiSettings?: unknown }).aiSettings)} />
       </section>

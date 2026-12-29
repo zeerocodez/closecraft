@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { inngest } from '@/lib/inngest/client';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { z } from 'zod';
+import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
 
 const LeadIngestionSchema = z.object({
   name: z.string().min(1).max(120),
@@ -11,6 +12,14 @@ const LeadIngestionSchema = z.object({
   message: z.string().max(2000).optional(),
   source: z.string().max(80).default('Marketing Website'),
   organizationId: z.string().min(1),
+  utm_source: z.string().max(200).optional(),
+  utm_medium: z.string().max(200).optional(),
+  utm_campaign: z.string().max(200).optional(),
+  utm_content: z.string().max(200).optional(),
+  utm_term: z.string().max(200).optional(),
+  referralCode: z.string().max(200).optional(),
+  landingUrl: z.string().max(1000).optional(),
+  referrer: z.string().max(1000).optional(),
 });
 
 export async function POST(req: Request) {
@@ -64,6 +73,20 @@ export async function POST(req: Request) {
         status: 'NEW', // All ingested leads start as NEW
         organizationId: validatedData.organizationId,
       },
+    });
+
+    // 1b. Canonical capture attribution + deterministic qualification
+    // (Slice A). Failure-isolated.
+    await recordCaptureSafe(db as unknown as CaptureDb, lead.id, {
+      source: validatedData.source,
+      utmSource: validatedData.utm_source,
+      utmMedium: validatedData.utm_medium,
+      utmCampaign: validatedData.utm_campaign,
+      utmContent: validatedData.utm_content,
+      utmTerm: validatedData.utm_term,
+      referralCode: validatedData.referralCode,
+      landingUrl: validatedData.landingUrl,
+      referrer: validatedData.referrer,
     });
 
     // 2. Fire the Background Event (Decouples web request from AI qualification)
