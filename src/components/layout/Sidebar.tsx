@@ -217,6 +217,7 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
         title: 'GROW',
         items: [
           { href: '/recovery', icon: 'Sparkles', label: 'Lead Recovery' },
+          { href: '/close-retain', icon: 'Repeat', label: 'Close & Retain' },
           { href: '/ads', icon: 'Megaphone', label: 'Ads', visible: isManagerOrOwner },
           { href: '/services', icon: 'Briefcase', label: 'Growth Services' },
           { href: '/commitments', icon: 'CheckSquare', label: 'Customer Promises' },

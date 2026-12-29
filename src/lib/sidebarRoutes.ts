@@ -6,6 +6,7 @@ const SIDEBAR_PREFIXES = [
   "/pipeline",
   "/commitments",
   "/recovery",
+  "/close-retain",
   "/ads",
   "/appointments",
   "/automations",
