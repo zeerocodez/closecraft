@@ -119,6 +119,7 @@ export default function InboxClient({
     (initialLeadId && initialLeads.some((l) => l.id === initialLeadId) ? initialLeadId : initialLeads[0]?.id) || null
   );
   const [composerText, setComposerText] = useState('');
+  const [internalNoteMode, setInternalNoteMode] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isDrafting, setIsDrafting] = useState(false);
   const [leadBrief, setLeadBrief] = useState<{
@@ -359,6 +360,7 @@ export default function InboxClient({
           leadId: activeLead.id,
           content,
           senderType: 'HUMAN',
+          internalNote: internalNoteMode,
         }),
       });
 
@@ -368,7 +370,9 @@ export default function InboxClient({
 
         // Report the dispatch outcome truthfully: a WhatsApp reply is only
         // "sent" when Meta accepted it. Dry-run mode logs without sending.
-        if (data.dispatch?.deliveryStatus === 'SENT') {
+        if (data.internalNote) {
+          showToast('Internal note saved — not sent to the customer');
+        } else if (data.dispatch?.deliveryStatus === 'SENT') {
           showToast('Message sent via WhatsApp');
         } else if (data.dispatch?.dryRun) {
           showToast('Live WhatsApp dispatch is off — message logged only, not sent');
@@ -425,6 +429,7 @@ export default function InboxClient({
           leadId: activeLead.id,
           content: draft,
           senderType: 'HUMAN',
+          internalNote: internalNoteMode,
         }),
       });
       setComposerText('');
@@ -821,6 +826,7 @@ export default function InboxClient({
                   messages.map((msg: any) => {
                     const isProspect = msg.senderType === 'PROSPECT';
                     const isAi = msg.senderType === 'AI';
+                    const isNote = msg.senderType === 'INTERNAL_NOTE';
 
                     return (
                       <div
@@ -836,7 +842,7 @@ export default function InboxClient({
                           <span className={`text-[11px] uppercase font-bold tracking-wider ${
                             isProspect ? 'text-gray-400' : isAi ? 'text-emerald-400' : 'text-emerald-300'
                           }`}>
-                            {isProspect ? 'Buyer' : isAi ? 'AI Support' : 'Rep (Human Closer)'}
+                            {isProspect ? 'Buyer' : isNote ? 'Internal note — team only' : isAi ? 'AI Support' : 'Rep (Human)'}
                           </span>
                         </div>
 
@@ -844,6 +850,8 @@ export default function InboxClient({
                           className={`p-4 rounded-2xl text-sm leading-relaxed shadow-md ${
                             isProspect
                               ? 'bg-[#161a1d] border border-white/10 text-gray-200 rounded-tl-sm'
+                              : isNote
+                              ? 'bg-amber-950/40 border border-amber-500/40 text-amber-100 rounded-tr-sm'
                               : isAi
                               ? 'bg-emerald-950/20 border border-emerald-500/30 text-white rounded-tr-sm'
                               : 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white rounded-tr-sm shadow-emerald-950/30'
@@ -852,7 +860,7 @@ export default function InboxClient({
                           <p className="whitespace-pre-wrap">{msg.content}</p>
 
                           {/* WhatsApp Delivery Receipt Indicators for Outbound Messages */}
-                          {!isProspect && (
+                          {!isProspect && !isNote && (
                             <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-end gap-2 text-[10px]">
                               {msg.status === 'READ' || msg.readAt ? (
                                 <span className="inline-flex items-center gap-1 text-cyan-300 font-mono font-medium">
@@ -889,6 +897,54 @@ export default function InboxClient({
                 )}
               </div>
 
+              {/* Team access: one dominant next action */}
+              {(() => {
+                const myRole = teamMembers.find((m) => m.id === currentUserId)?.role || '';
+                const isViewer = myRole === 'VIEWER' || myRole === 'READ_ONLY_REVIEWER';
+                const mine = activeLead.assignedUserId === currentUserId;
+                const unassigned = !activeLead.assignedUserId;
+                const canTakeover = ['OWNER', 'ADMIN', 'MANAGER', 'SALES_MANAGER'].includes(myRole);
+                return (
+                  <div className="px-4 md:px-5 py-3 bg-[#0a0d12] border-t border-white/5 flex flex-wrap items-center gap-2 shrink-0">
+                    <span className="text-xs text-gray-300">
+                      {isViewer
+                        ? 'Viewer — read-only. You can follow this conversation but cannot send.'
+                        : unassigned
+                          ? 'Unassigned — claim it so no teammate replies at the same time.'
+                          : mine
+                            ? 'Assigned to you — your move: reply below.'
+                            : `Assigned to ${assignedRep?.name || 'a teammate'} — their move. Add an internal note, or ask an admin/manager to reassign.`}
+                    </span>
+                    {!isViewer && unassigned && (
+                      <button type="button" className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs min-h-[40px]"
+                        onClick={async () => {
+                          const res = await fetch('/api/inbox/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId: activeLead.id, action: 'claim' }) });
+                          const data = await res.json().catch(() => ({}));
+                          showToast(res.ok ? 'Conversation claimed — it is yours' : data.error || 'Could not claim');
+                          router.refresh();
+                        }}>Claim conversation</button>
+                    )}
+                    {!isViewer && !unassigned && !mine && canTakeover && (
+                      <button type="button" className="px-4 py-2 rounded-xl bg-white/10 text-white font-bold text-xs min-h-[40px]"
+                        onClick={async () => {
+                          const res = await fetch('/api/inbox/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId: activeLead.id, action: 'takeover' }) });
+                          const data = await res.json().catch(() => ({}));
+                          showToast(res.ok ? 'Taken over — assigned to you' : data.error || 'Could not take over');
+                          router.refresh();
+                        }}>Take over</button>
+                    )}
+                    {!isViewer && mine && (
+                      <button type="button" className="px-3 py-2 rounded-xl bg-white/5 text-gray-300 font-bold text-xs min-h-[40px]"
+                        onClick={async () => {
+                          const res = await fetch('/api/inbox/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId: activeLead.id, action: 'release' }) });
+                          showToast(res.ok ? 'Released to open pool' : 'Could not release');
+                          router.refresh();
+                        }}>Release</button>
+                    )}
+                  </div>
+                );
+              })()}
+
               {/* Smart Composer & Presets */}
               <div className="p-4 md:p-5 bg-[#0a0d12] border-t border-white/5 shrink-0 space-y-2.5">
                 {/* AI Preset Chips - Clean horizontal scroll with no truncation */}
@@ -912,7 +968,7 @@ export default function InboxClient({
                 <form onSubmit={handleSendMessage} className="space-y-2">
                   <textarea
                     rows={2}
-                    placeholder="Type an omnichannel reply, or choose a verified template above..."
+                    placeholder={internalNoteMode ? 'Internal note — team only, never sent to the customer...' : 'Type a WhatsApp reply — AI drafts, you send...'}
                     value={composerText}
                     onChange={(e) => setComposerText(e.target.value)}
                     className="w-full bg-[#161a1d] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)] transition-all resize-none"
@@ -927,6 +983,13 @@ export default function InboxClient({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setInternalNoteMode((v) => !v)}
+                        className={`px-3.5 py-2 rounded-xl border font-bold text-xs whitespace-nowrap ${internalNoteMode ? 'bg-amber-500/20 border-amber-500/50 text-amber-200' : 'bg-white/5 border-white/10 text-gray-200'}`}
+                      >
+                        {internalNoteMode ? 'Internal note ON' : 'Internal note'}
+                      </button>
                       <button
                         type="button"
                         onClick={handleDraftWithAi}
@@ -954,7 +1017,7 @@ export default function InboxClient({
                         className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-500/25 hover:shadow-emerald-400/40 disabled:opacity-40 whitespace-nowrap"
                       >
                         <Send size={13} />
-                        <span>{isSending ? 'Sending...' : 'Log & Send'}</span>
+                        <span>{isSending ? 'Sending...' : internalNoteMode ? 'Save note' : 'Log & Send'}</span>
                       </button>
                     </div>
                   </div>

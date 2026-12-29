@@ -109,7 +109,7 @@ export default function TeamPageClient({
   // New member form
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newRole, setNewRole] = useState<'SETTER' | 'CLOSER' | 'ADMIN' | 'MANAGER' | 'MEMBER'>('CLOSER');
+  const [newRole, setNewRole] = useState<'SETTER' | 'CLOSER' | 'ADMIN' | 'MANAGER' | 'MEMBER' | 'VIEWER'>('CLOSER');
 
   const canManageTeam = ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'].includes(currentUserRole);
 
@@ -679,6 +679,7 @@ export default function TeamPageClient({
                   <option value="MANAGER">Sales Manager (Team oversight & lead routing)</option>
                   <option value="ADMIN">Administrator (Full workspace & billing access)</option>
                   <option value="MEMBER">General Member</option>
+                  <option value="VIEWER">Viewer (Read-only inbox, cannot send)</option>
                 </select>
               </div>
 
