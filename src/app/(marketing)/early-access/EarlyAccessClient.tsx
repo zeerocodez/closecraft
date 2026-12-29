@@ -61,32 +61,32 @@ export default function EarlyAccessClient() {
   const getRecommendedPackage = () => {
     if (formData.currentLeads === 'Under 10 leads/mo' || formData.primaryBottleneck === 'Not enough new enquiries') {
       return {
-        title: 'First Campaign Kit',
-        slug: 'first-campaign-kit',
-        price: 'From ₦100,000',
-        description: 'Flyer, UGC-style video, landing page wired via web form or click-to-WhatsApp, and VSL — connected to your follow-up workflow. Ad spend is separate.',
-        sla: 'Two revision rounds to brief',
+        title: 'Meta Ads Management — Ads Only',
+        slug: 'ads-only-management',
+        price: '₦75,000 setup + ₦150,000/month founding',
+        description: 'Premium ads management for a proven offer: setup, copy variants, monitoring, optimisation and a weekly scorecard. You pay Meta directly — we never hold ad money. Ads-Only does not include WhatsApp answering, qualification or booking.',
+        sla: 'Weekly scorecard; no lead or booked-call guarantee',
         highlights: [
-          'Custom creative design & ad copywriting',
-          'Landing page wired via web form or click-to-WhatsApp',
-          'VSL and creative to the agreed brief',
-          'Enquiries routed into your CloseCraft follow-up workflow',
+          'Client-owned Page, Instagram and ad account',
+          'Campaign architecture, tracking and launch QA',
+          'Copy variants, monitoring and optimisation',
+          'Recommended ad spend from ₦250,000/month, paid by you directly to Meta',
         ],
       };
     }
 
     if (formData.primaryBottleneck === 'Closing high-value deals' || formData.targetService === 'SALES_CLOSING') {
       return {
-        title: '30-Day Ads + Follow-Up Pilot + Team Sprint Coaching',
-        slug: 'ads-follow-up-pilot',
-        price: 'From ₦250,000 + ad spend',
-        description: 'We run one campaign and the follow-up system and coach your in-house closers. We do not currently supply closers — we are not the closers.',
-        sla: 'Bounded process guarantee; no revenue/ROAS guarantee',
+        title: '14-Day Qualified Pipeline Sprint',
+        slug: 'qualified-pipeline-sprint',
+        price: '₦195,000 founding + at least ₦250,000 ad spend direct to Meta',
+        description: 'Done for you, clinics and education first: foundation assets in your name, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
+        sla: '5 qualified booked calls in 14 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
         highlights: [
-          'Campaign creation and management (ad spend paid separately to Meta)',
-          'Closing coaching for your in-house closers',
-          'Speed-to-lead follow-up system your team runs',
-          'Weekly scorecard against the agreed process target',
+          'Page, Instagram and ad account created in your name if needed',
+          'Landing page, ads creation and launch',
+          'AI drafts, a named human sends, qualifies and books',
+          'Daily dashboard and weekly scorecard with real denominators',
         ],
       };
     }
@@ -156,11 +156,11 @@ export default function EarlyAccessClient() {
   const faqs = [
     {
       q: 'What is the CloseCraft Early Access Programme?',
-      a: 'CloseCraft Early Access is an onboarding track for businesses unifying lead acquisition, follow-up discipline and in-house team training into one predictable system: Lead Leak Audit, Follow-Up Setup, the 30-Day Ads + Follow-Up Pilot, First Campaign Kit and DSS Team Sprint.',
+      a: 'CloseCraft Early Access is the founding onboarding track for premium clinics and education businesses first: free Lead Leak Teardown, ₦50,000 Audit credited toward the Sprint, the 14-Day Qualified Pipeline Sprint, premium Ads-Only management where the Sprint is not a fit, and DSS Team Sprint training for in-house teams.',
     },
     {
       q: 'Do you guarantee sales revenue or lead numbers?',
-      a: 'No. CloseCraft provides the follow-up system, campaign management on pilots, training for your in-house team, and revenue intelligence software. We do not currently supply closers or appointment setters, and we do not guarantee revenue or ROAS — pilots carry a bounded process guarantee agreed before launch.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is conditional and specific: 5 qualified booked calls in 14 days from ads-live for eligible clinics and education businesses, or we work free for up to 30 more days, then pro-rata fee credit. We do not supply a bench of closers or setters, and closing stays with you.',
     },
     {
       q: 'How does CloseCraft integrate with our existing team?',
@@ -182,7 +182,7 @@ export default function EarlyAccessClient() {
       <div className="bg-emerald-950/60 border-b border-emerald-800/40 px-4 py-2 text-center text-xs text-emerald-300 font-medium">
         <span className="inline-flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          CloseCraft 2.0 Early Access Cohort is actively accepting applications. Pilot rates locked for 30 days.
+          Founding Sprint: two clients at ₦195,000. Clinics and education first — eligibility checked before any spend.
         </span>
       </div>
 
@@ -198,13 +198,13 @@ export default function EarlyAccessClient() {
             CloseCraft Early Access Programme
           </div>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6 leading-[1.15]">
-            From lead generation to a trained in-house team.{' '}
+            From first click to qualified booked call.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
               One integrated growth system.
             </span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-            Stop losing qualified prospects to sluggish follow-up. CloseCraft brings together targeted acquisition, a disciplined follow-up system, and DSS Team Sprint training for your in-house setters and closers. We do not currently supply closers or appointment setters.
+            Most businesses do not have a lead problem; they have a response and qualification problem. We build the foundation, run the ads, answer WhatsApp in under a minute in coverage, qualify and book — you own every asset and you close the sale.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -261,7 +261,7 @@ export default function EarlyAccessClient() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">The Revenue Leakage Reality</h2>
-            <p className="text-3xl font-extrabold text-white">Why most businesses lose 60% of their enquiries</p>
+            <p className="text-3xl font-extrabold text-white">Where premium enquiries quietly leak</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
@@ -272,7 +272,7 @@ export default function EarlyAccessClient() {
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">Sluggish Lead Follow-Up</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">
-                  When a prospective buyer submits an enquiry on Facebook or Google, their intent drops by over 80% if not contacted within 15 minutes. Most teams reply hours or days later.
+                  A parent, patient or buyer who messages on WhatsApp is comparing you with the next clinic or school right now. If the first proper reply takes hours, the conversation is usually already over — however good the ad was.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-800 text-xs text-emerald-400 font-semibold flex items-center gap-1.5">
@@ -328,7 +328,7 @@ export default function EarlyAccessClient() {
                 <Target className="w-4 h-4 text-emerald-400" /> Acquisition
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Managed Meta and Google advertising targeting high-intent decision makers, connected to dedicated funnels.
+                Premium Meta advertising for proven, high-ticket offers, connected to a landing page built to start a qualified conversation.
               </p>
             </div>
 
@@ -338,7 +338,7 @@ export default function EarlyAccessClient() {
                 <Zap className="w-4 h-4 text-teal-400" /> Rapid Triage
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Automated CRM ingestion with WhatsApp and SMS notifications alerting reps within seconds of form submission.
+                Every enquiry lands in one visible queue with an owner, a response deadline and a next step — nothing lives on one person's phone.
               </p>
             </div>
 
@@ -348,7 +348,7 @@ export default function EarlyAccessClient() {
                 <PhoneCall className="w-4 h-4 text-cyan-400" /> Setting
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Your in-house setters, trained by DSS, qualify prospects against agreed criteria and book warm meetings.
+                On the Sprint, a named human qualifies against criteria you sign off and books the call. On Ads-Only, your team handles enquiries — we train them through DSS Team Sprint.
               </p>
             </div>
 
@@ -710,7 +710,7 @@ export default function EarlyAccessClient() {
 
           {/* Legal Compliance Disclaimer */}
           <div className="mt-12 p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 text-center text-[11px] text-slate-500 leading-relaxed max-w-3xl mx-auto">
-            <strong>Notice & Operating Standard:</strong> CloseCraft provides follow-up infrastructure, campaign management on pilots, training for your in-house sales team, and revenue intelligence software. We do not currently supply closers or appointment setters; graduate placement is future and conditional only. We do not advertise, promise, or fabricate guaranteed revenue outcomes or speculative lead quotas. Results depend on your product-market fit, offer positioning, and joint execution.
+            <strong>Notice & Operating Standard:</strong> Ad spend is always paid by the client directly to Meta — never bundled, never held by CloseCraft. Ads-Only includes no WhatsApp answering, qualification, booking or guarantee. The Sprint booked-call guarantee is conditional on eligibility stated before launch. We do not supply a bench of closers or setters; DSS graduate placement is future and conditional only, and no graduate outcomes are claimed before Cohort 1 proof exists.
           </div>
         </div>
       </section>

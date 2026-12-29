@@ -147,9 +147,9 @@ export default function DSSAffiliateDashboardPage() {
 
   // Toolkit captions
   const captions = {
-    whatsapp: `🔥 Looking to master high-ticket sales or land high-paying remote client roles? Check out Digital Sales School (DSS) by Zeerocodes Automation.\n\nDSS now offers 4 productized tracks:\n• Setters Route: ₦100k / $100\n• Closers Route: ₦100k / $100\n• Live Role Plays/Internship: ₦100k / $100\n• Both Routes Bundle: ₦150k / $150 (Save ₦50k/$50)\n\nPractice live discovery calls and unscripted, scored roleplays.\n\nExplore all tracks and get a free sample lesson: ${referralLink}`,
-    twitter: `Most people struggle to sell not because their offer is bad, but because they don't know how to handle "it's too expensive" or book qualified meetings.\n\nDigital Sales School (DSS) launched 4 productized routes: Setters, Closers, Live Roleplays/Internship, and Both Routes.\n\nCheck out the syllabus & free sample lesson:\n${referralLink}`,
-    linkedin: `Excited to recommend Digital Sales School (DSS) by Zeerocodes Automation. In B2B sales and high-ticket consulting, the ability to lead a structured discovery conversation determines your revenue.\n\nDSS offers 4 tailored tracks: Setters Route (₦100k / $100), Closers Route (₦100k / $100), Live Role Plays & Internship (₦100k / $100), and Both Routes Bundle (₦150k / $150).\n\nLearn more here: ${referralLink}`,
+    whatsapp: `Digital Sales School (DSS) by CloseCraft trains setters and closers against a published rubric — certification only at 12 of 16, no job guarantee.\n\nStarter ₦20,000 (credited toward a route) · Sprint/route full tuition ₦150,000, first-cohort scholarship pay ₦50,000 · Both Routes full ₦250,000, scholarship pay ₦75,000.\n\nSee the programme and limits honestly: ${referralLink}`,
+    twitter: `Most enquiries die from slow, unstructured follow-up. Digital Sales School teaches qualification, booking and closing — teach, guided practice, then scored assessment. No job promises. Cohort 1 opens January 2027:\n${referralLink}`,
+    linkedin: `Digital Sales School (DSS) by CloseCraft trains remote setters and closers with structured lessons, AI-buyer practice, mentor clinics and a published 12/16 certification rubric. First cohort January 2027; placement is future and conditional only.\n\nLearn more here: ${referralLink}`,
   };
 
   return (
@@ -230,7 +230,7 @@ export default function DSSAffiliateDashboardPage() {
               <Link2 size={14} className="text-brand-teal" /> Your Referral Link
             </div>
             <p className="text-[11px] text-brand-faint mb-3 leading-relaxed">
-              Earn ₦28,000 commission on each verified enrolment.
+              Earn 35% of each verified enrolment payment, cleared after 14 days.
             </p>
             {referralLink ? (
               <>

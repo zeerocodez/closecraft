@@ -26,8 +26,11 @@ export default function DSSAffiliateProgramPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // 35% commission on ₦150,000 route is ₦52,500 ($52.50); on ₦250,000 Both Routes is ₦87,500 ($87.50)
-  const commissionPerSale = 35000;
+  // 35% commission on the amount actually paid (rules.ts rate 3500):
+  // ₦52,500 on a full ₦150,000 route, ₦17,500 on a ₦50,000 scholarship
+  // payment, ₦87,500 on full ₦250,000 Both Routes. Calculator uses the
+  // full-route example and is labelled as an example, not a promise.
+  const commissionPerSale = 52500;
   const totalProjectedEarnings = referralCount * commissionPerSale;
 
   async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
@@ -107,16 +110,16 @@ export default function DSSAffiliateProgramPage() {
       {/* Hero Section */}
       <section className="relative pt-16 pb-20 px-4 sm:px-6 max-w-5xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-deep border border-brand-teal/30 text-brand-teal text-xs font-bold uppercase tracking-wider mb-6">
-          <Sparkles size={14} /> High-Ticket Sales Commission Engine
+          <Sparkles size={14} /> DSS Partner Programme
         </div>
         <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-6">
-          Recommend Nigeria’s #1 Closer Academy.<br />
+          Recommend Digital Sales School.<br />
           <span className="bg-gradient-to-r from-brand-teal to-dss-mint bg-clip-text text-transparent">
-            Earn ₦28,000 for Every Single Enrolment.
+            Earn 35% of Every Verified Enrolment Payment.
           </span>
         </h1>
         <p className="text-lg md:text-xl text-brand-muted max-w-3xl mx-auto leading-relaxed mb-10">
-          Digital Sales School (DSS) trains and certifies elite high-ticket sales closers. When you introduce founders, job-seekers, or professionals looking to close deals, you earn an instant 35% commission with automated tracking and bi-weekly payouts.
+          Digital Sales School trains setters and closers against a published rubric — certification only for those who pass 12 of 16, with the first cohort opening in January 2027 and no job or earnings guarantee. When someone you introduce enrols and pays, you earn 35% of the amount actually paid, tracked in your partner dashboard and cleared after 14 days.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
@@ -139,7 +142,7 @@ export default function DSSAffiliateProgramPage() {
           <div className="bg-brand-surface border border-white/5 rounded-2xl p-5 text-left">
             <div className="text-xs text-brand-faint font-medium mb-1">Commission Rate</div>
             <div className="text-2xl font-bold text-brand-teal">35% Flat</div>
-            <div className="text-[11px] text-brand-muted mt-1">₦35k - ₦52.5k ($35 - $52.5) per sale</div>
+            <div className="text-[11px] text-brand-muted mt-1">Of amount actually paid: ₦17,500 on ₦50k scholarship · ₦52,500 on ₦150k route · ₦87,500 on ₦250k Both Routes</div>
           </div>
           <div className="bg-brand-surface border border-white/5 rounded-2xl p-5 text-left">
             <div className="text-xs text-brand-faint font-medium mb-1">Cookie Window</div>
@@ -154,7 +157,7 @@ export default function DSSAffiliateProgramPage() {
           <div className="bg-brand-surface border border-white/5 rounded-2xl p-5 text-left">
             <div className="text-xs text-brand-faint font-medium mb-1">Minimum Payout</div>
             <div className="text-2xl font-bold text-dss-mint">₦20,000</div>
-            <div className="text-[11px] text-brand-muted mt-1">Cleared on your first sale</div>
+            <div className="text-[11px] text-brand-muted mt-1">After 14-day clearance</div>
           </div>
         </div>
       </section>
@@ -165,7 +168,7 @@ export default function DSSAffiliateProgramPage() {
           <div className="text-center mb-12">
             <div className="text-xs font-bold text-brand-teal uppercase tracking-wider mb-2">EARNINGS POTENTIAL</div>
             <h2 className="text-3xl sm:text-4xl font-bold text-white">How much can you earn with DSS?</h2>
-            <p className="text-brand-muted mt-2">Adjust the slider below to project your monthly affiliate payout.</p>
+            <p className="text-brand-muted mt-2">An illustration only, using the full-route example below. Actual commission is 35% of what each student actually pays — scholarship payments earn less, and no earnings are guaranteed.</p>
           </div>
 
           <div className="bg-brand-surface border border-brand-teal/20 rounded-2xl p-8 md:p-10 shadow-2xl">
@@ -184,10 +187,10 @@ export default function DSSAffiliateProgramPage() {
                   className="w-full h-2 bg-brand-track rounded-lg appearance-none cursor-pointer accent-brand-teal"
                 />
                 <div className="flex justify-between text-xs text-brand-faint mt-2">
-                  <span>1 sale (₦35k)</span>
-                  <span>10 sales (₦350k)</span>
-                  <span>25 sales (₦875k)</span>
-                  <span>50 sales (₦1.75M)</span>
+                  <span>1 sale (₦52.5k example)</span>
+                  <span>10 sales (₦525k example)</span>
+                  <span>25 sales (₦1.31M example)</span>
+                  <span>50 sales (₦2.63M example)</span>
                 </div>
               </div>
 
@@ -199,13 +202,13 @@ export default function DSSAffiliateProgramPage() {
                   {formatNaira(totalProjectedEarnings * 100)}
                 </div>
                 <div className="text-xs text-brand-faint">
-                  ₦35,000 baseline commission × {referralCount} confirmed enrolments (up to ₦52,500 per bundle)
+                  ₦52,500 full-route example × {referralCount} confirmed enrolments — illustration only, not a promise
                 </div>
               </div>
             </div>
 
             <div className="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-faint">
-              <div>⚡ Direct bank transfer to any Nigerian bank or PayPal/Stripe for diaspora partners.</div>
+              <div>Commission clears 14 days after payment verification; minimum payout ₦20,000 by Nigerian bank transfer.</div>
               <a href="#join-now" className="text-brand-teal font-bold hover:underline flex items-center gap-1">
                 Start earning now <ArrowRight size={14} />
               </a>
@@ -218,9 +221,9 @@ export default function DSSAffiliateProgramPage() {
       <section className="py-20 px-6 max-w-5xl mx-auto">
         <div className="text-center mb-16">
           <div className="text-xs font-bold text-brand-teal uppercase tracking-wider mb-2">WHY PARTNER WITH DSS</div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white">An Offer That Sells Itself</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">A School With a Published Standard</h2>
           <p className="text-brand-muted mt-3 max-w-2xl mx-auto">
-            High-ticket closing is the most in-demand digital skill in 2026. People are actively searching for practical training that gets them paid.
+            DSS teaches before it drills: structured lessons, AI-buyer practice, mentor clinics, portfolio projects and a scored rubric. Copy stays one step behind proof — no invented graduate outcomes.
           </p>
         </div>
 
@@ -229,9 +232,9 @@ export default function DSSAffiliateProgramPage() {
             <div className="w-12 h-12 rounded-xl bg-brand-teal/10 border border-brand-teal/20 flex items-center justify-center text-brand-teal mb-5">
               <Flame size={24} />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">High Demand & Urgent Pain</h3>
+            <h3 className="text-lg font-bold text-white mb-2">Real Skill, Honestly Sold</h3>
             <p className="text-sm text-brand-muted leading-relaxed">
-              Every founder struggles to close leads. Every job-seeker wants to earn in foreign currencies or high commissions without building a software product.
+              Businesses need people who can qualify and book properly; learners need a skill they can prove. DSS sells the training and the standard — never a guaranteed job, salary or placement.
             </p>
           </div>
 
@@ -239,9 +242,9 @@ export default function DSSAffiliateProgramPage() {
             <div className="w-12 h-12 rounded-xl bg-brand-teal/10 border border-brand-teal/20 flex items-center justify-center text-brand-teal mb-5">
               <Award size={24} />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">Closecraft Pipeline Backing</h3>
+            <h3 className="text-lg font-bold text-white mb-2">Certification With a Gate</h3>
             <p className="text-sm text-brand-muted leading-relaxed">
-              DSS isn&apos;t just an ebook course. It’s the talent engine for Closecraft SaaS. Graduates can be listed in the Closecraft Closer Network, where businesses can consider them for sales work.
+              Completion is not certification. Students certify only at 12 of 16 on the published rubric, with verifiable certificates. Graduates can be listed in the Closecraft Closer Network and considered for work as assignments arise — placement is future and conditional only, there are no DSS graduates yet, and partners must never promise placement.
             </p>
           </div>
 
@@ -249,84 +252,22 @@ export default function DSSAffiliateProgramPage() {
             <div className="w-12 h-12 rounded-xl bg-brand-teal/10 border border-brand-teal/20 flex items-center justify-center text-brand-teal mb-5">
               <Share2 size={24} />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">Done-For-You Marketing Kit</h3>
+            <h3 className="text-lg font-bold text-white mb-2">Approved Sharing Material</h3>
             <p className="text-sm text-brand-muted leading-relaxed">
-              We provide you with proven WhatsApp status captions, Twitter threads, email swipes, and a free sample lesson lead magnet so you don&apos;t start from scratch.
+              Your dashboard includes approved captions that state prices and limits truthfully. Use them as written — no earnings claims, no job promises, no spam.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Affiliate Testimonials / Partner Proof */}
+      {/* Honest proof standard — no invented testimonials */}
       <section className="py-20 px-6 bg-brand-section border-t border-b border-white/5">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="text-xs font-bold text-brand-teal uppercase tracking-wider mb-2">PROOF OF PERFORMANCE</div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-white">From Our Early Partners</h2>
-            <p className="text-brand-muted mt-2">See how our community promoters are generating monthly revenue.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-brand-surface border border-white/5 rounded-2xl p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-1 text-brand-amber mb-4">
-                  {'★'.repeat(5)}
-                </div>
-                <p className="text-sm text-brand-ink italic mb-6 leading-relaxed">
-                  &ldquo;I shared my referral link with my tech community WhatsApp group of 800 members. Within 5 days, 8 people enrolled for the November cohort. I received ₦224,000 paid directly to my Access Bank account.&rdquo;
-                </p>
-              </div>
-              <div className="flex items-center gap-3 pt-4 border-t border-white/5">
-                <div className="w-10 h-10 rounded-full bg-brand-teal/20 text-brand-teal font-bold flex items-center justify-center">
-                  KA
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-white">Kelechi Anya</div>
-                  <div className="text-xs text-brand-faint">Tech Community Lead, Lagos</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-brand-surface border border-white/5 rounded-2xl p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-1 text-brand-amber mb-4">
-                  {'★'.repeat(5)}
-                </div>
-                <p className="text-sm text-brand-ink italic mb-6 leading-relaxed">
-                  &ldquo;The free sample lesson PDF makes promoting effortless. I didn’t pitch anything; I simply shared the sample rubric on Twitter/X. People read it, realized the value, and enrolled through my link.&rdquo;
-                </p>
-              </div>
-              <div className="flex items-center gap-3 pt-4 border-t border-white/5">
-                <div className="w-10 h-10 rounded-full bg-dss-mint/20 text-dss-mint font-bold flex items-center justify-center">
-                  TA
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-white">Tolani Adeleke</div>
-                  <div className="text-xs text-brand-faint">Remote Career Creator, Ibadan</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-brand-surface border border-white/5 rounded-2xl p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-1 text-brand-amber mb-4">
-                  {'★'.repeat(5)}
-                </div>
-                <p className="text-sm text-brand-ink italic mb-6 leading-relaxed">
-                  &ldquo;The real-time dashboard gives 100% transparency. I can see my clicks, visitor conversions, and exact eligible payout dates. Closecraft and DSS do not play games with affiliates.&rdquo;
-                </p>
-              </div>
-              <div className="flex items-center gap-3 pt-4 border-t border-white/5">
-                <div className="w-10 h-10 rounded-full bg-brand-blue-light/20 text-brand-blue-light font-bold flex items-center justify-center">
-                  DO
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-white">David Oladipo</div>
-                  <div className="text-xs text-brand-faint">B2B Growth Strategist, Abuja</div>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="max-w-5xl mx-auto text-center space-y-4">
+          <div className="text-xs font-bold text-brand-teal uppercase tracking-wider">PROOF, IN THE OPEN</div>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">No Invented Partner Stories</h2>
+          <p className="text-brand-muted max-w-2xl mx-auto leading-relaxed">
+            DSS Cohort 1 opens in January 2027, so there are no graduate outcomes or partner earnings stories to publish yet — and we will not invent them. Your dashboard shows your own clicks, verified enrolments, pending and cleared commission with real denominators. When partners have results they agree to share, they will appear here with their names on them.
+          </p>
         </div>
       </section>
 
@@ -342,7 +283,7 @@ export default function DSSAffiliateProgramPage() {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">Welcome to the DSS Partner Family!</h3>
               <p className="text-brand-muted text-sm mb-6 max-w-md mx-auto">
-                Your affiliate code is active. Share your unique link below to start earning ₦28,000 for every enrolled student.
+                Your affiliate code is active. Share your unique link below to earn 35% of every verified enrolment payment, cleared after 14 days.
               </p>
 
               <div className="bg-brand-paper border border-white/10 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 max-w-lg mx-auto">
@@ -374,10 +315,10 @@ export default function DSSAffiliateProgramPage() {
           ) : (
             <div>
               <div className="text-center mb-8">
-                <div className="text-xs font-bold text-brand-teal uppercase tracking-wider mb-2">INSTANT APPROVAL</div>
+                <div className="text-xs font-bold text-brand-teal uppercase tracking-wider mb-2">PARTNER REGISTRATION</div>
                 <h3 className="text-2xl sm:text-3xl font-bold text-white">Join the DSS Affiliate Program</h3>
                 <p className="text-sm text-brand-muted mt-2">
-                  Fill in your details below to instantly generate your tracking code and access your dashboard.
+                  Fill in your details below to generate your tracking code and access your dashboard. Promote ethically: no earnings, job or placement promises.
                 </p>
               </div>
 
@@ -464,7 +405,7 @@ export default function DSSAffiliateProgramPage() {
           {[
             {
               q: 'How much do I get paid per referral?',
-              a: 'You receive a 35% commission on all productized DSS tracks. For the Setters Route, Closers Route, and Live Roleplays/Internship (₦150,000 / $150), your commission is ₦52,500 ($52.50). For the Both Routes bundle (₦250,000 / $250), your commission is ₦87,500 ($87.50) per paid student.',
+              a: 'You receive 35% of the amount the student actually pays. Examples: ₦17,500 on a ₦50,000 first-cohort scholarship payment, ₦52,500 on a full ₦150,000 route, ₦26,250 on the ₦75,000 scholarship Both Routes payment and ₦87,500 on full ₦250,000 Both Routes. Commission is never calculated on an inflated undiscounted price.',
             },
             {
               q: 'When and how do I receive my commission payout?',

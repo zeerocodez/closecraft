@@ -23,7 +23,7 @@ export default function ExplainerVideoModal({
   if (!isOpen) return null;
 
   const chapters = [
-    { title: "Lead Gen & Ads", time: 0, label: "0:00", description: "Meta sponsored ads with ad spend included & targeted reach" },
+    { title: "Lead Gen & Ads", time: 0, label: "0:00", description: "Premium Meta ads — client pays Meta directly, we manage and report" },
     { title: "Instant Ingestion", time: 15, label: "0:15", description: "Instant WhatsApp & CRM routing without spreadsheet chaos" },
     { title: "Next-Best-Action", time: 30, label: "0:30", description: "AI qualification & 15-minute response SLA timers" },
     { title: "Revenue Leakage", time: 45, label: "0:45", description: "Radar prevents stalled deals and forgotten opportunities" },

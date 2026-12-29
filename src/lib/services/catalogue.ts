@@ -210,7 +210,7 @@ export const SERVICE_CATALOGUE: CatalogueServiceItem[] = [
     ],
     availability: 'ASSESSMENT_REQUIRED',
     pricingMethod: 'SCOPED_PROPOSAL',
-    pricingDisplay: 'First Campaign Kit from ₦100,000; 30-Day Ads + Follow-Up Pilot from ₦250,000 + ad spend paid separately to Meta',
+    pricingDisplay: 'Ads-Only setup ₦75,000 once + management ₦150,000/month founding (₦200,000 standard); 14-Day Qualified Pipeline Sprint ₦195,000 founding / ₦295,000 standard. Ad spend is always paid by the client directly to Meta — never bundled, never held by CloseCraft.',
     currency: 'NGN',
     enquiryRoute: '/services/lead-generation',
     tasksIncluded: [
@@ -260,118 +260,119 @@ export interface StandardPackageDefinition {
 }
 
 export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
-  // 1. LEAD GENERATION — SPONSORED ADS PACKAGES (RATE CARDS)
+  // 1. LEAD GENERATION — PREMIUM ADS-ONLY + SPRINT (29 Dec 2026 rate card)
+  // Ad spend is NEVER bundled or held: the client pays Meta directly
+  // from their own ad account. Slugs retained for DB compatibility.
   {
     slug: 'meta-ad-starter',
     category: 'LEAD_GENERATION',
     packageType: 'MANAGED_LEAD_GENERATION',
-    title: 'Sponsored Ads Starter Package (₦2,000/day spend)',
-    description: 'Entry-level Meta sponsored advertising with ₦2,000 daily ad spend included. Ideal for testing new offers or launching initial lead generation on WhatsApp & Instagram.',
-    suitableCustomerSummary: 'Businesses starting out with paid ads or testing product demand. Rates: 1 wk: ₦19,000 | 2 wks: ₦36,000 | 3 wks: ₦54,000 | 4 wks: ₦70,000 (Popular Choice).',
-    defaultBasePrice: 70000.0,
+    title: 'Meta Ads Management — Ads Only (Setup)',
+    description: 'One-time premium campaign setup: Page/Instagram/ad-account linking check, pixel/dataset check, campaign architecture, tracking/UTM plan and launch QA. Ad spend is paid by the client directly to Meta and is never included in our fee.',
+    suitableCustomerSummary: 'Premium businesses with a proven offer (ticket ₦100,000+) who already have a landing page and someone answering enquiries. Setup ₦75,000 once.',
+    defaultBasePrice: 75000.0,
     currency: 'NGN',
-    billingFrequency: 'MONTHLY',
-    slaDays: 2,
-    highlightFeature: 'Ad Spend + Setup + Targeting + Monitoring Included',
+    billingFrequency: 'ONE_TIME',
+    slaDays: 3,
+    highlightFeature: 'Client-owned assets · ad spend direct to Meta · no bundled ad money',
     coverageHours: 'Monday - Friday (Campaign Management)',
-    responseExpectations: 'Campaign launch within 48 hours of asset approval',
+    responseExpectations: 'Launch QA completed before any ad spend begins',
     defaultCapacity: 1.0,
     capacityBasis: 'CAMPAIGNS',
     activitiesIncluded: [
-      '₦2,000 daily Meta ad spend included in the fee',
-      'Targeted audience setup and geographic location scoping',
-      'High-converting WhatsApp sponsored ad copywriting',
-      'Direct WhatsApp click-to-chat & lead form routing',
-      'Daily monitoring and budget pacing',
-      'Weekly performance report'
+      'Page, Instagram and ad-account linking check',
+      'Pixel/dataset, tracking and UTM plan',
+      'Campaign architecture for 1 offer / 1 location',
+      'Launch QA before spend begins'
     ],
     activitiesExcluded: [
-      'Custom studio video shoot',
-      'Broad organic social media management'
+      'Ad spend — paid by the client directly to Meta, never bundled or held',
+      'WhatsApp answering, qualification, booking or reminders (Sprint only)',
+      'Any lead, booked-call, revenue or ROAS guarantee'
     ]
   },
   {
     slug: 'meta-ad-growth',
     category: 'LEAD_GENERATION',
     packageType: 'MANAGED_LEAD_GENERATION',
-    title: 'Sponsored Ads Growth Package (₦3,000/day spend)',
-    description: 'Our most recommended Meta ads package with ₦3,000 daily ad spend included. Built for businesses ready for steady daily lead flow and active sales follow-up.',
-    suitableCustomerSummary: 'Businesses with a validated offer looking to scale qualified buyer enquiries. Rates: 1 wk: ₦27,000 | 2 wks: ₦51,000 | 3 wks: ₦77,000 | 4 wks: ₦100,000 (Most Recommended).',
-    defaultBasePrice: 100000.0,
+    title: 'Meta Ads Management — Ads Only (Monthly)',
+    description: 'Premium monthly Meta ads management: copy variants, audience/placement setup, monitoring, optimisation and a weekly scorecard with denominators. Recommended ad spend from ₦250,000/month, paid by the client directly to Meta.',
+    suitableCustomerSummary: 'Premium clinics, education and high-ticket services with in-house enquiry handling. ₦150,000/month founding, ₦200,000 standard, plus setup.',
+    defaultBasePrice: 150000.0,
     currency: 'NGN',
     billingFrequency: 'MONTHLY',
     slaDays: 2,
-    highlightFeature: '₦3,000 Daily Ad Spend Included + Creative Optimization',
+    highlightFeature: 'Weekly scorecard · cost per enquiry reported honestly · client owns everything',
     coverageHours: 'Monday - Saturday (Active Campaign Monitoring)',
-    responseExpectations: 'Creative rotation and bid tuning every 48 hours',
+    responseExpectations: 'Optimisation decisions on weekly scorecard evidence',
     defaultCapacity: 2.0,
     capacityBasis: 'CAMPAIGNS',
     activitiesIncluded: [
-      '₦3,000 daily Meta ad spend included in the fee',
-      'Multiple audience angle testing (Lookalikes & Interest-based)',
-      '3 distinct ad creative variations & headline hooks',
-      'Direct WhatsApp and Closecraft CRM lead capture',
-      'Mid-week budget reallocation & conversion rate optimization',
-      'Bi-weekly lead quality audit clinic'
+      'Copy variants, audience and placement setup for 1 offer / 1 location',
+      'Monitoring and optimisation against agreed kill/scale rules',
+      'Weekly scorecard: spend, enquiries, cost per enquiry, lead-quality notes',
+      'Creative refresh recommendations'
     ],
     activitiesExcluded: [
-      'Meta policy violation appeals for non-compliant niches'
+      'Ad spend — paid by the client directly to Meta, never bundled or held',
+      'WhatsApp answering, qualification, booking or reminders (Sprint only)',
+      'Any lead, booked-call, revenue or ROAS guarantee'
     ]
   },
   {
     slug: 'meta-ad-elite',
     category: 'LEAD_GENERATION',
     packageType: 'MANAGED_LEAD_GENERATION',
-    title: 'Sponsored Ads Elite Package (₦4,000/day spend)',
-    description: 'High impact sponsored ad acquisition with ₦4,000 daily ad spend included. Delivers high enquiry velocity for aggressive sales teams and closing operations.',
-    suitableCustomerSummary: 'High-ticket service firms, real estate, education, and consultancies needing high lead volume. Rates: 1 wk: ₦34,000 | 2 wks: ₦66,000 | 3 wks: ₦99,000 | 4 wks: ₦130,000 (High Impact).',
-    defaultBasePrice: 130000.0,
+    title: '14-Day Ads Test (Ads Only)',
+    description: 'A bounded 14-day ads test only where the Sprint is not a fit, or the client already has a landing page and setter: ₦95,000 management plus at least ₦150,000 ad spend paid directly to Meta. ₦50,000 credited toward a Sprint within 30 days.',
+    suitableCustomerSummary: 'Documented non-Sprint-fit premium businesses, or those with existing landing page and in-house setter. No booked-call guarantee.',
+    defaultBasePrice: 95000.0,
     currency: 'NGN',
-    billingFrequency: 'MONTHLY',
-    slaDays: 1,
-    highlightFeature: '₦4,000 Daily Ad Spend Included + Rapid Scaling',
-    coverageHours: '7 Days a Week (High-Velocity Monitoring)',
-    responseExpectations: 'Same-day campaign optimization & scale triggers',
-    defaultCapacity: 4.0,
+    billingFrequency: 'ONE_TIME',
+    slaDays: 2,
+    highlightFeature: 'Bounded test · ₦50,000 Sprint credit within 30 days',
+    coverageHours: 'Monday - Saturday (Active Campaign Monitoring)',
+    responseExpectations: 'Day 3/7/14 reviews against pre-agreed kill/scale rules',
+    defaultCapacity: 2.0,
     capacityBasis: 'CAMPAIGNS',
     activitiesIncluded: [
-      '₦4,000 daily Meta ad spend included in the fee',
-      'Advanced custom audience retargeting and exclusion lists',
-      'Dynamic creative testing (5+ ad variants)',
-      'Instant Closecraft CRM routing with automated SLA follow-up triggers',
-      'Dedicated lead generation campaign manager',
-      'Weekly strategy and scaling review call'
+      'Campaign build, copy variants and launch QA',
+      'Monitoring, optimisation and Day 3/7/14 reviews',
+      'End-of-test report with denominators and next-step recommendation'
     ],
     activitiesExcluded: [
-      'Celebrity influencer endorsements'
+      'Ad spend — paid by the client directly to Meta, never bundled or held',
+      'WhatsApp answering, qualification, booking or reminders (Sprint only)',
+      'Any lead, booked-call, revenue or ROAS guarantee'
     ]
   },
   {
     slug: 'meta-ad-enterprise',
     category: 'LEAD_GENERATION',
     packageType: 'MANAGED_LEAD_GENERATION',
-    title: 'Sponsored Ads Enterprise Package (Custom Ad Spend)',
-    description: 'Custom weekly advertising budget tailored to your specific commercial growth targets. Includes multi-campaign funnels, omnichannel tracking, and dedicated media buyer.',
-    suitableCustomerSummary: 'Companies spending above ₦150,000/month on advertising seeking custom campaign strategy and enterprise CRM integration.',
-    defaultBasePrice: 200000.0,
+    title: '14-Day Qualified Pipeline Sprint (Done For You)',
+    description: 'Flagship DFY Sprint for premium clinics and education first: Page/Instagram/ad account created in the client name if needed, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. 5 qualified booked calls in 14 days from ads-live or we work free for up to 30 more days, then pro-rata fee credit — conditions apply.',
+    suitableCustomerSummary: 'Proven offer, ticket ₦100,000+, calendar capacity, approvals within 48 hours, at least ₦250,000 ad spend paid directly to Meta. ₦195,000 founding (2 clients), ₦295,000 standard; 50% to start, 50% at ads-live.',
+    defaultBasePrice: 195000.0,
     currency: 'NGN',
-    billingFrequency: 'MONTHLY',
-    slaDays: 1,
-    highlightFeature: 'Tailored Weekly Ad Spend & Dedicated Media Buyer',
-    coverageHours: 'Dedicated Media Buyer Support',
-    responseExpectations: 'Continuous live performance dashboard & Slack/WhatsApp channel',
-    defaultCapacity: 8.0,
+    billingFrequency: 'ONE_TIME',
+    slaDays: 14,
+    highlightFeature: 'Qualified booked calls, not cheap chats · client owns every asset',
+    coverageHours: 'Agreed coverage hours, stated in writing before launch',
+    responseExpectations: 'WhatsApp first response under a minute in coverage; daily dashboard',
+    defaultCapacity: 1.0,
     capacityBasis: 'CAMPAIGNS',
     activitiesIncluded: [
-      'Custom budget allocation agreed per business targets',
-      'Full-funnel campaign architecture (Top, Middle, Bottom of Funnel)',
-      'Omnichannel conversion tracking (Pixel, Conversions API, CRM)',
-      'Continuous creative testing & ad copy experimentation',
-      'Dedicated media buyer & sales funnel consultant',
-      'Weekly executive revenue contribution reports'
+      'Foundation assets in the client name with revocable partner access only',
+      'Landing page/funnel and Meta ads creation and launch',
+      'WhatsApp qualification against signed criteria and appointment booking by a named human',
+      'Daily dashboard and weekly scorecard with real denominators'
     ],
     activitiesExcluded: [
-      'Third-party external media buying software licenses'
+      'Ad spend — paid by the client directly to Meta, never bundled or held',
+      'Closing the sale — the client closes',
+      'Supplied closers/setters bench or autonomous AI messaging',
+      'Revenue or ROAS guarantee'
     ]
   },
   {
@@ -381,7 +382,7 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     title: 'Managed Facebook & Instagram Lead Generation',
     description: 'Full-funnel Meta advertising designed to capture verified business enquiries and route them instantly to your sales team. Learn more at /services/lead-generation.',
     suitableCustomerSummary: 'Businesses spending or planning to spend on Meta ads who need consistent inbound lead flow without creative fatigue.',
-    defaultBasePrice: 180000.0,
+    defaultBasePrice: 150000.0,
     currency: 'NGN',
     billingFrequency: 'MONTHLY',
     slaDays: 3,

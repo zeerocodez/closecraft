@@ -93,19 +93,17 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     assert.ok(leadGenPageContent.includes('Facebook and Instagram campaigns managed for you'));
 
     // Client component
-    assert.ok(leadGenClientContent.includes('Bring in enquiries your business is ready to follow up.'));
+    assert.ok(leadGenClientContent.includes('Premium Meta ads for businesses that sell through conversation.'));
     assert.ok(
       leadGenClientContent.includes(
-        'Get hands-on Facebook and Instagram campaign management, connected to a clearer follow-up process through Closecraft.'
+        'Your ad account. Your money goes directly to Meta.'
       )
     );
     assert.ok(leadGenClientContent.includes('Discuss my campaign'));
     assert.ok(leadGenClientContent.includes('See what’s included'));
-    assert.ok(
-      leadGenClientContent.includes(
-        'I want more paying customers. Show me where to start, explain what you will do, and make the next step easy.'
-      )
-    );
+    assert.ok(leadGenClientContent.includes('Built for proven offers with a ticket of ₦100,000 or more'));
+    assert.ok(leadGenClientContent.includes('PREMIUM RATE CARD'));
+    assert.ok(!leadGenClientContent.includes('₦19,000'));
 
     // 6-step delivery process
     assert.ok(leadGenClientContent.includes('Review the offer'));
@@ -118,7 +116,7 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     // 30-day pilot scope
     assert.ok(leadGenClientContent.includes('What you receive'));
     assert.ok(leadGenClientContent.includes('What we need from you'));
-    assert.ok(leadGenClientContent.includes('After the pilot'));
+    assert.ok(leadGenClientContent.includes('After the first month'));
     assert.ok(leadGenClientContent.includes('Advertising Budget is Separate from Closecraft Fees'));
     assert.ok(leadGenClientContent.includes('paid directly to Meta using your own payment method and ad account'));
   });

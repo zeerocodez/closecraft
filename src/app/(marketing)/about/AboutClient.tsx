@@ -23,7 +23,7 @@ export default function AboutClient() {
     {
       icon: Target,
       title: 'No Fabricated Metrics',
-      desc: 'We never report vanity impressions or artificial lead counts. We measure actual contacted prospects, confirmed appointments, and banked revenue.',
+      desc: 'We report denominators, not vanity: spend, enquiries, qualified, booked, showed and cost per qualified booked call. No invented results — proof is built in the open with founding clients.',
     },
     {
       icon: Clock,
@@ -46,22 +46,22 @@ export default function AboutClient() {
     {
       year: 'The Problem',
       headline: 'The Hidden Cost of Deal Leakage',
-      text: 'Businesses invest millions in advertising and lead generation, only to see 60–70% of potential buyers go uncontacted or abandoned after a single unanswered WhatsApp message.',
+      text: 'Premium clinics and schools pay for enquiries, then lose them to slow replies, “how much?” chats going cold and front desks too busy to follow up. The leak is after the click.',
     },
     {
       year: 'The Engine',
-      headline: 'Building CloseCraft 2.0',
-      text: 'We engineered a revenue operating system unifying advertising, CRM intake, priority scoring and follow-up cadences — run by your in-house team, trained through DSS.',
+      headline: 'Building the Sales Fulfilment System',
+      text: 'We built CloseCraft to take a client from ad to qualified booked call: foundation assets in the client name, landing page, Meta ads, WhatsApp qualification and booking, with a daily dashboard. The client owns everything and closes the sale.',
     },
     {
       year: 'The School',
       headline: 'Digital Sales School (DSS)',
-      text: 'We established the Digital Sales School to train and certify setters and closers — and, through Team Sprint, to train clients\u2019 in-house sales teams on their own pipelines.',
+      text: 'Digital Sales School trains setters and closers against a published rubric — certification only at 12 of 16, with no graduate outcomes claimed before Cohort 1 proof. Through Team Sprint it also trains clients’ in-house teams on their own pipelines.',
     },
     {
       year: 'Today',
-      headline: 'A Modern Revenue Operating System',
-      text: 'CloseCraft powers thousands of customer conversations every month for B2B, consulting, real estate, and high-ticket service companies across Africa and international markets.',
+      headline: 'Premium, Honest, Accountable',
+      text: 'CloseCraft is taking two founding Sprint clients — premium clinics and education first — at ₦195,000, with the guarantee conditions printed beside the promise. Slow, honest work: proof first, then scale.',
     },
   ];
 
@@ -80,11 +80,11 @@ export default function AboutClient() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
-            We Help Service Businesses Convert More Enquiries Into Paying Clients
+            We Turn Premium Enquiries Into Qualified Booked Calls
           </h1>
 
           <p className="text-base sm:text-lg text-[#A7B7C7] max-w-2xl mx-auto leading-relaxed">
-            CloseCraft is developed by Zeerocodes Automation Limited. We combine follow-up software, DSS training for your in-house sales team, and structured acquisition systems to eliminate deal leakage.
+            CloseCraft is developed by Zeerocodes Automation Limited. Most businesses do not have a lead problem; they have a response and qualification problem. We build the system that fixes it — done for you, with client-owned assets and transparent reporting.
           </p>
         </div>
       </section>
@@ -115,11 +115,11 @@ export default function AboutClient() {
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 size={16} className="text-[#45bfae] shrink-0 mt-0.5" />
-                <span><strong>Automated Cadences:</strong> Intelligent multi-touch follow-ups that wake up dormant prospects.</span>
+                <span><strong>Human Qualification:</strong> AI drafts, a named human sends, qualifies against signed criteria and books. No autonomous AI on your customers.</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 size={16} className="text-[#45bfae] shrink-0 mt-0.5" />
-                <span><strong>Trained In-House Team:</strong> DSS Team Sprint trains your setters and closers — we do not currently supply either.</span>
+                <span><strong>Trained In-House Team:</strong> DSS Team Sprint trains your setters and closers — we do not supply a bench of either, and graduate placement is future and conditional only.</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 size={16} className="text-[#45bfae] shrink-0 mt-0.5" />
@@ -163,7 +163,7 @@ export default function AboutClient() {
           <div className="text-center space-y-3">
             <h2 className="text-2xl sm:text-3xl font-bold text-white">How CloseCraft Evolved</h2>
             <p className="text-xs sm:text-sm text-[#8A9CAE]">
-              From an internal sales agency tool to an integrated revenue operating system.
+              From follow-up software to a premium sales fulfilment agency — proof first.
             </p>
           </div>
 
@@ -191,7 +191,7 @@ export default function AboutClient() {
             CloseCraft is engineered and operated by <strong>Zeerocodes Automation Limited</strong>, a technology company incorporated in the Federal Republic of Nigeria.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#A7B7C7]">
-            <span>Lagos, Nigeria</span>
+            <span>Nigeria</span>
             <span>•</span>
             <a href="mailto:info@closecrafthq.com" className="text-[#45bfae] hover:underline">info@closecrafthq.com</a>
             <span>•</span>
@@ -203,9 +203,9 @@ export default function AboutClient() {
       {/* Bottom CTA */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/10 bg-gradient-to-b from-[#0B1117] to-[#070A0E]">
         <div className="max-w-3xl mx-auto text-center space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Join Ambitious Teams Accelerating Revenue</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">Start With the Free Lead Leak Teardown</h2>
           <p className="text-xs sm:text-sm text-[#A7B7C7]">
-            Start a 7-day Starter trial, book a Lead Leak Audit, or request a Team Sprint assessment for your in-house team.
+            See exactly where your enquiries leak, free. Sprint-fit clinics and education businesses then move to the ₦50,000 Audit, credited toward the Sprint.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

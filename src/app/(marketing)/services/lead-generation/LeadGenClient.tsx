@@ -1,24 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
 import { 
   ArrowRight, 
   CheckCircle2, 
   HelpCircle, 
   ChevronDown, 
   Target, 
-  Layers, 
-  Clock, 
   ShieldCheck, 
-  BarChart3, 
   Sparkles,
-  Users,
   AlertCircle,
-  Phone
 } from 'lucide-react';
-import Logo from '@/components/ui/Logo';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import FindRightSupportModal from '@/components/marketing/FindRightSupportModal';
@@ -63,7 +55,7 @@ export default function LeadGenClient() {
   const faqs = [
     {
       q: 'Do you guarantee leads or sales?',
-      a: 'No. We do not guarantee a specific number of leads or closed sales. Results depend on offer appeal, pricing, audience receptivity, ad budget, and speed and quality of follow-up.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is narrower and conditional: 5 qualified booked calls in 14 days from ads-live for eligible clinics and education businesses, or we work free for up to 30 more days, then pro-rata fee credit. Closing and revenue stay with you.',
     },
     {
       q: 'Is ad spend included in your fee?',
@@ -79,7 +71,7 @@ export default function LeadGenClient() {
     },
     {
       q: 'Who handles the enquiries when they come in?',
-      a: 'Your own team handles the enquiries — we do not currently supply closers or appointment setters. If response discipline is the gap, Follow-Up Setup installs the system and DSS Team Sprint trains your setters and closers; a pilot also requires a named in-house closer.',
+      a: 'On Ads-Only, your own team handles every enquiry — that service is ads management only, with no WhatsApp answering, qualification or booking. On the 14-Day Qualified Pipeline Sprint, a named human on our team answers WhatsApp in coverage, qualifies against criteria you sign off and books the call; you close the sale. We do not supply a bench of closers or appointment setters, and DSS graduate placement is future and conditional only.',
     },
     {
       q: 'Can you train our sales team to handle these leads?',
@@ -105,15 +97,15 @@ export default function LeadGenClient() {
         <section className="text-center max-w-3xl mx-auto space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#248277]/20 border border-[#248277]/40 text-[#45bfae] text-xs font-bold uppercase tracking-wider">
             <Target size={14} />
-            <span>MANAGED FACEBOOK & INSTAGRAM LEAD GENERATION</span>
+            <span>PREMIUM META ADS · CLINICS &amp; EDUCATION FIRST</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Bring in enquiries your business is ready to follow up.
+            Premium Meta ads for businesses that sell through conversation.
           </h1>
 
           <p className="text-base sm:text-lg text-[#A7B7C7] leading-relaxed">
-            Get hands-on Facebook and Instagram campaign management, connected to a clearer follow-up process through Closecraft.
+            Your ad account. Your money goes directly to Meta. We build, launch and optimise the campaigns — and report every naira. Want enquiries qualified and booked for you? That is the 14-Day Qualified Pipeline Sprint.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
@@ -132,9 +124,8 @@ export default function LeadGenClient() {
             </a>
           </div>
 
-          {/* Customer perspective callout */}
-          <div className="p-4 rounded-2xl bg-[#111C26] border border-white/10 text-xs sm:text-sm text-[#8A9CAE] italic max-w-xl mx-auto">
-            “I want more paying customers. Show me where to start, explain what you will do, and make the next step easy.”
+          <div className="p-4 rounded-2xl bg-[#111C26] border border-white/10 text-xs sm:text-sm text-[#8A9CAE] max-w-xl mx-auto">
+            Built for proven offers with a ticket of ₦100,000 or more and calendar capacity to take calls. If the maths does not work, we will say so before you spend.
           </div>
         </section>
 
@@ -259,232 +250,62 @@ export default function LeadGenClient() {
           </div>
         </section>
 
-        {/* 4.B Official Sponsored Ads Rate Cards & Packages */}
+        {/* 4.B Premium rate card: Ads-Only entry + Sprint flagship */}
         <section id="rate-cards" className="space-y-8 pt-4">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#248277]/20 border border-[#248277]/40 text-[#45bfae] text-xs font-bold uppercase tracking-wider">
               <Sparkles size={14} />
-              <span>SPONSORED ADS PACKAGES &amp; OFFICIAL RATE CARDS</span>
+              <span>PREMIUM RATE CARD · AD SPEND NEVER BUNDLED</span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Transparent packages with ad spend and management included
+              Ads management, priced separately from your ad spend
             </h2>
             <p className="text-xs sm:text-sm text-[#A7B7C7] leading-relaxed">
-              Every plan includes ad setup, targeting, daily monitoring, and conversion optimization. All prices include both Meta ad spend and management fees.
+              We do not sell cheap sponsored-ads packages and we never hold client ad money. You own the Page, Instagram, ad account and data, and you pay Meta directly. Our fee is for the work — stated in full below.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* 1. Starter Package */}
-            <div className="rounded-3xl bg-[#090D12] border border-white/15 overflow-hidden flex flex-col justify-between shadow-xl hover:border-[#248277]/60 transition-all group">
-              <div className="relative aspect-[3/4] w-full bg-black/60 overflow-hidden">
-                <Image
-                  src="/images/Starter package rate card.webp"
-                  alt="Starter Package Rate Card — ₦2,000 daily ad spend"
-                  fill
-                  className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <div className="p-5 space-y-4 bg-[#111C26] border-t border-white/10 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#248277]/20 text-[#45bfae] font-bold">
-                      POPULAR CHOICE
-                    </span>
-                    <span className="text-xs font-extrabold text-white">4 wks · ₦70,000</span>
-                  </div>
-                  <h3 className="font-bold text-white text-base">Starter Package</h3>
-                  <p className="text-xs text-[#A7B7C7]">
-                    <strong>₦2,000</strong> daily ad spend included.
-                  </p>
-                  <div className="text-[11px] text-[#8A9CAE] space-y-1 pt-1 border-t border-white/5">
-                    <div className="flex justify-between"><span>1 week:</span><span className="text-white font-semibold">₦19,000</span></div>
-                    <div className="flex justify-between"><span>2 weeks:</span><span className="text-white font-semibold">₦36,000</span></div>
-                    <div className="flex justify-between"><span>3 weeks:</span><span className="text-white font-semibold">₦54,000</span></div>
-                    <div className="flex justify-between text-[#45bfae] font-bold"><span>4 weeks:</span><span>₦70,000</span></div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <a
-                    href="https://wa.me/2349026365853?text=Hi%20Closecraft,%20I%20want%20to%20get%20started%20with%20the%20Starter%20Sponsored%20Ads%20Package."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 text-[#25D366] border border-[#25D366]/40 text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center"
-                  >
-                    <Phone size={13} />
-                    <span>WhatsApp Sponsored</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setShowAssessment(true)}
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all text-center shadow-sm"
-                  >
-                    Select Starter Package &rarr;
-                  </button>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="rounded-3xl bg-[#090D12] border border-white/15 p-6 space-y-4 shadow-xl">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#248277]/20 text-[#45bfae] font-bold">ADS ONLY · SETUP</span>
+              <h3 className="font-bold text-white text-lg">Campaign Setup</h3>
+              <p className="text-3xl font-extrabold text-white">₦75,000 <span className="text-sm text-[#8A9CAE] font-semibold">once</span></p>
+              <ul className="text-xs text-[#A7B7C7] space-y-2">
+                <li>Page, Instagram and ad-account linking check</li>
+                <li>Pixel/dataset and tracking/UTM plan</li>
+                <li>Campaign architecture and launch QA</li>
+                <li>Asset creation, landing build and creative production are add-ons</li>
+              </ul>
             </div>
 
-            {/* 2. Growth Package */}
-            <div className="rounded-3xl bg-[#090D12] border-2 border-[#248277] overflow-hidden flex flex-col justify-between shadow-2xl relative group">
-              <div className="absolute top-2 right-2 z-10 bg-[#248277] text-white text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full shadow">
-                MOST RECOMMENDED
-              </div>
-              <div className="relative aspect-[3/4] w-full bg-black/60 overflow-hidden">
-                <Image
-                  src="/images/Growth package rate card.webp"
-                  alt="Growth Package Rate Card — ₦3,000 daily ad spend"
-                  fill
-                  className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <div className="p-5 space-y-4 bg-[#111C26] border-t border-white/10 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-                      ₦3,000 / DAY SPEND
-                    </span>
-                    <span className="text-xs font-extrabold text-[#45bfae]">4 wks · ₦100,000</span>
-                  </div>
-                  <h3 className="font-bold text-white text-base">Growth Package</h3>
-                  <p className="text-xs text-[#A7B7C7]">
-                    Steady inbound buyer enquiries and creative iteration.
-                  </p>
-                  <div className="text-[11px] text-[#8A9CAE] space-y-1 pt-1 border-t border-white/5">
-                    <div className="flex justify-between"><span>1 week:</span><span className="text-white font-semibold">₦27,000</span></div>
-                    <div className="flex justify-between"><span>2 weeks:</span><span className="text-white font-semibold">₦51,000</span></div>
-                    <div className="flex justify-between"><span>3 weeks:</span><span className="text-white font-semibold">₦77,000</span></div>
-                    <div className="flex justify-between text-[#45bfae] font-bold"><span>4 weeks:</span><span>₦100,000</span></div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <a
-                    href="https://wa.me/2349026365853?text=Hi%20Closecraft,%20I%20want%20to%20get%20started%20with%20the%20Growth%20Sponsored%20Ads%20Package."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 text-[#25D366] border border-[#25D366]/40 text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center"
-                  >
-                    <Phone size={13} />
-                    <span>WhatsApp Sponsored</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setShowAssessment(true)}
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all text-center shadow-md active:scale-95"
-                  >
-                    Select Growth Package &rarr;
-                  </button>
-                </div>
-              </div>
+            <div className="rounded-3xl bg-[#090D12] border-2 border-[#248277] p-6 space-y-4 shadow-2xl">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ADS ONLY · MANAGEMENT</span>
+              <h3 className="font-bold text-white text-lg">Meta Ads Management</h3>
+              <p className="text-3xl font-extrabold text-[#45bfae]">₦150,000<span className="text-sm text-[#8A9CAE] font-semibold">/month founding · ₦200,000 standard</span></p>
+              <ul className="text-xs text-[#A7B7C7] space-y-2">
+                <li>1 offer, 1 location; copy variants, audience and placement setup</li>
+                <li>Monitoring, optimisation and a weekly scorecard with denominators</li>
+                <li>Recommended ad spend from ₦250,000/month, paid by you directly to Meta</li>
+                <li>Not included: WhatsApp answering, qualification, booking, reminders or any lead/booked-call guarantee</li>
+              </ul>
+              <p className="text-[11px] text-[#8A9CAE]">14-day Ads Test, only where the Sprint is not a fit or you already have a landing page and setter: ₦95,000 management + at least ₦150,000 ad spend direct to Meta, with ₦50,000 credited toward a Sprint within 30 days.</p>
             </div>
 
-            {/* 3. Elite Package */}
-            <div className="rounded-3xl bg-[#090D12] border border-white/15 overflow-hidden flex flex-col justify-between shadow-xl hover:border-[#248277]/60 transition-all group">
-              <div className="relative aspect-[3/4] w-full bg-black/60 overflow-hidden">
-                <Image
-                  src="/images/Elite digital sales rate card.webp"
-                  alt="Elite Package Rate Card — ₦4,000 daily ad spend"
-                  fill
-                  className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <div className="p-5 space-y-4 bg-[#111C26] border-t border-white/10 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
-                      HIGH IMPACT
-                    </span>
-                    <span className="text-xs font-extrabold text-white">4 wks · ₦130,000</span>
-                  </div>
-                  <h3 className="font-bold text-white text-base">Elite Package</h3>
-                  <p className="text-xs text-[#A7B7C7]">
-                    <strong>₦4,000</strong> daily spend for high velocity pipelines.
-                  </p>
-                  <div className="text-[11px] text-[#8A9CAE] space-y-1 pt-1 border-t border-white/5">
-                    <div className="flex justify-between"><span>1 week:</span><span className="text-white font-semibold">₦34,000</span></div>
-                    <div className="flex justify-between"><span>2 weeks:</span><span className="text-white font-semibold">₦66,000</span></div>
-                    <div className="flex justify-between"><span>3 weeks:</span><span className="text-white font-semibold">₦99,000</span></div>
-                    <div className="flex justify-between text-[#45bfae] font-bold"><span>4 weeks:</span><span>₦130,000</span></div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <a
-                    href="https://wa.me/2349026365853?text=Hi%20Closecraft,%20I%20want%20to%20get%20started%20with%20the%20Elite%20Sponsored%20Ads%20Package."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 text-[#25D366] border border-[#25D366]/40 text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center"
-                  >
-                    <Phone size={13} />
-                    <span>WhatsApp Sponsored</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setShowAssessment(true)}
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-bold transition-all text-center shadow-sm"
-                  >
-                    Select Elite Package &rarr;
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* 4. Enterprise Package */}
-            <div className="rounded-3xl bg-[#090D12] border border-white/15 overflow-hidden flex flex-col justify-between shadow-xl hover:border-[#248277]/60 transition-all group">
-              <div className="relative aspect-[3/4] w-full bg-black/60 overflow-hidden">
-                <Image
-                  src="/images/Enterprise custom ad spend rate card.webp"
-                  alt="Enterprise Custom Ad Spend Rate Card"
-                  fill
-                  className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <div className="p-5 space-y-4 bg-[#111C26] border-t border-white/10 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">
-                      TAILORED BUDGET
-                    </span>
-                    <span className="text-xs font-extrabold text-white">Custom Quote</span>
-                  </div>
-                  <h3 className="font-bold text-white text-base">Enterprise Package</h3>
-                  <p className="text-xs text-[#A7B7C7]">
-                    Custom weekly ad spend tailored to business scale.
-                  </p>
-                  <div className="text-[11px] text-[#8A9CAE] space-y-1 pt-1 border-t border-white/5">
-                    <div className="flex justify-between"><span>1 week:</span><span className="text-white font-semibold">Custom</span></div>
-                    <div className="flex justify-between"><span>2 weeks:</span><span className="text-white font-semibold">Custom</span></div>
-                    <div className="flex justify-between"><span>3 weeks:</span><span className="text-white font-semibold">Custom</span></div>
-                    <div className="flex justify-between text-[#45bfae] font-bold"><span>4 weeks:</span><span>Custom</span></div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <a
-                    href="https://wa.me/2349026365853?text=Hi%20Closecraft,%20I%20want%20to%20discuss%20an%20Enterprise%20Custom%20Ad%20Spend%20Campaign."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 text-[#25D366] border border-[#25D366]/40 text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center"
-                  >
-                    <Phone size={13} />
-                    <span>WhatsApp Enterprise</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setShowAssessment(true)}
-                    className="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all text-center"
-                  >
-                    Request Custom Quote &rarr;
-                  </button>
-                </div>
-              </div>
+            <div className="rounded-3xl bg-[#090D12] border border-amber-500/40 p-6 space-y-4 shadow-xl">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">FLAGSHIP · DONE FOR YOU</span>
+              <h3 className="font-bold text-white text-lg">14-Day Qualified Pipeline Sprint</h3>
+              <p className="text-3xl font-extrabold text-white">₦195,000 <span className="text-sm text-[#8A9CAE] font-semibold">founding, 2 clients · ₦295,000 standard</span></p>
+              <ul className="text-xs text-[#A7B7C7] space-y-2">
+                <li>Page, Instagram and ad account created in your name if needed, landing page, Meta ads</li>
+                <li>WhatsApp answered in under a minute in coverage; AI drafts, a named human sends, qualifies and books</li>
+                <li>5 qualified booked calls in 14 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit</li>
+                <li>Conditions: proven offer, ticket ₦100,000+, at least ₦250,000 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours</li>
+              </ul>
             </div>
           </div>
 
-          <p className="text-xs text-[#8A9CAE] text-center italic">
-            All prices include ad spend and management fees. Every plan includes ad setup, targeting, monitoring and optimisation.
+          <p className="text-xs text-[#8A9CAE] text-center">
+            Add-ons: creative pack from ₦60,000 · landing page from ₦120,000 · asset creation/remediation ₦75,000 founding / ₦100,000 standard. Sprint-fit clinics and education businesses start with the free Lead Leak Teardown or the ₦50,000 Audit, credited toward the Sprint.
           </p>
         </section>
 
@@ -493,7 +314,7 @@ export default function LeadGenClient() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#248277]/20 text-[#45bfae] text-xs font-bold uppercase tracking-wider">
               <ShieldCheck size={14} />
-              <span>30-DAY PILOT SCOPE</span>
+              <span>ADS-ONLY SCOPE</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
               What you receive, what we need, and how budget works
@@ -546,7 +367,7 @@ export default function LeadGenClient() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={14} className="text-amber-400 shrink-0 mt-0.5" />
-                  <span>Dedicated team member to respond promptly (or Closecraft sales service)</span>
+                  <span>A named person on your team to respond promptly — Ads-Only does not include WhatsApp answering or booking</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={14} className="text-amber-400 shrink-0 mt-0.5" />
@@ -558,7 +379,7 @@ export default function LeadGenClient() {
             {/* Column 3: What happens after the pilot */}
             <div className="p-5 rounded-2xl bg-[#111C26] border border-white/10 space-y-4">
               <h3 className="font-bold text-white text-sm uppercase tracking-wider text-cyan-300">
-                After the pilot
+                After the first month
               </h3>
               <ul className="space-y-2.5 text-xs text-[#A7B7C7]">
                 <li className="flex items-start gap-2">
@@ -639,7 +460,7 @@ export default function LeadGenClient() {
           </div>
 
           <div className="p-4 rounded-2xl bg-[#090D12] border border-[#248277]/40 text-center text-xs sm:text-sm text-[#45bfae] font-semibold">
-            “Closecraft helps us handle what happens after someone responds to our advertising, so more suitable opportunities can progress towards a sale.”
+            Ads bring the enquiry. What happens in the next minute decides whether it becomes a booked call. That is the system we build — and measure.
           </div>
         </section>
 
