@@ -47,6 +47,28 @@ interface LandingClientWrapperProps {
  * and the non-existent talent-pool claim is gone with
  * the old ProductsShowcase (Finding 5): DSS cohorts are still forming.
  */
+/**
+ * CTA instrumentation for iteration (v1, 29 Dec 2026): every teardown
+ * click fires GA4 + Meta Pixel events with its page location, and the
+ * prefilled WhatsApp text carries a ref code so enquiries can be
+ * attributed even without analytics access. No-ops when GA/Pixel env
+ * vars are unset. Learn: which location converts, teardown→call rate.
+ */
+function trackTeardown(location: string) {
+  try {
+    const w = window as any;
+    if (typeof w.gtag === 'function') {
+      w.gtag('event', 'generate_lead', { event_category: 'teardown', event_label: location, method: 'whatsapp' });
+    }
+    if (typeof w.fbq === 'function') {
+      w.fbq('trackCustom', 'TeardownClick', { location });
+    }
+  } catch { /* analytics must never block the CTA */ }
+}
+
+const teardownHref = (location: string) =>
+  `https://wa.me/2349026365853?text=${encodeURIComponent(`Hello CloseCraft, I want the free Lead Leak Teardown (ref: ${location})`)}`;
+
 export default function LandingClientWrapper({ eco, flags }: LandingClientWrapperProps) {
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [modalFormType, setModalFormType] = useState<'AUDIT' | 'MANAGED_SALES' | 'SERVICE_ENQUIRY'>('AUDIT');
@@ -210,7 +232,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               </div>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
                 <a
-                  href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown"
+                  href={teardownHref('hero')} onClick={() => trackTeardown('hero')} data-cta-location="hero"
                   target="_blank" rel="noopener noreferrer"
                   className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95 text-center group"
                 >
@@ -291,7 +313,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <li>Continuation ₦450,000/month founding after proof</li>
                 <li>Ad spend is yours, paid directly to Meta — we never hold it</li>
               </ul>
-              <a href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
+              <a href={teardownHref('pricing')} onClick={() => trackTeardown('pricing')} data-cta-location="pricing" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
                 <MessageCircle size={18} /><span>Start With the Free Teardown</span>
               </a>
             </div>
@@ -431,7 +453,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               We test your ad-to-WhatsApp path and show you the reply-time and follow-up gaps
               with screenshots. If the Sprint cannot work for your offer, we will say so.
             </p>
-            <a href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95">
+            <a href={teardownHref('final')} onClick={() => trackTeardown('final')} data-cta-location="final" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95">
               <MessageCircle size={18} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={18} />
             </a>
           </div>
@@ -450,7 +472,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               Sprint ₦195,000 founding
             </p>
             <a
-              href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20I%20want%20the%20free%20Lead%20Leak%20Teardown"
+              href={teardownHref('sticky')} onClick={() => trackTeardown('sticky')} data-cta-location="sticky"
               target="_blank" rel="noopener noreferrer"
               className="flex-1 min-h-[52px] whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
             >

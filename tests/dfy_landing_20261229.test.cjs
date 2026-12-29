@@ -29,3 +29,12 @@ test('metadata and FAQs match DFY offer', () => {
   assert.ok(faqs.includes('5 qualified booked calls'));
   assert.ok(faqs.includes('₦195,000'));
 });
+
+test('teardown CTAs instrumented for iteration', () => {
+  for (const loc of ['hero', 'pricing', 'final', 'sticky']) {
+    assert.ok(wrapper.includes(`teardownHref('${loc}')`), loc);
+    assert.ok(wrapper.includes(`trackTeardown('${loc}')`), loc);
+  }
+  assert.ok(wrapper.includes('generate_lead'));
+  assert.ok(wrapper.includes('TeardownClick'));
+});
