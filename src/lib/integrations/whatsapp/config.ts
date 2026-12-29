@@ -166,7 +166,9 @@ export function getStoredWhatsAppToken(org: { whatsappAccessToken?: string | nul
   try {
     return decryptCredential(org.whatsappAccessToken);
   } catch {
-    return org.whatsappAccessToken;
+    // Fail closed: an undecryptable credential is unusable; the
+    // workspace must reconnect. Never return ciphertext as a token.
+    return null;
   }
 }
 

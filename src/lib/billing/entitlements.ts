@@ -295,6 +295,13 @@ export async function assertEntitlementLimit(organizationId: string, resource: M
     }
     case 'AI_REQUESTS':
     case 'AI_QUALIFICATIONS': {
+      // One shared monthly AI-operations pool (the Billing "AI
+      // Operations" meter): qualification, drafting, briefs and agent
+      // drafting all draw from it. aiQualificationsUsed is the pool
+      // counter — recordMeteredUsage increments it for every AI call
+      // type, so drafting/agent usage actually reaches this cap
+      // (Phase 0 fix; previously AI_REQUEST only bumped aiRequestsUsed
+      // and never hit the cap checked here).
       const cap = info.entitlements.maxAiQualificationsPerMonth + info.credits.aiOps;
       if (info.usage.aiQualifications >= cap) {
         throw new EntitlementLimitError({
@@ -362,8 +369,13 @@ export async function recordMeteredUsage(params: {
       },
     },
     update: {
-      ...(params.type === 'AI_QUALIFICATION' ? { aiQualificationsUsed: { increment: units }, aiRequestsUsed: { increment: units } } : {}),
-      ...(params.type === 'AI_REQUEST' ? { aiRequestsUsed: { increment: units } } : {}),
+      // AI_QUALIFICATION and AI_REQUEST (drafting, briefs, agent
+      // drafting) both draw from the shared AI-operations pool
+      // counter (aiQualificationsUsed) that assertEntitlementLimit
+      // checks — this is what makes the cap a hard cap.
+      ...(params.type === 'AI_QUALIFICATION' || params.type === 'AI_REQUEST'
+        ? { aiQualificationsUsed: { increment: units }, aiRequestsUsed: { increment: units } }
+        : {}),
       ...(params.type === 'FOLLOW_UP' ? { automatedFollowUpsUsed: { increment: units } } : {}),
       ...(params.type === 'CAMPAIGN' ? { campaignsCreated: { increment: units } } : {}),
       ...(cost > 0 ? { estimatedProviderCostUsd: { increment: cost } } : {}),
@@ -372,7 +384,7 @@ export async function recordMeteredUsage(params: {
       organizationId: params.organizationId,
       periodKey,
       aiRequestsUsed: params.type === 'AI_REQUEST' || params.type === 'AI_QUALIFICATION' ? units : 0,
-      aiQualificationsUsed: params.type === 'AI_QUALIFICATION' ? units : 0,
+      aiQualificationsUsed: params.type === 'AI_REQUEST' || params.type === 'AI_QUALIFICATION' ? units : 0,
       automatedFollowUpsUsed: params.type === 'FOLLOW_UP' ? units : 0,
       campaignsCreated: params.type === 'CAMPAIGN' ? units : 0,
       estimatedProviderCostUsd: cost,

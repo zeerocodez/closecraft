@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { getLeadsInSegment } from './segmentationService';
 import { sendWhatsAppMessage } from '../whatsapp';
+import { isOptOutMessage } from '../whatsapp/optOut';
 
 export interface CampaignCreationInput {
   organizationId: string;
@@ -290,7 +291,7 @@ export async function processInboundRecoveryResponse(params: {
   const lower = messageText.toLowerCase().trim();
 
   // 1. Detect Opt-out keywords
-  const isOptOut = lower === 'stop' || lower === 'unsubscribe' || lower === 'remove me' || lower.includes('stop messaging');
+  const isOptOut = isOptOutMessage(messageText);
   if (isOptOut) {
     await db.lead.update({
       where: { id: leadId },

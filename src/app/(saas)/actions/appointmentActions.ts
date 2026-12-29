@@ -25,6 +25,17 @@ export async function createAppointment(data: { title: string; startTime: string
   return appointment;
 }
 
+/**
+ * Calendar-sync preference (Phase 0 truth fix, 29 Dec 2026).
+ *
+ * There is no Google Calendar integration yet: no OAuth, no event
+ * creation, no Meet links. This action previously flipped a boolean
+ * and the UI claimed "Connected & Active" / "synced" — fabricated.
+ * It now only saves the reminder-channel preference and always stores
+ * googleCalendarConnected=false, so no surface can claim a sync that
+ * does not exist. When real calendar integration ships, this is where
+ * the OAuth connection state will be recorded.
+ */
 export async function updateGoogleCalendarIntegration(data: {
   googleCalendarConnected: boolean;
   googleCalendarEmail?: string;
@@ -43,7 +54,8 @@ export async function updateGoogleCalendarIntegration(data: {
   const updated = await db.organizationMember.update({
     where: { id: member.id },
     data: {
-      googleCalendarConnected: data.googleCalendarConnected,
+      // Never claim a connection that does not exist.
+      googleCalendarConnected: false,
       googleCalendarEmail: data.googleCalendarEmail || session?.user?.email,
       reminderChannels: data.reminderChannels || member.reminderChannels
     }
@@ -53,7 +65,7 @@ export async function updateGoogleCalendarIntegration(data: {
   revalidatePath('/closer');
   revalidatePath('/appointments');
   revalidatePath('/team');
-  return { success: true, member: updated };
+  return { success: true, calendarSyncAvailable: false, member: updated };
 }
 
 export async function bookOrUpdateAppointment(data: {
@@ -78,15 +90,39 @@ export async function bookOrUpdateAppointment(data: {
 
   const effectiveCloserId = data.closerId || lead.assignedUserId || userId;
 
+  // The assigned closer must be a member of this workspace.
+  if (data.closerId) {
+    const closerMember = await db.organizationMember.findFirst({
+      where: { userId: data.closerId, organizationId },
+      select: { id: true },
+    });
+    if (!closerMember) throw new Error("Assigned closer is not a member of this workspace");
+  }
+
+  // Phase 0 truth fix: no fabricated Google Meet URL and no fake
+  // googleEventId. A meeting link exists only if the user supplied a
+  // real one; appointments live in CloseCraft until real calendar
+  // integration ships.
+  const meetingUrl = data.meetingUrl?.trim() ? data.meetingUrl.trim() : null;
+
   let appointment;
   if (data.id) {
+    // Tenant isolation: the appointment being updated must belong to
+    // this workspace (previously update-by-id had no org check, so a
+    // guessed id from another workspace could be overwritten).
+    const existing = await db.appointment.findFirst({
+      where: { id: data.id, organizationId },
+      select: { id: true },
+    });
+    if (!existing) throw new Error("Appointment not found or unauthorized");
+
     appointment = await db.appointment.update({
       where: { id: data.id },
       data: {
         title: data.title,
         scheduledAt: new Date(data.scheduledAt),
         durationMinutes: data.durationMinutes || 30,
-        meetingUrl: data.meetingUrl || `https://meet.google.com/cls-${Math.random().toString(36).substring(2, 6)}-crf`,
+        meetingUrl,
         notes: data.notes,
         closerId: effectiveCloserId
       }
@@ -97,12 +133,12 @@ export async function bookOrUpdateAppointment(data: {
         title: data.title,
         scheduledAt: new Date(data.scheduledAt),
         durationMinutes: data.durationMinutes || 30,
-        meetingUrl: data.meetingUrl || `https://meet.google.com/cls-${Math.random().toString(36).substring(2, 6)}-crf`,
+        meetingUrl,
         notes: data.notes,
         leadId: data.leadId,
         organizationId,
         closerId: effectiveCloserId,
-        googleEventId: `gcal_${Date.now()}`
+        googleEventId: null
       }
     });
 

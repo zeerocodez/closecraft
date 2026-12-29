@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useTransition } from 'react';
-import { bookOrUpdateAppointment, updateAppointmentStatus, updateGoogleCalendarIntegration } from '@/app/(saas)/actions';
+import { bookOrUpdateAppointment, updateAppointmentStatus } from '@/app/(saas)/actions';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import { 
@@ -57,7 +57,9 @@ interface AppointmentsClientProps {
   leads: Array<{ id: string; name: string; email: string; phone?: string | null }>;
   teamMembers: Array<{ id: string; role: string; user: { id: string; name: string | null; email: string } }>;
   currentUser: { id: string; name?: string | null; email: string };
-  googleCalendarConnected: boolean;
+  // Legacy props: calendar sync is not available yet (Phase 0 truth
+  // fix). Accepted for compatibility, never displayed as connected.
+  googleCalendarConnected?: boolean;
   googleCalendarEmail?: string | null;
 }
 
@@ -66,8 +68,6 @@ export default function AppointmentsClient({
   leads,
   teamMembers,
   currentUser,
-  googleCalendarConnected,
-  googleCalendarEmail,
 }: AppointmentsClientProps) {
   const [activeView, setActiveView] = useState<'AGENDA' | 'CALENDAR' | 'SYNC'>('AGENDA');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
@@ -82,6 +82,7 @@ export default function AppointmentsClient({
   const [duration, setDuration] = useState(30);
   const [selectedCloserId, setSelectedCloserId] = useState(currentUser.id);
   const [notes, setNotes] = useState('');
+  const [meetingUrl, setMeetingUrl] = useState('');
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -104,20 +105,6 @@ export default function AppointmentsClient({
     });
   };
 
-  const handleToggleGoogleCalendar = () => {
-    startTransition(async () => {
-      try {
-        await updateGoogleCalendarIntegration({
-          googleCalendarConnected: !googleCalendarConnected,
-          googleCalendarEmail: googleCalendarConnected ? undefined : currentUser.email,
-        });
-        showToast(googleCalendarConnected ? 'Google Calendar disconnected.' : 'Google Calendar connected.');
-      } catch (err: any) {
-        alert(err.message || 'Failed to update calendar integration');
-      }
-    });
-  };
-
   const handleCreateAppointment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedLeadId || !scheduledAt) {
@@ -135,12 +122,14 @@ export default function AppointmentsClient({
           durationMinutes: Number(duration),
           notes,
           closerId: selectedCloserId,
+          meetingUrl: meetingUrl.trim() || undefined,
         });
         setShowScheduleModal(false);
         setApptTitle('');
         setScheduledAt('');
         setNotes('');
-        showToast(`✅ Appointment scheduled and synced with Google Calendar.`);
+        setMeetingUrl('');
+        showToast(`✅ Appointment scheduled in CloseCraft.`);
       } catch (err: any) {
         alert(err.message || 'Failed to book appointment');
       }
@@ -170,11 +159,11 @@ export default function AppointmentsClient({
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#248277]/15 border border-[#248277]/30 text-xs font-bold text-[#45bfae]">
               <span className="w-2 h-2 rounded-full bg-[#45bfae] animate-pulse"></span>
-              {googleCalendarConnected ? 'Google Calendar Synced' : 'Live Pacing Engine'}
+              CloseCraft Calendar
             </span>
           </div>
           <p className="text-xs md:text-sm text-gray-400">
-            Executive demo bookings, video bridges, and automated no-show prevention.
+            Demo bookings stored in CloseCraft. Calendar sync is not available yet — add your own meeting link when booking.
           </p>
         </div>
 
@@ -215,8 +204,8 @@ export default function AppointmentsClient({
             <ShieldCheck size={14} />
             <span>Anti-No-Show Shield</span>
           </div>
-          <div className="text-2xl font-serif font-bold text-white">&lt; 1.8%</div>
-          <div className="text-[11px] text-gray-400 mt-0.5">24h & 1h WhatsApp alerts</div>
+          <div className="text-2xl font-serif font-bold text-white">{noShowCount}</div>
+          <div className="text-[11px] text-gray-400 mt-0.5">Send a WhatsApp reminder from the agenda</div>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#0f1214] border border-white/5 shadow-md">
@@ -225,7 +214,7 @@ export default function AppointmentsClient({
             <span>No-Show Incidents</span>
           </div>
           <div className="text-2xl font-serif font-bold text-white">{noShowCount}</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">Auto-reschedule enabled</div>
+          <div className="text-[11px] text-gray-500 mt-0.5">Marked as no-show</div>
         </div>
       </div>
 
@@ -272,7 +261,7 @@ export default function AppointmentsClient({
             }`}
           >
             <RotateCcw size={15} />
-            <span>Google Calendar & Reminders</span>
+            <span>Calendar & Reminders</span>
           </button>
         </div>
 
@@ -412,7 +401,7 @@ export default function AppointmentsClient({
                       <a
                         href={formatWhatsAppUrl(
                           appt.lead.phone,
-                          `Hi ${appt.lead.name}, looking forward to our scheduled demo at ${timeFormatted}. Meeting link: ${appt.meetingUrl || ''}`
+                          `Hi ${appt.lead.name}, looking forward to our scheduled demo at ${timeFormatted}.${appt.meetingUrl ? ` Meeting link: ${appt.meetingUrl}` : ''}`
                         ) || '#'}
                         target="_blank"
                         rel="noreferrer"
@@ -488,10 +477,9 @@ export default function AppointmentsClient({
         </div>
       )}
 
-      {/* Google Calendar & Reminders Panel */}
+      {/* Calendar & Reminders Panel — honest state (Phase 0) */}
       {activeView === 'SYNC' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Google Calendar Connection Card */}
           <div className="p-6 rounded-2xl bg-[#0f1214] border border-white/5 shadow-md flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center gap-3 mb-3">
@@ -499,39 +487,18 @@ export default function AppointmentsClient({
                   <Calendar size={20} />
                 </div>
                 <div>
-                  <h3 className="font-serif font-bold text-base text-white">Google Calendar Synchronization</h3>
-                  <span className={`text-[10px] font-bold uppercase font-mono px-2 py-0.5 rounded ${
-                    googleCalendarConnected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/5 text-gray-400'
-                  }`}>
-                    {googleCalendarConnected ? 'Connected & Active' : 'Not Connected'}
+                  <h3 className="font-serif font-bold text-base text-white">Calendar Synchronization</h3>
+                  <span className="text-[10px] font-bold uppercase font-mono px-2 py-0.5 rounded bg-white/5 text-gray-400">
+                    Not available yet
                   </span>
                 </div>
               </div>
               <p className="text-xs text-gray-400 leading-relaxed mb-4">
-                When enabled, every meeting booked by a setter or closer is automatically added to both the rep's and prospect's Google Calendars with auto-generated Google Meet video conference bridges.
+                Google Calendar sync is not connected yet, so appointments are stored in CloseCraft only and are not added to Google Calendar. Add your own meeting link (Meet, Zoom or Teams) when you book, and it will show on the appointment for you and your prospect.
               </p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#0a0d12] border border-white/5 flex items-center justify-between text-xs">
-              <span className="font-mono text-gray-400 truncate max-w-[200px]">
-                {googleCalendarEmail || currentUser.email}
-              </span>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={handleToggleGoogleCalendar}
-                className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-colors ${
-                  googleCalendarConnected
-                    ? 'bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20'
-                    : 'bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3]'
-                }`}
-              >
-                {googleCalendarConnected ? 'Disconnect' : 'Connect Calendar'}
-              </button>
             </div>
           </div>
 
-          {/* Automated Reminders (Prevent No-Shows) */}
           <div className="p-6 rounded-2xl bg-[#121c1a] border border-[#248277]/30 shadow-md flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center gap-3 mb-3">
@@ -539,25 +506,25 @@ export default function AppointmentsClient({
                   <Bell size={20} />
                 </div>
                 <div>
-                  <h3 className="font-serif font-bold text-base text-white">Automated No-Show Shield</h3>
-                  <span className="text-[10px] font-bold uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
-                    &lt; 1.8% No-Show Rate
+                  <h3 className="font-serif font-bold text-base text-white">Reminders</h3>
+                  <span className="text-[10px] font-bold uppercase font-mono px-2 py-0.5 rounded bg-white/5 text-gray-400">
+                    Manual for now
                   </span>
                 </div>
               </div>
               <p className="text-xs text-gray-300 leading-relaxed mb-4">
-                Automated multi-channel reminders are dispatched to the prospect's WhatsApp and Email 24 hours and 1 hour before every scheduled call.
+                Automated appointment reminders are not switched on yet. Use the WhatsApp reminder button on each appointment in the agenda to send a reminder yourself — it opens WhatsApp with the message pre-filled.
               </p>
             </div>
 
             <div className="space-y-2 text-xs">
               <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                <span className="font-medium text-gray-200">WhatsApp 24h Confirmation</span>
-                <span className="text-emerald-400 font-bold">Enabled</span>
+                <span className="font-medium text-gray-200">WhatsApp reminder (agenda button)</span>
+                <span className="text-emerald-400 font-bold">Available</span>
               </div>
               <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                <span className="font-medium text-gray-200">SMS / Email 1h Flash Reminder</span>
-                <span className="text-emerald-400 font-bold">Enabled</span>
+                <span className="font-medium text-gray-200">Automated 24h / 1h reminders</span>
+                <span className="text-gray-400 font-bold">Not yet</span>
               </div>
             </div>
           </div>
@@ -572,7 +539,7 @@ export default function AppointmentsClient({
               <div>
                 <h3 className="font-serif font-bold text-base text-white">Schedule Sales Presentation</h3>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  Book demo and generate Google Meet bridge
+                  Book a demo in CloseCraft. Paste your own meeting link if you have one.
                 </p>
               </div>
               <button
@@ -666,6 +633,19 @@ export default function AppointmentsClient({
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                  Meeting Link (Optional — your own Meet/Zoom/Teams link)
+                </label>
+                <input
+                  type="url"
+                  value={meetingUrl}
+                  onChange={(e) => setMeetingUrl(e.target.value)}
+                  placeholder="https://meet.google.com/…"
+                  className="w-full h-10 px-3 bg-[#161a1d] text-white text-xs rounded-xl border border-white/10 focus:outline-none focus:border-[#45bfae]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
                   Internal Briefing Notes
                 </label>
                 <textarea
@@ -690,7 +670,7 @@ export default function AppointmentsClient({
                   disabled={isPending}
                   className="px-5 py-2 rounded-xl bg-[#45bfae] hover:bg-[#5cd4c3] text-[#0f1214] font-bold text-xs shadow-md transition-all disabled:opacity-50"
                 >
-                  {isPending ? 'Scheduling...' : 'Schedule & Sync'}
+                  {isPending ? 'Scheduling...' : 'Schedule Appointment'}
                 </button>
               </div>
             </form>

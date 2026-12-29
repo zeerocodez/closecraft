@@ -6,7 +6,7 @@
  * Domain-partitioned actions:
  * - leadActions: Lead creation, claiming, assignment, handoff, fast enquiry, follow-ups
  * - dealActions: Deal creation, stage transition, commissions, payouts
- * - appointmentActions: Appointment booking, scheduling, Google Calendar integration
+ * - appointmentActions: Appointment booking and scheduling (calendar sync not available yet)
  * - revenueEngineActions: AI qualification, action claiming, policy updates, action overrides
  * - leadRecoveryActions: Lead Recovery Agent approvals/rejections (AG-1)
  * - teamActions: Team member management, availability, routing, organization identity & approval

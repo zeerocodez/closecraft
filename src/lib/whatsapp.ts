@@ -25,7 +25,10 @@ function resolveOrgToken(stored: string | null | undefined): string | null {
   try {
     return decryptCredential(stored);
   } catch {
-    return stored;
+    // Fail closed: an undecryptable stored credential is unusable.
+    // Never fall back to sending the ciphertext as if it were a token.
+    console.error('[WhatsApp Dispatch] Stored workspace credential could not be decrypted; reconnect WhatsApp in Settings.');
+    return null;
   }
 }
 
@@ -175,6 +178,19 @@ export async function sendWhatsAppMessage(
     };
   }
 
+  // Tenant isolation (Phase 0): the lead must belong to the workspace
+  // on whose behalf we are sending. Without this, a caller could send
+  // from workspace A's number to workspace B's lead (and log it into
+  // A's conversation history).
+  if (lead.organizationId !== organizationId) {
+    console.warn(`[WhatsApp Dispatch] Blocked cross-tenant send: lead ${leadId} does not belong to organization ${organizationId}.`);
+    return {
+      success: false,
+      deliveryStatus: 'FAILED',
+      error: 'Lead does not belong to this workspace; refusing to send.',
+    };
+  }
+
   if (lead.optedOutOfMarketing) {
     console.warn(`[WhatsApp Dispatch] Blocked outreach to lead ${leadId}: Customer has opted out of marketing communications.`);
     return {
@@ -184,8 +200,23 @@ export async function sendWhatsAppMessage(
     };
   }
 
-  // Ensure conversation exists for tracking
+  // Ensure conversation exists for tracking. A caller-supplied
+  // conversation must belong to this workspace and this lead —
+  // otherwise the message would be logged into another tenant's thread.
   let convId = providedConvId;
+  if (convId) {
+    const owned = await db.conversation.findFirst({
+      where: { id: convId, organizationId, leadId },
+      select: { id: true },
+    });
+    if (!owned) {
+      return {
+        success: false,
+        deliveryStatus: 'FAILED',
+        error: 'Conversation does not belong to this workspace and lead; refusing to send.',
+      };
+    }
+  }
   if (!convId) {
     let conv = await db.conversation.findFirst({
       where: { leadId, organizationId, channel: 'WHATSAPP' },
@@ -312,15 +343,17 @@ export async function sendWhatsAppMessage(
     },
   });
 
+  // Tenant credentials only (Phase 0). There is deliberately NO global
+  // environment-token fallback: a shared env token would let any
+  // workspace send from another business's WhatsApp number. Each
+  // workspace sends from its own connected number, or not at all.
   const accessToken =
     resolveOrgToken(org?.whatsappAccessToken) ||
-    resolveOrgToken(org?.metaAccessToken) ||
-    process.env.WHATSAPP_ACCESS_TOKEN ||
-    process.env.META_ACCESS_TOKEN;
-  const phoneNumberId = org?.whatsappPhoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID;
+    resolveOrgToken(org?.metaAccessToken);
+  const phoneNumberId = org?.whatsappPhoneNumberId;
 
   if (!accessToken || !phoneNumberId) {
-    const credErr = 'Missing WhatsApp Cloud API credentials for organization (WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID).';
+    const credErr = 'This workspace has no connected WhatsApp number. Connect your own WhatsApp Business number in Settings -> WhatsApp before sending.';
     console.error(`[WhatsApp Dispatch Error] ${credErr}`);
 
     await db.message.create({

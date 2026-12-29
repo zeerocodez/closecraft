@@ -136,8 +136,8 @@ export async function seedSampleWorkspaceAction() {
       scheduledAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
       durationMinutes: 30,
       status: 'CONFIRMED',
-      meetingUrl: 'https://meet.google.com/closecraft-demo-bridge',
-      notes: '[DEMO_SEED] Automated demo meeting bridge seeded for trial onboarding.',
+      meetingUrl: null,
+      notes: '[DEMO_SEED] Sample appointment. Add your own meeting link when booking real appointments.',
     }
   });
 

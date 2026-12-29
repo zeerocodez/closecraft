@@ -55,7 +55,7 @@ export async function sendClinicRegistration(to: string, name: string, date: str
   const subject = `DSS Clinic Registration Confirmation`;
   const html = `
     <p>Good afternoon ${name},</p>
-    <p>You are registered for the DSS free sales clinic on ${date} at ${time} WAT. Join through <a href="${clinicAccess}">${clinicAccess}</a>.</p>
+    <p>You are registered for the DSS free sales clinic on ${date} at ${time} WAT.${clinicAccess ? ` Join through <a href="${clinicAccess}">${clinicAccess}</a>.` : ' Your joining link will be sent to this email before the session.'}</p>
     <p>Please bring one anonymised enquiry or use our teaching example. Your free worksheet is <a href="${auditLink}">${auditLink}</a>.</p>
     <p>The clinic includes a short explanation of the paid cohort at the end.</p>
     <p>Regards,<br>Digital Sales School (<a href="mailto:dss@closecrafthq.com">dss@closecrafthq.com</a>)</p>

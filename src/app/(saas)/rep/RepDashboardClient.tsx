@@ -160,7 +160,7 @@ export default function RepDashboardClient({
 
   // Calendar settings state
   const [gcalEmail, setGcalEmail] = useState(member.googleCalendarEmail || member.user.email);
-  const [gcalConnected, setGcalConnected] = useState(member.googleCalendarConnected ?? false);
+  const [gcalConnected, setGcalConnected] = useState(false); // calendar sync not available yet (Phase 0)
   const [reminderChannels, setReminderChannels] = useState(member.reminderChannels || 'WHATSAPP_EMAIL');
 
   // Deal creation state
@@ -236,7 +236,7 @@ export default function RepDashboardClient({
           reminderChannels: reminderChannels,
         });
         setShowCalendarModal(false);
-        showToast(gcalConnected ? '✅ Google Calendar & Reminders synchronized.' : 'Google Calendar disconnected.');
+        showToast('Reminder preference saved. Calendar sync is not available yet.');
       } catch (err: any) {
         alert(err.message || 'Failed to update calendar settings');
       }
@@ -291,7 +291,7 @@ export default function RepDashboardClient({
         setApptTitle('');
         setApptTime('');
         setApptNotes('');
-        showToast(`✅ Booked appointment with ${showScheduleModal.name} & synced to Google Calendar.`);
+        showToast(`✅ Booked appointment with ${showScheduleModal.name} in CloseCraft.`);
       } catch (err: any) {
         alert(err.message || 'Failed to schedule appointment');
       }
@@ -364,7 +364,7 @@ export default function RepDashboardClient({
             }`}
           >
             <span className="material-symbols-outlined text-[18px] text-primary">calendar_month</span>
-            <span>{member.googleCalendarConnected ? 'Google Calendar Synced' : 'Connect Google Calendar'}</span>
+            <span>Calendar & Reminders</span>
           </button>
         </div>
       </div>
@@ -474,7 +474,7 @@ export default function RepDashboardClient({
           }`}
         >
           <span className="material-symbols-outlined text-[16px]">calendar_today</span>
-          <span>Google Calendar & Appointments</span>
+          <span>Calendar & Appointments</span>
           <span className="px-1.5 py-0.2 rounded-full bg-surface-container text-secondary text-[10px]">
             {appointments.length}
           </span>
@@ -921,17 +921,13 @@ export default function RepDashboardClient({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h4 className="font-bold text-sm text-on-surface">Google Calendar Integration & Live Transparency</h4>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                    member.googleCalendarConnected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-outline/20 text-outline'
-                  }`}>
-                    {member.googleCalendarConnected ? 'Active' : 'Disconnected'}
+                  <h4 className="font-bold text-sm text-on-surface">Calendar Synchronization</h4>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-outline/20 text-outline">
+                    Not available yet
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant mt-0.5">
-                  {member.googleCalendarConnected 
-                    ? `Synced with ${member.googleCalendarEmail || member.user.email}. Automated WhatsApp & Email reminders are dispatched before calls.`
-                    : 'Connect your Google Calendar so the business owner and system can schedule demos without scheduling conflicts.'}
+                  Google Calendar sync is not connected yet — appointments are stored in CloseCraft only. Automated reminders are not switched on yet either; send reminders manually for now.
                 </p>
               </div>
             </div>
@@ -950,7 +946,7 @@ export default function RepDashboardClient({
               <div>
                 <h3 className="text-sm font-bold text-on-surface">Scheduled Sales Appointments</h3>
                 <p className="text-xs text-on-surface-variant mt-0.5">
-                  Live calendar pacing, prospect links, and Google Meet video bridges
+                  Appointments stored in CloseCraft, with meeting links you add yourself
                 </p>
               </div>
               <span className="text-xs text-secondary font-mono">{appointments.length} Appointments</span>
@@ -1448,7 +1444,7 @@ export default function RepDashboardClient({
             <div className="flex items-center justify-between pb-3 border-b border-outline-variant/20 mb-4">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[22px]">calendar_month</span>
-                <h3 className="font-bold text-base text-on-surface">Google Calendar Integration</h3>
+                <h3 className="font-bold text-base text-on-surface">Calendar & Reminders</h3>
               </div>
               <button 
                 onClick={() => setShowCalendarModal(false)}
@@ -1459,6 +1455,9 @@ export default function RepDashboardClient({
             </div>
 
             <form onSubmit={handleSaveCalendarSettings} className="space-y-4">
+              <p className="text-[11px] text-on-surface-variant">
+                Google Calendar sync is not available yet, so nothing is connected or synced here. You can save your preferred reminder channel for when automated reminders launch.
+              </p>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-secondary mb-1">
                   Google Account Email
@@ -1476,11 +1475,12 @@ export default function RepDashboardClient({
               <div className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/20 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold text-on-surface block">Calendar Auto-Sync</span>
-                  <span className="text-[11px] text-on-surface-variant">Sync appointments live to Google Calendar</span>
+                  <span className="text-[11px] text-on-surface-variant">Not available yet — appointments stay in CloseCraft</span>
                 </div>
                 <input
                   type="checkbox"
-                  checked={gcalConnected}
+                  checked={false}
+                  disabled
                   onChange={(e) => setGcalConnected(e.target.checked)}
                   className="w-5 h-5 rounded bg-surface-container accent-primary cursor-pointer"
                 />
@@ -1488,20 +1488,20 @@ export default function RepDashboardClient({
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-secondary mb-1">
-                  Automated Prospect Reminders
+                  Preferred Reminder Channel (automated reminders not yet live)
                 </label>
                 <select
                   value={reminderChannels}
                   onChange={(e) => setReminderChannels(e.target.value)}
                   className="w-full h-10 px-3 bg-surface-container-low text-on-surface text-xs rounded-xl border border-outline-variant/30 focus:outline-none focus:border-primary"
                 >
-                  <option value="WHATSAPP_EMAIL">WhatsApp + Email (Recommended - &lt;2% No-Show)</option>
+                  <option value="WHATSAPP_EMAIL">WhatsApp + Email</option>
                   <option value="WHATSAPP">WhatsApp Only</option>
                   <option value="EMAIL">Email Only</option>
                   <option value="SMS">SMS + WhatsApp</option>
                 </select>
                 <p className="text-[11px] text-on-surface-variant mt-1">
-                  Reminders are automatically sent to the prospect 24 hours and 1 hour before the scheduled call.
+                  Automated reminders are not switched on yet — this only saves your preference. Send reminders manually for now.
                 </p>
               </div>
 
@@ -1518,7 +1518,7 @@ export default function RepDashboardClient({
                   disabled={isPending}
                   className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-bold text-xs shadow-md transition-all active:scale-[0.98]"
                 >
-                  {isPending ? 'Saving...' : 'Save & Sync Calendar'}
+                  {isPending ? 'Saving...' : 'Save Preference'}
                 </button>
               </div>
             </form>
@@ -1681,7 +1681,7 @@ export default function RepDashboardClient({
                   disabled={isPending}
                   className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-bold text-xs shadow-md transition-all active:scale-[0.98]"
                 >
-                  {isPending ? 'Booking...' : 'Confirm & Sync Google Calendar'}
+                  {isPending ? 'Booking...' : 'Confirm Appointment'}
                 </button>
               </div>
             </form>

@@ -6,7 +6,7 @@ import AppointmentsClient from './AppointmentsClient';
 
 export const metadata = {
   title: 'Appointment Operations & Calendar | CloseCraft HQ',
-  description: 'Executive sales presentations, Google Calendar synchronization, video bridges, and automated no-show prevention.',
+  description: 'Sales appointments stored in CloseCraft, with your own meeting links and manual WhatsApp reminders. Calendar sync is not available yet.',
 };
 
 export default async function AppointmentsPage() {

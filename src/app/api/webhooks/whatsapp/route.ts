@@ -4,6 +4,7 @@ import { RevenueEngine } from '@/lib/revenue-engine/engine';
 import { timingSafeEqualString } from '@/lib/apiSecurity';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { normalizeWhatsAppNumber } from '@/lib/whatsapp';
+import { isOptOutMessage } from '@/lib/whatsapp/optOut';
 import crypto from 'crypto';
 
 export async function GET(request: Request) {
@@ -226,7 +227,9 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
   // from a follow-up message by an already-known prospect.
   const leadExistedBefore = !!lead;
 
-  const isOptOut = /^(stop|unsubscribe|cancel|opt\s*out)$/i.test(content.trim());
+  // Phase 0: natural opt-out variants ("please stop messaging me"),
+  // with false-positive guards — see src/lib/whatsapp/optOut.ts.
+  const isOptOut = isOptOutMessage(content);
 
   if (!lead) {
     lead = await db.lead.create({
@@ -248,6 +251,12 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
         nextActionDueAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hour SLA
       },
     });
+    if (isOptOut) {
+      // A first-ever message that opts out must not start a
+      // conversation, qualification, or any follow-up sequence.
+      console.log(`[WhatsApp Webhook] New prospect ${fromPhone} in org ${org.slug} opted out on first contact; no follow-up started.`);
+      return;
+    }
   } else if (isOptOut) {
     await db.lead.update({
       where: { id: lead.id },

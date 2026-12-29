@@ -106,7 +106,8 @@ export async function POST(req: Request) {
           try {
             pageAccessToken = decryptCredential((org as any).metaAccessToken);
           } catch {
-            pageAccessToken = (org as any).metaAccessToken;
+            // Fail closed: never use ciphertext as a token.
+            pageAccessToken = null;
           }
         }
       }

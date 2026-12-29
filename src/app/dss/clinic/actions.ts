@@ -55,9 +55,10 @@ export async function submitClinicRegistration(formData: FormData) {
       }
     });
 
-    // Send the email with the worksheet
-    // Assuming clinic Access is a fixed link or retrieved from settings
-    const clinicAccessLink = "https://meet.google.com/example";
+    // Send the email with the worksheet. The joining link comes from
+    // configuration; if none is set the email honestly says the link
+    // will be sent before the session (never a fabricated Meet URL).
+    const clinicAccessLink = process.env.DSS_CLINIC_ACCESS_LINK || "";
     const auditLink = "https://www.closecrafthq.com/downloads/Ten_Enquiry_Sales_Audit.pdf";
     const [date, time] = session.split(", ");
     

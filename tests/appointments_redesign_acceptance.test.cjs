@@ -34,7 +34,7 @@ describe('CloseCraft HQ Phase 8: Appointment Operations & Calendar Acceptance Te
 
     assert.match(content, /Upcoming Agenda/, 'Agenda view mode');
     assert.match(content, /Weekly Distribution/, 'Weekly calendar distribution mode');
-    assert.match(content, /Google Calendar (?:&|&amp;) Reminders/, 'Sync and settings mode');
+    assert.match(content, /Calendar (?:&|&amp;) Reminders/, 'Calendar and reminders mode');
     assert.match(content, /filterStatus === status/, 'Status filter controls (All, Confirmed, Scheduled, Completed, No-Show)');
   });
 
@@ -51,15 +51,18 @@ describe('CloseCraft HQ Phase 8: Appointment Operations & Calendar Acceptance Te
     assert.match(content, /Send WhatsApp Reminder/, 'WhatsApp reminder deep-link');
   });
 
-  test('5. Anti-No-Show Shield and Google Calendar synchronization are displayed', () => {
+  test('5. Calendar sync and reminders are described honestly (Phase 0 truth fix)', () => {
     const clientPath = path.join(ROOT, 'src/app/(saas)/appointments/AppointmentsClient.tsx');
     const content = fs.readFileSync(clientPath, 'utf8');
 
-    assert.match(content, /Automated No-Show Shield/, 'Anti-no-show shield card');
-    assert.match(content, /WhatsApp 24h Confirmation/, '24h confirmation reminder rule');
-    assert.match(content, /SMS \/ Email 1h Flash Reminder/, '1h flash reminder rule');
-    assert.match(content, /Google Calendar Synchronization/, 'Google Calendar sync integration');
-    assert.match(content, /updateGoogleCalendarIntegration/, 'Invokes server action to connect/disconnect calendar');
+    // No fabricated sync: the UI must say sync/reminders are not live
+    // yet instead of claiming a Google Calendar connection.
+    assert.match(content, /Calendar Synchronization/, 'Calendar sync card');
+    assert.match(content, /Not available yet/, 'Sync honestly labelled unavailable');
+    assert.match(content, /Google Calendar sync is not connected yet/, 'No sync claim');
+    assert.match(content, /Manual for now/, 'Reminders honestly labelled manual');
+    assert.doesNotMatch(content, /Google Calendar Synced|Connected & Active|synced with Google Calendar/, 'No fabricated sync claims');
+    assert.doesNotMatch(content, /< 1\.8%|&lt; 1\.8%/, 'No fabricated no-show rate');
   });
 
   test('6. Schedule Appointment Modal captures prospect, closer, date/time, and duration', () => {
@@ -70,7 +73,7 @@ describe('CloseCraft HQ Phase 8: Appointment Operations & Calendar Acceptance Te
     assert.match(content, /Select Prospect \/ Lead/, 'Prospect selection dropdown');
     assert.match(content, /Assigned Closer \/ Setter/, 'Closer assignment dropdown');
     assert.match(content, /type="datetime-local"/, 'Native datetime-local picker');
-    assert.match(content, /bookOrUpdateAppointment/, 'Invokes server action to book and sync appointment');
+    assert.match(content, /bookOrUpdateAppointment/, 'Invokes server action to book appointment');
   });
 });
 
