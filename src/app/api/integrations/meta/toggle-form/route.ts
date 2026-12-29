@@ -1,18 +1,16 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
+import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Integration mutation: Owner/Admin/Manager only (Slice C guardrails).
+    const guard = await requireIntegrationManager();
+    if (!guard.ok) {
+      return NextResponse.json({ error: guard.error }, { status: guard.status });
     }
-
-    const organizationId = (session as any)?.organizationId;
-    if (!organizationId) {
-      return NextResponse.json({ error: 'Organization context required' }, { status: 400 });
-    }
+    const { organizationId, userId } = guard;
 
     const body = await req.json();
     const { formId, isActive, targetStage, targetAssigneeId, fieldMapping } = body;
@@ -46,7 +44,19 @@ export async function POST(req: Request) {
       data: updateData,
     });
 
-    return NextResponse.json({ success: true, form: updated });
+    const auditLogged = await writeSensitiveAuditLog({
+      organizationId,
+      actorId: userId,
+      action: 'META_FORM_TOGGLED',
+      resourceType: 'MetaLeadForm',
+      resourceId: form.id,
+      reason: 'Lead form settings changed by workspace manager',
+      oldState: { isActive: form.isActive, targetStage: form.targetStage },
+      newState: { isActive: updated.isActive, targetStage: updated.targetStage },
+      metadata: { formId: form.formId, formName: form.formName },
+    });
+
+    return NextResponse.json({ success: true, form: updated, auditLogged });
   } catch (err: any) {
     console.error('[Meta Lead Form Toggle] Error:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });

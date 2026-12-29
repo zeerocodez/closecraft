@@ -83,7 +83,23 @@ export async function extractLeadIntelligence(params: {
   let intelligence: ExtractedLeadIntelligence;
   const apiKey = process.env.OPENAI_API_KEY;
 
+  // AI spend cap (Slice C guardrails): recovery-import intelligence
+  // runs per imported lead and previously spent AI unmetered, outside
+  // the monthly AI-operations pool. Allowance exhausted (or the
+  // entitlement read fails) -> deterministic fallback, never spend
+  // past the cap. Bulk imports degrade gracefully instead of failing.
+  let allowAi = false;
   if (apiKey && apiKey !== 'mock_key_for_build' && !apiKey.startsWith('sk-test')) {
+    try {
+      const { assertEntitlementLimit } = await import('@/lib/billing/entitlements');
+      await assertEntitlementLimit(organizationId, 'AI_REQUESTS');
+      allowAi = true;
+    } catch {
+      allowAi = false;
+    }
+  }
+
+  if (allowAi) {
     try {
       const prompt = `
 You are an expert SaaS Revenue Operations and Lead Recovery Specialist.
@@ -112,6 +128,17 @@ Extract key intelligence:
       });
 
       intelligence = result.object;
+      try {
+        const { recordMeteredUsage } = await import('@/lib/billing/entitlements');
+        await recordMeteredUsage({
+          organizationId,
+          type: 'AI_REQUEST',
+          units: 1,
+          estimatedProviderCostUsd: 0.002,
+        });
+      } catch {
+        // Metering failure never fails the import.
+      }
     } catch (err) {
       console.warn('[IntelligenceService] OpenAI extraction failed, using deterministic fallback:', err);
       intelligence = extractFallbackIntelligence(content, productInterest || undefined);

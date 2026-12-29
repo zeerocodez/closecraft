@@ -99,10 +99,16 @@ export function extractFallbackCommitments(text: string): Array<z.infer<typeof S
 /**
  * AI-assisted commitment extraction from customer conversations, WhatsApp messages, or sales notes
  */
-export async function extractCommitmentsFromText(text: string): Promise<Array<z.infer<typeof SuggestedCommitmentSchema>>> {
+export async function extractCommitmentsWithSource(
+  text: string,
+  options?: { allowAi?: boolean }
+): Promise<{ commitments: Array<z.infer<typeof SuggestedCommitmentSchema>>; source: 'AI' | 'FALLBACK' }> {
   const apiKey = process.env.OPENAI_API_KEY;
 
-  if (apiKey && apiKey !== 'mock_key_for_build' && !apiKey.startsWith('sk-test') && text.length > 15) {
+  // allowAi=false is the spend-cap hard stop (Slice C guardrails):
+  // when the workspace AI allowance is exhausted the caller forces
+  // the deterministic fallback instead of spending past the cap.
+  if (options?.allowAi !== false && apiKey && apiKey !== 'mock_key_for_build' && !apiKey.startsWith('sk-test') && text.length > 15) {
     try {
       const prompt = `
 You are a senior SaaS Revenue Operations Fulfilment Auditor.
@@ -121,14 +127,23 @@ Extract specific promises: delivery deadlines, proposal submissions, discounts a
         prompt,
       });
 
-      return result.object.commitments;
+      return { commitments: result.object.commitments, source: 'AI' };
     } catch (err) {
       console.warn('[CommitmentService] AI extraction failed, using fallback:', err);
-      return extractFallbackCommitments(text);
+      return { commitments: extractFallbackCommitments(text), source: 'FALLBACK' };
     }
   }
 
-  return extractFallbackCommitments(text);
+  return { commitments: extractFallbackCommitments(text), source: 'FALLBACK' };
+}
+
+/** Back-compatible array-returning wrapper. */
+export async function extractCommitmentsFromText(
+  text: string,
+  options?: { allowAi?: boolean }
+): Promise<Array<z.infer<typeof SuggestedCommitmentSchema>>> {
+  const { commitments } = await extractCommitmentsWithSource(text, options);
+  return commitments;
 }
 
 /**

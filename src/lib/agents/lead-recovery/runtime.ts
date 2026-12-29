@@ -37,7 +37,10 @@ export const leadRecoveryDeps: LeadRecoveryDeps = {
   now: () => new Date(),
   getAiSettings: async (organizationId) => {
     const settings = await getAiSettings(organizationId);
-    return { leadRecoveryAgent: settings.leadRecoveryAgent };
+    // Tenant automation kill switch: paused automation means the agent
+    // is off, whatever its own toggle says (chain start + executor
+    // both read this gate; pending approvals are cancelled on flip).
+    return { leadRecoveryAgent: settings.leadRecoveryAgent && !settings.automationPaused };
   },
   assertEntitlement: async (organizationId, resource) => {
     await assertEntitlementLimit(organizationId, resource);

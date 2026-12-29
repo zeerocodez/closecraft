@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
+import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
 
 /** Disconnects the tenant's WhatsApp number and wipes stored credentials. */
 export async function POST() {
@@ -19,7 +20,16 @@ export async function POST() {
       },
     });
 
-    return NextResponse.json({ success: true, message: 'WhatsApp disconnected. Inbound messages to that number will no longer be routed to this workspace.' });
+    const auditLogged = await writeSensitiveAuditLog({
+      organizationId: guard.organizationId,
+      actorId: guard.userId,
+      action: 'WHATSAPP_DISCONNECTED',
+      resourceType: 'Organization',
+      resourceId: guard.organizationId,
+      reason: 'WhatsApp number disconnected and stored token wiped by workspace manager',
+    });
+
+    return NextResponse.json({ success: true, auditLogged, message: 'WhatsApp disconnected. Inbound messages to that number will no longer be routed to this workspace.' });
   } catch (err: any) {
     console.error('[WhatsApp Disconnect] Error:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });

@@ -40,6 +40,22 @@ export async function POST(request: Request) {
 
     let effectiveConversationId = conversationId;
 
+    // Tenant isolation (Slice C guardrails): a caller-supplied leadId
+    // must belong to the caller's workspace before any conversation is
+    // created for it. Previously the conversation was created under
+    // the session org pointing at another tenant's lead, and the
+    // non-WhatsApp path then recorded a message and touched that
+    // lead's row — a cross-tenant write.
+    if (leadId) {
+      const ownedLead = await db.lead.findFirst({
+        where: { id: leadId, organizationId: session.organizationId },
+        select: { id: true },
+      });
+      if (!ownedLead) {
+        return NextResponse.json({ error: 'Lead not found or unauthorized' }, { status: 404 });
+      }
+    }
+
     // If conversationId wasn't passed directly, find or initialize the conversation for this lead
     if (!effectiveConversationId && leadId) {
       let conv = await db.conversation.findFirst({
@@ -64,7 +80,11 @@ export async function POST(request: Request) {
       include: { lead: true }
     });
 
-    if (!conversation || conversation.organizationId !== session.organizationId) {
+    if (
+      !conversation ||
+      conversation.organizationId !== session.organizationId ||
+      conversation.lead.organizationId !== session.organizationId
+    ) {
       return NextResponse.json({ error: 'Conversation not found or unauthorized' }, { status: 404 });
     }
 

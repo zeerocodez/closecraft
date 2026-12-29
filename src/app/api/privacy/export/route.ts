@@ -63,16 +63,25 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: true, leadData: lead });
     }
 
-    // Otherwise export organization's customer archive
-    const leads = await db.lead.findMany({
-      where: { organizationId },
-      include: {
-        deals: true,
-        commitments: true,
-        intelligence: true
-      },
-      take: 200
-    });
+    // Otherwise export organization's customer archive. The page cap
+    // is reported honestly (totalCount + truncated) — an export that
+    // silently drops records past 200 would break the client-owns-
+    // their-data promise (Slice C guardrails).
+    const EXPORT_LIMIT = 200;
+    const [totalCount, leads] = await Promise.all([
+      db.lead.count({ where: { organizationId } }),
+      db.lead.findMany({
+        where: { organizationId },
+        include: {
+          deals: true,
+          commitments: true,
+          intelligence: true
+        },
+        orderBy: { createdAt: 'asc' },
+        take: EXPORT_LIMIT
+      }),
+    ]);
+    const truncated = totalCount > leads.length;
 
     await db.auditLog.create({
       data: {
@@ -82,7 +91,9 @@ export async function GET(req: Request) {
         action: 'DATA_SUBJECT_EXPORT_ALL',
         resourceType: 'Organization',
         resourceId: organizationId,
-        reason: 'Organization complete data export archive'
+        reason: truncated
+        ? `Organization data export archive (truncated: ${leads.length} of ${totalCount} leads)`
+        : 'Organization complete data export archive'
       }
     });
 
@@ -90,6 +101,13 @@ export async function GET(req: Request) {
       success: true,
       exportTimestamp: new Date().toISOString(),
       recordCount: leads.length,
+      totalCount,
+      truncated,
+      ...(truncated
+        ? {
+            truncationNote: `Export capped at ${EXPORT_LIMIT} leads per request (${leads.length} of ${totalCount} included, oldest first). Contact support for a full archive export.`,
+          }
+        : {}),
       data: leads
     });
   } catch (err: any) {
