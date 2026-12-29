@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
 import { sendWhatsAppMessage } from '@/lib/whatsapp';
+import { canSendToLead, claimLeadForTeam, teamPermissions, auditTeamAction } from '@/lib/whatsapp/teamAccess';
 
 export async function POST(request: Request) {
   try {
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
     }
 
-    const { conversationId, leadId, content, senderType = 'HUMAN' } = body;
+    const { conversationId, leadId, content, senderType = 'HUMAN', internalNote = false } = body;
 
     if ((!conversationId && !leadId) || !content || typeof content !== 'string') {
       return NextResponse.json({ error: 'Missing required fields: valid conversationId or leadId, and content are required' }, { status: 400 });
@@ -65,6 +66,55 @@ export async function POST(request: Request) {
 
     if (!conversation || conversation.organizationId !== session.organizationId) {
       return NextResponse.json({ error: 'Conversation not found or unauthorized' }, { status: 404 });
+    }
+
+    // Multi-team WhatsApp access: membership + role on every send.
+    // Viewers read-only; setters reply to own/unassigned (auto-claim);
+    // assigned-to-another is a collision unless owner/admin/manager.
+    const member = await db.organizationMember.findFirst({
+      where: { userId: session.user.id, organizationId: session.organizationId },
+      select: { role: true },
+    });
+    if (!member) {
+      return NextResponse.json({ error: 'Not a member of this workspace' }, { status: 403 });
+    }
+    if (internalNote) {
+      if (!teamPermissions(member.role).internalNote) {
+        return NextResponse.json({ error: 'Viewers are read-only and cannot add internal notes.' }, { status: 403 });
+      }
+      const note = await db.message.create({
+        data: {
+          conversationId: effectiveConversationId,
+          content: trimmedContent,
+          senderType: 'INTERNAL_NOTE',
+          status: 'DELIVERED',
+        },
+      });
+      await auditTeamAction(db, {
+        organizationId: session.organizationId, actorId: session.user.id,
+        actorRole: member.role, action: 'WHATSAPP_INTERNAL_NOTE',
+        leadId: conversation.leadId, metadata: { messageId: note.id },
+      });
+      await db.conversation.update({
+        where: { id: effectiveConversationId }, data: { updatedAt: new Date() },
+      });
+      return NextResponse.json({ success: true, message: note, internalNote: true }, { status: 201 });
+    }
+    const sendGate = canSendToLead({
+      role: member.role, userId: session.user.id,
+      assignedUserId: conversation.lead.assignedUserId,
+    });
+    if (!sendGate.allowed) {
+      return NextResponse.json({ error: sendGate.reason }, { status: 403 });
+    }
+    if (sendGate.autoClaim) {
+      const claimed = await claimLeadForTeam(db, {
+        organizationId: session.organizationId, leadId: conversation.leadId,
+        userId: session.user.id, role: member.role,
+      });
+      if (!claimed.ok) {
+        return NextResponse.json({ error: claimed.error }, { status: claimed.status || 409 });
+      }
     }
 
     // ==========================================
@@ -123,6 +173,12 @@ export async function POST(request: Request) {
         data: { updatedAt: new Date() }
       });
 
+      await auditTeamAction(db, {
+        organizationId: session.organizationId, actorId: session.user.id,
+        actorRole: member.role, action: 'WHATSAPP_MESSAGE_SENT',
+        leadId: conversation.leadId,
+        metadata: { messageId: message.id, deliveryStatus: dispatch.deliveryStatus },
+      });
       return NextResponse.json(
         {
           success: true,

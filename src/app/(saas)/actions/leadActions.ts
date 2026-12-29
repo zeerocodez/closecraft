@@ -67,23 +67,12 @@ export async function claimLead(leadId: string) {
 
   if (!member) throw new Error("Forbidden: Not a member of this workspace");
 
-  const lead = await db.lead.findFirst({
-    where: {
-      id: leadId,
-      organizationId
-    }
+  const { claimLeadForTeam } = await import('@/lib/whatsapp/teamAccess');
+  const claimed = await claimLeadForTeam(db, {
+    organizationId, leadId, userId: session.user.id, role: member.role,
   });
-
-  if (!lead) throw new Error("Lead not found");
-
-  const updatedLead = await db.lead.update({
-    where: { id: lead.id },
-    data: {
-      assignedUserId: session.user.id,
-      assignedRole: member.role === 'SETTER' ? 'SETTER' : 'CLOSER',
-      claimedAt: new Date()
-    }
-  });
+  if (!claimed.ok) throw new Error(claimed.error || 'Could not claim this conversation');
+  const updatedLead = await db.lead.findFirst({ where: { id: leadId, organizationId } });
 
   revalidatePath('/leads');
   revalidatePath('/inbox');
@@ -93,38 +82,22 @@ export async function claimLead(leadId: string) {
   return { success: true, lead: updatedLead };
 }
 
-export async function assignLeadToUser(leadId: string, targetUserId: string, targetRole?: string) {
+export async function assignLeadToUser(leadId: string, targetUserId: string, _targetRole?: string) {
   const session = await auth();
   const organizationId = (session as any)?.organizationId;
-  if (!organizationId) throw new Error("Unauthorized");
+  if (!organizationId || !session?.user?.id) throw new Error("Unauthorized");
 
-  const targetMember = await db.organizationMember.findFirst({
-    where: {
-      userId: targetUserId,
-      organizationId
-    }
+  const caller = await db.organizationMember.findFirst({
+    where: { userId: session.user.id, organizationId },
   });
-
-  if (!targetMember) throw new Error("Target user is not a member of this workspace");
-
-  const lead = await db.lead.findFirst({
-    where: {
-      id: leadId,
-      organizationId
-    }
+  if (!caller) throw new Error("Forbidden: Not a member of this workspace");
+  const { assignLeadForTeam } = await import('@/lib/whatsapp/teamAccess');
+  const assigned = await assignLeadForTeam(db, {
+    organizationId, leadId, actorId: session.user.id, actorRole: caller.role,
+    targetUserId: targetUserId || null,
   });
-
-  if (!lead) throw new Error("Lead not found");
-
-  const updatedLead = await db.lead.update({
-    where: { id: lead.id },
-    data: {
-      assignedUserId: targetUserId,
-      assignedRole: targetRole || targetMember.role,
-      claimedAt: new Date()
-    }
-  });
-
+  if (!assigned.ok) throw new Error(assigned.error || 'Could not assign this conversation');
+  const updatedLead = await db.lead.findFirst({ where: { id: leadId, organizationId } });
   revalidatePath('/leads');
   revalidatePath('/inbox');
   revalidatePath('/pipeline');

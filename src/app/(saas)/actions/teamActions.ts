@@ -36,7 +36,7 @@ export async function setOrganizationStatus(targetOrgId: string, newStatus: 'APP
   return { success: true, organization: updated };
 }
 
-export async function addTenantTeamMember(data: { name: string; email: string; role: 'SETTER' | 'CLOSER' | 'ADMIN' | 'MANAGER' | 'MEMBER' }) {
+export async function addTenantTeamMember(data: { name: string; email: string; role: 'SETTER' | 'CLOSER' | 'ADMIN' | 'MANAGER' | 'MEMBER' | 'VIEWER' }) {
   const session = await auth();
   const organizationId = (session as any)?.organizationId;
   if (!organizationId) throw new Error("Unauthorized");
@@ -108,6 +108,14 @@ export async function addTenantTeamMember(data: { name: string; email: string; r
     });
   }
 
+  await db.auditLog.create({
+    data: {
+      organizationId, actorId: session?.user?.id, actorType: 'USER',
+      actorRole: caller?.role, action: 'TEAM_MEMBER_ADDED_OR_ROLE_CHANGED',
+      resourceType: 'ORGANIZATION_MEMBER', resourceId: user.id,
+      metadata: JSON.stringify({ email: cleanEmail, role: data.role }),
+    },
+  }).catch(() => null);
   revalidatePath('/team');
   revalidatePath('/settings');
   revalidatePath('/leads');
@@ -117,7 +125,17 @@ export async function addTenantTeamMember(data: { name: string; email: string; r
 export async function removeTenantTeamMember(memberId: string) {
   const session = await auth();
   const organizationId = (session as any)?.organizationId;
-  if (!organizationId) throw new Error("Unauthorized");
+  if (!organizationId || !session?.user?.id) throw new Error("Unauthorized");
+  const caller = await db.organizationMember.findFirst({
+    where: { userId: session.user.id, organizationId },
+  });
+  if (!caller || (caller.role !== 'OWNER' && caller.role !== 'ADMIN')) {
+    throw new Error("Only workspace owners and admins can remove team members");
+  }
+  const target = await db.organizationMember.findFirst({
+    where: { id: memberId, organizationId },
+  });
+  if (target?.role === 'OWNER') throw new Error("The workspace owner cannot be removed");
 
   await db.organizationMember.deleteMany({
     where: {
@@ -134,7 +152,17 @@ export async function removeTenantTeamMember(memberId: string) {
 export async function toggleMemberAvailability(memberId: string, isAvailable: boolean) {
   const session = await auth();
   const organizationId = (session as any)?.organizationId;
-  if (!organizationId) throw new Error("Unauthorized");
+  if (!organizationId || !session?.user?.id) throw new Error("Unauthorized");
+  const caller = await db.organizationMember.findFirst({
+    where: { userId: session.user.id, organizationId },
+  });
+  const target = await db.organizationMember.findFirst({
+    where: { id: memberId, organizationId },
+  });
+  const isSelf = target?.userId === session.user.id;
+  if (!caller || (!isSelf && caller.role !== 'OWNER' && caller.role !== 'ADMIN' && caller.role !== 'MANAGER')) {
+    throw new Error("Only owners, admins, managers, or the member themselves can change availability");
+  }
 
   await db.organizationMember.updateMany({
     where: {
