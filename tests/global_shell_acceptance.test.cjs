@@ -73,7 +73,10 @@ describe('CloseCraft Phase 3: Global Application Shell Acceptance Tests', () => 
     assert.ok(fs.existsSync(loginPath), 'login/page.tsx must exist');
     const content = fs.readFileSync(loginPath, 'utf-8');
 
-    assert.ok(content.includes("callbackUrl') || '/dashboard'"), 'Login must default to /dashboard');
+    // RE-PINNED 2026-12-30 (full live launch): the old assertion matched the
+    // AI Startup Challenge demo handler's redirect line; that demo sign-in
+    // was removed. Real login defaults workspace members to /dashboard.
+    assert.ok(content.includes("let destination = '/dashboard'"), 'Login must default to /dashboard');
     assert.ok(content.includes("signIn('credentials'"), 'Login must support credentials');
     assert.ok(content.includes("signIn('google'"), 'Login must support Google Workspace SSO');
   });
