@@ -111,7 +111,8 @@ export default function TeamPageClient({
   const [newEmail, setNewEmail] = useState('');
   const [newRole, setNewRole] = useState<'SETTER' | 'CLOSER' | 'ADMIN' | 'MANAGER' | 'MEMBER' | 'VIEWER'>('CLOSER');
 
-  const canManageTeam = ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'].includes(currentUserRole);
+  // Access is granted by the tenant admin only (owner/admin). Managers assign conversations; they do not grant access.
+  const canManageTeam = ['OWNER', 'ADMIN', 'SUPER_ADMIN'].includes(currentUserRole);
 
   const internalMembers = members.filter(m => !['EXTERNAL_PROFESSIONAL', 'VIEWER', 'READ_ONLY_REVIEWER'].includes(m.role));
   const maxSeats = subscription?.maxInternalSeats ?? 3;
@@ -675,9 +676,9 @@ export default function TeamPageClient({
                   className="w-full h-10 px-3.5 rounded-xl bg-[#0a0d12] text-white border border-white/10 focus:outline-none focus:border-[#45bfae]"
                 >
                   <option value="CLOSER">Closer (Conducts demos, negotiates, closes deals)</option>
-                  <option value="SETTER">Appointment Setter (Triages inbox, schedules calls)</option>
-                  <option value="MANAGER">Sales Manager (Team oversight & lead routing)</option>
-                  <option value="ADMIN">Administrator (Full workspace & billing access)</option>
+                  <option value="SETTER">Setter (Replies in inbox, qualifies, books calls)</option>
+                  <option value="MANAGER">Manager (Assigns conversations — cannot grant access)</option>
+                  {currentUserRole === 'OWNER' && <option value="ADMIN">Administrator (Grants team access, full workspace)</option>}
                   <option value="MEMBER">General Member</option>
                   <option value="VIEWER">Client Viewer (Read-only scoreboard, no billing or export)</option>
                 </select>

@@ -82,6 +82,7 @@ export default async function InboxPage({
     name: m.user.name || m.user.email?.split('@')[0] || 'Team Member',
     email: m.user.email,
     role: m.role,
+    isAvailable: m.isAvailable,
   }));
 
   // Deep links from Overview / revenue leaks carry ?leadId= — honour it

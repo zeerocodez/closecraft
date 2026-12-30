@@ -8,9 +8,12 @@
  *    reply to conversations assigned to them (or claim unassigned);
  *    VIEWER (READ_ONLY_REVIEWER) is read-only.
  *  - collision prevention: a conversation's lead assignment is the
- *    lock. Sending to a lead assigned to someone else is refused for
- *    non-managers; claiming is an atomic conditional update so two
- *    setters cannot both win.
+ *    lock, and the assigned person is the ONE responder. Sending to a
+ *    lead assigned to someone else is refused for everyone — including
+ *    owner/admin/manager — until they take over (audited), so two team
+ *    members can never reply over each other and contradict themselves
+ *    (Emmanuel, 30 Dec 2026). Claiming is an atomic conditional update
+ *    so two setters cannot both win.
  *  - every claim/assign/release/takeover/send/note is audit-logged
  *    with actor + role (AuditLog), tenant-scoped.
  * No shared gateway: dispatch still uses the tenant's own connected
@@ -82,10 +85,11 @@ export function canSendToLead(params: {
   if (!perms.sendMessage) return { allowed: false, reason: 'Viewers are read-only and cannot send messages.' };
   if (!params.assignedUserId) return { allowed: true, autoClaim: true };
   if (params.assignedUserId === params.userId) return { allowed: true };
-  if (perms.takeover) return { allowed: true };
   return {
     allowed: false,
-    reason: 'This conversation is assigned to another team member. Claim it after they release it, or ask an owner/admin/manager to reassign or take over.',
+    reason: perms.takeover
+      ? 'Another team member is the responder on this conversation. Take over first — then you are the only person who can send, so replies never contradict each other.'
+      : 'Another team member is the responder on this conversation, so only they can send. Ask them to release it, or an owner/admin/manager to reassign it to you.',
   };
 }
 

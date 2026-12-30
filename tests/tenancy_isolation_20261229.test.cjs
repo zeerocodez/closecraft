@@ -210,7 +210,7 @@ describe('Slice G role model — least privilege', () => {
   it('role ceilings block privilege escalation', () => {
     assert.equal(roles.canAssignRole('MANAGER', 'ADMIN'), false);
     assert.equal(roles.canAssignRole('MANAGER', 'OWNER'), false);
-    assert.equal(roles.canAssignRole('MANAGER', 'SETTER'), true);
+    assert.equal(roles.canAssignRole('MANAGER', 'SETTER'), false); // tenant admin grants access only
     assert.equal(roles.canAssignRole('ADMIN', 'OWNER'), false);
     assert.equal(roles.canAssignRole('ADMIN', 'ADMIN'), false);
     assert.equal(roles.canAssignRole('ADMIN', 'MANAGER'), true);
@@ -224,7 +224,7 @@ describe('Slice G role model — least privilege', () => {
     assert.equal(roles.canManageMember('ADMIN', 'ADMIN'), false);
     assert.equal(roles.canManageMember('ADMIN', 'OWNER'), false);
     assert.equal(roles.canManageMember('MANAGER', 'MANAGER'), false);
-    assert.equal(roles.canManageMember('MANAGER', 'SETTER'), true);
+    assert.equal(roles.canManageMember('MANAGER', 'SETTER'), false); // tenant admin only
     assert.equal(roles.canManageMember('OWNER', 'ADMIN'), true);
     assert.equal(roles.canManageMember('OWNER', 'OWNER'), false);
     assert.equal(roles.canManageMember('SETTER', 'VIEWER'), false);
@@ -255,7 +255,7 @@ describe('Slice G invites', () => {
   it('create stores only the token hash; accept enrols once, email-bound', async () => {
     const fake = seedTwoTenants();
     const { invite, inviteToken } = await access.createWorkspaceInvite(
-      { organizationId: 'orgA', invitedByUserId: 'managerA', email: 'hire@alpha.test', role: 'SETTER' },
+      { organizationId: 'orgA', invitedByUserId: 'adminA', email: 'hire@alpha.test', role: 'SETTER' },
       fake
     );
     assert.notEqual(invite.token, inviteToken, 'raw token must not be stored');
@@ -277,7 +277,7 @@ describe('Slice G invites', () => {
     assert.ok(fake.auditLog.rows.some((a) => a.action === 'WORKSPACE_INVITE_ACCEPTED' && a.organizationId === 'orgA'));
   });
 
-  it('manager cannot invite an admin; setter/viewer cannot invite at all', async () => {
+  it('manager cannot invite anyone (tenant admin grants access); setter/viewer cannot invite at all', async () => {
     const fake = seedTwoTenants();
     await assert.rejects(
       access.createWorkspaceInvite({ organizationId: 'orgA', invitedByUserId: 'managerA', email: 'a@b.test', role: 'ADMIN' }, fake),
@@ -381,7 +381,7 @@ describe('Slice G membership revoke / re-role / availability', () => {
   it('revoke is immediate: membership gone, leads back to pool, audit written', async () => {
     const fake = seedTwoTenants();
     const result = await membership.revokeMemberAccess(
-      { organizationId: 'orgA', actorUserId: 'managerA', memberId: 'm-setterA' }, fake);
+      { organizationId: 'orgA', actorUserId: 'adminA', memberId: 'm-setterA' }, fake);
     assert.equal(result.unassignedLeadCount, 1);
     assert.equal(fake.lead.rows.find((l) => l.id === 'leadA1').assignedUserId, null);
     assert.equal(fake.lead.rows.find((l) => l.id === 'leadB1').assignedUserId, 'setterB', 'other tenant untouched');
@@ -394,7 +394,7 @@ describe('Slice G membership revoke / re-role / availability', () => {
     const fake = seedTwoTenants();
     await assert.rejects(
       membership.changeMemberRole({ organizationId: 'orgA', actorUserId: 'managerA', memberId: 'm-setterA', newRole: 'ADMIN' }, fake),
-      /cannot grant/
+      /cannot change/
     );
     await assert.rejects(
       membership.changeMemberRole({ organizationId: 'orgA', actorUserId: 'adminA', memberId: 'm-adminA', newRole: 'SETTER' }, fake),

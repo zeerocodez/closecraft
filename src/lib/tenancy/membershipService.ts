@@ -251,7 +251,12 @@ export async function setMemberAvailability(
   if (!target) throw new Error('Team member not found in this workspace.');
 
   const isSelf = target.userId === params.actorUserId;
-  if (!isSelf && !canManageMember(actor.role, target.role)) {
+  // Availability is shift operations, not access: a manager may mark
+  // front-line members away. Granting/revoking access stays admin-only.
+  const managerShiftOps =
+    normalizeTenantRole(actor.role) === 'MANAGER' &&
+    ['SETTER', 'CLOSER', 'MEMBER'].includes(normalizeTenantRole(target.role) || '');
+  if (!isSelf && !managerShiftOps && !canManageMember(actor.role, target.role)) {
     throw new Error('Your role cannot change this member\u2019s availability.');
   }
 

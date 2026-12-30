@@ -44,6 +44,20 @@ export interface TeamMember {
   name: string;
   email: string;
   role: string;
+  isAvailable?: boolean;
+}
+
+/** Plain words for what each role may do in the inbox (novice-first). */
+export function inboxRoleLabel(role: string): string {
+  switch (String(role || '').toUpperCase()) {
+    case 'OWNER': return 'Owner — grants access';
+    case 'ADMIN': return 'Admin — grants access';
+    case 'MANAGER': case 'SALES_MANAGER': return 'Manager — assigns conversations';
+    case 'SETTER': return 'Setter — replies & books';
+    case 'CLOSER': return 'Closer — replies & closes';
+    case 'VIEWER': case 'READ_ONLY_REVIEWER': return 'Viewer — read-only';
+    default: return 'Member — replies';
+  }
 }
 
 interface InboxClientProps {
@@ -779,6 +793,64 @@ export default function InboxClient({
             </div>
           </div>
 
+          {/* Who has access — captured, not guessed. Access is granted by
+              the workspace owner/admin in Team; presence is each member's
+              Available/Away switch. One responder per conversation. */}
+          <div className="shrink-0 border-b border-white/5 px-3 py-2" aria-label="Team with inbox access">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                Team in this inbox ({teamMembers.length})
+              </p>
+              {['OWNER', 'ADMIN'].includes(String(myRole).toUpperCase()) && (
+                <a href="/team" className="text-[11px] font-bold text-emerald-300 underline underline-offset-2">
+                  Grant access
+                </a>
+              )}
+            </div>
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {teamMembers.map((m) => (
+                <li
+                  key={m.id}
+                  title={`${m.name} · ${inboxRoleLabel(m.role)} · ${m.isAvailable === false ? 'Away — new enquiries go to available teammates' : 'Available for new enquiries'}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1 text-[11px] font-semibold text-gray-200"
+                >
+                  <span aria-hidden className={`h-2 w-2 rounded-full ${m.isAvailable === false ? 'bg-gray-500' : 'bg-emerald-400'}`} />
+                  {m.id === currentUserId ? 'You' : m.name}
+                  <span className="font-normal text-gray-400">{String(m.role || '').replace('_', ' ').toLowerCase()}</span>
+                  <span className="sr-only">{m.isAvailable === false ? 'away' : 'available'}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-gray-500">
+              One responder per conversation — only they can send, so replies never contradict each other.
+            </p>
+            {(() => {
+              const unassignedCount = leads.filter((l: any) => !l.assignedUserId).length;
+              const canBulk = ['OWNER', 'ADMIN', 'MANAGER', 'SALES_MANAGER'].includes(String(myRole).toUpperCase());
+              if (!canBulk || unassignedCount === 0) return null;
+              return (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await fetch('/api/inbox/bulk-assign', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ strategy: 'least-open', limit: 100 }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    showToast(res.ok
+                      ? `Assigned ${data.assigned} enquiries to available teammates${data.queued ? ` · ${data.queued} still queued (capacity/availability)` : ''}. Assignees notified.`
+                      : data.error || 'Bulk assign failed');
+                    router.refresh();
+                  }}
+                  className="mt-2 inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-emerald-500 px-3 py-1.5 text-[13px] font-bold text-slate-950 transition hover:bg-emerald-400"
+                >
+                  Assign {Math.min(unassignedCount, 100)} waiting enquir{unassignedCount === 1 ? 'y' : 'ies'} to available team
+                </button>
+              );
+            })()}
+          </div>
+
           {/* Conversation Cards Stream */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
             {filteredLeads.length === 0 ? (
@@ -948,7 +1020,7 @@ export default function InboxClient({
                       <span>•</span>
                       <span className="text-emerald-400 font-medium">{ENQUIRY_SOURCE_LABEL[getEnquirySource(activeLead)]} enquiry</span>
                       <span>•</span>
-                      <span>{assignedRep ? `Owner: ${assignedRep.name}` : 'Unassigned — claim it to reply'}</span>
+                      <span title="Only the responder can send on this conversation, so two team members never reply over each other">{assignedRep ? `Responder: ${assignedRep.name} (only they can send)` : 'No responder yet — claim it to reply'}</span>
                       {(() => {
                         const sla = responseSla(activeLead, nowTick);
                         if (!sla.waiting) return null;
@@ -1204,6 +1276,15 @@ export default function InboxClient({
                     )}
                   </div>
 
+                  {!internalNoteMode && activeLead.assignedUserId && activeLead.assignedUserId !== currentUserId && (
+                    <p role="status" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-sm leading-relaxed text-amber-100">
+                      <strong>{assignedRep?.name || 'A teammate'} is the responder</strong> — only they can send here, so
+                      replies never contradict each other. Use an internal note to help, or{' '}
+                      {['OWNER', 'ADMIN', 'MANAGER', 'SALES_MANAGER'].includes(String(myRole).toUpperCase())
+                        ? 'tap Take over above to become the responder (recorded in the audit log).'
+                        : 'ask them to release it, or an owner/admin/manager to reassign it to you.'}
+                    </p>
+                  )}
                   {!internalNoteMode && mediaError && (
                     <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-2.5 text-sm leading-relaxed text-red-200">
                       {mediaError}

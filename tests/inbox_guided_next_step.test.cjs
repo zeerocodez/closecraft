@@ -213,6 +213,6 @@ describe('Thread primary: no card, compact header actions', () => {
     assert.ok(!client.includes('guided.rail'), 'reply/qualify/book rail gone');
     assert.ok(client.includes('View booking'), 'booked state still reachable');
     assert.ok(client.includes('Qualify: need, budget, timing'), 'qualify words live in quick replies');
-    assert.ok(client.includes('Owner:'), 'whose move stated in header, not a card');
+    assert.ok(client.includes('Responder:'), 'sole responder stated in header, not a card');
   });
 });

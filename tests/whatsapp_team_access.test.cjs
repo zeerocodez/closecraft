@@ -55,11 +55,11 @@ test('roles: viewer read-only, setter no billing/settings/tokens, owner/admin fu
   assert.equal(team.teamPermissions('NOPE').viewInbox, false);
 });
 
-test('send gate: own/unassigned ok, other setter blocked, manager takeover ok, viewer blocked', () => {
+test('send gate: own/unassigned ok, anyone else blocked until takeover, viewer blocked', () => {
   assert.equal(team.canSendToLead({ role: 'SETTER', userId: 'a', assignedUserId: 'a' }).allowed, true);
   assert.equal(team.canSendToLead({ role: 'SETTER', userId: 'a', assignedUserId: null }).autoClaim, true);
   assert.equal(team.canSendToLead({ role: 'SETTER', userId: 'b', assignedUserId: 'a' }).allowed, false);
-  assert.equal(team.canSendToLead({ role: 'MANAGER', userId: 'm', assignedUserId: 'a' }).allowed, true);
+  assert.equal(team.canSendToLead({ role: 'MANAGER', userId: 'm', assignedUserId: 'a' }).allowed, false); // sole responder: take over first
   assert.equal(team.canSendToLead({ role: 'VIEWER', userId: 'v', assignedUserId: null }).allowed, false);
 });
 

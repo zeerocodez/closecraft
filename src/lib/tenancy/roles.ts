@@ -17,8 +17,9 @@
  *    tokens, no data export, no team invites, no view-all leads.
  *  - VIEWER is read-only: scoreboard/digest and view permissions only.
  *    No create/edit/delete anywhere, no export, no billing, no tokens.
- *  - Only OWNER may grant OWNER or ADMIN. ADMIN may grant up to MANAGER.
- *    MANAGER may grant front-line roles only (SETTER/CLOSER/MEMBER/VIEWER).
+ *  - Access is granted by the tenant admin only (Emmanuel, 30 Dec 2026):
+ *    OWNER grants anything, ADMIN grants up to MANAGER. MANAGER and below
+ *    grant nobody — managers assign conversations, they do not mint access.
  *  - Nobody may manage (remove / re-role) a member of equal-or-higher rank,
  *    except OWNER managing ADMIN-and-below. The last OWNER can never be
  *    removed or demoted through these paths.
@@ -123,13 +124,6 @@ export function canAssignRole(
       return true;
     case 'ADMIN':
       return target !== 'OWNER' && target !== 'ADMIN';
-    case 'MANAGER':
-      return (
-        target === 'SETTER' ||
-        target === 'CLOSER' ||
-        target === 'MEMBER' ||
-        target === 'VIEWER'
-      );
     default:
       return false;
   }
@@ -152,8 +146,7 @@ export function canManageMember(
   if (!actor || !target) return false;
   if (actor === 'OWNER') return target !== 'OWNER';
   if (actor === 'ADMIN') return ROLE_RANK[target] < ROLE_RANK.ADMIN;
-  if (actor === 'MANAGER') return ROLE_RANK[target] < ROLE_RANK.MANAGER;
-  return false;
+  return false; // MANAGER and below manage nobody; tenant admin only
 }
 
 /** Permissions understood by the tenancy layer (superset of matrix.ts). */
@@ -249,7 +242,7 @@ export const TENANT_ROLE_PERMISSIONS: Record<TenantRole, TenancyPermission[]> = 
     'leads:archive', 'leads:merge',
     'deals:view_all', 'deals:view_assigned', 'deals:create', 'deals:edit',
     'proposals:view', 'proposals:create',
-    'team:view', 'team:invite',
+    'team:view',
     'queue:work', 'queue:manage', 'digest:view',
     'engagements:view',
     'handover:create', 'handover:acknowledge',
