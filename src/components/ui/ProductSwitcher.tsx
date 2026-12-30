@@ -29,7 +29,10 @@ export const PRODUCTS: ProductDefinition[] = [
     key: 'revenue',
     name: 'Revenue Engine',
     tagline: 'Leads, Deal Pipeline & Closing',
-    href: '/dashboard/revenue-engine',
+    // Land on a real Revenue Engine surface. '/dashboard/revenue-engine'
+    // redirects back to '/dashboard' (the CloseCraft overview), so selecting
+    // Revenue Engine there appeared to do nothing.
+    href: '/pipeline',
     icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
     activeColor: 'text-emerald-400',
   },
@@ -54,7 +57,10 @@ export function getActiveProduct(pathname: string): ProductKey {
   ) {
     return 'revenue';
   }
-  return 'revenue';
+  // Default is CloseCraft: '/dashboard' is its overview. Returning
+  // 'revenue' here made CloseCraft unselectable — clicking it navigated
+  // to '/dashboard', which still resolved to Revenue Engine.
+  return 'closecraft';
 }
 
 export interface ProductSwitcherProps {
@@ -75,8 +81,15 @@ export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
         setIsOpen(false);
       }
     }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIsOpen(false);
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
   return (
@@ -124,6 +137,7 @@ export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
                       : 'hover:bg-surface-container-high/60'
                   }`}
                   role="menuitem"
+                  aria-current={isActive ? 'page' : undefined}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-surface-container border border-outline-variant/30 flex items-center justify-center shrink-0">
