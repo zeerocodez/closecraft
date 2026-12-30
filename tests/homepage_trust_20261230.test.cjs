@@ -63,8 +63,11 @@ test('tailored pathway wording, no same-pathway internal language on homepage', 
 });
 
 test('sticky mobile CTA and single FAQ heading', () => {
-  assert.match(landing, /fixed inset-x-0 bottom-0 z-40 lg:hidden/);
-  assert.ok(landing.includes('Get My Free Teardown'));
+  // Sticky CTA now lives in LandingRetention (contextual, all sizes).
+  const retention = read('src/components/landing/LandingRetention.tsx');
+  assert.match(retention, /fixed inset-x-0 bottom-0 z-40/);
+  assert.ok(retention.includes('Get My Free Teardown'));
+  assert.ok(landing.includes('<LandingRetention'));
   assert.strictEqual((faqSection.match(/Frequently/g) || []).length, 1, 'one FAQ heading, no duplicate');
 });
 

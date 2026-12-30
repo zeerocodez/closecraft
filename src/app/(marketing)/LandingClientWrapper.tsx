@@ -15,6 +15,7 @@ import HomepageFaqSection from '@/components/landing/HomepageFaqSection';
 import { BundlePricingSection } from '@/components/landing/BundlePricingSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import LandingRetention, { TEARDOWN_DRAFT_KEY, markTeardownStarted, markTeardownSubmitted } from '@/components/landing/LandingRetention';
 
 interface LandingClientWrapperProps {
   eco?: any;
@@ -77,6 +78,10 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
   const [auditBusy, setAuditBusy] = useState(false);
   const [auditSuccess, setAuditSuccess] = useState<string | null>(null);
   const [auditError, setAuditError] = useState<string | null>(null);
+  // Teardown draft autosave: answers survive closing the modal or leaving
+  // the page, stored only on the visitor's own device, cleared on submit.
+  const [teardownDraft, setTeardownDraft] = useState<Record<string, string>>({});
+  const [draftRestored, setDraftRestored] = useState(false);
 
   // Service form state (preserved on error)
   const [serviceFormData, setServiceFormData] = useState({
@@ -102,7 +107,29 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
     }
     setAuditSuccess(null);
     setAuditError(null);
+    if (type === 'TEARDOWN' || type === 'AUDIT') {
+      markTeardownStarted();
+      try {
+        const raw = window.localStorage.getItem(TEARDOWN_DRAFT_KEY);
+        const draft = raw ? JSON.parse(raw) : {};
+        setTeardownDraft(draft && typeof draft === 'object' ? draft : {});
+        setDraftRestored(!!raw && Object.keys(draft).length > 0);
+      } catch {
+        setTeardownDraft({});
+        setDraftRestored(false);
+      }
+    }
     setShowAuditModal(true);
+  };
+
+  const saveTeardownDraft = (form: HTMLFormElement) => {
+    try {
+      const data = Object.fromEntries(new FormData(form).entries());
+      const draft: Record<string, string> = {};
+      for (const [k, v] of Object.entries(data)) if (typeof v === 'string' && v) draft[k] = v;
+      window.localStorage.setItem(TEARDOWN_DRAFT_KEY, JSON.stringify(draft));
+      setTeardownDraft(draft);
+    } catch { /* storage unavailable: form still works */ }
   };
 
   const openServiceEnquiry = (interest: string = 'Team training') => {
@@ -146,6 +173,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         throw new Error(responseJson.error || 'Failed to submit request. Please try again.');
       }
 
+      if (modalFormType === 'TEARDOWN' || modalFormType === 'AUDIT') {
+        markTeardownSubmitted();
+        setTeardownDraft({});
+        setDraftRestored(false);
+      }
       setAuditSuccess(
         modalFormType === 'TEARDOWN'
           ? 'Your free Lead Leak Teardown is booked in. We will review your Page, site and ads publicly, then WhatsApp you to arrange a 15-minute call with your 3 biggest leaks. Prefer to start now? Use the WhatsApp button below.'
@@ -710,32 +742,27 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('final'); openAudit('TEARDOWN'); }} data-cta-location="final" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95">
               <MessageCircle size={18} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={18} />
             </a>
+            <p className="text-sm text-mk-muted">
+              Not ready yet?{' '}
+              <a href={`https://wa.me/2349026365853?text=${encodeURIComponent('Hello CloseCraft, I am not ready for the teardown yet. Please send me the free Lead Leak checklist (ref: final-not-ready)')}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-mk-accent underline decoration-mk-accent/40 underline-offset-4">
+                Get the free Lead Leak checklist on WhatsApp
+              </a>{' '}
+              and check your own path first.
+            </p>
           </div>
         </section>
 
         <MarketingFooter />
       </main>
 
-      {/* Sticky thumb CTA (phones only): one action always reachable.
-          Hidden while the audit modal is open; safe-area padded. */}
-      {!showAuditModal && (
-        <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden bg-mk-surface/95 backdrop-blur-xl border-t border-mk-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-center gap-3 max-w-xl mx-auto">
-            <p className="text-xs leading-tight text-mk-muted shrink-0">
-              <span className="block text-sm font-bold text-mk-ink">Free teardown</span>
-              Sprint ₦150,000 / $599
-            </p>
-            <a
-              href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('sticky'); openAudit('TEARDOWN'); }} data-cta-location="sticky"
-              target="_blank" rel="noopener noreferrer"
-              className="flex-1 min-h-[52px] whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
-            >
-              <span>Get My Free Teardown</span>
-              <ArrowRight size={18} />
-            </a>
-          </div>
-        </div>
-      )}
+      {/* Landing retention: contextual sticky CTA (teardown -> Get Offer
+          once pricing is seen), returning-visitor resume, exit-intent
+          teardown offer + not-ready checklist path. Suppressed while the
+          teardown modal is open so prompts never stack. */}
+      <LandingRetention
+        suppressed={showAuditModal}
+        onTeardown={(location) => { trackTeardown(location); openAudit('TEARDOWN'); }}
+      />
 
       {/* INTERACTIVE MODAL: Revenue Audit & Service Assessment */}
       {showAuditModal && (
@@ -985,7 +1012,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </div>
               </form>
             ) : (
-              <form onSubmit={handleAuditSubmit} className="space-y-4">
+              <form onSubmit={handleAuditSubmit} onChange={(e) => saveTeardownDraft(e.currentTarget)} className="space-y-4">
+                {draftRestored && (
+                  <p className="rounded-xl bg-mk-accent-soft border border-mk-accent/30 px-3.5 py-2.5 text-xs text-mk-ink">
+                    Welcome back — we restored the answers you started earlier on this device. Check them and submit when ready.
+                  </p>
+                )}
                 {calculatorData && (
                   <div className="p-3.5 rounded-2xl bg-mk-accent-soft border border-mk-accent/30 text-xs text-mk-ink space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-mk-accent">
@@ -1017,7 +1049,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                           type="radio"
                           name="monthlyLeadVolume"
                           value={vol}
-                          defaultChecked={vol === '50–199'}
+                          defaultChecked={vol === (teardownDraft.monthlyLeadVolume || '50–199')}
                           className="sr-only"
                         />
                         <span>{vol}</span>
@@ -1030,7 +1062,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <label className={labelClass}>Business Name *</label>
                   <input
                     type="text"
-                    name="business"
+                    name="business" defaultValue={teardownDraft.business || ''}
                     required
                     placeholder="e.g. Apex Logistics Ltd"
                     className={inputClass}
@@ -1042,7 +1074,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     <label className={labelClass}>Your Name *</label>
                     <input
                       type="text"
-                      name="name"
+                      name="name" defaultValue={teardownDraft.name || ''}
                       required
                       placeholder="Alex Okoro"
                       className={inputClass}
@@ -1052,7 +1084,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     <label className={labelClass}>Email Address *</label>
                     <input
                       type="email"
-                      name="email"
+                      name="email" defaultValue={teardownDraft.email || ''}
                       required
                       placeholder="alex@apex.com"
                       className={inputClass}
@@ -1062,13 +1094,13 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
 
                 <div className="space-y-1">
                   <label className={labelClass}>Website or Facebook/Instagram Page</label>
-                  <input type="text" name="website" placeholder="https://… or @yourpage" className={inputClass} />
+                  <input type="text" name="website" defaultValue={teardownDraft.website || ''} placeholder="https://… or @yourpage" className={inputClass} />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className={labelClass}>What do you sell, and typical ticket (₦)?</label>
-                    <select name="ticketNgn" className={inputClass} defaultValue="">
+                    <select name="ticketNgn" className={inputClass} defaultValue={teardownDraft.ticketNgn || ''}>
                       <option value="">Select ticket range</option>
                       <option value="50000">Under ₦100,000</option>
                       <option value="250000">₦100,000 – ₦499,999</option>
@@ -1078,7 +1110,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   </div>
                   <div className="space-y-1">
                     <label className={labelClass}>Biggest leak right now</label>
-                    <select name="biggestSalesBottleneck" className={inputClass} defaultValue="">
+                    <select name="biggestSalesBottleneck" className={inputClass} defaultValue={teardownDraft.biggestSalesBottleneck || ''}>
                       <option value="">Select one</option>
                       <option>Ads bring enquiries, replies are slow</option>
                       <option>Enquiries never become booked calls</option>
@@ -1104,7 +1136,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   </p>
                   <div className="space-y-1">
                     <label className={labelClass}>Who closes the sale on booked calls today? *</label>
-                    <select name="whoCloses" required className={inputClass} defaultValue="">
+                    <select name="whoCloses" required className={inputClass} defaultValue={teardownDraft.whoCloses || ''}>
                       <option value="" disabled>Select one</option>
                       <option>I (the owner) close</option>
                       <option>A named closer on my team closes</option>
@@ -1116,7 +1148,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className={labelClass}>Appointment setter? *</label>
-                      <select name="setterStatus" required className={inputClass} defaultValue="">
+                      <select name="setterStatus" required className={inputClass} defaultValue={teardownDraft.setterStatus || ''}>
                         <option value="" disabled>Select one</option>
                         <option>Yes — a named setter books our calls</option>
                         <option>Owner / staff do it ad hoc</option>
@@ -1126,7 +1158,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     </div>
                     <div className="space-y-1">
                       <label className={labelClass}>Booked calls you can take per week *</label>
-                      <select name="calendarCapacityPerWeek" required className={inputClass} defaultValue="">
+                      <select name="calendarCapacityPerWeek" required className={inputClass} defaultValue={teardownDraft.calendarCapacityPerWeek || ''}>
                         <option value="" disabled>Select capacity</option>
                         <option value="0">None yet — calendar not ready</option>
                         <option value="1-4">1–4 calls / week</option>
@@ -1137,7 +1169,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     </div>
                   </div>
                   <label className="flex items-start gap-2.5 text-xs leading-relaxed text-mk-muted cursor-pointer">
-                    <input type="checkbox" name="closingAcknowledgement" value="confirmed" required className="mt-0.5 h-4 w-4 shrink-0 accent-current" />
+                    <input type="checkbox" name="closingAcknowledgement" value="confirmed" required defaultChecked={teardownDraft.closingAcknowledgement === 'confirmed'} className="mt-0.5 h-4 w-4 shrink-0 accent-current" />
                     <span>
                       I understand CloseCraft guarantees qualified <strong>booked calls</strong>; I or my
                       named closer close the deals, unless a closer service is separately contracted.
@@ -1151,7 +1183,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <label className={labelClass}>WhatsApp / Phone *</label>
                   <input
                     type="tel"
-                    name="phone"
+                    name="phone" defaultValue={teardownDraft.phone || ''}
                     required
                     placeholder="+234 800 000 0000"
                     className={inputClass}

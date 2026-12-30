@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const wrapper = fs.readFileSync(path.join(root, 'src/app/(marketing)/LandingClientWrapper.tsx'), 'utf8');
 const page = fs.readFileSync(path.join(root, 'src/app/(marketing)/page.tsx'), 'utf8');
 const faqs = fs.readFileSync(path.join(root, 'src/lib/data/homepage-faqs.ts'), 'utf8');
@@ -31,10 +32,16 @@ test('metadata and FAQs match DFY offer', () => {
 });
 
 test('teardown CTAs instrumented for iteration', () => {
-  for (const loc of ['hero', 'pricing', 'final', 'sticky']) {
+  for (const loc of ['hero', 'pricing', 'final']) {
     assert.ok(wrapper.includes(`openAudit('TEARDOWN')`), loc);
     assert.ok(wrapper.includes(`trackTeardown('${loc}')`), loc);
   }
+  // Sticky/exit/returning CTAs live in LandingRetention and report their
+  // location through onTeardown -> trackTeardown(location) in the wrapper.
+  const retention = read('src/components/landing/LandingRetention.tsx');
+  assert.ok(retention.includes("onTeardown('sticky')"), 'sticky');
+  assert.ok(retention.includes("onTeardown('exit-intent')"), 'exit-intent');
+  assert.ok(wrapper.includes('trackTeardown(location)'), 'location forwarded');
   assert.ok(wrapper.includes('generate_lead'));
   assert.ok(wrapper.includes('TeardownClick'));
 });

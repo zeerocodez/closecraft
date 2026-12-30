@@ -49,9 +49,12 @@ test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
 });
 
 test('homepage density pass: sticky mobile CTA, no newsletter, single FAQ', () => {
-  assert.match(landing, /fixed inset-x-0 bottom-0 z-40 lg:hidden/);
-  assert.match(landing, /env\(safe-area-inset-bottom\)/);
-  assert.match(landing, /flex-1 min-h-\[52px\][\s\S]{0,400}Get My Free Teardown/);
+  // Sticky CTA moved to LandingRetention (contextual, all sizes) 30 Dec.
+  const retention = read('src/components/landing/LandingRetention.tsx');
+  assert.match(retention, /fixed inset-x-0 bottom-0 z-40/);
+  assert.match(retention, /env\(safe-area-inset-bottom\)/);
+  assert.match(retention, /min-h-\[52px\][\s\S]{0,400}Get My Free Teardown/);
+  assert.ok(landing.includes('<LandingRetention'));
   assert.ok(!landing.includes('BrevoNewsletterSection'), 'newsletter interrupt removed from homepage');
   assert.strictEqual((landing.match(/<HomepageFaqSection \/>/g) || []).length, 1, 'exactly one FAQ section');
   assert.match(faqSection, /useState<number \| null>\(null\)/, 'FAQ accordion collapsed by default');
