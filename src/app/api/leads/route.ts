@@ -21,6 +21,12 @@ const leadFormSchema = z.object({
   trainingObjective: z.string().max(300).optional().nullable(),
   whatYouSell: z.string().max(300).optional().nullable(),
   workloadVolume: z.string().max(100).optional().nullable(),
+  // Discovery: closing capacity. Booked calls only become deals if a
+  // named person closes them — captured at intake, never assumed.
+  whoCloses: z.string().max(120).optional().nullable(),
+  setterStatus: z.string().max(120).optional().nullable(),
+  calendarCapacityPerWeek: z.string().max(60).optional().nullable(),
+  closingAcknowledgement: z.string().max(20).optional().nullable(),
   ticketNgn: z.coerce.number().int().min(0).max(100000000).optional().nullable(),
   adSpendNgn: z.coerce.number().int().min(0).max(100000000).optional().nullable(),
   utmSource: z.string().max(120).optional().nullable(),
@@ -116,6 +122,10 @@ export async function POST(request: Request) {
       trainingObjective,
       whatYouSell,
       workloadVolume,
+      whoCloses,
+      setterStatus,
+      calendarCapacityPerWeek,
+      closingAcknowledgement,
       ticketNgn,
       adSpendNgn,
       utmSource,
@@ -157,6 +167,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const closingSummary = whoCloses || setterStatus || calendarCapacityPerWeek
+      ? ` Closing capacity — who closes: ${whoCloses || 'not stated'}; appointment setter: ${setterStatus || 'not stated'}; calendar capacity: ${calendarCapacityPerWeek || 'not stated'} booked calls/week; owner-closes acknowledgement: ${closingAcknowledgement ? 'confirmed' : 'not confirmed'}.`
+      : '';
+    const noCloserYet = !!whoCloses && /nobody|no closer|need/i.test(whoCloses);
+
     // Determine submission type and structured metadata
     let submissionType = 'REVENUE_AUDIT';
     let leadSource = 'Website Revenue Audit Form';
@@ -178,15 +193,15 @@ export async function POST(request: Request) {
     } else if (formType === 'TEARDOWN') {
       submissionType = 'LEAD_LEAK_TEARDOWN';
       leadSource = 'Website Free Lead Leak Teardown';
-      leadMessage = `Free Lead Leak Teardown request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Bottleneck: ${biggestSalesBottleneck || 'N/A'}${website ? `. Website/Page: ${website}` : ''}${ticketNgn ? `. Ticket: NGN ${ticketNgn.toLocaleString('en-NG')}` : ''}`;
+      leadMessage = `Free Lead Leak Teardown request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Bottleneck: ${biggestSalesBottleneck || 'N/A'}${website ? `. Website/Page: ${website}` : ''}${ticketNgn ? `. Ticket: NGN ${ticketNgn.toLocaleString('en-NG')}` : ''}.${closingSummary}`;
     } else if (formType === 'MANAGED_SALES') {
       submissionType = 'MANAGED_SALES_PROPOSAL';
       leadSource = 'Managed Sales Proposal Request';
-      leadMessage = `Managed Sales Proposal Request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Follow-up problem: ${biggestSalesBottleneck || 'N/A'}`;
+      leadMessage = `Managed Sales Proposal Request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Follow-up problem: ${biggestSalesBottleneck || 'N/A'}.${closingSummary}`;
     } else {
       submissionType = 'LEAD_LEAK_AUDIT';
       leadSource = 'Website Lead Leak Audit (NGN 50,000)';
-      leadMessage = `Lead Leak Audit request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Bottleneck: ${biggestSalesBottleneck || 'N/A'}${website ? `. Website/Page: ${website}` : ''}${ticketNgn ? `. Ticket: NGN ${ticketNgn.toLocaleString('en-NG')}` : ''}${adSpendNgn ? `. Ad spend: NGN ${adSpendNgn.toLocaleString('en-NG')}` : ''}`;
+      leadMessage = `Lead Leak Audit request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Bottleneck: ${biggestSalesBottleneck || 'N/A'}${website ? `. Website/Page: ${website}` : ''}${ticketNgn ? `. Ticket: NGN ${ticketNgn.toLocaleString('en-NG')}` : ''}${adSpendNgn ? `. Ad spend: NGN ${adSpendNgn.toLocaleString('en-NG')}` : ''}.${closingSummary}`;
     }
 
     const customData = JSON.stringify({
@@ -203,6 +218,10 @@ export async function POST(request: Request) {
       workloadVolume: workloadVolume || null,
       monthlyLeadVolume: monthlyLeadVolume || null,
       biggestSalesBottleneck: biggestSalesBottleneck || null,
+      whoCloses: whoCloses || null,
+      setterStatus: setterStatus || null,
+      calendarCapacityPerWeek: calendarCapacityPerWeek || null,
+      closingAcknowledgement: closingAcknowledgement || null,
       ticketNgn: ticketNgn ?? null,
       adSpendNgn: adSpendNgn ?? null,
       utm: { source: utmSource || null, medium: utmMedium || null, campaign: utmCampaign || null, ref: ref || null },
@@ -237,9 +256,14 @@ export async function POST(request: Request) {
             windowLabel: `Intake ${new Date().toISOString().slice(0, 10)} · volume ${monthlyLeadVolume || 'n/a'}${website ? ` · ${website}` : ''}`,
             ticketNgn: ticketNgn ?? null,
             adSpendNgn: adSpendNgn ?? null,
-            nextStep: formType === 'TEARDOWN'
+            nextStep: (formType === 'TEARDOWN'
               ? 'Review public Page/site/ads, deliver 3 leaks on a 15-min call, decide Audit/Sprint fit.'
-              : 'Confirm NGN 50,000 cleared, send intake records list, start 48h clock when records complete.',
+              : 'Confirm NGN 50,000 cleared, send intake records list, start 48h clock when records complete.')
+              + (noCloserYet
+                ? ' CLOSING GAP: no closer yet — agree owner-closes, in-house training or recruitment before ads-live; guarantee clock does not start until closing capacity is agreed in writing.'
+                : whoCloses
+                  ? ` Closer: ${whoCloses}; setter: ${setterStatus || 'not stated'}; calendar capacity ${calendarCapacityPerWeek || 'not stated'}/week — confirm on discovery call.`
+                  : ' Closing capacity not stated — ask who closes, setter status and calendar capacity on the discovery call.'),
             createdById: 'public-intake',
             leadId: lead.id,
           },
@@ -343,7 +367,7 @@ export async function POST(request: Request) {
       });
 
       // Dispatch alert to Sales & Admin inboxes (sales@closecrafthq.com, info@closecrafthq.com)
-      const leadNotes = needDescription || biggestSalesBottleneck || 'None provided';
+      const leadNotes = (needDescription || biggestSalesBottleneck || 'None provided') + closingSummary;
       await dispatchNotificationAlert({
         category: 'SALES',
         subject: `🔔 New Lead / Audit Request: ${name} (${business})`,

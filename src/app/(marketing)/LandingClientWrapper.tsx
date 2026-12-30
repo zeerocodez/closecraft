@@ -1103,6 +1103,63 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   </div>
                 </div>
 
+                {/* Discovery: closing capacity. We guarantee qualified
+                    booked calls; deals close only if a named person
+                    takes those calls — so we ask before ads, not after. */}
+                <fieldset className="space-y-3 rounded-2xl border border-mk-line bg-mk-canvas p-4">
+                  <legend className="px-1 text-xs font-bold text-mk-ink">Closing capacity — so booked calls become deals</legend>
+                  <p className="text-xs leading-relaxed text-mk-muted">
+                    We answer, qualify and book. Closing is done by you or your named closer,
+                    unless a closer service is separately contracted — we do not currently supply
+                    setters or closers. No closer or setter yet? We agree owner-closes, in-house
+                    training or recruitment before ads go live, and the guarantee clock does not
+                    start until closing capacity is agreed in writing.
+                  </p>
+                  <div className="space-y-1">
+                    <label className={labelClass}>Who closes the sale on booked calls today? *</label>
+                    <select name="whoCloses" required className={inputClass} defaultValue="">
+                      <option value="" disabled>Select one</option>
+                      <option>I (the owner) close</option>
+                      <option>A named closer on my team closes</option>
+                      <option>Owner and team share closing</option>
+                      <option>Nobody yet — we need a closer</option>
+                      <option>Not sure — advise us on the discovery call</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className={labelClass}>Appointment setter? *</label>
+                      <select name="setterStatus" required className={inputClass} defaultValue="">
+                        <option value="" disabled>Select one</option>
+                        <option>Yes — a named setter books our calls</option>
+                        <option>Owner / staff do it ad hoc</option>
+                        <option>No setter — we need one</option>
+                        <option>CloseCraft follow-up will cover booking</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className={labelClass}>Booked calls you can take per week *</label>
+                      <select name="calendarCapacityPerWeek" required className={inputClass} defaultValue="">
+                        <option value="" disabled>Select capacity</option>
+                        <option value="0">None yet — calendar not ready</option>
+                        <option value="1-4">1–4 calls / week</option>
+                        <option value="5-9">5–9 calls / week</option>
+                        <option value="10-19">10–19 calls / week</option>
+                        <option value="20+">20+ calls / week</option>
+                      </select>
+                    </div>
+                  </div>
+                  <label className="flex items-start gap-2.5 text-xs leading-relaxed text-mk-muted cursor-pointer">
+                    <input type="checkbox" name="closingAcknowledgement" value="confirmed" required className="mt-0.5 h-4 w-4 shrink-0 accent-current" />
+                    <span>
+                      I understand CloseCraft guarantees qualified <strong>booked calls</strong>; I or my
+                      named closer close the deals, unless a closer service is separately contracted.
+                      If we have no closer/setter, we agree training, recruitment or owner-closes
+                      before ads-live.
+                    </span>
+                  </label>
+                </fieldset>
+
                 <div className="space-y-1">
                   <label className={labelClass}>WhatsApp / Phone *</label>
                   <input
