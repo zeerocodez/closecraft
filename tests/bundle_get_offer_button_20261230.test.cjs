@@ -3,12 +3,12 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const read = (p) => fs.readFileSync(p, 'utf8');
 
-test('bundle pricing buttons say Get Offer (Emmanuel, 30 Dec 2026)', () => {
+test('bundle pricing buttons say Get Offer and go to checkout, not WhatsApp (Emmanuel, 30 Dec 2026)', () => {
   const component = read('src/components/landing/BundlePricingSection.tsx');
-  // Both CTA variants: modal button (homepage) and WhatsApp link (/pricing).
-  const getOfferButtons = component.match(/<span>Get Offer<\/span>/g) || [];
-  assert.strictEqual(getOfferButtons.length, 2);
+  assert.match(component, /<span>Get Offer<\/span>/);
+  assert.match(component, /href=\{`\/checkout\?bundle=\$\{plan\.code\}&market=\$\{market\}&interval=\$\{interval\}`\}/);
+  assert.ok(!component.includes('wa.me'), 'Get Offer must not redirect to WhatsApp');
   assert.ok(!component.includes('Start With the Free Teardown'));
-  // WhatsApp prefill matches the button instead of asking for the teardown.
-  assert.match(component, /I want to get the \$\{plan\.name\} bundle offer/);
+  const landing = read('src/app/(marketing)/LandingClientWrapper.tsx');
+  assert.ok(!landing.includes('onSelectBundle'), 'homepage bundles use the same checkout route');
 });

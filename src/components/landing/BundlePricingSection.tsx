@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, X } from 'lucide-react';
 import { BUNDLE_MARKET_PRICES, BUNDLE_PLANS, USD_PAYMENT_NOTE } from '@/lib/pricing-global';
 import {
   MARKET_META,
@@ -22,11 +22,7 @@ import {
  * one-time prices and say so under either toggle. Ad spend is never
  * included and is paid by the client directly to Meta.
  */
-export function BundlePricingSection({
-  onSelectBundle,
-}: {
-  onSelectBundle?: (bundleCode: string) => void;
-}) {
+export function BundlePricingSection() {
   const [market, setMarket] = useState<MarketCode>('US');
   const [interval, setInterval] = useState<BillingInterval>('MONTHLY');
   const fmt = (amount: number, code: MarketCode = market) =>
@@ -148,30 +144,14 @@ export function BundlePricingSection({
                 </ul>
               </div>
 
-              {onSelectBundle ? (
-                <button
-                  type="button"
-                  onClick={() => onSelectBundle(plan.code)}
-                  data-cta-location={`bundle-${plan.code.toLowerCase()}`}
-                  className={ctaClass}
-                >
-                  <MessageCircle size={14} aria-hidden />
-                  <span>Get Offer</span>
-                </button>
-              ) : (
-                <a
-                  href={`https://wa.me/2349026365853?text=${encodeURIComponent(
-                    `Hello CloseCraft, I want to get the ${plan.name} bundle offer (ref: bundle-${plan.code.toLowerCase()})`,
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cta-location={`bundle-${plan.code.toLowerCase()}`}
-                  className={ctaClass}
-                >
-                  <MessageCircle size={14} aria-hidden />
-                  <span>Get Offer</span>
-                </a>
-              )}
+              <a
+                href={`/checkout?bundle=${plan.code}&market=${market}&interval=${interval}`}
+                data-cta-location={`bundle-${plan.code.toLowerCase()}`}
+                className={ctaClass}
+              >
+                <span>Get Offer</span>
+                <ArrowRight size={14} aria-hidden />
+              </a>
             </article>
           );
         })}

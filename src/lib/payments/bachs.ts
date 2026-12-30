@@ -44,7 +44,8 @@ export interface BachsCheckoutParams {
     | 'GROWTH_SERVICE'
     | 'LEAD_RECOVERY'
     | 'USAGE_CREDIT'
-    | 'DSS_TUITION';
+    | 'DSS_TUITION'
+    | 'DFY_BUNDLE';
   plan?: 'STARTER' | 'GROWTH' | 'SCALE' | 'ENTERPRISE' | 'PRO';
   billingInterval?: 'MONTHLY' | 'ANNUAL';
   marketRegion?: string;
@@ -946,6 +947,103 @@ export async function processBachsWebhookEvent(event: any): Promise<{
           resourceId: clientServiceId || invoice.id,
           newState: JSON.stringify({ invoiceNumber: invoice.invoiceNumber, amount: invoice.amount, paidThrough })
         }
+      }).catch(() => {});
+    }
+
+    // 4.B2 Fulfill Done-For-You Bundle (Get Offer checkout, 30 Dec
+    // 2026): payment creates the delivery record and activates the
+    // included workspace for the bundle term. Launch/Growth paid 50%
+    // to start — the balance stays recorded on the invoice for
+    // ads-live. Delivery itself starts after the free teardown/fit
+    // check, so the service record is PENDING_SETUP, not ACTIVE.
+    if (purchaseType === 'DFY_BUNDLE') {
+      let parsedMetadata: any = {};
+      try {
+        parsedMetadata = typeof invoice.metadata === 'string' ? JSON.parse(invoice.metadata) : (invoice.metadata || {});
+      } catch (_) {}
+      const bundleCode = String(metadata.bundleCode || parsedMetadata.bundleCode || 'GROWTH').toUpperCase();
+      const bundleName = metadata.bundleName || parsedMetadata.bundleName || 'Growth';
+      const workspacePlan = ['STARTER', 'GROWTH', 'SCALE'].includes(String(metadata.plan || parsedMetadata.plan || '').toUpperCase())
+        ? String(metadata.plan || parsedMetadata.plan).toUpperCase()
+        : 'GROWTH';
+      const termDays = Number(metadata.termDays || parsedMetadata.termDays || 30);
+      const paidThrough = new Date(now.getTime() + termDays * 24 * 60 * 60 * 1000);
+
+      const existingService = await db.clientService.findFirst({
+        where: { organizationId: targetOrgId, name: `CloseCraft ${bundleName} bundle` },
+        orderBy: { createdAt: 'desc' },
+      }).catch(() => null);
+      let serviceId = existingService?.id ?? null;
+      if (!existingService || existingService.status === 'COMPLETED' || existingService.status === 'CANCELLED') {
+        const created = await db.clientService.create({
+          data: {
+            organizationId: targetOrgId,
+            name: `CloseCraft ${bundleName} bundle`,
+            category: 'DONE_FOR_YOU_BUNDLE',
+            description: `Paid via checkout invoice ${invoice.invoiceNumber}. Free teardown and fit check before ads-live.${Number(parsedMetadata.balanceDue || 0) > 0 ? ` Balance ${invoice.currency} ${parsedMetadata.balanceDue} due at ads-live.` : ''}`,
+            status: 'PENDING_SETUP',
+            pricePaid: invoice.amount,
+            currency: invoice.currency,
+            billingFrequency: bundleCode === 'SCALE' ? 'MONTHLY' : 'ONE_TIME',
+            progressPercent: 10,
+            paidThroughDate: paidThrough,
+            assignedTeamMember: 'CloseCraft Service Delivery Specialist',
+            accountManagerEmail: 'sales@closecrafthq.com',
+          },
+        }).catch((err) => {
+          console.warn('[Bachs Webhook] Error creating bundle service:', err.message);
+          return null;
+        });
+        serviceId = created?.id ?? null;
+      }
+      if (serviceId) {
+        await ensureDeliveryTasksForClientService(serviceId).catch((err) => {
+          console.warn('[Bachs Webhook] Error creating bundle delivery tasks:', err.message);
+        });
+      }
+
+      // Included workspace: activate the bundle tier for the term,
+      // never shortening or downgrading an existing paid plan.
+      const planRank: Record<string, number> = { STARTER: 1, GROWTH: 2, SCALE: 3, ENTERPRISE: 4 };
+      const sub = await db.workspaceSubscription.findUnique({ where: { organizationId: targetOrgId } });
+      const keepExisting =
+        sub?.status === 'ACTIVE' &&
+        sub.paidThroughDate && sub.paidThroughDate > paidThrough &&
+        (planRank[String(sub.plan || '').toUpperCase()] || 0) >= (planRank[workspacePlan] || 0);
+      if (!keepExisting) {
+        await db.workspaceSubscription.upsert({
+          where: { organizationId: targetOrgId },
+          update: {
+            status: 'ACTIVE',
+            plan: workspacePlan,
+            currency: invoice.currency || 'NGN',
+            marketRegion: parsedMetadata.marketRegion || 'NG',
+            paidThroughDate: sub?.paidThroughDate && sub.paidThroughDate > paidThrough ? sub.paidThroughDate : paidThrough,
+            expiredAt: null,
+            suspendedAt: null,
+          },
+          create: {
+            organizationId: targetOrgId,
+            status: 'ACTIVE',
+            plan: workspacePlan,
+            currency: invoice.currency || 'NGN',
+            marketRegion: parsedMetadata.marketRegion || 'NG',
+            trialStartedAt: now,
+            trialEndsAt: now,
+            paidThroughDate: paidThrough,
+          },
+        }).catch((err) => console.warn('[Bachs Webhook] Bundle workspace activation failed:', err.message));
+      }
+
+      await db.auditLog.create({
+        data: {
+          organizationId: targetOrgId,
+          actorType: 'INTEGRATION',
+          action: 'DFY_BUNDLE_PAID',
+          resourceType: 'SERVICE',
+          resourceId: serviceId || invoice.id,
+          newState: JSON.stringify({ bundleCode, invoiceNumber: invoice.invoiceNumber, amount: invoice.amount, currency: invoice.currency, balanceDue: parsedMetadata.balanceDue || 0, paidThrough }),
+        },
       }).catch(() => {});
     }
 

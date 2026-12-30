@@ -73,7 +73,14 @@ function SignupFormContent() {
         // Fallback to login page with success notification
         window.location.href = '/login?registered=true';
       } else {
-        window.location.href = '/verify-email';
+        // Bundle checkout sends new clients here with a callback so
+        // their purchase continues after account creation. Internal
+        // paths only — never an open redirect.
+        const callback = searchParams.get('callbackUrl');
+        window.location.href =
+          callback && callback.startsWith('/') && !callback.startsWith('//')
+            ? callback
+            : '/verify-email';
       }
     } catch (err: any) {
       setErrorMessage('A network error occurred. Please try again.');

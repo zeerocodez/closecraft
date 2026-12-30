@@ -78,28 +78,49 @@ export default async function SaasLayout({ children }: { children: React.ReactNo
         />
       )}
 
-      {subscription?.status === 'TRIALING' && subscription.trialHoursLeft <= 72 && (
-        <div className="mb-6 p-4 rounded-2xl bg-warning/10 border border-warning/40 text-on-surface text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-warning text-[20px] shrink-0">timer</span>
-            <div>
-              <p className="font-bold text-on-surface text-sm">
-                Starter Trial Ending Soon: {subscription.trialHoursLeft} hours remaining
-              </p>
-              <p className="text-on-surface-variant text-[11px] mt-0.5">
-                Upgrade now to maintain active lead SLA monitoring, automated reminders, and multi-channel webhook routing.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/billing"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-xl bg-primary px-4 py-2 text-sm font-bold text-on-primary shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-auto"
+      {subscription?.status === 'TRIALING' && (() => {
+        // Trial countdown is always visible while trialling (Emmanuel,
+        // 30 Dec 2026) — a signed-in user must know how many days are
+        // left without hunting through billing. Days are rounded up
+        // so "1 day left" never reads as 0 on the final day; under a
+        // day remaining switches to hours. Urgency styling only in
+        // the last 72 hours.
+        const daysLeft = Math.ceil(subscription.trialHoursLeft / 24);
+        const endingSoon = subscription.trialHoursLeft <= 72;
+        const trialEndLabel = subscription.trialEndsAt
+          ? new Date(subscription.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+          : null;
+        return (
+          <div
+            role="status"
+            className={`mb-6 p-4 rounded-2xl border text-on-surface text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm ${endingSoon ? 'bg-warning/10 border-warning/40' : 'bg-primary/10 border-primary/30'}`}
           >
-            <span>Upgrade Plan</span>
-            <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-          </Link>
-        </div>
-      )}
+            <div className="flex items-center gap-2.5">
+              <span className={`material-symbols-outlined text-[20px] shrink-0 ${endingSoon ? 'text-warning' : 'text-primary'}`}>timer</span>
+              <div>
+                <p className="font-bold text-on-surface text-sm">
+                  {subscription.trialHoursLeft >= 24
+                    ? `Free trial: ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`
+                    : `Free trial ending soon: ${subscription.trialHoursLeft} ${subscription.trialHoursLeft === 1 ? 'hour' : 'hours'} left`}
+                  {trialEndLabel ? ` · ends ${trialEndLabel}` : ''}
+                </p>
+                <p className="text-on-surface-variant text-[11px] mt-0.5">
+                  {endingSoon
+                    ? 'Upgrade now to maintain active lead SLA monitoring, automated reminders, and multi-channel webhook routing.'
+                    : 'Your Starter trial is running — no card required. Choose a plan any time to keep everything running after the trial.'}
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/billing"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-xl bg-primary px-4 py-2 text-sm font-bold text-on-primary shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-auto"
+            >
+              <span>Upgrade Plan</span>
+              <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+            </Link>
+          </div>
+        );
+      })()}
 
       {subscription?.status === 'EXPIRED' && (
         <div className="mb-6 p-4 rounded-2xl bg-error/10 border border-error/40 text-on-surface text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">

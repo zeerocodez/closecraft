@@ -479,12 +479,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             </div>
           </div>
           <div className="mx-auto mt-14 max-w-7xl px-5 sm:px-8 lg:px-12">
-            <BundlePricingSection
-              onSelectBundle={(code) => {
-                trackTeardown(`bundle-${code.toLowerCase()}`);
-                openAudit('TEARDOWN');
-              }}
-            />
+            <BundlePricingSection />
           </div>
         </section>
 

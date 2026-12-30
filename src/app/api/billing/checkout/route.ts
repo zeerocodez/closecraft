@@ -7,6 +7,7 @@ import { rateLimit } from '@/lib/rateLimit';
 import { resolveServerPlanPrice, USAGE_CREDIT_PACKS } from '@/lib/billing/catalog';
 import { validatePromotionalCode } from '@/lib/billing/documents';
 import { paymentTagMetadata, classifyBachsInvoice } from '@/lib/payments/payment-tags';
+import { resolveBundleCheckoutQuote } from '@/lib/billing/bundle-checkout';
 
 export async function POST(req: Request) {
   try {
@@ -133,6 +134,62 @@ export async function POST(req: Request) {
             description: `Lead Recovery Service: ${campaign.name}`,
             recoveryCampaignId: campaign.id,
             packageTier: campaign.packageTier,
+          }),
+        },
+      });
+    } else if (body.bundleCode) {
+      // Done-for-you bundle checkout (Emmanuel, 30 Dec 2026): "Get
+      // Offer" goes to checkout, not WhatsApp. Amount is resolved
+      // server-side from the central pricing config; Launch/Growth
+      // collect 50% to start with the balance recorded for ads-live,
+      // Scale collects the first month (or annual 10-month price).
+      if (!body.consentConfirmed) {
+        return NextResponse.json({ error: 'Please confirm the bundle terms before checkout.' }, { status: 400 });
+      }
+      const quote = resolveBundleCheckoutQuote({
+        bundleCode: body.bundleCode,
+        market: body.market || body.marketRegion,
+        billingInterval: body.billingInterval,
+      });
+      if (!quote) {
+        return NextResponse.json({ error: 'Unknown bundle selected' }, { status: 400 });
+      }
+      targetPlan = quote.workspacePlan;
+      billingInterval = quote.billingInterval;
+      marketRegion = quote.market;
+      checkoutType = 'DFY_BUNDLE';
+      const invoiceNumber = `CC-INV-BND-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      invoice = await db.bachsInvoice.create({
+        data: {
+          organizationId,
+          invoiceNumber,
+          type: 'DFY_BUNDLE',
+          subtotalAmount: quote.totalAmount,
+          amount: quote.dueToday,
+          currency: quote.currency,
+          status: 'APPROVED',
+          billingInterval: quote.billingInterval,
+          customerEmail: session.user.email || null,
+          customerName: session.user.name || null,
+          lineItemsJson: JSON.stringify([
+            { description: quote.description, quantity: 1, unitPrice: quote.dueToday, total: quote.dueToday },
+            ...(quote.balanceDue > 0
+              ? [{ description: `${quote.balanceDueLabel} (not collected today)`, quantity: 1, unitPrice: quote.balanceDue, total: quote.balanceDue }]
+              : []),
+          ]),
+          metadata: JSON.stringify({
+            ...paymentTagMetadata('CLOSECRAFT_SAAS', `CloseCraft ${quote.bundleName} bundle`),
+            type: 'DFY_BUNDLE',
+            description: quote.description,
+            bundleCode: quote.bundleCode,
+            bundleName: quote.bundleName,
+            plan: quote.workspacePlan,
+            billingInterval: quote.billingInterval,
+            marketRegion: quote.market,
+            totalAmount: quote.totalAmount,
+            dueToday: quote.dueToday,
+            balanceDue: quote.balanceDue,
+            termDays: quote.termDays,
           }),
         },
       });
