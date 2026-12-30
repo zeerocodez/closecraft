@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, AlertCircle, Loader2, MessageCircle, PlugZap, Radio, Send, ShieldCheck, Unplug } from 'lucide-react';
+import { CheckCircle2, AlertCircle, ArrowRight, Loader2, MessageCircle, PlugZap, Radio, Send, ShieldCheck, Unplug } from 'lucide-react';
 
 interface Connection {
   connected: boolean;
@@ -38,6 +38,10 @@ declare global {
   }
 }
 
+const SUPPORT_WHATSAPP_URL =
+  'https://wa.me/2349026365853?text=' +
+  encodeURIComponent('Hello CloseCraft, please help me connect my WhatsApp number to my workspace.');
+
 export function WhatsAppConfigCard() {
   const [connection, setConnection] = useState<Connection | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,6 +70,12 @@ export function WhatsAppConfigCard() {
   const [twoStepPin, setTwoStepPin] = useState('');
   const [pinToSave, setPinToSave] = useState<string | null>(null);
   const sessionInfoRef = useRef<EmbeddedSessionInfo | null>(null);
+  // Operator-only diagnostics/manual form. Clients never see Meta IDs,
+  // tokens or configuration names; support can open ?advanced=1 on a call.
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  useEffect(() => {
+    setShowAdvanced(new URLSearchParams(window.location.search).get('advanced') === '1');
+  }, []);
 
   const loadStatus = useCallback(async () => {
     try {
@@ -110,12 +120,12 @@ export function WhatsAppConfigCard() {
       };
       if (eventName === 'CANCEL') {
         setConnectingFacebook(false);
-        setError('Facebook connection was cancelled before finishing. Your WhatsApp number is not connected yet — try again when ready.');
+        setError('No problem, nothing was changed. Tap the button whenever you are ready.');
         return;
       }
       if (eventName === 'ERROR') {
         setConnectingFacebook(false);
-        setError('Meta could not complete the WhatsApp connection. Try again, or use the manual connection below.');
+        setError('That did not finish. Nothing is connected yet. Tap the button to try again, or message us and we will do it with you.');
         return;
       }
       sessionInfoRef.current = {
@@ -207,7 +217,7 @@ export function WhatsAppConfigCard() {
       return;
     }
     if (!embedded?.available || !embedded.configId || !window.FB || !sdkReady) {
-      setError('Facebook connect is still loading. Wait a moment and tap again, or use the manual connection below.');
+      setError('Still getting ready. Wait a moment and tap the button again.');
       return;
     }
     sessionInfoRef.current = null;
@@ -219,7 +229,7 @@ export function WhatsAppConfigCard() {
           void completeEmbeddedSignup(code);
         } else {
           setConnectingFacebook(false);
-          setError('Facebook connection did not finish. Your WhatsApp number is not connected yet — try again and complete every step.');
+          setError('That did not finish, so nothing is connected yet. Tap the button and complete each Facebook step.');
         }
       },
       {
@@ -271,12 +281,12 @@ export function WhatsAppConfigCard() {
       const data = await res.json();
       if (data.live?.ok) {
         if (data.live.subscribed === false) {
-          setLiveState({ ok: false, text: 'Meta confirms this number is reachable, but its WhatsApp Business Account is not subscribed to CloseCraft — inbound messages will not arrive. Reconnect with the WABA ID and a token that has whatsapp_business_management permission.' });
+          setLiveState({ ok: false, text: 'Your number is reachable, but incoming messages are not switched on yet. Message support and we will fix it with you.' });
         } else {
-          setLiveState({ ok: true, text: `Meta confirms this number is reachable${data.live.verifiedName ? ` (${data.live.verifiedName})` : ''}${data.live.qualityRating ? ` · Quality: ${data.live.qualityRating}` : ''}${data.live.subscribed === true ? ' · WABA subscribed to receive inbound messages' : ''}.` });
+          setLiveState({ ok: true, text: `All good — your number is reachable${data.live.verifiedName ? ` as ${data.live.verifiedName}` : ''}${data.live.subscribed === true ? ' and incoming messages are switched on' : ''}.` });
         }
       } else {
-        setLiveState({ ok: false, text: data.live?.error || 'Meta rejected the stored credentials. Reconnect with a fresh system-user token.' });
+        setLiveState({ ok: false, text: 'We could not confirm the connection just now. Message support and we will check it with you.' });
       }
     } catch {
       setLiveState({ ok: false, text: 'Could not reach the verification endpoint.' });
@@ -360,23 +370,28 @@ export function WhatsAppConfigCard() {
 
       {connection?.connected ? (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-[#0a0d12] border border-white/5 space-y-2">
+          <div className="p-5 rounded-2xl bg-[#0a0d12] border border-emerald-500/20 space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-bold text-white">Connected — your own WhatsApp Business number</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-sm font-bold text-white">Your WhatsApp number is connected</span>
             </div>
-            <p className="text-[11px] text-gray-400 font-mono">
-              {connection.displayPhoneNumber || 'Number'} · Phone Number ID: {connection.phoneNumberId}
-              {connection.businessAccountId ? ` · WABA: ${connection.businessAccountId}` : ''}
-            </p>
-            <p className="text-[11px] text-gray-400">
-              Inbound enquiries to this number route to this workspace only, and outbound replies send from it.
-            </p>
-            {!connection.businessAccountId && (
-              <p className="text-[11px] text-amber-300/90">
-                No WhatsApp Business Account ID is stored, so CloseCraft could not subscribe this account to receive inbound messages. Disconnect and reconnect with the WABA ID (and a token with whatsapp_business_management permission) to switch inbound on.
-              </p>
+            {connection.displayPhoneNumber && (
+              <p className="text-sm text-gray-200 font-mono">{connection.displayPhoneNumber}</p>
             )}
+            <p className="text-xs text-gray-400 leading-relaxed">
+              Enquiries sent to this number now land in your CloseCraft inbox, and replies go out from
+              this same number. Nothing else for you to set up here.
+            </p>
+            <p className="text-xs text-gray-300">
+              <strong className="text-white">Your next step:</strong> send a test message to this number
+              from another phone, then open your inbox to see it arrive.
+            </p>
+            <a
+              href="/inbox"
+              className="inline-flex items-center gap-2 px-5 py-3 min-h-[48px] bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-sm rounded-xl transition-all"
+            >
+              Open my inbox <ArrowRight size={16} />
+            </a>
           </div>
 
           {liveState && (
@@ -386,170 +401,134 @@ export function WhatsAppConfigCard() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={handleVerifyLive}
-              disabled={checking}
-              className="px-4 py-2.5 bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-xs rounded-xl transition-all flex items-center gap-2 disabled:opacity-60"
-            >
-              {checking ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
-              Verify with Meta
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <button type="button" onClick={handleVerifyLive} disabled={checking} className="text-xs font-bold text-gray-300 hover:text-white inline-flex items-center gap-1.5 disabled:opacity-60">
+              {checking ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />} Check connection
             </button>
-            <button
-              type="button"
-              onClick={() => handleWebhookSelfTest(false)}
-              disabled={testingWebhook}
-              className="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-emerald-300 font-bold text-xs rounded-xl border border-emerald-500/25 transition-all flex items-center gap-2 disabled:opacity-60"
-            >
-              {testingWebhook ? <Loader2 size={14} className="animate-spin" /> : <Radio size={14} />}
-              Verify Webhook
-            </button>
-            <button
-              type="button"
-              onClick={handleDisconnect}
-              disabled={submitting}
-              className="px-4 py-2.5 bg-white/5 hover:bg-red-500/10 text-gray-300 hover:text-red-300 font-bold text-xs rounded-xl border border-white/10 hover:border-red-500/30 transition-all flex items-center gap-2 disabled:opacity-60"
-            >
-              <Unplug size={14} /> Disconnect
+            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="text-xs font-bold text-gray-300 hover:text-white inline-flex items-center gap-1.5">
+              <MessageCircle size={13} /> Get help
+            </a>
+            <button type="button" onClick={handleDisconnect} disabled={submitting} className="text-xs font-bold text-gray-500 hover:text-red-300 inline-flex items-center gap-1.5 disabled:opacity-60">
+              <Unplug size={13} /> Disconnect
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <input
-              type="tel"
-              value={testPhone}
-              onChange={(e) => setTestPhone(e.target.value)}
-              placeholder="Test recipient (+234...)"
-              className="px-3 py-2 rounded-xl bg-[#0a0d12] border border-white/10 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono w-48"
-            />
-            <button
-              type="button"
-              onClick={() => handleWebhookSelfTest(true)}
-              disabled={testingWebhook}
-              className="px-3.5 py-2 bg-white/5 hover:bg-white/10 text-white font-bold text-xs rounded-xl border border-white/10 transition-all flex items-center gap-1.5 disabled:opacity-60"
-            >
-              <Send size={13} /> Send hello_world Test
+          {showAdvanced && (
+            <div className="space-y-3 rounded-2xl border border-white/5 bg-[#0a0d12]/60 p-4">
+              <p className="text-[11px] text-gray-500 font-mono">
+                Operator view · Phone Number ID: {connection.phoneNumberId}
+                {connection.businessAccountId ? ` · WABA: ${connection.businessAccountId}` : ' · No WABA stored (inbound subscription missing)'}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => handleWebhookSelfTest(false)} disabled={testingWebhook} className="px-3.5 py-2 bg-white/5 hover:bg-white/10 text-emerald-300 font-bold text-xs rounded-xl border border-emerald-500/25 inline-flex items-center gap-1.5 disabled:opacity-60">
+                  {testingWebhook ? <Loader2 size={13} className="animate-spin" /> : <Radio size={13} />} Verify Webhook
+                </button>
+                <input type="tel" value={testPhone} onChange={(e) => setTestPhone(e.target.value)} placeholder="Test recipient (+234...)" className="px-3 py-2 rounded-xl bg-[#0a0d12] border border-white/10 text-xs text-white placeholder:text-gray-600 focus:outline-none font-mono w-48" />
+                <button type="button" onClick={() => handleWebhookSelfTest(true)} disabled={testingWebhook} className="px-3.5 py-2 bg-white/5 hover:bg-white/10 text-white font-bold text-xs rounded-xl border border-white/10 inline-flex items-center gap-1.5 disabled:opacity-60">
+                  <Send size={13} /> Send hello_world Test
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : embedded?.available ? (
+        <div className="space-y-5">
+          <div className="p-5 rounded-2xl bg-[#0a0d12] border border-white/5 space-y-4">
+            <div>
+              <p className="text-base font-bold text-white">Connect your WhatsApp number</p>
+              <p className="text-xs text-gray-400 leading-relaxed mt-1">
+                You only need your WhatsApp number — no account IDs, no tokens, nothing technical.
+                This takes about two minutes, and you can keep using the number on your phone.
+              </p>
+            </div>
+            <ol className="space-y-2.5 text-xs text-gray-300">
+              <li className="flex gap-2.5"><span className="w-5 h-5 shrink-0 rounded-full bg-[#45bfae]/15 text-[#45bfae] font-bold flex items-center justify-center">1</span> Tap the button below.</li>
+              <li className="flex gap-2.5"><span className="w-5 h-5 shrink-0 rounded-full bg-[#45bfae]/15 text-[#45bfae] font-bold flex items-center justify-center">2</span> Facebook opens. Log in and choose your WhatsApp number. If Facebook asks you to create a business account, follow its steps — it is free.</li>
+              <li className="flex gap-2.5"><span className="w-5 h-5 shrink-0 rounded-full bg-[#45bfae]/15 text-[#45bfae] font-bold flex items-center justify-center">3</span> Approve, and you are done. Enquiries to your number will start landing in your CloseCraft inbox.</li>
+            </ol>
+            <details>
+              <summary className="cursor-pointer text-xs font-bold text-gray-400 hover:text-gray-200">
+                My number has a two-step verification PIN
+              </summary>
+              <label className="space-y-1.5 block max-w-xs mt-3">
+                <span className="text-[11px] text-gray-400">Enter the 6-digit PIN you set in WhatsApp. Most people can skip this.</span>
+                <input value={twoStepPin} onChange={(e) => setTwoStepPin(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6 digits" inputMode="numeric" autoComplete="off" className="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" />
+              </label>
+            </details>
+            <button type="button" onClick={handleConnectWithFacebook} disabled={connectingFacebook} className="w-full sm:w-auto px-6 py-3.5 min-h-[52px] bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60">
+              {connectingFacebook ? <Loader2 size={16} className="animate-spin" /> : <MessageCircle size={16} />}
+              {connectingFacebook ? 'Connecting…' : 'Connect WhatsApp with Facebook'}
             </button>
+            <p className="text-[11px] text-gray-500">
+              Stuck at any step?{' '}
+              <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-bold text-[#45bfae] hover:underline">Message us</a>
+              {' '}and we will connect it with you.
+            </p>
           </div>
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="p-4 rounded-2xl bg-[#0a0d12] border border-white/5 space-y-3">
-            <p className="text-sm font-bold text-white">Connect your WhatsApp number with Facebook</p>
-            <p className="text-[11px] text-gray-400 leading-relaxed">
-              You only need your WhatsApp number — no account IDs, no tokens. Tap the button, log in with
-              Facebook, choose or create your business and WhatsApp account, add or select your number, and
-              approve. CloseCraft receives the connection automatically and switches on inbound messages.
-              You can keep using the number on the WhatsApp Business app if Meta offers that option.
-            </p>
-            <label className="space-y-1.5 block max-w-xs">
-              <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">
-                Two-step PIN (only if your number already has one)
-              </span>
-              <input
-                value={twoStepPin}
-                onChange={(e) => setTwoStepPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="6 digits, or leave blank"
-                inputMode="numeric"
-                autoComplete="off"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono"
-              />
-            </label>
-            {embedded?.available ? (
-              <button
-                type="button"
-                onClick={handleConnectWithFacebook}
-                disabled={connectingFacebook}
-                className="px-5 py-3 bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-sm rounded-xl transition-all flex items-center gap-2 disabled:opacity-60"
-              >
-                {connectingFacebook ? <Loader2 size={16} className="animate-spin" /> : <MessageCircle size={16} />}
-                {connectingFacebook ? 'Connecting…' : 'Connect WhatsApp with Facebook'}
-              </button>
-            ) : (
-              <p className="text-[11px] text-amber-300/90 leading-relaxed">
-                Facebook connect is not switched on yet — CloseCraft still has to finish its Meta configuration
-                {embedded?.missing?.length ? ` (${embedded.missing.join(', ')})` : ''}. Until then, use the
-                manual connection below or ask CloseCraft support to connect your number with you.
+          <div className="p-5 rounded-2xl bg-[#0a0d12] border border-white/5 space-y-4">
+            <div>
+              <p className="text-base font-bold text-white">We will connect your WhatsApp number with you</p>
+              <p className="text-xs text-gray-400 leading-relaxed mt-1">
+                You do not need any account IDs or technical details — just your WhatsApp number.
+                Tap the button, tell us the number you want connected, and we will guide you through
+                the approval on a short call and test your first enquiry together.
               </p>
-            )}
+            </div>
+            <ol className="space-y-2.5 text-xs text-gray-300">
+              <li className="flex gap-2.5"><span className="w-5 h-5 shrink-0 rounded-full bg-[#45bfae]/15 text-[#45bfae] font-bold flex items-center justify-center">1</span> Tap the button below and send the message.</li>
+              <li className="flex gap-2.5"><span className="w-5 h-5 shrink-0 rounded-full bg-[#45bfae]/15 text-[#45bfae] font-bold flex items-center justify-center">2</span> We reply and walk you through approving the connection. You keep using your number on your phone.</li>
+              <li className="flex gap-2.5"><span className="w-5 h-5 shrink-0 rounded-full bg-[#45bfae]/15 text-[#45bfae] font-bold flex items-center justify-center">3</span> We send a test enquiry together so you see it land in your inbox before we finish.</li>
+            </ol>
+            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="w-full sm:w-auto px-6 py-3.5 min-h-[52px] bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2">
+              <MessageCircle size={16} /> Connect my WhatsApp with support
+            </a>
+            <p className="text-[11px] text-gray-500">That is the only step you need to take here. We handle the rest with you.</p>
           </div>
-
-          <details className="rounded-2xl border border-white/5 bg-[#0a0d12]/60">
-            <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-gray-300">
-              Manual connection (advanced fallback — needs Meta IDs and a token)
-            </summary>
-            <form onSubmit={handleConnect} className="space-y-4 px-4 pb-4">
-          <p className="text-[11px] text-gray-400 leading-relaxed">
-            Connect the WhatsApp Business number this workspace sends and receives on. You will need, from
-            <strong className="text-gray-200"> Meta Business Settings → WhatsApp Accounts → API Setup</strong>: the
-            <strong className="text-gray-200"> Phone Number ID</strong> for your number, the
-            <strong className="text-gray-200"> WhatsApp Business Account ID</strong> that owns it, and a
-            <strong className="text-gray-200"> system-user access token</strong> with the
-            <em> whatsapp_business_messaging</em> and <em>whatsapp_business_management</em> permissions for the same business.
-            CloseCraft subscribes your account to the app on connect — that subscription is what lets inbound
-            messages reach the inbox. A temporary 24-hour token works
-            for testing but expires — use a system-user token for production.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="space-y-1.5 block">
-              <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">Phone Number ID *</span>
-              <input
-                value={phoneNumberId}
-                onChange={(e) => setPhoneNumberId(e.target.value)}
-                placeholder="e.g. 105234987654321"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono"
-                required
-              />
-            </label>
-            <label className="space-y-1.5 block">
-              <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">WhatsApp Business Account ID (needed for inbound)</span>
-              <input
-                value={businessAccountId}
-                onChange={(e) => setBusinessAccountId(e.target.value)}
-                placeholder="e.g. 987654321098765"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono"
-              />
-            </label>
-          </div>
-          <label className="space-y-1.5 block">
-            <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">System-User Access Token *</span>
-            <input
-              type="password"
-              value={accessToken}
-              onChange={(e) => setAccessToken(e.target.value)}
-              placeholder="EAA…"
-              autoComplete="off"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono"
-              required
-            />
-            <span className="text-[10px] text-gray-500 block">Stored encrypted. It is validated with Meta before saving and never shown again.</span>
-          </label>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-4 py-2.5 bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-xs rounded-xl transition-all flex items-center gap-2 disabled:opacity-60"
-            >
-              {submitting ? <Loader2 size={14} className="animate-spin" /> : <PlugZap size={14} />}
-              Connect WhatsApp Number
-            </button>
-            <button
-              type="button"
-              onClick={() => handleWebhookSelfTest(false)}
-              disabled={testingWebhook}
-              className="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-emerald-300 font-bold text-xs rounded-xl border border-emerald-500/25 transition-all flex items-center gap-2 disabled:opacity-60"
-            >
-              {testingWebhook ? <Loader2 size={14} className="animate-spin" /> : <Radio size={14} />}
-              Verify Webhook
-            </button>
-          </div>
-            </form>
-          </details>
         </div>
       )}
 
-      {webhookCheck && (
+      {showAdvanced && !connection?.connected && (
+        <details className="rounded-2xl border border-white/5 bg-[#0a0d12]/60" open>
+          <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-gray-300">
+            Operator manual connection (Meta IDs and token)
+          </summary>
+          <form onSubmit={handleConnect} className="space-y-4 px-4 pb-4">
+            <p className="text-[11px] text-gray-400 leading-relaxed">
+              Operator only, from Meta Business Settings → WhatsApp Accounts → API Setup:
+              Phone Number ID, WhatsApp Business Account ID, and a system-user access token with
+              whatsapp_business_messaging and whatsapp_business_management permissions.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="space-y-1.5 block">
+                <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">Phone Number ID *</span>
+                <input value={phoneNumberId} onChange={(e) => setPhoneNumberId(e.target.value)} placeholder="e.g. 105234987654321" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" required />
+              </label>
+              <label className="space-y-1.5 block">
+                <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">WhatsApp Business Account ID</span>
+                <input value={businessAccountId} onChange={(e) => setBusinessAccountId(e.target.value)} placeholder="e.g. 987654321098765" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" />
+              </label>
+            </div>
+            <label className="space-y-1.5 block">
+              <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">System-User Access Token *</span>
+              <input type="password" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} placeholder="EAA…" autoComplete="off" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" required />
+              <span className="text-[10px] text-gray-500 block">Stored encrypted, validated with Meta before saving, never shown again.</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button type="submit" disabled={submitting} className="px-4 py-2.5 bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-xs rounded-xl flex items-center gap-2 disabled:opacity-60">
+                {submitting ? <Loader2 size={14} className="animate-spin" /> : <PlugZap size={14} />} Connect WhatsApp Number
+              </button>
+              <button type="button" onClick={() => handleWebhookSelfTest(false)} disabled={testingWebhook} className="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-emerald-300 font-bold text-xs rounded-xl border border-emerald-500/25 flex items-center gap-2 disabled:opacity-60">
+                {testingWebhook ? <Loader2 size={14} className="animate-spin" /> : <Radio size={14} />} Verify Webhook
+              </button>
+            </div>
+          </form>
+        </details>
+      )}
+
+      {showAdvanced && webhookCheck && (
         <div className="p-3.5 rounded-xl bg-[#0a0d12] border border-white/10 space-y-1.5 text-[11px] text-gray-300">
           <p className="flex items-center gap-2">
             {webhookCheck.webhookVerified ? (

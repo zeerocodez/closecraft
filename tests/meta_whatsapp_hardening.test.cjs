@@ -121,9 +121,9 @@ describe('WABA auto-subscription on connect (subscribed_apps)', () => {
     assert.ok(status.includes('isWabaSubscribedToApp'), 'live status must check the subscription');
     assert.ok(status.includes('live.subscribed'), 'live payload must carry the subscription state');
     const card = read('src/app/(saas)/settings/WhatsAppConfigCard.tsx');
-    assert.ok(card.includes('WABA subscribed to receive inbound messages'), 'a subscribed account must be confirmed in the UI');
-    assert.ok(card.includes('is not subscribed to CloseCraft'), 'an unsubscribed account must be flagged in the UI');
-    assert.ok(card.includes('needed for inbound'), 'the WABA field must say why it matters');
+    assert.ok(card.includes('incoming messages are switched on'), 'a subscribed account must be confirmed in plain language');
+    assert.ok(card.includes('incoming messages are not switched on yet'), 'an unsubscribed account must be flagged in plain language');
+    assert.ok(card.includes('Operator manual connection'), 'manual IDs stay operator-only, hidden from clients');
   });
 });
 

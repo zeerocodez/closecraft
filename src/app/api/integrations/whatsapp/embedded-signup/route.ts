@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            'Facebook connect for WhatsApp is not switched on yet on CloseCraft. Use the manual connection below, or contact support.',
+            'We will connect your WhatsApp number with you — tap Connect my WhatsApp with support and send us a message.',
         },
         { status: 503 },
       );

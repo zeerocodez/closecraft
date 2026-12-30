@@ -186,17 +186,19 @@ export default async function SettingsPage() {
         <div>
           <h2 className="font-serif text-lg font-bold text-white flex items-center gap-2">
             <PlugZap size={18} className="text-[#45bfae]" />
-            <span>WhatsApp Business Connection</span>
+            <span>Connect your WhatsApp number</span>
           </h2>
           <p className="text-xs text-gray-400 mt-0.5">
-            Tenants bring their own WhatsApp Business number. Inbound enquiries to it route only to this workspace, and replies send from it.
+            Your enquiries land in your CloseCraft inbox, and replies go out from your own number. One step below — we guide you.
           </p>
         </div>
 
         <WhatsAppConfigCard />
       </section>
 
-      {/* Section 1.C: Approved WhatsApp templates for out-of-window follow-ups */}
+      {/* Section 1.C: templates only matter once a number is connected —
+          showing them before that only confuses the one next step. */}
+      {whatsappConnected && (
       <section id="whatsapp-templates" className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6">
         <div>
           <h2 className="font-serif text-lg font-bold text-white flex items-center gap-2">
@@ -216,6 +218,7 @@ export default async function SettingsPage() {
           </p>
         )}
       </section>
+      )}
 
       </div>
 

@@ -264,11 +264,18 @@ describe('wiring pins', () => {
     'utf8',
   );
 
-  it('card leads with Facebook connect and keeps manual IDs as fallback', () => {
+  it('card gives one clear next step and hides operator jargon from clients', () => {
     assert.ok(card.includes('Connect WhatsApp with Facebook'));
     assert.ok(card.includes('You only need your WhatsApp number — no account IDs, no tokens'));
-    assert.ok(card.includes('Manual connection (advanced fallback'));
-    assert.ok(card.includes('Facebook connect is not switched on yet'));
+    // Support-assisted until Embedded Signup is live: one dominant action.
+    assert.ok(card.includes('Connect my WhatsApp with support'));
+    assert.ok(card.includes('We will connect your WhatsApp number with you'));
+    // No configuration names or manual form in the client view; the manual
+    // form exists only behind the operator ?advanced=1 view.
+    assert.ok(!card.includes('missing.join'));
+    assert.ok(!card.includes('Facebook connect is not switched on yet'));
+    assert.ok(card.includes("get('advanced') === '1'"));
+    assert.ok(card.includes('showAdvanced && !connection?.connected'));
   });
 
   it('card launches FB.login with config_id, code response and coexistence', () => {
