@@ -14,8 +14,8 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
   // Audience, Sprint price, guarantee and its conditions all in the
   // hero section itself (before the pain section) — DFY rework.
   const hero = landing.slice(landing.indexOf('id="hero"'), landing.indexOf('{/* PAIN */}'));
-  assert.match(hero, /Done-for-you client acquisition/);
-  assert.match(hero, /One defined pathway, tailored to your business/);
+  assert.ok(!hero.includes('Done-for-you client acquisition'), 'hero eyebrow removed 30 Dec at Emmanuel direction');
+  assert.ok(!hero.includes('One defined pathway, tailored to your business'), 'hero eyebrow removed 30 Dec at Emmanuel direction');
   assert.ok(!hero.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
   assert.ok(!hero.includes('01 / Booked calls'), 'hero meta label removed 30 Dec');
   assert.match(hero, /30-Day Qualified Pipeline Sprint: ₦120,000/);

@@ -29,11 +29,8 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
 
   await t.test('1. Homepage Hero (visible, redesigned)', () => {
     assert.ok(landingContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
-    assert.ok(
-      landingContent.includes(
-        'Done-for-you client acquisition'
-      )
-    );
+    // Hero eyebrow removed 30 Dec 2026 at Emmanuel direction.
+    assert.ok(!landingContent.includes('Done-for-you client acquisition'));
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
     assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
     assert.ok(landingContent.includes('No invented results.'));

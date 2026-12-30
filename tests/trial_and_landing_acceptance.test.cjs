@@ -254,7 +254,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // removed). The pins below assert the redesigned hero's VISIBLE copy.
   it('verifies approved Hero copy in LandingClientWrapper', () => {
     assert.ok(landingWrapperContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
-    assert.ok(landingWrapperContent.includes('Done-for-you client acquisition'));
+    assert.ok(!landingWrapperContent.includes('Done-for-you client acquisition')); // hero eyebrow removed 30 Dec 2026
     assert.ok(landingWrapperContent.includes('Get My Free Lead Leak Teardown'));
     assert.ok(landingWrapperContent.includes('Or request the ₦50,000 Audit'));
     assert.ok(landingWrapperContent.includes('20 qualified booked calls in 30 days from ads-live'));

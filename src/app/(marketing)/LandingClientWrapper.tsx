@@ -224,11 +224,6 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           <div className="relative mx-auto max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pb-16 sm:pt-12 lg:px-12 lg:pb-20 lg:pt-14">
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="space-y-6 lg:col-span-7 motion-safe:animate-[fadeInUp_.8s_cubic-bezier(.2,.8,.2,1)_both]">
-                <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-mk-accent/30 bg-mk-accent-soft px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-mk-accent">
-                  <span>Done-for-you client acquisition</span>
-                  <span aria-hidden="true" className="h-1 w-1 rounded-full bg-mk-accent" />
-                  <span>One defined pathway, tailored to your business</span>
-                </p>
                 <h1 className="max-w-3xl font-serif-display text-[2.9rem] font-semibold leading-[0.95] tracking-[-0.035em] text-mk-ink sm:text-7xl lg:text-[5rem]">
                   20 qualified <span className="italic text-mk-accent">booked calls</span> in 30 days — or we work free.
                 </h1>

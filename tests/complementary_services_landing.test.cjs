@@ -27,11 +27,8 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
   await t.test('1. Hero & Core Offering (visible, redesigned homepage)', () => {
     // The one hero line of value, and the one supporting sentence
     assert.ok(landingContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
-    assert.ok(
-      landingContent.includes(
-        'Done-for-you client acquisition'
-      )
-    );
+    // Hero eyebrow removed 30 Dec 2026 at Emmanuel direction.
+    assert.ok(!landingContent.includes('Done-for-you client acquisition'));
 
     // The single primary CTA, repeated only as the closing CTA
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));

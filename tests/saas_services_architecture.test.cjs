@@ -412,10 +412,10 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
         'Hero headline "Your enquiries should become booked calls. We build the system that gets them there." must be preserved'
       );
 
-      // Hero subtext
+      // Hero eyebrow removed 30 Dec 2026 at Emmanuel direction.
       assert.ok(
-        content.includes('Done-for-you client acquisition'),
-        'Hero subtext must be preserved'
+        !content.includes('Done-for-you client acquisition'),
+        'Hero eyebrow must stay removed'
       );
 
       // Primary CTA & guarantee terms
