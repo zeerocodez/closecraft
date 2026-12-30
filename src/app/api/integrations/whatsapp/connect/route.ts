@@ -47,10 +47,20 @@ export async function POST(req: Request) {
         whatsappPhoneNumberId: phoneNumberId,
         NOT: { id: organizationId },
       },
-      select: { id: true },
+      select: {
+        id: true,
+        name: true,
+        members: { where: { userId: guard.userId }, select: { id: true }, take: 1 },
+      },
     });
     if (clash) {
-      return NextResponse.json({ error: 'That Phone Number ID is already connected to another workspace. Disconnect it there first.' }, { status: 409 });
+      // Name the holding workspace only when the caller belongs to it too —
+      // never leak another tenant's identity. Operators can look up and
+      // release any holder via /api/admin/whatsapp/phone.
+      const error = clash.members.length
+        ? `That Phone Number ID is already connected to your "${clash.name}" workspace. Switch to that workspace and disconnect WhatsApp there first, then reconnect here.`
+        : 'That Phone Number ID is already connected to another workspace. Disconnect it there first, or ask CloseCraft support to release it.';
+      return NextResponse.json({ error }, { status: 409 });
     }
 
     // Validate credentials live before storing anything.
