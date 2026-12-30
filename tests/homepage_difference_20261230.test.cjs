@@ -14,16 +14,16 @@ test('difference from a regular ads agency is explicit in hero and comparison', 
     'Regular ads agency',
     'What you are buying',
     'Qualified booked calls',
-    'Built in Nigeria, serving businesses worldwide',
+    'Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally',
   ]) assert.ok(landing.includes(s), s);
 });
 
 test('benefits of working with CloseCraft are outcome-led', () => {
   for (const s of [
     'What working with us gets you',
-    'More booked calls from the same ad spend',
-    'No enquiry waits in silence',
-    'Only qualified people reach your calendar',
+    'Built to convert more of the enquiries you already paid for',
+    'No enquiry is left unowned',
+    'Only prospects who meet your signed criteria are booked',
     'You own everything, always',
     'One accountable team, end to end',
     'Proof daily, guarantee in writing',

@@ -27,7 +27,7 @@ test('bundle cards render on homepage and pricing with currency toggle', () => {
   assert.match(component, /Bundle pricing — software \+ done-for-you service/);
   assert.match(component, /Nigeria ₦/);
   assert.match(component, /International \$/);
-  assert.match(component, /Most popular/);
+  assert.match(component, /Flagship/);
   assert.match(component, /paid by you directly to Meta/);
   assert.match(component, /USD_PAYMENT_NOTE/);
   const home = read('src/app/(marketing)/LandingClientWrapper.tsx');

@@ -15,7 +15,7 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
   // hero section itself (before the pain section) — DFY rework.
   const hero = landing.slice(landing.indexOf('id="hero"'), landing.indexOf('{/* PAIN */}'));
   assert.match(hero, /Done-for-you client acquisition/);
-  assert.match(hero, /One proven pathway, tailored to your business/);
+  assert.match(hero, /One defined pathway, tailored to your business/);
   assert.ok(!hero.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
   assert.ok(!hero.includes('01 / Booked calls'), 'hero meta label removed 30 Dec');
   assert.match(hero, /30-Day Qualified Pipeline Sprint: ₦120,000/);
@@ -28,11 +28,11 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
 });
 
 test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
-  const line = 'named human';
+  const line = 'AI drafts, a named human sends';
   assert.ok(homepage.replace(/\s+/g, ' ').split(line).length - 1 >= 2, 'honest line in how-it-works and FAQ');
   assert.match(homepage, /Only one pre-approved message: an instant acknowledgement/);
   assert.match(landing, /We do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement\./);
-  assert.match(homepage, /acknowledged instantly, a named human replying within 15/);
+  assert.match(homepage, /acknowledged instantly, a named human replies within 15/);
   assert.match(landing, /the 30-day clock starts at ads-live/);
   // No autonomous-sending claims survive on the homepage.
   for (const banned of [

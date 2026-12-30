@@ -43,21 +43,21 @@ test('corporate brand homepage, founder proof on About Us', () => {
 });
 
 test('coverage defined: agreed hours, clock, escalation, outside coverage', () => {
-  for (const s of ['Coverage, defined', 'agreed with you before launch', 'named responder with a backup',
+  for (const s of ['Coverage, defined', 'agreed with you in writing before launch', 'Instant acknowledgement. Human reply within 15 minutes.',
     'escalating to backup at 10 minutes and a manager at 15', 'Outside coverage', 'next coverage window'])
     assert.ok(landing.includes(s), s);
   assert.ok(faqs.includes('How fast will my customers get a reply?'));
 });
 
 test('sample teardown labelled illustrative, deliverable specified', () => {
-  for (const s of ['Sample format — not a client result', '3 biggest leaks with screenshots as evidence',
+  for (const s of ['Sample format — not a client result', '3 biggest leaks with evidence from your public path (screenshots where the path allows)',
     '15-minute call or by voice notes', 'No obligation afterwards'])
     assert.ok(landing.includes(s), s);
   assert.ok(faqs.includes('no call needed to start'));
 });
 
 test('tailored pathway wording, no same-pathway internal language on homepage', () => {
-  assert.ok(landing.includes('One proven pathway, tailored to your business'));
+  assert.ok(landing.includes('One defined pathway, tailored to your business'));
   assert.ok(!landing.includes('Same pathway for every client'));
   assert.ok(!faqs.includes('same pathway for every client'));
 });

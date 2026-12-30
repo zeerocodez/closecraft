@@ -88,7 +88,7 @@ export function BundlePricingSection({
                 </p>
                 {plan.featured && (
                   <span className="rounded-full bg-mk-canvas px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-mk-accent">
-                    Most popular
+                    Flagship
                   </span>
                 )}
               </div>
@@ -107,8 +107,7 @@ export function BundlePricingSection({
               <p className="rounded-xl bg-mk-accent-soft px-4 py-3 text-sm font-semibold text-mk-ink">
                 {plan.software}
                 <span className="mt-0.5 block text-xs font-normal text-mk-muted">
-                  Then {formatPrice(plan.softwareRenewal[currency], currency)}/month if you keep
-                  it — optional, cancel anytime.
+                  Workspace included for the bundle term. Keeping it afterwards is optional at {formatPrice(plan.softwareRenewal[currency], currency)}/month; renewal or cancellation is confirmed in writing before any charge. No silent charge.
                 </span>
               </p>
               <ul className="mt-5 flex-1 space-y-2.5 text-sm leading-relaxed text-mk-muted">

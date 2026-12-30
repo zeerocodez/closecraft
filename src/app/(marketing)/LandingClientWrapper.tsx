@@ -227,14 +227,13 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-mk-accent/30 bg-mk-accent-soft px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-mk-accent">
                   <span>Done-for-you client acquisition</span>
                   <span aria-hidden="true" className="h-1 w-1 rounded-full bg-mk-accent" />
-                  <span>One proven pathway, tailored to your business</span>
+                  <span>One defined pathway, tailored to your business</span>
                 </p>
                 <h1 className="max-w-3xl font-serif-display text-[2.9rem] font-semibold leading-[0.95] tracking-[-0.035em] text-mk-ink sm:text-7xl lg:text-[5rem]">
                   20 qualified <span className="italic text-mk-accent">booked calls</span> in 30 days — or we work free.
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-mk-muted sm:text-xl">
-                  Your enquiries should become booked calls. We build the system that gets them there. No Page, Instagram or ad account? We create them, build your landing page and launch Meta ads; WhatsApp enquiries acknowledged instantly, a named human replying within 15
-                  minutes in coverage, every enquiry qualified and booked — we turn paid enquiries into qualified booked calls, visibly and fast. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
+                  Your enquiries should become booked calls. We build the system that gets them there. No Page, Instagram or ad account? We set them up with you, in your name, subject to Meta approval and the documents only you can provide. We build your landing page and launch Meta ads; every enquiry is acknowledged instantly, a named human replies within 15 minutes in coverage, qualified against signed criteria, and booked when it qualifies. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('hero'); openAudit('TEARDOWN'); }} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-mk-accent px-8 py-4 text-center text-base font-bold text-mk-on-accent shadow-xl shadow-mk-accent/25 transition-all hover:bg-mk-accent-strong active:scale-[0.98] sm:w-auto sm:text-lg">
@@ -248,7 +247,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <div className="bg-mk-surface p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-accent">The guarantee</p>
                     <p className="mt-2 text-base font-bold leading-snug text-mk-ink">20 qualified booked calls in 30 days from ads-live — or we work free for up to 30 more days until delivered.</p>
-                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+ / $500+, margin and close-rate maths checked in the Audit, you fund at least ₦150,000 / $500 ad spend paid directly to Meta. Then pro-rata fee credit. Built in Nigeria, serving businesses worldwide — USD by invoice via Grey Business.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+ / $500+, margin and close-rate maths checked in the Audit, you fund at least ₦150,000 / $500 ad spend paid directly to Meta. Then pro-rata fee credit. Caps: 1 offer, 1 location, 150 leads; calendar capacity and 48-hour approvals required; clock pauses as agreed in writing. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally — USD by invoice, route confirmed on your invoice.</p>
                   </div>
                   <div className="bg-mk-ink p-5 text-mk-canvas">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">30-Day Sprint</p>
@@ -256,7 +255,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦120,000 Nigeria / $499 international</strong> · tailored to your offer, criteria, catalogue and tone · Audit ₦50,000 / $149 credited toward it.</p>
                   </div>
                 </div>
-                <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">Not a regular ads agency: we answer, qualify and book — not just run ads. You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — proof is built in the open, on your daily scoreboard. Built in Nigeria, serving businesses worldwide.</p>
+                <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">Not a regular ads agency: we answer, qualify and book — not just run ads. You own the assets · Ad money goes direct to Meta · Daily scoreboard · No case-study theatre — proof is built in the open. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally, in agreed coverage hours (Africa/Lagos, UTC+1) stated in your timezone before you pay.</p>
               </div>
               <figure className="relative mx-auto w-full max-w-[26rem] lg:col-span-5 lg:max-w-none motion-safe:animate-[fadeInUp_.9s_cubic-bezier(.2,.8,.2,1)_.12s_both]">
                 <div aria-hidden="true" className="absolute -left-4 top-8 hidden h-full w-full rounded-t-[12rem] border border-mk-accent/30 sm:block" />
@@ -317,9 +316,9 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             </div>
             <div className="grid grid-cols-1 border-t border-mk-line md:grid-cols-3">
               {[
-                { n: '01', t: 'We build the foundation', d: 'Facebook Page, Instagram, ad account, pixel, landing page and funnel — created in your name, owned by you. CloseCraft gets revocable partner access only.' },
+                { n: '01', t: 'We build the foundation', d: 'Facebook Page, Instagram, ad account, pixel, landing page and funnel — set up with you in your name, owned by you, subject to Meta approval and the documents/access only you can provide. If Meta blocks an asset, the clock pauses and we agree the fallback in writing. CloseCraft gets revocable partner access only.' },
                 { n: '02', t: 'We launch and manage ads', d: 'Meta campaign, creative and copy built for one offer and one audience, with tracking, daily optimisation and kill/scale rules agreed before spend.' },
-                { n: '03', t: 'We qualify and book', d: 'Every WhatsApp enquiry gets an instant acknowledgement, then a named human reply within 15 minutes in coverage. AI drafts; the human sends. We qualify against criteria you sign off, book, remind, and report daily.' },
+                { n: '03', t: 'We qualify and book', d: 'Every WhatsApp enquiry gets an instant acknowledgement, then a named human reply within 15 minutes in coverage. AI drafts; the human sends. We qualify against criteria you sign off, book when a prospect qualifies, remind, and report daily.' },
               ].map((s) => (
                 <div key={s.n} className="space-y-4 border-b border-mk-line py-8 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0 md:last:pr-0">
                   <p className="font-serif-display text-6xl font-semibold leading-none text-mk-accent/25">{s.n}</p>
@@ -332,7 +331,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Coverage, defined</p>
               <h3 className="mt-2 font-serif-display text-2xl font-semibold text-mk-ink">Instant acknowledgement. Human reply within 15 minutes.</h3>
               <div className="mt-4 grid gap-4 text-sm leading-relaxed text-mk-muted sm:grid-cols-3 sm:text-base">
-                <p><strong className="text-mk-ink">Agreed hours, in writing.</strong> Coverage hours are agreed with you before launch and staffed by a named responder with a backup — never a vague promise.</p>
+                <p><strong className="text-mk-ink">Agreed hours, in writing.</strong> Coverage hours are agreed with you in writing before launch (Africa/Lagos, UTC+1, stated in your timezone) with a named responder — never a vague promise, and no under-a-minute human claim.</p>
                 <p><strong className="text-mk-ink">Two clocks, measured honestly.</strong> A pre-approved acknowledgement goes out instantly so nobody waits in silence. The human clock then runs to the first human-sent reply — target within 15 minutes in coverage, escalating to backup at 10 minutes and a manager at 15.</p>
                 <p><strong className="text-mk-ink">Outside coverage.</strong> The instant acknowledgement still lands, sets expectations, and the enquiry is captured and assigned — first human reply at the start of the next coverage window. Reply times show on your daily dashboard.</p>
               </div>
@@ -350,7 +349,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <ul className="space-y-3 text-sm sm:text-base">
                 <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Client ownership:</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Revocable partner access only.</span></li>
                 <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Guardrails:</strong> signed qualification criteria, STOP honoured, no cold WhatsApp blasts, only the pre-approved instant acknowledgement sends automatically — every substantive reply is human-sent.</span></li>
-                <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Proof, daily:</strong> spend, enquiries, reply time, qualified, booked, showed — with denominators.</span></li>
+                <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Proof, daily:</strong> enquiries, reply time, qualified, booked, showed — with denominators. Ad spend is reconciled from Ads Manager and shown as not yet measured until reconciled, never guessed.</span></li>
               </ul>
             </div>
             <div className="lg:col-span-7">
@@ -359,7 +358,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Team inbox</p>
                   <span className="rounded-full bg-mk-accent-soft px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-mk-accent">Demo data</span>
                 </div>
-                {[['New enquiry','Capture · owner assigned','0:42'],['Acknowledged instantly','Respond · human follows within 15 min','Instant'],['Criteria checked','Qualify · signed rules','Qualified'],['Appointment set','Book · reminder queued','Booked'],['Daily scoreboard','Proof · denominators shown','Live']].map(([a,b,c]) => (
+                {[['New enquiry','Capture · owner assigned','Assigned'],['Acknowledged instantly','Respond · human follows within 15 min','Instant'],['Criteria checked','Qualify · signed rules','Qualified'],['Appointment set','Book · reminder queued','Booked'],['Daily scoreboard','Proof · denominators shown','Live']].map(([a,b,c]) => (
                   <div key={a} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-mk-line px-5 py-4 last:border-b-0 sm:grid-cols-[1.2fr_1fr_auto]">
                     <p className="font-serif-display text-lg font-semibold">{a}</p>
                     <p className="hidden text-sm text-mk-muted sm:block">{b}</p>
@@ -465,7 +464,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Foundation services — done for you</p>
               <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink">Foundation services. Everything between the ad and the booked call.</h2>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                {['Page, Instagram and ad-account setup (yours, not ours)','Landing page and funnel for one offer','Meta ads: creative, copy, audiences, tracking','WhatsApp qualification and appointment booking','Reminders, no-show follow-up and daily dashboard','Weekly scorecard with real denominators'].map((item) => (
+                {['Page, Instagram and ad-account setup (yours, not ours)','Landing page and funnel for one offer','Meta ads: creative, copy, audiences, tracking','WhatsApp qualification and appointment booking','Reminders inside the 24-hour WhatsApp window; template reminders outside it once Meta approves the template on your number; no-show follow-up and daily dashboard','Weekly scorecard with real denominators'].map((item) => (
                   <li key={item} className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>{item}</span></li>
                 ))}
               </ul>
@@ -475,7 +474,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">30-Day Qualified Pipeline Sprint</p>
               <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦120,000 / $499 <span className="text-base text-mk-muted font-sans">Nigeria / international, same pathway</span></p>
               <ul className="space-y-2 text-sm text-mk-muted">
-                <li>One proven pathway, tailored to your business: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
+                <li>One defined pathway, tailored to your business: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
                 <li>Free Lead Leak Teardown first — no pitch if we cannot help</li>
                 <li>Or start with the Audit (₦50,000 / $149), credited toward the Sprint</li>
                 <li>Continuation ₦150,000/month Nigeria / $599/month international after proof</li>
@@ -535,9 +534,9 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">The Click-to-Call System</p>
               {[
-                ['Creative testing system','3 angles × 2 formats at launch, refreshed on Day 7, killed or scaled on cost per qualified booked call — not vanity metrics.'],
-                ['Radical transparency','Daily dashboard and weekly scorecard with denominators: spend, enquiries, qualified, booked, showed.'],
-                ['Selectivity','One proven pathway tailored to your offer, criteria, catalogue and tone — one price for every client. Eligibility checked before money changes hands.'],
+                ['Creative testing system','Launch creative set agreed in the Audit — up to 6 creatives from your supplied raw media (new shoots excluded) — killed or scaled on cost per qualified booked call, not vanity metrics.'],
+                ['Radical transparency','Daily dashboard and weekly scorecard with denominators: enquiries, qualified, booked, showed; ad spend reconciled from Ads Manager, shown as not yet measured until reconciled.'],
+                ['Selectivity','One defined pathway tailored to your offer, criteria, catalogue and tone — one price for every client. Eligibility checked before money changes hands.'],
               ].map(([t,d]) => (
                 <div key={t} className="space-y-1">
                   <h3 className="font-serif-display text-xl font-semibold text-mk-ink">{t}</h3>
@@ -585,12 +584,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <h3 className="font-serif-display text-2xl sm:text-3xl font-semibold tracking-tight text-mk-ink">What working with us gets you</h3>
               <div className="mt-6 grid gap-px overflow-hidden rounded-[1.75rem] border border-mk-line bg-mk-line sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  ['More booked calls from the same ad spend','The leak after the click is where most budgets die. Fast replies, real qualification and booking turn enquiries you already paid for into calls on your calendar.'],
-                  ['No enquiry waits in silence','Every WhatsApp enquiry gets a named owner and a reply clock — acknowledged instantly, human reply within 15 minutes in coverage, escalated to backup at 10 minutes, to a manager at 15.'],
-                  ['Only qualified people reach your calendar','Criteria you approve before launch, tailored to your offer, catalogue and tone. AI drafts, a named human sends every substantive reply — the only automatic message is the pre-approved instant acknowledgement.'],
+                  ['Built to convert more of the enquiries you already paid for','The leak after the click is where most budgets die. Owned replies, real qualification and booking are built to turn paid enquiries into calls — measured on your scoreboard, not promised in advance.'],
+                  ['No enquiry is left unowned','Every WhatsApp enquiry gets a named owner and a reply clock — acknowledged instantly, human reply within 15 minutes in coverage, escalated to backup at 10 minutes, to a manager at 15.'],
+                  ['Only prospects who meet your signed criteria are booked','Criteria you approve before launch, tailored to your offer, catalogue and tone. AI drafts, a named human sends every substantive reply — the only automatic message is the pre-approved instant acknowledgement.'],
                   ['You own everything, always','Page, Instagram, ad account, pixel, funnel, WhatsApp number and data are in your name. Our access is revocable partner access, and your ad money goes direct to Meta.'],
-                  ['One accountable team, end to end','Foundation, ads, WhatsApp follow-up, booking and reporting under one roof — no agency blaming the tool, no tool blaming your team. One company, one contract, serving businesses worldwide.'],
-                  ['Proof daily, guarantee in writing','Spend, enquiries, reply time, qualified, booked, showed — on your dashboard every day. Miss 20 qualified booked calls in 30 days and we work free.'],
+                  ['One accountable team, end to end','Foundation, ads, WhatsApp follow-up, booking and reporting under one roof — no agency blaming the tool, no tool blaming your team. One company, one contract, working with WhatsApp-first businesses in Nigeria and internationally.'],
+                  ['Proof daily, guarantee in writing','Enquiries, reply time, qualified, booked, showed — on your dashboard every day, with ad spend reconciled from Ads Manager. Miss 20 qualified booked calls in 30 days and we work free.'],
                 ].map(([t,d]) => (
                   <div key={t} className="space-y-2 bg-mk-canvas p-6">
                     <p className="flex gap-2.5 font-serif-display text-lg font-semibold leading-snug text-mk-ink"><Check size={18} className="mt-1 shrink-0 text-mk-accent" /><span>{t}</span></p>
@@ -598,7 +597,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   </div>
                 ))}
               </div>
-              <p className="mt-5 text-sm text-mk-muted">Built in Nigeria, serving businesses worldwide — WhatsApp-first, because that is where your customers already are. You close the sale; we make sure qualified people actually reach the call.</p>
+              <p className="mt-5 text-sm text-mk-muted">Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally — because that is where your customers already are. You close the sale; we work to get qualified people to the call, and show the numbers daily.</p>
             </div>
             {/* Dashboard visual — labelled demo */}
             <div className="mt-10 rounded-3xl bg-mk-canvas border border-mk-line shadow-xl overflow-hidden">
@@ -627,12 +626,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">The company behind CloseCraft</p>
                 <h2 className="font-serif-display text-3xl font-semibold tracking-tight text-mk-ink">CloseCraft HQ</h2>
                 <p className="text-sm font-semibold text-mk-ink">A Zeerocodes Automation Limited company</p>
-                <p className="text-sm leading-relaxed text-mk-muted">CloseCraft HQ is built and operated by Zeerocodes Automation Limited (RC 8181339), Uyo, Akwa Ibom, Nigeria — serving businesses in Nigeria and worldwide. You deal with a company, a written scope and an accountable account team, not a freelancer. <strong className="text-mk-ink">Fit is checked before money changes hands</strong> — if the Sprint maths does not work for your business, we will tell you plainly before you spend.</p>
+                <p className="text-sm leading-relaxed text-mk-muted">CloseCraft HQ is built and operated by Zeerocodes Automation Limited (RC 8181339), Uyo, Akwa Ibom, Nigeria — working with WhatsApp-first businesses in Nigeria and internationally. You deal with a company, a written scope and an accountable account team, not a freelancer. <strong className="text-mk-ink">Fit is checked before money changes hands</strong> — if the Sprint maths does not work for your business, we will tell you plainly before you spend.</p>
                 <ul className="space-y-2.5 text-sm text-mk-muted">
                   {[
                     'Registered company, written contract and invoice before payment',
                     'You own your Page, ad account, WhatsApp number and data; ad money goes direct to Meta',
-                    'Named responder and backup on every enquiry, with escalation at 5 and 15 minutes',
+                    'Named responder on every enquiry, instant acknowledgement, human reply within 15 minutes in coverage',
                     'Daily dashboard and weekly scorecard with denominators — proof you can check',
                   ].map((item) => (
                     <li key={item} className="flex gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span>{item}</span></li>
@@ -652,7 +651,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <ol className="mt-5 space-y-3 text-sm leading-relaxed text-mk-muted sm:text-base">
                 <li><strong className="text-mk-ink">1. You send</strong> your Page, Instagram or website, and the WhatsApp number enquiries land on. No call needed to start.</li>
                 <li><strong className="text-mk-ink">2. We review</strong> the public path a customer actually takes: ad or post, landing page, WhatsApp reply, qualification, booking.</li>
-                <li><strong className="text-mk-ink">3. You receive</strong> your 3 biggest leaks with screenshots as evidence, the fix order, and a plain fit verdict — walked through on a 15-minute call or by voice notes.</li>
+                <li><strong className="text-mk-ink">3. You receive</strong> your 3 biggest leaks with evidence from your public path (screenshots where the path allows), the fix order, and a plain fit verdict — walked through on a 15-minute call or by voice notes.</li>
               </ol>
               <div className="mt-5 space-y-2 border-t border-mk-line pt-5 text-sm">
                 {[['Leak 1 — Reply gap','Evidence: how long a test enquiry waited. Fix: named responder, coverage hours, reply clock.'],['Leak 2 — No qualification','Evidence: questions asked (or not asked) before price. Fix: signed criteria, tailored to your offer.'],['Leak 3 — No booking path','Evidence: where the conversation stalls. Fix: calendar booking, reminders, no-show follow-up.']].map(([t,d]) => (

@@ -45,7 +45,7 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
     // Supporting copy
     assert.ok(
       landingContent.includes(
-        'No Page, Instagram or ad account? We create them'
+        'No Page, Instagram or ad account? We set them up with you'
       )
     );
     assert.ok(

@@ -10,7 +10,7 @@ const faqs = fs.readFileSync(path.join(root, 'src/lib/data/homepage-faqs.ts'), '
 test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', () => {
   for (const s of [
     'Your enquiries should become booked calls.', 'We build the system that gets them there.',
-    'One proven pathway, tailored to your business',
+    'One defined pathway, tailored to your business',
     '20 qualified booked calls in 30 days from ads-live',
     '₦120,000',
     'Get My Free Lead Leak Teardown',
@@ -21,7 +21,7 @@ test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', ()
 test('guarantee conditions and truth guardrails present', () => {
   for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦100,000+ / $500+', 'You own every asset', 'do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement'])
     assert.ok(wrapper.includes(s), s);
-  assert.ok(!/guarantee.*revenue|guaranteed sales/i.test(wrapper.replace('do not supply closers, promise revenue', '')));
+  assert.ok(!/guarantee.*revenue|guaranteed sales/i.test(wrapper.replace('do not supply closers or promise revenue', '')));
 });
 
 test('metadata and FAQs match DFY offer', () => {
@@ -50,7 +50,7 @@ test('premium editorial hero image and signature mechanism, no fake proof', () =
 });
 
 test('rebuild promise, mechanism, inbox, ownership, guardrails, DSS strip', () => {
-  for (const s of ['turn paid enquiries into qualified booked calls','Capture','Respond in minutes','Qualify','Book','Scoreboard','Team inbox','Client ownership','Guardrails','January cohort','No job guarantee'])
+  for (const s of ['booked when it qualifies','Capture','Respond in minutes','Qualify','Book','Scoreboard','Team inbox','Client ownership','Guardrails','January cohort','No job guarantee'])
     assert.ok(wrapper.includes(s), s);
 });
 

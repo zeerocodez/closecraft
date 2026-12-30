@@ -7,7 +7,7 @@ test('global USD pricing published with Grey invoicing, naira preserved',()=>{
   assert.match(lib,/Grey Business USD account/);
   const home=read('src/app/(marketing)/LandingClientWrapper.tsx');
   assert.match(home,/₦120,000 \/ \$499/);
-  assert.match(home,/Built in Nigeria, serving businesses worldwide/);
+  assert.match(home,/Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally/);
   const faq=read('src/lib/data/homepage-faqs.ts');
   assert.match(faq,/\$499 international/);
   assert.match(faq,/Grey Business/);

@@ -270,7 +270,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   it('verifies approved Product demonstration copy and NO literal placeholder sentence', () => {
     assert.ok(landingWrapperContent.includes('Everything between the ad and the booked call.'));
     assert.ok(landingWrapperContent.includes('&ldquo;Qualified&rdquo; means criteria we agree and sign before launch — not raw leads.'));
-    assert.ok(landingWrapperContent.includes('Reminders, no-show follow-up and daily dashboard'));
+    assert.ok(landingWrapperContent.includes('template reminders outside it once Meta approves the template on your number; no-show follow-up and daily dashboard'));
     // Ensure the builder placeholder sentence was NOT rendered literally!
     assert.strictEqual(landingWrapperContent.includes('[Insert a current product screenshot'), false);
     assert.strictEqual(landingWrapperContent.includes('Visual placement:'), false);

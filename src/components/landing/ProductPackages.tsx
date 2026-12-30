@@ -73,9 +73,9 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
     usd: '$499',
     timeline: '30 days from ads-live · 50% to start, 50% at ads-live',
     deliverables: [
-      'Foundation built or fixed: Page, Instagram, ad account, landing/funnel — you own every asset',
+      'Foundation built or fixed with you: Page, Instagram, ad account, landing/funnel — you own every asset, subject to Meta approval and your documents',
       'Meta ads created and run to your WhatsApp; enquiries acknowledged instantly, named human reply within 15 minutes in agreed coverage',
-      'Qualification against criteria you approve, booked into your calendar, reminders sent',
+      'Qualification against criteria you approve; booked into your calendar when a prospect qualifies; reminders inside the 24-hour window, template reminders outside it once Meta approves the template on your number',
       'Weekly scoreboard: enquiries → qualified → booked → showed, with denominators',
     ],
     terms:
@@ -122,10 +122,10 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
     timeline: '14 days · ad spend at least ₦75,000 / $250',
     deliverables: [
       'One offer, one audience test, wired to your WhatsApp or landing page',
-      'Cost per enquiry and per qualified conversation, measured',
+      'Enquiries and qualified conversations measured; ad spend reconciled from Ads Manager, cost shown as not yet measured until reconciled',
       'Written verdict: scale, fix, or stop — before you commit to a Sprint',
     ],
-    terms: 'A paid test, not a guarantee. Ad spend paid by you directly to Meta.',
+    terms: 'A paid test, not a guarantee. Your team answers WhatsApp in the inbox with our setup during the test. Your own WhatsApp Business number is required; connection and any template approval are completed before ads-live. Ad spend paid by you directly to Meta.',
     cta: 'Run the test',
     href: '/services/lead-generation',
   },

@@ -51,7 +51,7 @@ const SAAS_PLANS: PlanView[] = [
       workspaces: '1 Workspace',
       leads: '500 Active Leads',
       seats: '2 Team Members',
-      aiOps: '250 AI Ops / mo',
+      aiOps: '200 AI Ops / mo',
     },
     features: [
       'One business workspace',
@@ -96,7 +96,7 @@ const SAAS_PLANS: PlanView[] = [
       workspaces: '1 Workspace (Multi-Pipeline)',
       leads: '10,000 Active Leads',
       seats: '15 Team Members',
-      aiOps: '3,500 AI Ops / mo',
+      aiOps: '5,000 AI Ops / mo',
     },
     features: [
       'Up to 10,000 active leads & advanced segmentation',
@@ -385,9 +385,9 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                   </tr>
                   <tr>
                     <td className="p-4 font-semibold text-mk-ink">AI Qualification &amp; Metering</td>
-                    <td className="p-4">Limited allowance</td>
+                    <td className="p-4">200 AI ops / mo</td>
                     <td className="p-4">1,000 AI ops / mo</td>
-                    <td className="p-4">3,500 AI ops / mo</td>
+                    <td className="p-4">5,000 AI ops / mo</td>
                     <td className="p-4">Custom Workflows &amp; Cap</td>
                   </tr>
                   <tr>

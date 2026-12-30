@@ -41,9 +41,10 @@ export const BUNDLE_PLANS = [
       '14-Day Ads Test: one offer, one campaign, built and launched for you',
       'Starter workspace included — team WhatsApp inbox, catalogue and booking',
       'Qualification questions and booking link set up for your offer',
-      'Scoreboard: cost per enquiry, conversation and booked call',
+      'Scoreboard: enquiries, conversations and booked calls; ad spend reconciled from Ads Manager (cost shown as not yet measured until reconciled)',
+      'Your team answers WhatsApp in the inbox with our setup during the test',
     ],
-    excluded: ['No booked-call guarantee', 'Existing Page and ad account required'],
+    excluded: ['No booked-call guarantee', 'Existing Page and ad account required', 'Your own WhatsApp Business number required; connection and any template approval completed before ads-live'],
   },
   {
     code: 'GROWTH',
@@ -57,9 +58,10 @@ export const BUNDLE_PLANS = [
     featured: true,
     features: [
       '20 qualified booked calls in 30 days — or we work free (conditions apply)',
-      'Foundation build: Page, Instagram, ad account, funnel — all in your name',
+      'Foundation build: Page, Instagram, ad account, funnel — set up with you in your name, subject to Meta approval and your documents',
       'Meta ads creative, copy, audiences and tracking, managed for you',
-      'WhatsApp qualification, booking, reminders and no-show follow-up',
+      'WhatsApp qualification and booking; reminders inside the 24-hour window, template reminders outside it once Meta approves the template on your number',
+      'Guarantee caps: 1 offer, 1 location, 150 leads; calendar capacity and 48-hour approvals; clock pauses as agreed in writing',
       'Named human responder in agreed coverage; AI drafts, humans send',
       'Audit fee credited toward this bundle',
     ],
@@ -79,12 +81,12 @@ export const BUNDLE_PLANS = [
       'Ongoing ads and follow-up optimisation, managed for you',
       'Scale workspace included — multi-pipeline, larger team, full scoreboard',
       'Weekly scorecard and kill/scale decisions on booked-call cost',
-      'Coaching for your in-house setters and closers on live conversations',
-      'Priority escalation with manager review',
+      'Founder-led coaching for your in-house setters and closers (scheduled sessions, capped)',
+      'Priority escalation to the founder/manager',
     ],
-    excluded: ['Starts after Sprint proof and eligibility check'],
+    excluded: ['Starts after Sprint proof, eligibility and capacity check'],
   },
 ] as const;
 export const USD_PAYMENT_NOTE =
   'International clients pay in USD by invoice to our Grey Business USD account; Nigerian clients pay in naira. Ad spend is always paid by you directly to Meta in your own currency — we never hold ad money.';
-export const GLOBAL_TAGLINE = 'Built in Nigeria. Serving businesses worldwide.';
+export const GLOBAL_TAGLINE = 'Built in Nigeria. Working with WhatsApp-first businesses in Nigeria and internationally.';
