@@ -208,53 +208,51 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
       <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('AUDIT')} />
 
       <main className="pt-20">
-        {/* HERO — editorial grid: one idea, price/guarantee/CTA in 10 seconds */}
+        {/* HERO — scroll-stopping: outcome + guarantee + price + CTA + image above the fold */}
         <section id="hero" className="relative overflow-hidden border-b border-mk-line bg-mk-canvas">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 h-[34rem] w-[34rem] rounded-full bg-mk-accent-soft blur-3xl opacity-70" />
-          <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16 lg:px-12 lg:pb-28 lg:pt-20">
-            <div className="mb-10 flex items-center justify-between gap-4 border-b border-mk-line pb-5 text-[11px] font-bold uppercase tracking-[0.22em] text-mk-muted sm:mb-14">
-              <span className="text-mk-accent">Done-for-you client acquisition</span>
-              <span className="hidden sm:inline">Clinics &amp; education first</span>
-              <span>01 / Booked calls</span>
-            </div>
-            <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-              <div className="space-y-7 lg:col-span-7 motion-safe:animate-[fadeInUp_.8s_cubic-bezier(.2,.8,.2,1)_both]">
-                <p className="text-xs font-bold uppercase tracking-[0.24em] text-mk-accent sm:hidden">Clinics &amp; education first</p>
-                <h1 className="max-w-3xl font-serif-display text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.035em] text-mk-ink sm:text-6xl lg:text-[5.4rem]">
-                  Your enquiries should become booked calls. We build the system that gets them there.
+          <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-24 h-[30rem] w-[30rem] rounded-full bg-mk-accent-soft blur-3xl opacity-80" />
+          <div aria-hidden="true" className="pointer-events-none absolute -left-40 bottom-0 h-[22rem] w-[22rem] rounded-full bg-mk-accent-soft blur-3xl opacity-50" />
+          <div className="relative mx-auto max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pb-16 sm:pt-12 lg:px-12 lg:pb-20 lg:pt-14">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="space-y-6 lg:col-span-7 motion-safe:animate-[fadeInUp_.8s_cubic-bezier(.2,.8,.2,1)_both]">
+                <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-mk-accent/30 bg-mk-accent-soft px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-mk-accent">
+                  <span>Done-for-you client acquisition</span>
+                  <span aria-hidden="true" className="h-1 w-1 rounded-full bg-mk-accent" />
+                  <span>Same pathway for every client</span>
+                </p>
+                <h1 className="max-w-3xl font-serif-display text-[2.9rem] font-semibold leading-[0.95] tracking-[-0.035em] text-mk-ink sm:text-7xl lg:text-[5rem]">
+                  5 qualified <span className="italic text-mk-accent">booked calls</span> in 14 days — or we work free.
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-mk-muted sm:text-xl">
-                  No Page, Instagram or ad account? We create them, build your landing page,
-                  launch Meta ads, answer WhatsApp in under a minute in coverage, qualify
-                  every enquiry and book the call. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
+                  Your enquiries should become booked calls. We build the system that gets them there. No Page, Instagram or ad account? We create them, build your landing page and launch Meta ads; WhatsApp answered in under a
+                  minute in coverage, every enquiry qualified and booked — we turn paid enquiries into qualified booked calls, visibly and fast. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
                 </p>
-                <p className="border-l-2 border-mk-accent pl-4 text-sm font-semibold leading-relaxed text-mk-ink sm:text-base">We turn paid enquiries into qualified booked calls — visibly, fast, with proof: every reply timed, every qualification scored, every booking on your daily scoreboard.</p>
-                <div className="grid gap-0 border-y border-mk-line sm:grid-cols-2">
-                  <div className="border-b border-mk-line py-5 pr-0 sm:border-b-0 sm:border-r sm:pr-7">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-faint">The guarantee</p>
-                    <p className="mt-2 text-base font-bold leading-snug text-mk-ink">5 qualified booked calls in 14 days from ads-live — or we work free for up to 30 more days until delivered.</p>
-                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.</p>
-                  </div>
-                  <div className="py-5 sm:pl-7">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-faint">Founding Sprint</p>
-                    <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight text-mk-ink">₦195,000 <span className="font-sans text-sm font-bold text-mk-accent">founding</span></p>
-                    <p className="mt-2 text-xs leading-relaxed text-mk-muted"><strong className="text-mk-ink">14-Day Qualified Pipeline Sprint: ₦195,000 founding</strong> · 2 founding clients only · Audit ₦50,000 credited toward it.</p>
-                  </div>
-                </div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <a href={teardownHref('hero')} onClick={() => trackTeardown('hero')} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-mk-ink px-8 py-4 text-center text-base font-bold text-mk-canvas transition-all hover:bg-mk-accent hover:text-mk-on-accent active:scale-[0.98] sm:w-auto">
-                    <MessageCircle size={18} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                  <a href={teardownHref('hero')} onClick={() => trackTeardown('hero')} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-mk-accent px-8 py-4 text-center text-base font-bold text-mk-on-accent shadow-xl shadow-mk-accent/25 transition-all hover:bg-mk-accent-strong active:scale-[0.98] sm:w-auto sm:text-lg">
+                    <MessageCircle size={20} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
                   </a>
                   <button type="button" onClick={() => openAudit('AUDIT')} className="inline-flex min-h-[48px] items-center justify-center gap-1.5 px-3 py-3 text-sm font-semibold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong">
                     <span>Or request the ₦50,000 Audit</span><ChevronRight size={15} />
                   </button>
                 </div>
-                <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — founding terms because proof is being built with you.</p>
+                <div className="grid gap-px overflow-hidden rounded-2xl border border-mk-line bg-mk-line sm:grid-cols-2">
+                  <div className="bg-mk-surface p-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-accent">The guarantee</p>
+                    <p className="mt-2 text-base font-bold leading-snug text-mk-ink">5 qualified booked calls in 14 days from ads-live — or we work free for up to 30 more days until delivered.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.</p>
+                  </div>
+                  <div className="bg-mk-ink p-5 text-mk-canvas">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">14-Day Sprint</p>
+                    <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight">₦295,000 <span className="font-sans text-sm font-bold text-mk-accent">one price, everyone</span></p>
+                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>14-Day Qualified Pipeline Sprint: ₦295,000</strong> · same pathway for every client · Audit ₦50,000 credited toward it.</p>
+                  </div>
+                </div>
+                <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — proof is built in the open, on your daily scoreboard.</p>
               </div>
-              <figure className="relative mx-auto w-full max-w-[30rem] lg:col-span-5 lg:max-w-none motion-safe:animate-[fadeInUp_.9s_cubic-bezier(.2,.8,.2,1)_.12s_both]">
+              <figure className="relative mx-auto w-full max-w-[26rem] lg:col-span-5 lg:max-w-none motion-safe:animate-[fadeInUp_.9s_cubic-bezier(.2,.8,.2,1)_.12s_both]">
                 <div aria-hidden="true" className="absolute -left-4 top-8 hidden h-full w-full rounded-t-[12rem] border border-mk-accent/30 sm:block" />
                 <div className="relative overflow-hidden rounded-t-[10rem] rounded-b-[1.75rem] bg-mk-accent-soft shadow-2xl shadow-mk-ink/10">
-                  <Image src="/images/closecraft-premium-hero.webp" alt="Premium clinic owner holding a phone in an elegant reception" width={1080} height={1350} priority sizes="(max-width: 1024px) 92vw, 40vw" className="aspect-[4/5] h-auto w-full object-cover object-top" />
+                  <Image src="/images/closecraft-premium-hero.webp" alt="Premium clinic owner holding a phone in an elegant reception" width={1080} height={1350} priority sizes="(max-width: 1024px) 92vw, 40vw" className="aspect-[4/3] h-auto w-full object-cover object-top sm:aspect-[4/5] lg:max-h-[36rem]" />
                 </div>
                 <figcaption className="relative mx-4 -mt-10 flex items-center justify-between gap-4 rounded-2xl border border-mk-line bg-mk-surface/95 px-3 py-4 sm:px-5 shadow-xl shadow-mk-ink/10 backdrop-blur sm:mx-8">
                   <span><span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-mk-faint">Signature mechanism</span><span className="mt-1 block font-serif-display text-lg font-semibold text-mk-ink">The Click-to-Call System</span></span>
@@ -262,7 +260,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </figcaption>
               </figure>
             </div>
-            <ol aria-label="Click to call path" className="mt-14 grid grid-cols-2 border-t border-mk-line sm:grid-cols-3 lg:grid-cols-5">
+            <ol aria-label="Click to call path" className="mt-12 grid grid-cols-2 border-t border-mk-line sm:grid-cols-3 lg:grid-cols-5">
               {[['01','Capture'],['02','Respond < 1 min'],['03','Qualify'],['04','Book'],['05','Scoreboard']].map(([n,t]) => (
                 <li key={n} className="relative border-b border-r border-mk-line px-4 py-5 last:border-r-0 sm:px-6 lg:border-b-0">
                   <span aria-hidden="true" className="absolute -top-[5px] left-4 h-2.5 w-2.5 rounded-full bg-mk-accent ring-4 ring-mk-canvas sm:left-6" />
@@ -358,12 +356,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             </div>
             <div className="rounded-3xl bg-mk-canvas border border-mk-line p-7 sm:p-8 space-y-4 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">14-Day Qualified Pipeline Sprint</p>
-              <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦195,000 <span className="text-base text-mk-muted font-sans">founding · ₦295,000 standard</span></p>
+              <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦295,000 <span className="text-base text-mk-muted font-sans">one price for every client</span></p>
               <ul className="space-y-2 text-sm text-mk-muted">
-                <li>2 founding clients only · 50% to start, 50% at ads-live</li>
+                <li>Same pathway for everyone: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
                 <li>Free Lead Leak Teardown first — no pitch if we cannot help</li>
                 <li>Or start with the ₦50,000 Audit, credited toward the Sprint</li>
-                <li>Continuation ₦450,000/month founding after proof</li>
+                <li>Continuation ₦600,000/month after proof</li>
                 <li>Ad spend is yours, paid directly to Meta — we never hold it</li>
               </ul>
               <a href={teardownHref('pricing')} onClick={() => trackTeardown('pricing')} data-cta-location="pricing" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
@@ -414,7 +412,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               {[
                 ['Creative testing system','3 angles × 2 formats at launch, refreshed on Day 7, killed or scaled on cost per qualified booked call — not vanity metrics.'],
                 ['Radical transparency','Daily dashboard and weekly scorecard with denominators: spend, enquiries, qualified, booked, showed.'],
-                ['Selectivity','Two founding clients. Clinics and education first. Eligibility checked before money changes hands.'],
+                ['Selectivity','One pathway, one price for every client. Eligibility checked before money changes hands.'],
               ].map(([t,d]) => (
                 <div key={t} className="space-y-1">
                   <h3 className="font-serif-display text-xl font-semibold text-mk-ink">{t}</h3>
@@ -476,7 +474,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
             <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink text-center">Burned by an agency before? Read this first.</h2>
             <div className="space-y-4 text-sm sm:text-base text-mk-muted leading-relaxed">
-              <p><strong className="text-mk-ink">No invented results.</strong> We are taking two founding clients at ₦195,000 because our proof will be built in the open — daily dashboard, weekly scorecard, real denominators.</p>
+              <p><strong className="text-mk-ink">No invented results.</strong> Every client pays the same ₦295,000 Sprint price and follows the same pathway, because our proof is built in the open — daily dashboard, weekly scorecard, real denominators.</p>
               <p><strong className="text-mk-ink">You can fire us and keep everything.</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Our access is revocable partner access, never sole admin.</p>
               <p><strong className="text-mk-ink">We will tell you not to buy.</strong> If your offer, ticket or ad budget cannot support the guarantee, the free teardown will say so before you spend a naira with us.</p>
             </div>
@@ -522,7 +520,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           <div className="flex items-center gap-3 max-w-xl mx-auto">
             <p className="text-xs leading-tight text-mk-muted shrink-0">
               <span className="block text-sm font-bold text-mk-ink">Free teardown</span>
-              Sprint ₦195,000 founding
+              Sprint ₦295,000
             </p>
             <a
               href={teardownHref('sticky')} onClick={() => trackTeardown('sticky')} data-cta-location="sticky"

@@ -281,7 +281,7 @@ export default function LeadGenClient() {
             <div className="rounded-3xl bg-[#090D12] border-2 border-[#248277] p-6 space-y-4 shadow-2xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ADS ONLY · MANAGEMENT</span>
               <h3 className="font-bold text-white text-lg">Meta Ads Management</h3>
-              <p className="text-3xl font-extrabold text-[#45bfae]">₦150,000<span className="text-sm text-[#8A9CAE] font-semibold">/month founding · ₦200,000 standard</span></p>
+              <p className="text-3xl font-extrabold text-[#45bfae]">₦200,000<span className="text-sm text-[#8A9CAE] font-semibold">/month, one price for everyone</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>1 offer, 1 location; copy variants, audience and placement setup</li>
                 <li>Monitoring, optimisation and a weekly scorecard with denominators</li>
@@ -294,7 +294,7 @@ export default function LeadGenClient() {
             <div className="rounded-3xl bg-[#090D12] border border-amber-500/40 p-6 space-y-4 shadow-xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">FLAGSHIP · DONE FOR YOU</span>
               <h3 className="font-bold text-white text-lg">14-Day Qualified Pipeline Sprint</h3>
-              <p className="text-3xl font-extrabold text-white">₦195,000 <span className="text-sm text-[#8A9CAE] font-semibold">founding, 2 clients · ₦295,000 standard</span></p>
+              <p className="text-3xl font-extrabold text-white">₦295,000 <span className="text-sm text-[#8A9CAE] font-semibold">one price, same pathway for every client</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>Page, Instagram and ad account created in your name if needed, landing page, Meta ads</li>
                 <li>WhatsApp answered in under a minute in coverage; AI drafts, a named human sends, qualifies and books</li>
@@ -305,7 +305,7 @@ export default function LeadGenClient() {
           </div>
 
           <p className="text-xs text-[#8A9CAE] text-center">
-            Add-ons: creative pack from ₦60,000 · landing page from ₦120,000 · asset creation/remediation ₦75,000 founding / ₦100,000 standard. Sprint-fit clinics and education businesses start with the free Lead Leak Teardown or the ₦50,000 Audit, credited toward the Sprint.
+            Add-ons: creative pack from ₦60,000 · landing page from ₦120,000 · asset creation/remediation ₦100,000. Sprint-fit clinics and education businesses start with the free Lead Leak Teardown or the ₦50,000 Audit, credited toward the Sprint.
           </p>
         </section>
 

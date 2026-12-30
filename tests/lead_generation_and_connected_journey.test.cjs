@@ -78,7 +78,7 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     // DFY teardown first, clinics/education first, then the secondary
     // software/DSS strip for self-serve visitors
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
-    assert.ok(landingContent.includes('Clinics &amp; education first'));
+    assert.ok(!landingContent.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
     assert.ok(landingContent.includes('Prefer to run it yourself?'));
     assert.ok(landingContent.includes('Software pricing'));
     assert.ok(landingContent.includes('Digital Sales School'));

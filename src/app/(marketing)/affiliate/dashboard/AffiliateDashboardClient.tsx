@@ -251,7 +251,7 @@ Explore how your clients can train their in-house team and fix follow-up: ${refe
     {
       title: 'Ads-Only Management',
       adSpend: 'From ₦250,000/mo direct to Meta',
-      monthlyPrice: '₦150,000 / month founding',
+      monthlyPrice: '₦200,000 / month',
       commission: '₦22,500 (15%)',
       deliverables: 'Copy variants, monitoring, optimisation, weekly scorecard. No qualification/booking.',
       tag: 'Ads Only',
@@ -259,7 +259,7 @@ Explore how your clients can train their in-house team and fix follow-up: ${refe
     {
       title: '14-Day Qualified Pipeline Sprint',
       adSpend: 'At least ₦250,000 direct to Meta',
-      monthlyPrice: '₦195,000 founding',
+      monthlyPrice: '₦295,000',
       commission: '₦29,250 (15%)',
       deliverables: 'Foundation assets, landing page, ads, WhatsApp qualification and booking to qualified calls.',
       tag: 'Flagship DFY',
@@ -267,7 +267,7 @@ Explore how your clients can train their in-house team and fix follow-up: ${refe
     {
       title: 'Continuation',
       adSpend: 'Client pays Meta directly',
-      monthlyPrice: '₦450,000 / month founding',
+      monthlyPrice: '₦600,000 / month',
       commission: '15% of fees paid',
       deliverables: 'Ongoing ads, qualification, booking, reminders and weekly scorecard.',
       tag: 'Premium Scale',

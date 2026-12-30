@@ -63,7 +63,7 @@ export default function EarlyAccessClient() {
       return {
         title: 'Meta Ads Management — Ads Only',
         slug: 'ads-only-management',
-        price: '₦75,000 setup + ₦150,000/month founding',
+        price: '₦75,000 setup + ₦200,000/month',
         description: 'Premium ads management for a proven offer: setup, copy variants, monitoring, optimisation and a weekly scorecard. You pay Meta directly — we never hold ad money. Ads-Only does not include WhatsApp answering, qualification or booking.',
         sla: 'Weekly scorecard; no lead or booked-call guarantee',
         highlights: [
@@ -79,7 +79,7 @@ export default function EarlyAccessClient() {
       return {
         title: '14-Day Qualified Pipeline Sprint',
         slug: 'qualified-pipeline-sprint',
-        price: '₦195,000 founding + at least ₦250,000 ad spend direct to Meta',
+        price: '₦295,000 + at least ₦250,000 ad spend direct to Meta',
         description: 'Done for you, clinics and education first: foundation assets in your name, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
         sla: '5 qualified booked calls in 14 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
         highlights: [
@@ -156,7 +156,7 @@ export default function EarlyAccessClient() {
   const faqs = [
     {
       q: 'What is the CloseCraft Early Access Programme?',
-      a: 'CloseCraft Early Access is the founding onboarding track for premium clinics and education businesses first: free Lead Leak Teardown, ₦50,000 Audit credited toward the Sprint, the 14-Day Qualified Pipeline Sprint, premium Ads-Only management where the Sprint is not a fit, and DSS Team Sprint training for in-house teams.',
+      a: 'CloseCraft Early Access is the onboarding track every client follows: free Lead Leak Teardown, ₦50,000 Audit credited toward the Sprint, the 14-Day Qualified Pipeline Sprint, premium Ads-Only management where the Sprint is not a fit, and DSS Team Sprint training for in-house teams.',
     },
     {
       q: 'Do you guarantee sales revenue or lead numbers?',
@@ -182,7 +182,7 @@ export default function EarlyAccessClient() {
       <div className="bg-emerald-950/60 border-b border-emerald-800/40 px-4 py-2 text-center text-xs text-emerald-300 font-medium">
         <span className="inline-flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          Founding Sprint: two clients at ₦195,000. Clinics and education first — eligibility checked before any spend.
+          14-Day Sprint: ₦295,000, the same price and pathway for every client — eligibility checked before any spend.
         </span>
       </div>
 

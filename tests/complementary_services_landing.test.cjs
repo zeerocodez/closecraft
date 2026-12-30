@@ -36,7 +36,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // The single primary CTA, repeated only as the closing CTA
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
     assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
-    assert.ok(landingContent.includes('14-Day Qualified Pipeline Sprint: ₦195,000 founding'));
+    assert.ok(landingContent.includes('14-Day Qualified Pipeline Sprint: ₦295,000'));
     assert.ok(landingContent.includes('wa.me/2349026365853'));
 
     // DFY rework (29 Dec 2026): no demo-workspace visual and no fake
@@ -60,11 +60,11 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // Step 02 is the managed-ads story
     assert.ok(landingContent.includes('We launch and manage ads'));
     // Who it is for first: clinics and education, with eligibility maths
-    assert.ok(landingContent.includes('Clinics &amp; education first'));
+    assert.ok(!landingContent.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
     assert.ok(landingContent.includes('Clinics and education first — that is where the maths works at this budget.'));
     // The leak story, with its honest price anchor
     assert.ok(landingContent.includes('Ads are not your problem. The leak after the click is.'));
-    assert.ok(landingContent.includes('founding · ₦295,000 standard'));
+    assert.ok(landingContent.includes('one price for every client'));
     // Complementary services are one click away in the shared chrome
     assert.ok(landingContent.includes('href="/services"'));
     assert.ok(landingContent.includes('href="/dss"'));
@@ -120,8 +120,8 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(faqData.includes('Will AI message my customers on its own?'));
     assert.ok(faqData.includes('Can I just use the software instead?'));
     // Canonical DFY pricing, plus the secondary software trial terms
-    assert.ok(faqData.includes('₦195,000 for two founding clients'));
-    assert.ok(faqData.includes('₦295,000 standard'));
+    assert.ok(faqData.includes('₦295,000 — the same price and the same pathway for every client'));
+    assert.ok(!faqData.includes('founding'), 'no founding Sprint pricing');
     assert.ok(faqData.includes('₦50,000 Audit is credited toward the Sprint'));
     assert.ok(faqData.includes('starts at ₦15,000/month'));
     assert.ok(faqData.includes('7-day free trial'));

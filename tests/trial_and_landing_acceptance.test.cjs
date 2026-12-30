@@ -306,10 +306,10 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // are asserted in the visible FAQ data and on the pricing page.
   it('verifies approved Pricing tiers for the homepage surfaces', () => {
     assert.ok(landingWrapperContent.includes('CloseCraft software from ₦15,000/month, 7-day free trial'));
-    assert.ok(landingWrapperContent.includes('₦195,000'));
+    assert.ok(landingWrapperContent.includes('₦295,000'));
     const faqDataContent = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
     assert.ok(faqDataContent.includes('₦15,000'));
-    assert.ok(faqDataContent.includes('₦195,000'));
+    assert.ok(faqDataContent.includes('₦295,000'));
     assert.ok(faqDataContent.includes('₦295,000'));
     assert.ok(pricingContent.includes('₦15,000'));
     assert.ok(pricingContent.includes('₦35,000'));

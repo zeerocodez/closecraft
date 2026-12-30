@@ -23,7 +23,7 @@ export default function AboutClient() {
     {
       icon: Target,
       title: 'No Fabricated Metrics',
-      desc: 'We report denominators, not vanity: spend, enquiries, qualified, booked, showed and cost per qualified booked call. No invented results — proof is built in the open with founding clients.',
+      desc: 'We report denominators, not vanity: spend, enquiries, qualified, booked, showed and cost per qualified booked call. No invented results — proof is built in the open with every client.',
     },
     {
       icon: Clock,
@@ -61,7 +61,7 @@ export default function AboutClient() {
     {
       year: 'Today',
       headline: 'Premium, Honest, Accountable',
-      text: 'CloseCraft is taking two founding Sprint clients — premium clinics and education first — at ₦195,000, with the guarantee conditions printed beside the promise. Slow, honest work: proof first, then scale.',
+      text: 'Every CloseCraft Sprint client follows the same pathway at the same ₦295,000 price, with the guarantee conditions printed beside the promise. Slow, honest work: proof first, then scale.',
     },
   ];
 
