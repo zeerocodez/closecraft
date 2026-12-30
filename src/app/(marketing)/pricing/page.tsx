@@ -27,6 +27,13 @@ export default function PricingPage() {
       <MarketingHeader />
 
       <main className="pt-20">
+        <section className="bg-mkt-canvas px-4 pt-10 sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-7xl gap-3 rounded-2xl border border-mk-line bg-mkt-canvas p-6 text-sm leading-relaxed text-mk-muted sm:grid-cols-2">
+            <p><strong className="text-mk-ink">Software plans below — Revenue Engine only.</strong> You get the workspace (inbox, pipeline, booking, scoreboard) and run your own ads. We do not run ads or answer enquiries on a software-only plan.</p>
+            <p><strong className="text-mk-ink">Done-for-you bundles — CloseCraft + Revenue Engine.</strong> Our team runs ads, qualifies and books, and your Revenue Engine workspace is included for the bundle term. <Link href="/#bundle-pricing" className="font-bold text-mk-accent underline">See bundles</Link>.</p>
+          </div>
+        </section>
+
         <HomepagePricingSection />
 
         <section className="bg-mkt-canvas px-4 pb-16 sm:px-6 lg:px-8">

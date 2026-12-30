@@ -85,6 +85,12 @@ export default function ActivationFirstSteps({
         </p>
       </div>
 
+      <div className="grid gap-3 rounded-2xl border border-outline-variant/30 bg-surface-container p-4 text-sm leading-relaxed sm:grid-cols-3 sm:p-5" aria-label="What you get and who does what">
+        <p><strong className="text-on-surface">CloseCraft — our team.</strong><br /><span className="text-on-surface-variant">Done-for-you service: we run ads, answer and qualify enquiries, and book calls (on a bundle).</span></p>
+        <p><strong className="text-on-surface">Revenue Engine — your software.</strong><br /><span className="text-on-surface-variant">Your workspace: inbox, pipeline, bookings and scoreboard, so you see every enquiry and result.</span></p>
+        <p><strong className="text-on-surface">Your job.</strong><br /><span className="text-on-surface-variant">Approve creative and offers within 48 hours, fund ads direct to Meta, and take and close the booked calls.</span></p>
+      </div>
+
       <JourneyRail currentStage={whatsappConnected ? 'respond' : 'capture'} />
 
       <NextActionCard

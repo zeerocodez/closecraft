@@ -33,7 +33,7 @@ export function BundlePricingSection({
             One fixed price. The workspace and the team that runs it.
           </h3>
           <p className="text-sm leading-relaxed text-mk-muted sm:text-base">
-            Every bundle includes your CloseCraft workspace for the term — inbox, qualification,
+            Every bundle includes both: CloseCraft (our done-for-you team) and Revenue Engine (your software workspace — inbox, qualification,
             booking and scoreboard — plus the done-for-you service that fills it. No separate
             software bill while we run your pipeline.
           </p>

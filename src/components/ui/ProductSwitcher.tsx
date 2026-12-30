@@ -20,7 +20,7 @@ export const PRODUCTS: ProductDefinition[] = [
   {
     key: 'closecraft',
     name: 'CloseCraft',
-    tagline: 'Growth Services, Concierge & Delivery',
+    tagline: 'Done-for-you service — our team runs ads, qualifies, books',
     href: '/dashboard',
     icon: <Sparkles className="w-4 h-4 text-primary-fixed" />,
     activeColor: 'text-primary-fixed',
@@ -28,7 +28,7 @@ export const PRODUCTS: ProductDefinition[] = [
   {
     key: 'revenue',
     name: 'Revenue Engine',
-    tagline: 'Leads, Deal Pipeline & Closing',
+    tagline: 'Your software — inbox, pipeline, bookings, scoreboard',
     // Land on a real Revenue Engine surface. '/dashboard/revenue-engine'
     // redirects back to '/dashboard' (the CloseCraft overview), so selecting
     // Revenue Engine there appeared to do nothing.
@@ -39,7 +39,7 @@ export const PRODUCTS: ProductDefinition[] = [
   {
     key: 'dss',
     name: 'Digital Sales School',
-    tagline: 'Practical Sales Academy & LMS',
+    tagline: 'Training — setter & closer academy',
     href: '/dss/dashboard',
     icon: <GraduationCap className="w-4 h-4 text-teal-300" />,
     activeColor: 'text-teal-300',
@@ -70,10 +70,15 @@ export interface ProductSwitcherProps {
 export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  // Optimistic selection: label updates the instant a client taps, so a
+  // slow page load never makes the dropdown feel laggy or dead.
+  const [pendingKey, setPendingKey] = useState<ProductKey | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const activeKey = getActiveProduct(pathname || '');
+  const activeKey = pendingKey ?? getActiveProduct(pathname || '');
   const activeProduct = PRODUCTS.find((p) => p.key === activeKey) || PRODUCTS[0];
+
+  useEffect(() => { setPendingKey(null); }, [pathname]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -98,7 +103,7 @@ export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-high/60 hover:bg-surface-container-high text-xs font-semibold text-on-surface transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-high/60 hover:bg-surface-container-high text-xs font-semibold text-on-surface select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
@@ -107,7 +112,7 @@ export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
         </span>
         <span className="font-bold tracking-tight">{activeProduct.name}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-on-surface-variant transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 text-on-surface-variant  ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
@@ -117,10 +122,10 @@ export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
       {isOpen && (
         <div
           role="menu"
-          className="absolute left-0 mt-2 w-72 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-md"
+          className="absolute left-0 mt-2 w-72 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-1.5 shadow-2xl z-50"
         >
           <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70 border-b border-outline-variant/20 mb-1">
-            Switch Platform Experience
+            One workspace — switch view
           </div>
 
           <div className="space-y-1">
@@ -130,8 +135,8 @@ export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
                 <Link
                   key={prod.key}
                   href={prod.href}
-                  onClick={() => setIsOpen(false)}
-                  className={`flex items-center justify-between p-2.5 rounded-xl transition-colors group ${
+                  onClick={() => { setPendingKey(prod.key); setIsOpen(false); }}
+                  className={`flex items-center justify-between p-2.5 rounded-xl group ${
                     isActive
                       ? 'bg-surface-container-high border border-outline-variant/50'
                       : 'hover:bg-surface-container-high/60'
@@ -162,6 +167,9 @@ export const ProductSwitcher = ({ className = '' }: ProductSwitcherProps) => {
               );
             })}
           </div>
+          <p className="px-3 py-2 mt-1 border-t border-outline-variant/20 text-[11px] leading-snug text-on-surface-variant">
+            You get both in one workspace: CloseCraft is our team doing the work; Revenue Engine is your software to see every enquiry, booking and result. Your job: approve within 48 hours, fund ads direct to Meta, take and close the booked calls.
+          </p>
         </div>
       )}
     </div>
