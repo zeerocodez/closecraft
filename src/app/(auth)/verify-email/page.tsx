@@ -5,6 +5,14 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Logo from '@/components/ui/Logo';
 
+function postVerifyHref(): string {
+  try {
+    const href = sessionStorage.getItem('payNowBillingHref');
+    if (href && href.startsWith('/billing?pay=')) return href;
+  } catch {}
+  return '/onboarding';
+}
+
 function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,7 +57,7 @@ function VerifyEmailContent() {
           setUserEmail(data.email);
         }
         if (data.verified) {
-          router.push('/onboarding');
+          router.push(postVerifyHref());
         }
       })
       .catch(() => {});
@@ -90,7 +98,7 @@ function VerifyEmailContent() {
       } catch {}
 
       setTimeout(() => {
-        window.location.href = '/onboarding';
+        window.location.href = postVerifyHref();
       }, 1000);
     } catch (err: any) {
       setErrorMessage('Network error occurred. Please try again.');

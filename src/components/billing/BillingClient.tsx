@@ -25,6 +25,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { formatMoneyDisplay } from '@/lib/billing/catalog';
+import { parsePayNowIntent } from '@/lib/billing/trialRetention';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 interface BillingClientProps {
@@ -58,11 +59,18 @@ export default function BillingClient({
   const searchParams = useSearchParams();
   const router = useRouter();
   const paymentQuery = searchParams?.get('payment') || searchParams?.get('status');
+  // Pay-now door: ?pay=PLAN&market=NG&interval=MONTHLY (skip-trial buyers)
+  const payNow = parsePayNowIntent({
+    intent: searchParams?.get('pay') ? 'pay' : null,
+    plan: searchParams?.get('pay'),
+    market: searchParams?.get('market'),
+    interval: searchParams?.get('interval'),
+  });
 
   const [billingInterval, setBillingInterval] = useState<'MONTHLY' | 'ANNUAL'>(
-    subscription.billingInterval === 'ANNUAL' ? 'ANNUAL' : 'MONTHLY'
+    payNow?.interval || (subscription.billingInterval === 'ANNUAL' ? 'ANNUAL' : 'MONTHLY')
   );
-  const [selectedRegion, setSelectedRegion] = useState<string>(subscription.marketRegion || 'NG');
+  const [selectedRegion, setSelectedRegion] = useState<string>(payNow?.market || subscription.marketRegion || 'NG');
   const [selectedCurrency, setSelectedCurrency] = useState<string>(subscription.currency || 'NGN');
 
   const [promoCode, setPromoCode] = useState('');
@@ -288,6 +296,47 @@ export default function BillingClient({
             >
               Resolve Payment Now
             </button>
+          )}
+        </div>
+      )}
+
+      {payNow && subscription.status !== 'ACTIVE' && (
+        <div className="p-5 rounded-2xl bg-[#121c1a] border border-accent-lime/50 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <CreditCard size={22} className="text-accent-lime shrink-0 mt-0.5" />
+            <div className="space-y-1 text-xs">
+              <h3 className="font-serif font-bold text-white text-sm">
+                You chose to pay now — {payNow.plan} plan, {payNow.interval === 'ANNUAL' ? 'annual' : 'monthly'} billing
+              </h3>
+              <p className="text-gray-300">
+                One click opens secure Bachs.io checkout for the {payNow.plan} plan. No trial wait,
+                and nothing is charged until you complete checkout.
+              </p>
+            </div>
+          </div>
+          {isOwnerOrAdmin ? (
+            <button
+              type="button"
+              disabled={isLoadingCheckout}
+              onClick={() =>
+                startBachsCheckout(
+                  {
+                    planCode: payNow.plan,
+                    billingInterval: payNow.interval,
+                    marketRegion: payNow.market,
+                    currency: REGIONS.find((r) => r.region === payNow.market)?.currency || selectedCurrency,
+                  },
+                  `pay-now-${payNow.plan}`
+                )
+              }
+              className="px-5 py-3 rounded-xl bg-accent-lime hover:bg-accent-lime-soft text-[#111827] font-extrabold text-xs shrink-0 min-h-11"
+            >
+              {isLoadingCheckout && checkoutTarget === `pay-now-${payNow.plan}`
+                ? 'Opening Bachs.io...'
+                : `Complete ${payNow.plan} payment`}
+            </button>
+          ) : (
+            <p className="text-[11px] text-gray-400 italic shrink-0">Workspace owner/admin completes payment.</p>
           )}
         </div>
       )}

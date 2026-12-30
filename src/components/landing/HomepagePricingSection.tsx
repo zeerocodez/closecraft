@@ -284,6 +284,7 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                     <ArrowRight size={14} />
                   </button>
                 ) : (
+                  <div className="flex flex-col gap-2">
                   <Link
                     href={signupHref}
                     className={`w-full py-3 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-colors ${
@@ -295,6 +296,17 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                     <span>{plan.ctaLabel}</span>
                     <ArrowRight size={14} />
                   </Link>
+                  <Link
+                    href={`/signup?plan=${plan.code}&intent=pay&market=${market}&interval=${interval}`}
+                    data-cta-location={`software-pay-now-${plan.code.toLowerCase()}`}
+                    className="w-full py-2.5 rounded-xl border border-mk-line text-mk-ink font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors hover:bg-mk-raised"
+                  >
+                    <span>Pay now — skip the trial</span>
+                  </Link>
+                  <p className="text-center text-[11px] text-mk-muted">
+                    Get Started = 7-day free trial, no card. Pay now = straight to checkout after signup.
+                  </p>
+                  </div>
                 )}
               </div>
             );

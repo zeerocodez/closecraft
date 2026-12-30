@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import Logo from '@/components/ui/Logo';
+import { parsePayNowIntent, payNowBillingHref } from '@/lib/billing/trialRetention';
 
 function SignupFormContent() {
   const searchParams = useSearchParams();
@@ -13,6 +14,14 @@ function SignupFormContent() {
   const defaultEmail = searchParams.get('email') || '';
   const defaultPhone = searchParams.get('whatsappNumber') || searchParams.get('phone') || '';
   const auditScore = searchParams.get('score');
+  // Pay-now door (30 Dec 2026): buyers who skip the trial carry their
+  // plan/market/interval through signup + verification to checkout.
+  const payNow = parsePayNowIntent({
+    intent: searchParams.get('intent'),
+    plan: searchParams.get('plan'),
+    market: searchParams.get('market'),
+    interval: searchParams.get('interval'),
+  });
   const auditLeak = searchParams.get('leak');
 
   const [showPassword, setShowPassword] = useState(false);
@@ -60,6 +69,7 @@ function SignupFormContent() {
 
       try {
         sessionStorage.setItem('pendingVerificationEmail', email);
+        if (payNow) sessionStorage.setItem('payNowBillingHref', payNowBillingHref(payNow));
       } catch {}
 
       // Automatically sign in the new user
@@ -114,11 +124,11 @@ function SignupFormContent() {
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container mb-4 shadow-sm">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-            <span className="text-xs font-semibold uppercase text-primary tracking-wider">7-DAY FREE TRIAL</span>
+            <span className="text-xs font-semibold uppercase text-primary tracking-wider">{payNow ? `PAY NOW · ${payNow.plan} PLAN` : '7-DAY FREE TRIAL'}</span>
           </div>
           <div className="flex items-center gap-1 text-on-surface-variant">
             <span className="material-symbols-outlined text-[16px] text-primary">credit_card_off</span>
-            <span className="text-xs font-semibold uppercase">No Card Required</span>
+            <span className="text-xs font-semibold uppercase">{payNow ? 'Checkout after signup' : 'No Card Required'}</span>
           </div>
         </div>
 
@@ -140,14 +150,14 @@ function SignupFormContent() {
           </Link>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded bg-primary/20 text-primary text-xs font-bold uppercase tracking-widest text-[10px]">
-              7-DAY FREE TRIAL
+              {payNow ? `PAY NOW · ${payNow.plan}` : '7-DAY FREE TRIAL'}
             </span>
           </div>
           <h1 className="font-headline-xl text-2xl md:text-3xl text-on-surface font-bold tracking-tight mb-2">
             Put your follow-up in one workspace.
           </h1>
           <p className="font-body-md text-sm text-on-surface-variant max-w-sm leading-relaxed">
-            Create your Closecraft workspace and start organising the enquiries you already have. Your seven-day Starter trial begins when your workspace is ready.
+            {payNow ? `Create your workspace, verify your email, then complete ${payNow.plan} checkout — no trial wait. Your workspace is ready either way.` : 'Create your Closecraft workspace and start organising the enquiries you already have. Your seven-day Starter trial begins when your workspace is ready.'}
           </p>
         </div>
 

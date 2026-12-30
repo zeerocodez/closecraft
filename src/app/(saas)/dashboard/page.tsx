@@ -9,6 +9,9 @@ import { RevenueLeakSection } from '@/components/revenue-engine/RevenueLeakSecti
 import { AddLeadModal } from '@/app/(saas)/leads/AddLeadModal';
 import { QualificationPolicyModal } from '@/components/revenue-engine/QualificationPolicyModal';
 import OnboardingChecklistCard from '@/components/dashboard/OnboardingChecklistCard';
+import TrialRetentionCard from '@/components/dashboard/TrialRetentionCard';
+import { getOrCreateWorkspaceSubscription } from '@/lib/payments/subscription';
+import { retentionStage, trialDaysLeft } from '@/lib/billing/trialRetention';
 import { ResultsPanel } from '@/components/dashboard/ResultsPanel';
 import PremiumDashboardShell from '@/components/dashboard/PremiumDashboardShell';
 import { pickNextAction } from '@/lib/dashboard/premium';
@@ -204,6 +207,21 @@ export default async function CommandCentrePage({
   const activationComplete = whatsappConnected && metaConnected && activationLeadCount > 0 && activationReplies > 0;
   const showActivationCard = isOwnerOrAdmin && !activationComplete;
   const resultsSummary = await getResultsSummary(organizationId, now);
+  const [retentionSub, retentionAppointments] = await Promise.all([
+    getOrCreateWorkspaceSubscription(organizationId).catch(() => null),
+    db.appointment.count({ where: { organizationId } }).catch(() => 0),
+  ]);
+  const retention = retentionSub
+    ? {
+        stage: retentionStage({
+          status: retentionSub.status,
+          trialEndsAt: retentionSub.trialEndsAt,
+          paidThroughDate: retentionSub.paidThroughDate,
+          now,
+        }),
+        daysLeft: trialDaysLeft(retentionSub.trialEndsAt, now),
+      }
+    : null;
 
   const tabs = [
     { id: 'needs_attention', label: 'Needs Attention' },
@@ -267,6 +285,19 @@ export default async function CommandCentrePage({
       {/* ========================================================================= */}
       {/* ACTIVATION CHECKLIST (owners/admins, until setup is complete)             */}
       {/* ========================================================================= */}
+      {retention && retention.stage !== 'PAID' && (
+        <TrialRetentionCard
+          stage={retention.stage}
+          daysLeft={retention.daysLeft}
+          signals={{
+            whatsappConnected,
+            leadCount: activationLeadCount,
+            hasReplied: activationReplies > 0,
+            appointments: retentionAppointments,
+          }}
+        />
+      )}
+
       {showActivationCard && (
         <OnboardingChecklistCard
           organizationName={org?.name || 'your workspace'}
