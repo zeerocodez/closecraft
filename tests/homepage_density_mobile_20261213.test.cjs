@@ -20,7 +20,7 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
   assert.ok(!hero.includes('01 / Booked calls'), 'hero meta label removed 30 Dec');
   assert.match(hero, /14-Day Qualified Pipeline Sprint: ₦295,000/);
   assert.match(hero, /5 qualified booked calls in 14 days from ads-live/);
-  assert.match(hero, /ticket ₦100,000\+/);
+  assert.match(hero, /ticket ₦500,000\+/);
   assert.match(hero, /₦250,000 ad spend paid directly to Meta/);
   assert.match(hero, /You own every asset/);
   assert.match(hero, /teardownHref\('hero'\)/); // wa.me number lives in teardownHref above the hero

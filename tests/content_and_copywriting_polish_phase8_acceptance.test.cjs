@@ -76,8 +76,8 @@ test('CloseCraft HQ Phase 8: Content, Copywriting Polish & Editorial Consistency
   await t.test('6. Who We Help & Why CloseCraft Comparison Structure', () => {
     // DFY homepage who-section (clinics/education + eligibility); the
     // old WhoWeHelpSection component is no longer composed on the homepage
-    assert.ok(landingContent.includes('Clinics and education first — that is where the maths works at this budget.'));
-    assert.ok(landingContent.includes('Proven offer, ticket ₦100,000 or more, calendar capacity to take calls.'));
+    assert.ok(landingContent.includes('The maths needs a ₦500,000+ ticket'));
+    assert.ok(landingContent.includes('Proven offer, average ticket ₦500,000 or more (or first-year client value), calendar capacity to take calls.'));
     assert.ok(whyCloseCraftContent.includes('Stop Depending on Memory. Build a Process That Follows Through.'));
     assert.ok(whyCloseCraftContent.includes('Without a Reliable System'));
     assert.ok(whyCloseCraftContent.includes('With CloseCraft System'));

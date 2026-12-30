@@ -239,7 +239,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <div className="bg-mk-surface p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-accent">The guarantee</p>
                     <p className="mt-2 text-base font-bold leading-snug text-mk-ink">5 qualified booked calls in 14 days from ads-live — or we work free for up to 30 more days until delivered.</p>
-                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦500,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.</p>
                   </div>
                   <div className="bg-mk-ink p-5 text-mk-canvas">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">14-Day Sprint</p>
@@ -381,12 +381,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 free for up to 30 more days until delivered, then credit the fee pro-rata.
                 &ldquo;Qualified&rdquo; means criteria we agree and sign before launch — not raw leads.
               </p>
-              <p className="text-sm font-semibold text-mk-ink">Clinics and education first — that is where the maths works at this budget.</p>
+              <p className="text-sm font-semibold text-mk-ink">The maths needs a ₦500,000+ ticket — below that, five booked calls cannot pay for the Sprint, and we will tell you so in the Audit.</p>
             </div>
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">Who this is for — and the timeline.</h2>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, ticket ₦100,000 or more, calendar capacity to take calls.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, average ticket ₦500,000 or more (or first-year client value), calendar capacity to take calls.</span></li>
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>At least ₦250,000 ad spend, paid by you directly to Meta.</span></li>
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Approvals within 48 hours. Build takes 3–5 extra days if starting from zero assets; the 14-day clock starts at ads-live.</span></li>
               </ul>

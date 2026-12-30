@@ -61,7 +61,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(landingContent.includes('We launch and manage ads'));
     // Who it is for first: clinics and education, with eligibility maths
     assert.ok(!landingContent.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
-    assert.ok(landingContent.includes('Clinics and education first — that is where the maths works at this budget.'));
+    assert.ok(landingContent.includes('The maths needs a ₦500,000+ ticket'));
     // The leak story, with its honest price anchor
     assert.ok(landingContent.includes('Ads are not your problem. The leak after the click is.'));
     assert.ok(landingContent.includes('one price for every client'));

@@ -337,7 +337,7 @@ export default function AuditWorkspaceClient(props: Props) {
         <p className="mt-3 text-sm text-on-surface-variant">
           Sprint ₦295,000 for everybody (50% start / 50% ads-live). Guarantee: 5 qualified booked
           calls in 14 days from ads-live or free work up to +30 days, then pro-rata fee credit.
-          Ticket under ₦100,000 with no bundle path → Ads-Only / Audit route, no guarantee.
+          Ticket under ₦500,000 with no bundle/first-year-value path → foundation/Ads-Only route, no booked-call guarantee.
         </p>
         <p className="mt-4 rounded-2xl bg-primary/10 p-4 text-base font-extrabold text-on-surface">
           {v.text}

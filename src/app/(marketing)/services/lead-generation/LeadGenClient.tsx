@@ -125,7 +125,7 @@ export default function LeadGenClient() {
           </div>
 
           <div className="p-4 rounded-2xl bg-[#111C26] border border-white/10 text-xs sm:text-sm text-[#8A9CAE] max-w-xl mx-auto">
-            Built for proven offers with a ticket of ₦100,000 or more and calendar capacity to take calls. If the maths does not work, we will say so before you spend.
+            Built for proven offers with a ticket of ₦500,000 or more and calendar capacity to take calls. If the maths does not work, we will say so before you spend.
           </div>
         </section>
 
@@ -299,13 +299,13 @@ export default function LeadGenClient() {
                 <li>Page, Instagram and ad account created in your name if needed, landing page, Meta ads</li>
                 <li>WhatsApp answered in under a minute in coverage; AI drafts, a named human sends, qualifies and books</li>
                 <li>5 qualified booked calls in 14 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit</li>
-                <li>Conditions: proven offer, ticket ₦100,000+, at least ₦250,000 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours</li>
+                <li>Conditions: proven offer, ticket ₦500,000+, at least ₦250,000 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours</li>
               </ul>
             </div>
           </div>
 
           <p className="text-xs text-[#8A9CAE] text-center">
-            Add-ons: creative pack from ₦60,000 · landing page from ₦120,000 · asset creation/remediation ₦100,000. Sprint-fit clinics and education businesses start with the free Lead Leak Teardown or the ₦50,000 Audit, credited toward the Sprint.
+            Add-ons: creative pack from ₦60,000 · landing page from ₦120,000 · asset creation/remediation ₦100,000. Sprint-fit businesses start with the free Lead Leak Teardown or the ₦50,000 Audit, credited toward the Sprint.
           </p>
         </section>
 

@@ -80,7 +80,7 @@ export default function EarlyAccessClient() {
         title: '14-Day Qualified Pipeline Sprint',
         slug: 'qualified-pipeline-sprint',
         price: '₦295,000 + at least ₦250,000 ad spend direct to Meta',
-        description: 'Done for you, clinics and education first: foundation assets in your name, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
+        description: 'Done for you, same pathway for every client: foundation assets in your name, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
         sla: '5 qualified booked calls in 14 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
         highlights: [
           'Page, Instagram and ad account created in your name if needed',

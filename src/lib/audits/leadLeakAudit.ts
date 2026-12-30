@@ -12,7 +12,7 @@
  *   (50% start / 50% ads-live). No founding tier.
  * - The 5-qualified-booked-calls guarantee is quoted ONLY when every
  *   fit-gate item passes, with its conditions in writing.
- * - Ticket under ₦100,000 with no bundle/LTV path: guarantee does
+ * - Ticket under ₦500,000 with no bundle/LTV path: guarantee does
  *   not fit — bundle, or Ads-Only / Audit route.
  * - Audit fee ₦50,000 credited ONCE toward Sprint/Pilot/Setup
  *   starting within 30 days of delivery; not cash-refundable,
@@ -23,7 +23,7 @@
 
 export const AUDIT_FEE_NGN = 50000;
 export const SPRINT_PRICE_NGN = 295000;
-export const TICKET_FLOOR_NGN = 100000;
+export const TICKET_FLOOR_NGN = 500000;
 export const AD_SPEND_FLOOR_NGN = 250000;
 export const CREDIT_WINDOW_DAYS = 30;
 
@@ -45,7 +45,7 @@ export interface AuditZone {
 export const AUDIT_ZONES: AuditZone[] = [
   { name: 'Offer & ticket', weight: 15, items: [
     'Proven offer already selling (not an idea)',
-    'Ticket ≥₦100,000 or clear bundle/LTV path to it',
+    'Ticket ≥₦500,000 or clear bundle/first-year-value path to it',
     'One clear buyer + outcome in one sentence',
     'Price & top objections defined in writing',
   ] },
@@ -96,8 +96,8 @@ export const AUDIT_ZONES: AuditZone[] = [
 /** Sprint fit gate — ALL must hold before the guarantee is quoted. */
 export const FIT_GATE: string[] = [
   'Proven offer already selling',
-  'Ticket ≥₦100,000 (or written bundle/LTV equivalent)',
-  '≥₦250,000 ad spend, paid by client direct to Meta',
+  'Ticket ≥₦500,000 (or written bundle/first-year-value equivalent), margin ≥50%',
+  '≥₦250,000 ad spend direct to Meta; projected cost/qualified booked call ≤₦35,000 (else raise ad floor)',
   '1 offer / 1 location / 200-lead cap accepted',
   'Calendar capacity + named closer + escalation owner',
   'Approvals within 48 hours',
@@ -281,7 +281,7 @@ export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'tick
   if (payload.ticketNgn !== null && payload.ticketNgn < TICKET_FLOOR_NGN) {
     return {
       kind: 'TICKET_TOO_LOW',
-      text: 'TICKET UNDER ₦100,000 — Sprint guarantee does not fit. Bundle into a ₦100k+ package, or Ads-Only / Audit route. Do not quote the guarantee.',
+      text: 'TICKET UNDER ₦500,000 — Sprint guarantee does not fit: 5 booked calls cannot cover ₦295,000 fee + ₦250,000 ads. Bundle into a ₦500k+ package / first-year value, or foundation/Ads-Only without a booked-call guarantee where the maths still works. Do not quote the guarantee.',
       band,
     };
   }

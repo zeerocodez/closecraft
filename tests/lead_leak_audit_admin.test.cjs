@@ -59,7 +59,7 @@ describe('lead leak audit — zones and scoring', () => {
 
 describe('lead leak audit — verdict and fit gate', () => {
   it('guarantee is quoted only when every fit-gate item passes', () => {
-    const base = { scores: fullScores(1), ticketNgn: 450000 };
+    const base = { scores: fullScores(1), ticketNgn: 650000 };
     const eligible = audit.verdict({ ...base, fitGate: fullFit() });
     assert.equal(eligible.kind, 'SPRINT_ELIGIBLE');
     assert.match(eligible.text, /₦295,000/);
@@ -72,14 +72,14 @@ describe('lead leak audit — verdict and fit gate', () => {
     assert.match(notReady.text, /do not quote the guarantee/);
   });
 
-  it('ticket under ₦100,000 routes away from the guarantee', () => {
+  it('ticket under ₦500,000 routes away from the guarantee', () => {
     const v = audit.verdict({ scores: fullScores(1), fitGate: {}, ticketNgn: 60000 });
     assert.equal(v.kind, 'TICKET_TOO_LOW');
-    assert.match(v.text, /Bundle into a ₦100k\+ package, or Ads-Only \/ Audit/);
+    assert.match(v.text, /Bundle into a ₦500k\+ package/);
   });
 
   it('unscored audits get no verdict and bands are honest', () => {
-    assert.equal(audit.verdict({ scores: {}, fitGate: fullFit(), ticketNgn: 450000 }).kind, 'UNSCORED');
+    assert.equal(audit.verdict({ scores: {}, fitGate: fullFit(), ticketNgn: 650000 }).kind, 'UNSCORED');
     assert.match(audit.verdict({ scores: fullScores(2), fitGate: {}, ticketNgn: null }).band, /System mostly works/);
     assert.match(audit.verdict({ scores: fullScores(0), fitGate: {}, ticketNgn: null }).band, /Foundation missing/);
   });
@@ -98,7 +98,7 @@ describe('lead leak audit — report, funnel, credit', () => {
       business: 'Smile Dental, Lekki',
       contact: 'Dr A',
       windowLabel: 'Last 30 days · 112 leads',
-      ticketNgn: 450000,
+      ticketNgn: 650000,
       scores: { ...fullScores(1), '4-0': 0 },
       evidence: { '4-0': 'Median first reply 3h 10m from WhatsApp export' },
       fitGate: fullFit(),
