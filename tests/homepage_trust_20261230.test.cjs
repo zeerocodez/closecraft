@@ -10,11 +10,19 @@ const faqs = read('src/lib/data/homepage-faqs.ts');
 const faqSection = read('src/components/landing/HomepageFaqSection.tsx');
 const schema = read('src/lib/seo/schema.ts');
 
-test('founder proof: real name, company, RC, photo, direct WhatsApp', () => {
-  for (const s of ['Emmanuel Effiong', 'Zeerocodes Automation Limited (RC 8181339)', 'Uyo, Akwa Ibom, Nigeria',
-    'you will speak with me before you pay', '/images/emmanuel-effiong-founder.webp', '+234 902 636 5853'])
+test('corporate brand: company trust card, no personal founder card or photo', () => {
+  for (const s of ['The company behind CloseCraft', 'CloseCraft HQ', 'A Zeerocodes Automation Limited company',
+    'Zeerocodes Automation Limited (RC 8181339)', 'Uyo, Akwa Ibom, Nigeria',
+    'Fit is checked before money changes hands', 'WhatsApp CloseCraft HQ: +234 902 636 5853'])
     assert.ok(landing.includes(s), s);
-  assert.ok(fs.existsSync(path.join(root, 'public/images/emmanuel-effiong-founder.webp')), 'founder photo on disk');
+  for (const gone of ['Emmanuel Effiong', 'Founder and operator', 'Who you will deal with',
+    'you will speak with me before you pay', 'WhatsApp me directly', 'emmanuel-effiong-founder', 'founder-led', 'Founder-led'])
+    assert.ok(!landing.includes(gone), `homepage must not carry personal branding: ${gone}`);
+  assert.ok(!page.includes('"@type": "Person"'), 'no Person schema on homepage');
+  assert.ok(!page.includes('Emmanuel Effiong'), 'no personal name in homepage metadata/schema');
+  assert.ok(!faqs.includes('Emmanuel Effiong'), 'FAQ is corporate, not personal');
+  assert.ok(faqs.includes('CloseCraft HQ, operated by Zeerocodes Automation Limited (RC 8181339'));
+  assert.ok(!fs.existsSync(path.join(root, 'public/images/emmanuel-effiong-founder.webp')), 'founder photo removed from public assets');
 });
 
 test('coverage defined: agreed hours, clock, escalation, outside coverage', () => {

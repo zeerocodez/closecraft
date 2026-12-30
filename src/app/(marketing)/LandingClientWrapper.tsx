@@ -530,7 +530,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 We sell one measured outcome — qualified booked calls — and we show our working daily.
                 Economics first: if your ticket and ad budget cannot support the guarantee, we decline the Sprint.
               </p>
-              <p className="text-sm font-semibold text-mk-ink">An end-to-end revenue engine, founder-led: capture, response, qualification, booking and scoreboard in one accountable system. Named humans on every send. AI drafts; people decide. You close — we do not supply closers or invent results.</p>
+              <p className="text-sm font-semibold text-mk-ink">An end-to-end revenue engine, run by one accountable company: capture, response, qualification, booking and scoreboard in one accountable system. Named humans on every send. AI drafts; people decide. You close — we do not supply closers or invent results.</p>
             </div>
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">The Click-to-Call System</p>
@@ -589,7 +589,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   ['No enquiry waits in silence','Every WhatsApp enquiry gets a named owner and a reply clock — answered in under a minute in coverage, escalated to backup at 5 minutes, to a manager at 15.'],
                   ['Only qualified people reach your calendar','Criteria you approve before launch, tailored to your offer, catalogue and tone. AI drafts, a named human sends — no autonomous bot talking to your customers.'],
                   ['You own everything, always','Page, Instagram, ad account, pixel, funnel, WhatsApp number and data are in your name. Our access is revocable partner access, and your ad money goes direct to Meta.'],
-                  ['One accountable team, end to end','Foundation, ads, WhatsApp follow-up, booking and reporting under one roof — no agency blaming the tool, no tool blaming your team. Founder-led, worldwide.'],
+                  ['One accountable team, end to end','Foundation, ads, WhatsApp follow-up, booking and reporting under one roof — no agency blaming the tool, no tool blaming your team. One company, one contract, serving businesses worldwide.'],
                   ['Proof daily, guarantee in writing','Spend, enquiries, reply time, qualified, booked, showed — on your dashboard every day. Miss 20 qualified booked calls in 30 days and we work free.'],
                 ].map(([t,d]) => (
                   <div key={t} className="space-y-2 bg-mk-canvas p-6">
@@ -619,17 +619,26 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           </div>
         </section>
 
-        {/* FOUNDER + SAMPLE TEARDOWN — human proof, no invented results */}
+        {/* COMPANY TRUST + SAMPLE TEARDOWN — corporate brand, no invented results */}
         <section className="py-16 sm:py-24">
           <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">
-            <div className="flex flex-col gap-6 rounded-3xl border border-mk-line bg-mk-surface p-7 sm:flex-row sm:p-8">
-              <Image src="/images/emmanuel-effiong-founder.webp" alt="Emmanuel Effiong, founder of CloseCraft HQ" width={574} height={1000} sizes="(max-width: 640px) 160px, 200px" className="h-56 w-40 shrink-0 rounded-2xl object-cover object-top sm:h-64 sm:w-44" />
-              <div className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Who you will deal with</p>
-                <h2 className="font-serif-display text-3xl font-semibold tracking-tight text-mk-ink">Emmanuel Effiong</h2>
-                <p className="text-sm font-semibold text-mk-ink">Founder and operator, CloseCraft HQ</p>
-                <p className="text-sm leading-relaxed text-mk-muted">CloseCraft is built and run by Zeerocodes Automation Limited (RC 8181339), Uyo, Akwa Ibom, Nigeria. Founder-led means exactly that: <strong className="text-mk-ink">you will speak with me before you pay</strong> — and I will tell you plainly if the Sprint maths does not work for your business.</p>
-                <a href={teardownHref('founder')} target="_blank" rel="noopener noreferrer" onClick={() => trackTeardown('founder')} data-cta-location="founder" className="inline-flex min-h-[48px] items-center gap-2 text-sm font-bold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong"><MessageCircle size={16} /><span>WhatsApp me directly: +234 902 636 5853</span></a>
+            <div className="rounded-3xl border border-mk-line bg-mk-surface p-7 sm:p-8">
+              <div className="space-y-4">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">The company behind CloseCraft</p>
+                <h2 className="font-serif-display text-3xl font-semibold tracking-tight text-mk-ink">CloseCraft HQ</h2>
+                <p className="text-sm font-semibold text-mk-ink">A Zeerocodes Automation Limited company</p>
+                <p className="text-sm leading-relaxed text-mk-muted">CloseCraft HQ is built and operated by Zeerocodes Automation Limited (RC 8181339), Uyo, Akwa Ibom, Nigeria — serving businesses in Nigeria and worldwide. You deal with a company, a written scope and an accountable account team, not a freelancer. <strong className="text-mk-ink">Fit is checked before money changes hands</strong> — if the Sprint maths does not work for your business, we will tell you plainly before you spend.</p>
+                <ul className="space-y-2.5 text-sm text-mk-muted">
+                  {[
+                    'Registered company, written contract and invoice before payment',
+                    'You own your Page, ad account, WhatsApp number and data; ad money goes direct to Meta',
+                    'Named responder and backup on every enquiry, with escalation at 5 and 15 minutes',
+                    'Daily dashboard and weekly scorecard with denominators — proof you can check',
+                  ].map((item) => (
+                    <li key={item} className="flex gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span>{item}</span></li>
+                  ))}
+                </ul>
+                <a href={teardownHref('company')} target="_blank" rel="noopener noreferrer" onClick={() => trackTeardown('company')} data-cta-location="company" className="inline-flex min-h-[48px] items-center gap-2 text-sm font-bold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong"><MessageCircle size={16} /><span>WhatsApp CloseCraft HQ: +234 902 636 5853</span></a>
               </div>
             </div>
             <div className="rounded-3xl border border-mk-line bg-mk-canvas p-7 sm:p-8">

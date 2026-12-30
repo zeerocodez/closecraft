@@ -67,14 +67,6 @@ export default async function MarketingPage() {
       description:
         "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦15,000/month in Nigeria / $29/month international, 7-day free trial. Separate from the done-for-you Sprint (₦120,000 / $499).",
     }),
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      name: "Emmanuel Effiong",
-      jobTitle: "Founder and operator, CloseCraft HQ",
-      image: "https://www.closecrafthq.com/images/emmanuel-effiong-founder.webp",
-      worksFor: { "@id": "https://www.closecrafthq.com/#organization" },
-    },
     getFaqJsonLd(HOMEPAGE_FAQS.map((faq) => ({ question: faq.q, answer: faq.a }))),
   ];
 
