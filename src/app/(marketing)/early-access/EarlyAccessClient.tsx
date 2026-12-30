@@ -63,7 +63,7 @@ export default function EarlyAccessClient() {
       return {
         title: 'Meta Ads Management — Ads Only',
         slug: 'ads-only-management',
-        price: '₦50,000 + ₦100,000/month Nigeria · $149 + $399/month international',
+        price: '₦75,000 setup + ₦125,000/month Nigeria · $199 setup + $499/month international',
         description: 'Premium ads management for a proven offer: setup, copy variants, monitoring, optimisation and a weekly scorecard. You pay Meta directly — we never hold ad money. Ads-Only does not include WhatsApp answering, qualification or booking.',
         sla: 'Weekly scorecard; no lead or booked-call guarantee',
         highlights: [
@@ -160,7 +160,7 @@ export default function EarlyAccessClient() {
     },
     {
       q: 'Do you guarantee sales revenue or lead numbers?',
-      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is conditional and specific: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦100,000+, maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. We do not supply a bench of closers or setters, and closing stays with you.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is conditional and specific: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦150,000+, maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. We do not supply a bench of closers or setters, and closing stays with you.',
     },
     {
       q: 'How does CloseCraft integrate with our existing team?',

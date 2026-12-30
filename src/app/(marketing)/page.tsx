@@ -56,7 +56,7 @@ export default async function MarketingPage() {
     getServiceJsonLd({
       name: "CloseCraft 30-Day Qualified Pipeline Sprint",
       description:
-        "Done-for-you client acquisition: Page, Instagram and ad account in your name, landing page, Meta ads, WhatsApp qualification and booking. 20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit. Conditions: proven offer, ticket ₦100,000+ (Nigeria) / $500+ (international), at least ₦150,000 / $500 ad spend paid directly to Meta. USD by invoice via Grey Business.",
+        "Done-for-you client acquisition: Page, Instagram and ad account in your name, landing page, Meta ads, WhatsApp qualification and booking. 20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit. Conditions: proven offer, ticket ₦150,000+ (Nigeria) / $750+ (international), at least ₦150,000 / $500 ad spend paid directly to Meta. USD by invoice via Grey Business.",
       url: "/",
       serviceType: "Done-for-you client acquisition",
       areaServed: "Nigeria",

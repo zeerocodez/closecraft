@@ -39,7 +39,7 @@ describe('Phase 2: pricing / trial / RC consistency', () => {
   it('legal terms state the 7-day trial and canonical Starter terms', () => {
     const terms = read('src/app/(marketing)/terms/page.tsx');
     assert.ok(terms.includes('7-Day Free Trial'));
-    assert.ok(terms.includes('₦15,000 / month'));
+    assert.ok(terms.includes('₦25,000 / month'));
     assert.ok(terms.includes('up to 500 active leads/month'));
   });
 

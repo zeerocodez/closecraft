@@ -428,7 +428,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="grid gap-px overflow-hidden rounded-3xl border border-mk-line bg-mk-line md:grid-cols-2">
               <div className="bg-mk-ink p-6 sm:p-8 text-mk-canvas space-y-3">
                 <h3 className="font-serif-display text-2xl font-semibold">Built for you if</h3>
-                <p className="text-sm sm:text-base leading-relaxed opacity-80">Your offer is proven, your ticket is ₦100,000 / $500 or more, you can fund ads directly to Meta, and you — or a named closer on your team — can take and close the booked calls. You want the system built and run — not another dashboard to operate.</p>
+                <p className="text-sm sm:text-base leading-relaxed opacity-80">Your offer is proven, your ticket is ₦150,000 / $750 or more, you can fund ads directly to Meta, and you — or a named closer on your team — can take and close the booked calls. You want the system built and run — not another dashboard to operate.</p>
               </div>
               <div className="bg-mk-surface p-6 sm:p-8 space-y-3">
                 <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Not for you if</h3>
@@ -508,7 +508,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">Who this is for — and the timeline.</h2>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, average ticket ₦100,000 / $500 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, average ticket ₦150,000 / $750 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.</span></li>
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span><strong className="text-mk-ink">A closer on your side:</strong> you as owner, or a named team member, take every booked call and close. We do not supply setters or closers — DSS trains your in-house team, and graduate placement is future and conditional. No closer capacity, no Sprint guarantee.</span></li>
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>At least ₦150,000 / $500 ad spend over 30 days, paid by you directly to Meta in your own currency.</span></li>
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Approvals within 48 hours. Build takes 3–5 extra days if starting from zero assets; the 30-day clock starts at ads-live.</span></li>

@@ -269,7 +269,7 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     packageType: 'MANAGED_LEAD_GENERATION',
     title: 'Meta Ads Management — Ads Only (Setup)',
     description: 'One-time premium campaign setup: Page/Instagram/ad-account linking check, pixel/dataset check, campaign architecture, tracking/UTM plan and launch QA. Ad spend is paid by the client directly to Meta and is never included in our fee.',
-    suitableCustomerSummary: 'Businesses with a proven offer (ticket ₦100,000+, maths checked in the Audit) who already have a landing page and someone answering enquiries. Setup ₦50,000 once.',
+    suitableCustomerSummary: 'Businesses with a proven offer (ticket ₦150,000+, maths checked in the Audit) who already have a landing page and someone answering enquiries. Setup ₦75,000 once.',
     defaultBasePrice: 75000.0,
     currency: 'NGN',
     billingFrequency: 'ONE_TIME',

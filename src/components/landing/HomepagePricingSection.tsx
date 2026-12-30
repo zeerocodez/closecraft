@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { GLOBAL_PRICING } from '@/lib/pricing-global';
 import {
   CheckCircle2,
   ArrowRight,
@@ -46,7 +47,7 @@ const SAAS_PLANS: PlanView[] = [
     tagline: 'Solo entrepreneurs and early-stage businesses establishing daily follow-up.',
     ctaLabel: 'START FREE',
     ctaHref: '/signup?plan=STARTER',
-    prices: { NG: 15000, US: 19, GB: 15, CA: 25 },
+    prices: { NG: GLOBAL_PRICING.saasStarterMonthly.NGN, US: GLOBAL_PRICING.saasStarterMonthly.USD, GB: 23, CA: 39 }, // GB/CA mirror src/lib/billing/catalog.ts
     limits: {
       workspaces: '1 Workspace',
       leads: '500 Active Leads',
@@ -69,7 +70,7 @@ const SAAS_PLANS: PlanView[] = [
     recommended: true,
     ctaLabel: 'START FREE',
     ctaHref: '/signup?plan=GROWTH',
-    prices: { NG: 35000, US: 49, GB: 39, CA: 65 },
+    prices: { NG: GLOBAL_PRICING.saasGrowthMonthly.NGN, US: GLOBAL_PRICING.saasGrowthMonthly.USD, GB: 47, CA: 79 }, // GB/CA mirror src/lib/billing/catalog.ts
     limits: {
       workspaces: '1 Workspace',
       leads: '2,000 Active Leads',
@@ -91,7 +92,7 @@ const SAAS_PLANS: PlanView[] = [
     tagline: 'Established sales teams handling high enquiry volumes across multiple pipelines.',
     ctaLabel: 'START FREE',
     ctaHref: '/signup?plan=SCALE',
-    prices: { NG: 75000, US: 99, GB: 79, CA: 129 },
+    prices: { NG: GLOBAL_PRICING.saasScaleMonthly.NGN, US: GLOBAL_PRICING.saasScaleMonthly.USD, GB: 95, CA: 159 }, // GB/CA mirror src/lib/billing/catalog.ts
     limits: {
       workspaces: '1 Workspace (Multi-Pipeline)',
       leads: '10,000 Active Leads',

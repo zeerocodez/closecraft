@@ -55,7 +55,7 @@ export default function LeadGenClient() {
   const faqs = [
     {
       q: 'Do you guarantee leads or sales?',
-      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is narrower and conditional: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦100,000+, margin and close-rate maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. Closing and revenue stay with you.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is narrower and conditional: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦150,000+, margin and close-rate maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. Closing and revenue stay with you.',
     },
     {
       q: 'Is ad spend included in your fee?',
@@ -125,7 +125,7 @@ export default function LeadGenClient() {
           </div>
 
           <div className="p-4 rounded-2xl bg-[#111C26] border border-white/10 text-xs sm:text-sm text-[#8A9CAE] max-w-xl mx-auto">
-            Built for proven offers with a ticket of ₦100,000 or more and calendar capacity to take calls. If the maths does not work, we will say so before you spend.
+            Built for proven offers with a ticket of ₦150,000 or more and calendar capacity to take calls. If the maths does not work, we will say so before you spend.
           </div>
         </section>
 
@@ -269,7 +269,7 @@ export default function LeadGenClient() {
             <div className="rounded-3xl bg-[#090D12] border border-white/15 p-6 space-y-4 shadow-xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#248277]/20 text-[#45bfae] font-bold">ADS ONLY · SETUP</span>
               <h3 className="font-bold text-white text-lg">Campaign Setup</h3>
-              <p className="text-3xl font-extrabold text-white">₦50,000 / $149 <span className="text-sm text-[#8A9CAE] font-semibold">once</span></p>
+              <p className="text-3xl font-extrabold text-white">₦75,000 / $199 <span className="text-sm text-[#8A9CAE] font-semibold">once</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>Page, Instagram and ad-account linking check</li>
                 <li>Pixel/dataset and tracking/UTM plan</li>
@@ -281,7 +281,7 @@ export default function LeadGenClient() {
             <div className="rounded-3xl bg-[#090D12] border-2 border-[#248277] p-6 space-y-4 shadow-2xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ADS ONLY · MANAGEMENT</span>
               <h3 className="font-bold text-white text-lg">Meta Ads Management</h3>
-              <p className="text-3xl font-extrabold text-[#45bfae]">₦100,000<span className="text-sm text-[#8A9CAE] font-semibold">/month, one price for everyone</span></p>
+              <p className="text-3xl font-extrabold text-[#45bfae]">₦125,000 / $499<span className="text-sm text-[#8A9CAE] font-semibold">/month, one price for everyone</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>1 offer, 1 location; copy variants, audience and placement setup</li>
                 <li>Monitoring, optimisation and a weekly scorecard with denominators</li>
