@@ -931,7 +931,7 @@ export default function InboxClient({
           {activeLead ? (
             <>
               {/* Conversation Header */}
-              <header className="px-4 py-2.5 bg-[#0a0d12]/85 backdrop-blur-md border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <header className="relative z-10 px-4 py-2 bg-[#0a0d12] border-b border-white/10 flex flex-nowrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm shadow-md shrink-0">
                     {activeLead.name?.substring(0, 2).toUpperCase() || 'LD'}
@@ -943,7 +943,7 @@ export default function InboxClient({
                         {leadStatusLabel(activeLead.status)}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-400 mt-0.5">
+                    <div className="flex flex-nowrap items-center gap-x-2 text-xs text-gray-400 mt-0.5 overflow-hidden whitespace-nowrap text-ellipsis">
                       <span className="font-mono">{activeLead.phone || activeLead.email}</span>
                       <span>•</span>
                       <span className="text-emerald-400 font-medium">{ENQUIRY_SOURCE_LABEL[getEnquirySource(activeLead)]} enquiry</span>
@@ -1054,10 +1054,10 @@ export default function InboxClient({
                   const el = e.currentTarget;
                   setShowLatestButton(el.scrollHeight - el.scrollTop - el.clientHeight > 240);
                 }}
-                className="flex-1 min-h-0 overflow-y-auto px-4 py-4 md:px-6"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 md:px-6 scroll-pb-16"
                 aria-label="Conversation messages, latest at the bottom"
               >
-                <div className="mx-auto flex max-w-3xl flex-col space-y-4">
+                <div className="mx-auto flex max-w-3xl flex-col space-y-4 pb-14">
                 {messages.length === 0 ? (
                   <EmptyState
                     title="No messages yet — you make the first move."
@@ -1100,7 +1100,7 @@ export default function InboxClient({
                               : 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white rounded-tr-sm shadow-emerald-950/30'
                           }`}
                         >
-                          <p className="whitespace-pre-wrap">{msg.content}</p>
+                          <p className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${isNote ? 'max-h-56 overflow-y-auto overscroll-contain pr-1' : ''}`}>{msg.content}</p>
 
                           {/* WhatsApp Delivery Receipt Indicators for Outbound Messages */}
                           {!isProspect && !isNote && (
@@ -1144,23 +1144,45 @@ export default function InboxClient({
                 <button
                   type="button"
                   onClick={() => scrollToLatest(true)}
-                  className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-black/40 hover:bg-emerald-400"
+                  className="absolute bottom-3 right-4 z-20 inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-black/50 ring-1 ring-black/30 hover:bg-emerald-400"
                 >
                   ↓ Latest message
                 </button>
               )}
               </div>
-              {/* Composer — novice-proof: choose who sees it, write, send.
-                  Everything wraps; nothing clips at phone width. */}
-              <div className="p-3 bg-[#0a0d12] border-t border-white/5 shrink-0">
+              {/* Composer — world-standard compact (WhatsApp Web / Intercom):
+                  one toolbar row, one input row. The thread keeps the height;
+                  nothing overlays it. Who-sees-it choice stays explicit. */}
+              <div className="relative z-10 shrink-0 border-t border-white/10 bg-[#0a0d12] p-2.5">
                 <div className="mx-auto max-w-3xl space-y-2">
-                  {/* Attach media or send a catalogue item — limits stated up front */}
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                  {!internalNoteMode && (
-                    <div className="space-y-1.5 sm:flex-1">
-                      <div className="grid grid-cols-2 gap-2">
-                        <label className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
-                          <ImagePlus size={16} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1" role="group" aria-label="Who sees this message">
+                      <button
+                        type="button"
+                        aria-pressed={!internalNoteMode}
+                        onClick={() => setInternalNoteMode(false)}
+                        className={`min-h-[38px] rounded-lg px-3 py-1 text-[13px] font-bold transition ${!internalNoteMode ? 'bg-emerald-500 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
+                      >
+                        Reply to customer
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={internalNoteMode}
+                        onClick={() => setInternalNoteMode(true)}
+                        title="Team only — customer never sees it"
+                        className={`min-h-[38px] rounded-lg px-3 py-1 text-[13px] font-bold transition ${internalNoteMode ? 'bg-amber-400 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
+                      >
+                        Internal note
+                        <span className="ml-1 hidden text-[10px] font-semibold opacity-80 xl:inline">Team only — customer never sees it</span>
+                      </button>
+                    </div>
+                    {!internalNoteMode && (
+                      <div className="ml-auto flex items-center gap-2">
+                        <label
+                          title="WhatsApp limits: image max 5 MB · video MP4 max 16 MB · PDF max 100 MB. Your typed text becomes the caption."
+                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[13px] font-bold text-white hover:bg-white/10"
+                        >
+                          <ImagePlus size={15} />
                           {isSendingMedia ? 'Sending…' : 'Photo / video'}
                           <input
                             type="file"
@@ -1174,160 +1196,126 @@ export default function InboxClient({
                           type="button"
                           onClick={() => void openCatalogue()}
                           aria-expanded={showCatalogue}
-                          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-white hover:bg-white/10"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[13px] font-bold text-white hover:bg-white/10"
                         >
-                          <Package size={16} /> Catalogue
+                          <Package size={15} /> Catalogue
                         </button>
                       </div>
-                      <p className="text-[11px] text-gray-500">
-                        WhatsApp limits: image max 5 MB · video MP4 max 16 MB · PDF max 100 MB. Your typed text becomes the caption.
-                      </p>
-                      {mediaError && (
-                        <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm leading-relaxed text-red-200">
-                          {mediaError}
+                    )}
+                  </div>
+
+                  {!internalNoteMode && mediaError && (
+                    <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-2.5 text-sm leading-relaxed text-red-200">
+                      {mediaError}
+                    </p>
+                  )}
+                  {!internalNoteMode && showCatalogue && (
+                    <div className="max-h-44 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+                      {catalogueLoading ? (
+                        <p className="text-sm text-gray-400">Loading your catalogue…</p>
+                      ) : catalogueItems.length === 0 ? (
+                        <p className="text-sm leading-relaxed text-gray-300">
+                          No catalogue items yet.{' '}
+                          <a href="/settings#catalogue" className="font-bold text-emerald-300 underline underline-offset-2">
+                            Set up your catalogue in Settings
+                          </a>{' '}
+                          — add name, price and photo once, send here in two taps.
                         </p>
-                      )}
-                      {showCatalogue && (
-                        <div className="max-h-44 overflow-y-auto rounded-2xl border border-white/10 bg-white/[0.02] p-3">
-                          {catalogueLoading ? (
-                            <p className="text-sm text-gray-400">Loading your catalogue…</p>
-                          ) : catalogueItems.length === 0 ? (
-                            <p className="text-sm leading-relaxed text-gray-300">
-                              No catalogue items yet.{' '}
-                              <a href="/settings#catalogue" className="font-bold text-emerald-300 underline underline-offset-2">
-                                Set up your catalogue in Settings
-                              </a>{' '}
-                              — add name, price and photo once, send here in two taps.
-                            </p>
-                          ) : (
-                            <ul className="grid gap-2 sm:grid-cols-2">
-                              {catalogueItems.map((item: any) => (
-                                <li key={item.id}>
-                                  <button
-                                    type="button"
-                                    disabled={isSendingMedia}
-                                    onClick={() => void handleSendCatalogueItem(item)}
-                                    className="flex min-h-[64px] w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left hover:border-emerald-500/40 hover:bg-emerald-500/[0.06] disabled:opacity-40"
-                                  >
-                                    {item.mediaUrl && item.mediaType === 'image' ? (
-                                      // eslint-disable-next-line @next/next/no-img-element
-                                      <img src={item.mediaUrl} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
-                                    ) : (
-                                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[9px] font-bold uppercase text-gray-400">
-                                        {item.mediaType || 'Text'}
-                                      </span>
-                                    )}
-                                    <span className="min-w-0">
-                                      <span className="block truncate text-sm font-bold text-white">{item.name}</span>
-                                      <span className="block text-xs font-semibold text-emerald-300">
-                                        {item.price != null ? `${item.currency || 'NGN'} ${Number(item.price).toLocaleString('en-NG')}` : 'Price on request'}
-                                        <span className="font-normal text-gray-500"> · tap to send</span>
-                                      </span>
-                                    </span>
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
+                      ) : (
+                        <ul className="grid gap-2 sm:grid-cols-2">
+                          {catalogueItems.map((item: any) => (
+                            <li key={item.id}>
+                              <button
+                                type="button"
+                                disabled={isSendingMedia}
+                                onClick={() => void handleSendCatalogueItem(item)}
+                                className="flex min-h-[56px] w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-left hover:border-emerald-500/40 hover:bg-emerald-500/[0.06] disabled:opacity-40"
+                              >
+                                {item.mediaUrl && item.mediaType === 'image' ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img src={item.mediaUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                                ) : (
+                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[9px] font-bold uppercase text-gray-400">
+                                    {item.mediaType || 'Text'}
+                                  </span>
+                                )}
+                                <span className="min-w-0">
+                                  <span className="block truncate text-sm font-bold text-white">{item.name}</span>
+                                  <span className="block text-xs font-semibold text-emerald-300">
+                                    {item.price != null ? `${item.currency || 'NGN'} ${Number(item.price).toLocaleString('en-NG')}` : 'Price on request'}
+                                    <span className="font-normal text-gray-500"> · tap to send</span>
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
                       )}
                     </div>
                   )}
 
-                  {/* Who sees this? The one choice that prevents accidents. */}
-                  <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/5 p-1 sm:flex-1" role="group" aria-label="Who sees this message">
-                    <button
-                      type="button"
-                      aria-pressed={!internalNoteMode}
-                      onClick={() => setInternalNoteMode(false)}
-                      className={`min-h-[42px] rounded-xl px-3 py-1.5 text-sm font-bold transition ${!internalNoteMode ? 'bg-emerald-500 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
-                    >
-                      Reply to customer
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={internalNoteMode}
-                      onClick={() => setInternalNoteMode(true)}
-                      className={`min-h-[42px] rounded-xl px-3 py-1.5 text-sm font-bold transition ${internalNoteMode ? 'bg-amber-400 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
-                    >
-                      Internal note
-                      <span className="block text-[10px] font-semibold leading-tight opacity-80">Team only — customer never sees it</span>
-                    </button>
-                  </div>
-                  </div>
+                  {!internalNoteMode && (
+                    <details className="rounded-xl border border-white/5 bg-white/[0.02] px-3">
+                      <summary className="cursor-pointer list-none py-1.5 text-xs font-bold text-gray-300">
+                        Quick replies <span className="font-normal text-gray-500">(optional — tap one, then edit)</span>
+                      </summary>
+                      <div className="flex flex-wrap gap-2 pb-2.5">
+                        {quickTemplates.map((t, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => { setComposerText(t.text); focusComposer(); }}
+                            className="min-h-[40px] rounded-xl bg-white/5 hover:bg-white/10 px-3 py-2 text-left text-xs font-medium text-gray-200 border border-white/10"
+                          >
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  )}
 
-                  <form onSubmit={handleSendMessage} className="space-y-2">
+                  <form onSubmit={handleSendMessage} className="flex flex-wrap items-end gap-2">
                     <label className="sr-only" htmlFor="inbox-composer">
                       {internalNoteMode ? 'Internal note — team only, never sent to the customer' : 'Your reply to the customer'}
                     </label>
                     <textarea
                       id="inbox-composer"
                       ref={composerRef}
-                      rows={2}
-                      placeholder={internalNoteMode ? 'Write a note for your team…' : 'Write your reply here — or tap Draft with AI below and edit it in your own words…'}
+                      rows={1}
+                      placeholder={internalNoteMode ? 'Write a note for your team…' : 'Write your reply — or tap Draft with AI and edit it in your own words…'}
                       value={composerText}
                       onChange={(e) => setComposerText(e.target.value)}
-                      className={`w-full rounded-2xl border px-4 py-3 text-base leading-relaxed text-white placeholder-gray-500 focus:outline-none transition-all resize-y min-h-[56px] max-h-36 ${internalNoteMode ? 'bg-amber-950/30 border-amber-500/40 focus:border-amber-400' : 'bg-[#161a1d] border-white/10 focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)]'}`}
+                      className={`order-first min-h-[44px] max-h-32 w-full flex-1 resize-y rounded-2xl border px-4 py-2.5 text-base leading-relaxed text-white placeholder-gray-500 focus:outline-none transition-all sm:order-none sm:w-auto ${internalNoteMode ? 'bg-amber-950/30 border-amber-500/40 focus:border-amber-400' : 'bg-[#161a1d] border-white/10 focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)]'}`}
                     />
-
                     {!internalNoteMode && (
-                      <details className="rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2">
-                        <summary className="cursor-pointer list-none py-1 text-xs font-bold text-gray-300">
-                          Quick replies <span className="font-normal text-gray-500">(optional — tap one, then edit)</span>
-                        </summary>
-                        <div className="flex flex-wrap gap-2 pb-2">
-                          {quickTemplates.map((t, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => { setComposerText(t.text); focusComposer(); }}
-                              className="min-h-[44px] rounded-xl bg-white/5 hover:bg-white/10 px-3 py-2 text-left text-xs font-medium text-gray-200 border border-white/10"
-                            >
-                              {t.label}
-                            </button>
-                          ))}
-                        </div>
-                      </details>
-                    )}
-
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {!internalNoteMode && (
-                        <button
-                          type="button"
-                          onClick={handleDraftWithAi}
-                          disabled={isDrafting}
-                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-40"
-                        >
-                          <Sparkles size={16} className="text-accent-lime" />
-                          {isDrafting ? 'Drafting…' : 'Draft with AI'}
-                        </button>
-                      )}
                       <button
-                        type="submit"
-                        disabled={isSending || !composerText.trim()}
-                        className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold shadow-md transition disabled:opacity-40 ${internalNoteMode ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 sm:col-span-2' : 'bg-emerald-500 text-slate-950 shadow-emerald-500/25 hover:bg-emerald-400'}`}
+                        type="button"
+                        onClick={handleDraftWithAi}
+                        disabled={isDrafting}
+                        className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-40 sm:flex-none"
                       >
-                        <Send size={16} />
-                        {isSending ? 'Sending…' : internalNoteMode ? 'Save internal note' : 'Send reply'}
+                        <Sparkles size={16} className="text-accent-lime" />
+                        {isDrafting ? 'Drafting…' : 'Draft with AI'}
                       </button>
-                    </div>
-
-                    <p className="text-center text-[11px] leading-relaxed text-gray-500">
-                      {internalNoteMode
-                        ? 'Saved to this conversation for your team. The customer does not receive it.'
-                        : activeLead.phone
-                          ? <>Sends from your WhatsApp Business number{assignedRep ? <> · Owner: <span className="text-emerald-400">{assignedRep.name}</span></> : null}. Nothing sends until you tap Send reply.</>
-                          : 'Nothing sends until you tap Send reply.'}
-                      {!internalNoteMode && activeLead.phone && (
-                        <>
-                          {' '}
-                          <button type="button" onClick={handleDirectWhatsAppOutreach} className="font-semibold text-gray-300 underline decoration-dotted underline-offset-2 hover:text-white">
-                            Open in WhatsApp instead
-                          </button>
-                        </>
-                      )}
-                    </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={isSending || !composerText.trim()}
+                      title={internalNoteMode ? 'Saved to this conversation for your team. The customer does not receive it.' : 'Nothing sends until you tap Send reply.'}
+                      className={`inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-2 text-sm font-bold shadow-md transition disabled:opacity-40 sm:flex-none ${internalNoteMode ? 'bg-amber-400 text-slate-950 hover:bg-amber-300' : 'bg-emerald-500 text-slate-950 shadow-emerald-500/25 hover:bg-emerald-400'}`}
+                    >
+                      <Send size={16} />
+                      {isSending ? 'Sending…' : internalNoteMode ? 'Save internal note' : 'Send reply'}
+                    </button>
                   </form>
+                  {!internalNoteMode && activeLead.phone && (
+                    <p className="text-right text-[11px] text-gray-500">
+                      Sends from your WhatsApp Business number ·{' '}
+                      <button type="button" onClick={handleDirectWhatsAppOutreach} className="font-semibold text-gray-300 underline decoration-dotted underline-offset-2 hover:text-white">
+                        Open in WhatsApp instead
+                      </button>
+                    </p>
+                  )}
                 </div>
               </div>
             </>

@@ -44,7 +44,7 @@ test('the DSS clinic uses the product emerald, not the off-brand green', () => {
 
 test('inbox second pass: glass thread header, sheen frame, focus glow, gradient human bubble', () => {
   const inbox = read('src/app/(saas)/inbox/InboxClient.tsx');
-  assert.match(inbox, /backdrop-blur-md border-b border-white\/10/);
+  assert.match(inbox, /bg-\[#0a0d12\] border-b border-white\/10/); // solid header: nothing shows through over the thread
   assert.match(inbox, /border-white\/10 rounded-2xl overflow-hidden shadow-2xl card-sheen/);
   assert.match(inbox, /focus:shadow-\[0_0_0_4px_rgba\(16,185,129,0\.12\)\]/);
   assert.match(inbox, /from-emerald-500 to-emerald-600/);

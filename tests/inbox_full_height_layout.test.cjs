@@ -30,9 +30,20 @@ test('client: thread flexes, chrome compact, catalogue capped', () => {
   assert.ok(client.includes('relative flex-1 min-h-0 flex flex-col'), 'thread area flexes');
   assert.ok(client.includes('flex-1 min-h-0 overflow-y-auto'), 'thread scrolls internally');
   assert.ok(client.includes('max-h-44 overflow-y-auto'), 'catalogue panel capped');
-  assert.ok(client.includes('min-h-[56px] max-h-36'), 'composer textarea compact, capped');
+  assert.ok(client.includes('min-h-[44px] max-h-32'), 'composer textarea one-row, capped');
   assert.ok(!client.includes('min-h-[88px]'), 'old tall textarea gone');
   assert.ok(!client.includes('Your next step'), 'no card hiding messages');
   assert.ok(client.includes('Book call'), 'compact booking in header');
   assert.ok(client.includes('Photo / video') && client.includes('image max 5 MB'), 'media + limits still clear');
+});
+
+test('overlay fix: latest pill bottom-right, thread padded, note contained', () => {
+  const client = read('src/app/(saas)/inbox/InboxClient.tsx');
+  assert.ok(client.includes('absolute bottom-3 right-4 z-20'), 'pill bottom-right above thread only');
+  assert.ok(!client.includes('left-1/2 -translate-x-1/2 inline-flex min-h-[44px]'), 'pill no longer centred over header/composer');
+  assert.ok(client.includes('pb-14'), 'last message clears the pill');
+  assert.ok(client.includes('max-h-56 overflow-y-auto'), 'long internal note scrolls inside its bubble');
+  assert.ok(client.includes('[overflow-wrap:anywhere]'), 'long words never burst the bubble');
+  assert.ok(client.includes('flex-nowrap items-center justify-between'), 'conversation header one row, meta truncates');
+  assert.ok(!client.includes('sm:items-stretch'), 'composer toolbar no longer stretches toggle tall');
 });

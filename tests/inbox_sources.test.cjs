@@ -78,7 +78,7 @@ describe('Inbox readability pass', () => {
     // behind chrome — compact composer replaces generous padding.
     const src = read('src/app/(saas)/inbox/InboxClient.tsx');
     assert.ok(src.includes('max-w-3xl'), 'thread column centred at readable width');
-    assert.ok(src.includes('p-3 bg-[#0a0d12] border-t'), 'compact composer');
+    assert.ok(src.includes('border-t border-white/10 bg-[#0a0d12] p-2.5'), 'compact composer');
     assert.ok(src.includes('flex-1 min-h-0 overflow-y-auto'), 'thread flexes full height');
   });
 
