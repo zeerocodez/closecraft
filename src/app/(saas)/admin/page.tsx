@@ -2,6 +2,7 @@ import React from 'react';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { getAllAffiliateStoreData } from '@/lib/dss/affiliate-store';
 import AdminDashboardClient from './AdminDashboardClient';
 import PremiumDashboardShell from '@/components/dashboard/PremiumDashboardShell';
@@ -312,7 +313,7 @@ export default async function AdminPage() {
     }
   }));
 
-  return (<div className="space-y-6"><PremiumDashboardShell eyebrow="Admin dashboard" title="Platform health, honestly" subtitle="Tenants, leads and approvals with denominators. Grants evidence at /admin/grants." next={pickNextAction('admin',{applications:pendingOrgs})} rows={[{label:'Approved workspaces',value:approvedOrgs,denominator:totalOrgs},{label:'Pending',value:pendingOrgs,denominator:totalOrgs},{label:'Leads',value:totalLeads,denominator:totalLeads}]} /><AdminDashboardClient
+  return (<div className="space-y-6"><PremiumDashboardShell eyebrow="Admin dashboard" title="Platform health, honestly" subtitle="Tenants, leads and approvals with denominators. Grants evidence at /admin/grants. Teardown & Lead Leak Audits at /admin/audits." next={pickNextAction('admin',{applications:pendingOrgs})} rows={[{label:'Approved workspaces',value:approvedOrgs,denominator:totalOrgs},{label:'Pending',value:pendingOrgs,denominator:totalOrgs},{label:'Leads',value:totalLeads,denominator:totalLeads}]} /><div className="flex flex-wrap gap-3"><Link href="/admin/audits" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary">Teardown &amp; Lead Leak Audits</Link><Link href="/admin/grants" className="inline-flex min-h-11 items-center rounded-xl border border-outline-variant/60 px-5 py-2.5 text-sm font-bold text-on-surface">Grants &amp; metrics</Link></div><AdminDashboardClient
       organizations={organizations}
       users={users}
       wonDeals={wonDeals}

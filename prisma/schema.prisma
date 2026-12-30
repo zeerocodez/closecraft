@@ -3991,3 +3991,39 @@ model DssExternalPurchaseClaim {
   @@index([status, createdAt])
   @@index([email])
 }
+
+// Lead Leak Teardown / Audit (30 Dec 2026): operator-run prospect
+// audits behind /admin/audits. Internal CloseCraft records, not
+// tenant data — no organizationId; access is SUPER_ADMIN/OPERATOR
+// only, enforced server-side in the actions. scores/evidence/
+// fitGate/funnel mirror the standalone checklist tool's JSON export
+// (src/lib/audits/leadLeakAudit.ts is the shared definition).
+// Additive only.
+model LeadLeakAudit {
+  id              String    @id @default(cuid())
+  mode            String    @default("TEARDOWN") // TEARDOWN, AUDIT
+  status          String    @default("DRAFT") // DRAFT, IN_PROGRESS, DELIVERED, CONVERTED, CLOSED_NO_FIT
+  business        String
+  contact         String    @default("")
+  windowLabel     String    @default("")
+  ticketNgn       Int?
+  adSpendNgn      Int?
+  scores          Json      @default("{}") // { "zone-item": 0|1|2|-1 }
+  evidence        Json      @default("{}") // { "zone-item": "evidence text" }
+  fitGate         Json      @default("{}") // { "0".."7": true }
+  funnel          Json      @default("{}") // { Received: n|null, ... }
+  overallScore    Int? // recomputed server-side on every save, never trusted from client
+  verdictKind     String? // UNSCORED, SPRINT_ELIGIBLE, TICKET_TOO_LOW, NOT_SPRINT_READY
+  report          String? // generated report snapshot at delivery
+  nextStep        String    @default("")
+  createdById     String
+  deliveredAt     DateTime? // starts the 30-day ₦50,000 credit window (AUDIT mode)
+  creditAppliedAt DateTime? // credit applied once on conversion; never stacks
+  convertedTo     String? // SPRINT, PILOT, SETUP
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([mode, createdAt])
+  @@index([createdById])
+}
