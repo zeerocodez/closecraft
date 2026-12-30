@@ -73,15 +73,18 @@ describe('Inbox readability pass', () => {
     assert.ok(src.includes('p-4 rounded-2xl cursor-pointer'));
   });
 
-  it('thread and composer have generous padding', () => {
+  it('thread primary: compact composer, messages never hidden', () => {
+    // Emmanuel 30 Dec 2026: expand the screen, stop hiding messages
+    // behind chrome — compact composer replaces generous padding.
     const src = read('src/app/(saas)/inbox/InboxClient.tsx');
     assert.ok(src.includes('max-w-3xl'), 'thread column centred at readable width');
-    assert.ok(src.includes('p-4 md:p-5 bg-[#0a0d12] border-t'));
+    assert.ok(src.includes('p-3 bg-[#0a0d12] border-t'), 'compact composer');
+    assert.ok(src.includes('flex-1 min-h-0 overflow-y-auto'), 'thread flexes full height');
   });
 
-  it('page frame breathes', () => {
+  it('page frame fills the viewport', () => {
     const src = read('src/app/(saas)/inbox/page.tsx');
-    assert.ok(src.includes('p-4 sm:p-6'));
+    assert.ok(src.includes('h-full min-h-0'), 'full-height frame, no wasted space below');
     assert.ok(src.includes('WhatsApp &bull; Meta Ads &bull; Web enquiries'));
   });
 });

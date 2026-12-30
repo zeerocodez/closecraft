@@ -33,7 +33,6 @@ import {
   PanelRight,
   RefreshCw,
   CalendarCheck,
-  ListChecks,
   ImagePlus,
   Package,
   X
@@ -169,9 +168,11 @@ export default function InboxClient({
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Quick Response Presets — shown contextually under the guided step so
-  // the composer offers the words for the step the client is actually on.
+  // Quick replies — the words for each step, in the composer where the
+  // novice is already looking. Tap, edit, send. Nothing sends itself.
   const quickTemplates = [
+    { label: 'Qualify: need, budget, timing', text: 'Thanks for reaching out — so I point you to the right option: what exactly do you need, what budget range are you working with, and when would you like to start?' },
+    { label: 'Gentle follow-up', text: 'Hi, just checking you saw my last message. Happy to answer any question here — what would help you decide?' },
     { label: 'Book Demo 📅', text: 'Hi! Let’s schedule a brief 15-minute walkthrough to review your revenue targets. What time works best for you this week?' },
     { label: 'Send Scoped Quote 📄', text: 'Thanks for clarifying your requirements. I have prepared our verified scope and proposal for your review. Would you like me to share the link here?' },
     { label: 'Diagnose Objection 🎯', text: 'Completely understand your perspective. To make sure we address your exact hesitation, is your primary concern around implementation timeline or ROI velocity?' },
@@ -516,42 +517,6 @@ export default function InboxClient({
     router.refresh();
   };
 
-  const handleGuidedCta = () => {
-    if (!activeLead || !guided) return;
-    switch (guided.id) {
-      case 'claim':
-        void claimAction('claim');
-        break;
-      case 'teammate':
-        void claimAction('takeover');
-        break;
-      case 'reply':
-        focusComposer();
-        void handleDraftWithAi();
-        break;
-      case 'qualify':
-        setComposerText(
-          `Thanks ${activeLead.name?.split(' ')[0] || 'there'} — so I point you to the right option: what exactly do you need, what budget range are you working with, and when would you like to start?`
-        );
-        focusComposer();
-        break;
-      case 'waiting':
-        setComposerText(
-          `Hi ${activeLead.name?.split(' ')[0] || 'there'}, just checking you saw my last message. Happy to answer any question here — what would help you decide?`
-        );
-        focusComposer();
-        break;
-      case 'book':
-        router.push(`/appointments?leadId=${activeLead.id}&book=1`);
-        break;
-      case 'booked':
-        router.push(`/appointments?leadId=${activeLead.id}`);
-        break;
-      default:
-        break;
-    }
-  };
-
   // Attach image/video/PDF: validate WhatsApp limits in the browser first
   // (plain fix-it error inline), then upload + send via the tenant number.
   const handleAttachFile = async (file: File | null) => {
@@ -720,13 +685,10 @@ export default function InboxClient({
           }`}
         >
           {/* Search & Channel Filters */}
-          <div className="p-4 border-b border-white/5 space-y-3 shrink-0">
-            <div>
-              <h2 className="text-base font-bold text-white">Start here</h2>
-              <p className="text-xs leading-relaxed text-gray-400">
-                Work top to bottom. Each card says what that enquiry needs next — reply, qualify, or book.
-              </p>
-            </div>
+          <div className="p-3 border-b border-white/5 space-y-2 shrink-0">
+            <p className="text-xs leading-snug text-gray-400">
+              <span className="text-sm font-bold text-white">Start here</span> — work top to bottom. Each card says what that enquiry needs next — reply, qualify, or book.
+            </p>
             {/* Search Box */}
             <div className="relative">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -735,7 +697,7 @@ export default function InboxClient({
                 placeholder="Search conversations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#161a1d] border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                className="w-full bg-[#161a1d] border border-white/10 rounded-xl py-2 pl-9 pr-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-colors"
               />
             </div>
 
@@ -744,7 +706,7 @@ export default function InboxClient({
               <button
                 type="button"
                 onClick={() => setActiveChannelFilter('ALL')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                   activeChannelFilter === 'ALL'
                     ? 'bg-emerald-500 text-slate-950 font-extrabold'
                     : 'bg-white/5 hover:bg-white/10 text-gray-400'
@@ -755,7 +717,7 @@ export default function InboxClient({
               <button
                 type="button"
                 onClick={() => setActiveChannelFilter('WHATSAPP')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
                   activeChannelFilter === 'WHATSAPP'
                     ? 'bg-emerald-600 text-white'
                     : 'bg-white/5 hover:bg-white/10 text-gray-400'
@@ -766,7 +728,7 @@ export default function InboxClient({
               <button
                 type="button"
                 onClick={() => setActiveChannelFilter('META_ADS')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
                   activeChannelFilter === 'META_ADS'
                     ? 'bg-blue-600 text-white'
                     : 'bg-white/5 hover:bg-white/10 text-gray-400'
@@ -777,7 +739,7 @@ export default function InboxClient({
               <button
                 type="button"
                 onClick={() => setActiveChannelFilter('WEB')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
                   activeChannelFilter === 'WEB'
                     ? 'bg-violet-600 text-white'
                     : 'bg-white/5 hover:bg-white/10 text-gray-400'
@@ -788,7 +750,7 @@ export default function InboxClient({
               <button
                 type="button"
                 onClick={() => setActiveChannelFilter('HOT')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
                   activeChannelFilter === 'HOT'
                     ? 'bg-amber-500 text-black'
                     : 'bg-white/5 hover:bg-white/10 text-amber-400'
@@ -799,7 +761,7 @@ export default function InboxClient({
               <button
                 type="button"
                 onClick={() => setActiveChannelFilter('HANDOFF')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                   activeChannelFilter === 'HANDOFF'
                     ? 'bg-emerald-500 text-slate-950 font-extrabold'
                     : 'bg-white/5 hover:bg-white/10 text-gray-400'
@@ -851,7 +813,7 @@ export default function InboxClient({
                   >
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm shrink-0">
                           {lead.name?.substring(0, 2).toUpperCase() || 'LD'}
                         </div>
                         <div className="min-w-0">
@@ -952,7 +914,7 @@ export default function InboxClient({
           {activeLead ? (
             <>
               {/* Conversation Header */}
-              <header className="px-5 py-4 bg-[#0a0d12]/85 backdrop-blur-md border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <header className="px-4 py-2.5 bg-[#0a0d12]/85 backdrop-blur-md border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm shadow-md shrink-0">
                     {activeLead.name?.substring(0, 2).toUpperCase() || 'LD'}
@@ -968,11 +930,37 @@ export default function InboxClient({
                       <span className="font-mono">{activeLead.phone || activeLead.email}</span>
                       <span>•</span>
                       <span className="text-emerald-400 font-medium">{ENQUIRY_SOURCE_LABEL[getEnquirySource(activeLead)]} enquiry</span>
+                      <span>•</span>
+                      <span>{assignedRep ? `Owner: ${assignedRep.name}` : 'Unassigned — claim it to reply'}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
+                  {/* Compact actions — no card over the thread. Book is the
+                      outcome; claim/release keeps team ownership clear. */}
+                  {guided?.id === 'claim' && (
+                    <button type="button" onClick={() => void claimAction('claim')} className="inline-flex min-h-[40px] items-center rounded-xl bg-emerald-500 px-3.5 py-1.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+                      Claim conversation
+                    </button>
+                  )}
+                  {guided?.id === 'teammate' && (
+                    <button type="button" onClick={() => void claimAction('takeover')} className="inline-flex min-h-[40px] items-center rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-gray-200 transition hover:bg-white/10">
+                      Take over
+                    </button>
+                  )}
+                  {activeLead.assignedUserId === currentUserId && guided?.id !== 'viewer' && (
+                    <button type="button" onClick={() => void claimAction('release')} className="hidden min-h-[40px] items-center rounded-xl px-2 py-1.5 text-xs font-semibold text-gray-400 transition hover:bg-white/5 hover:text-gray-200 sm:inline-flex">
+                      Release
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => router.push(guided?.id === 'booked' ? `/appointments?leadId=${activeLead.id}` : `/appointments?leadId=${activeLead.id}&book=1`)}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-1.5 text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/25 transition hover:bg-emerald-400"
+                  >
+                    <CalendarCheck size={15} /> {guided?.id === 'booked' ? 'View booking' : 'Book call'}
+                  </button>
                   {/* Toggle Lead Intelligence Inspector Drawer */}
                   <button
                     type="button"
@@ -1003,70 +991,6 @@ export default function InboxClient({
                 </div>
               </header>
 
-              {/* Guided next step — compact & collapsible so the thread stays
-                  primary. Title + one action always visible; the why is one tap. */}
-              {guided && (
-                <div className="px-4 md:px-6 pt-3 shrink-0">
-                  <div className="mx-auto max-w-3xl rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-300">
-                        <ListChecks size={13} /> Your next step
-                      </span>
-                      <ol className="flex items-center gap-1.5" aria-label="Progress: reply, qualify, book">
-                        {guided.rail.map((step, i) => (
-                          <li key={step.id} className="flex items-center gap-1.5">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                                step.state === 'done'
-                                  ? 'bg-emerald-500/20 text-emerald-300'
-                                  : step.state === 'current'
-                                    ? 'bg-emerald-500 text-slate-950'
-                                    : 'bg-white/5 text-gray-500'
-                              }`}
-                              aria-current={step.state === 'current' ? 'step' : undefined}
-                            >
-                              {step.state === 'done' ? <Check size={11} /> : <span>{i + 1}</span>}
-                              {step.label}
-                            </span>
-                            {i < guided.rail.length - 1 && <span className="h-px w-3 bg-white/15" aria-hidden="true" />}
-                          </li>
-                        ))}
-                      </ol>
-                      <span className="text-[11px] font-semibold text-gray-400">{guided.whoseMove}</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <h3 className="min-w-0 flex-1 text-base font-bold text-white">{guided.title}</h3>
-                      {guided.ctaLabel && (
-                        <button
-                          type="button"
-                          onClick={handleGuidedCta}
-                          disabled={guided.id === 'reply' && isDrafting}
-                          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/25 transition hover:bg-emerald-400 disabled:opacity-50"
-                        >
-                          {guided.id === 'book' || guided.id === 'booked' ? <CalendarCheck size={15} /> : <Sparkles size={15} />}
-                          {guided.id === 'reply' && isDrafting ? 'Drafting…' : guided.ctaLabel}
-                        </button>
-                      )}
-                    </div>
-                    <details className="mt-1">
-                      <summary className="min-h-[44px] cursor-pointer list-none py-2 text-xs font-semibold text-emerald-300">
-                        Why this step? Tap for guidance
-                      </summary>
-                      <p className="pb-1 text-sm leading-relaxed text-gray-300">{guided.detail}</p>
-                      {guided.id !== 'viewer' && activeLead.assignedUserId === currentUserId && (
-                        <button
-                          type="button"
-                          onClick={() => void claimAction('release')}
-                          className="min-h-[44px] rounded-xl px-2 py-2 text-xs font-semibold text-gray-400 transition hover:bg-white/5 hover:text-gray-200"
-                        >
-                          Release to team
-                        </button>
-                      )}
-                    </details>
-                  </div>
-                </div>
-              )}
-
               {/* AI Auto-Pilot Warning Banner */}
               {isAiPaused && (
                 <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 text-xs text-amber-300 flex items-center justify-between shrink-0">
@@ -1092,14 +1016,14 @@ export default function InboxClient({
                   const el = e.currentTarget;
                   setShowLatestButton(el.scrollHeight - el.scrollTop - el.clientHeight > 240);
                 }}
-                className="flex-1 overflow-y-auto px-4 py-5 md:px-6"
+                className="flex-1 min-h-0 overflow-y-auto px-4 py-4 md:px-6"
                 aria-label="Conversation messages, latest at the bottom"
               >
-                <div className="mx-auto flex max-w-3xl flex-col space-y-5">
+                <div className="mx-auto flex max-w-3xl flex-col space-y-4">
                 {messages.length === 0 ? (
                   <EmptyState
                     title="No messages yet — you make the first move."
-                    description="Follow Your next step above: draft a reply with AI, edit it in your own words, and send. Then qualify, then book the call."
+                    description="Draft a reply with AI below, edit it in your own words, and send. Then qualify, then tap Book call at the top."
                     icon="MessageSquare"
                     className="flex-1"
                   />
@@ -1128,7 +1052,7 @@ export default function InboxClient({
                         </div>
 
                         <div
-                          className={`p-4 rounded-2xl text-sm leading-relaxed shadow-md ${
+                          className={`p-3.5 rounded-2xl text-sm leading-relaxed shadow-md ${
                             isProspect
                               ? 'bg-[#161a1d] border border-white/10 text-gray-200 rounded-tl-sm'
                               : isNote
@@ -1190,13 +1114,14 @@ export default function InboxClient({
               </div>
               {/* Composer — novice-proof: choose who sees it, write, send.
                   Everything wraps; nothing clips at phone width. */}
-              <div className="p-4 md:p-5 bg-[#0a0d12] border-t border-white/5 shrink-0">
-                <div className="mx-auto max-w-3xl space-y-3">
+              <div className="p-3 bg-[#0a0d12] border-t border-white/5 shrink-0">
+                <div className="mx-auto max-w-3xl space-y-2">
                   {/* Attach media or send a catalogue item — limits stated up front */}
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
                   {!internalNoteMode && (
-                    <div className="space-y-2">
+                    <div className="space-y-1.5 sm:flex-1">
                       <div className="grid grid-cols-2 gap-2">
-                        <label className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-bold text-white hover:bg-white/10">
+                        <label className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
                           <ImagePlus size={16} />
                           {isSendingMedia ? 'Sending…' : 'Photo / video'}
                           <input
@@ -1211,7 +1136,7 @@ export default function InboxClient({
                           type="button"
                           onClick={() => void openCatalogue()}
                           aria-expanded={showCatalogue}
-                          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-bold text-white hover:bg-white/10"
+                          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-white hover:bg-white/10"
                         >
                           <Package size={16} /> Catalogue
                         </button>
@@ -1225,7 +1150,7 @@ export default function InboxClient({
                         </p>
                       )}
                       {showCatalogue && (
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+                        <div className="max-h-44 overflow-y-auto rounded-2xl border border-white/10 bg-white/[0.02] p-3">
                           {catalogueLoading ? (
                             <p className="text-sm text-gray-400">Loading your catalogue…</p>
                           ) : catalogueItems.length === 0 ? (
@@ -1272,12 +1197,12 @@ export default function InboxClient({
                   )}
 
                   {/* Who sees this? The one choice that prevents accidents. */}
-                  <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/5 p-1" role="group" aria-label="Who sees this message">
+                  <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/5 p-1 sm:flex-1" role="group" aria-label="Who sees this message">
                     <button
                       type="button"
                       aria-pressed={!internalNoteMode}
                       onClick={() => setInternalNoteMode(false)}
-                      className={`min-h-[48px] rounded-xl px-3 py-2 text-sm font-bold transition ${!internalNoteMode ? 'bg-emerald-500 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
+                      className={`min-h-[42px] rounded-xl px-3 py-1.5 text-sm font-bold transition ${!internalNoteMode ? 'bg-emerald-500 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
                     >
                       Reply to customer
                     </button>
@@ -1285,30 +1210,31 @@ export default function InboxClient({
                       type="button"
                       aria-pressed={internalNoteMode}
                       onClick={() => setInternalNoteMode(true)}
-                      className={`min-h-[48px] rounded-xl px-3 py-2 text-sm font-bold transition ${internalNoteMode ? 'bg-amber-400 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
+                      className={`min-h-[42px] rounded-xl px-3 py-1.5 text-sm font-bold transition ${internalNoteMode ? 'bg-amber-400 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
                     >
                       Internal note
-                      <span className="block text-[11px] font-semibold opacity-80">Team only — customer never sees it</span>
+                      <span className="block text-[10px] font-semibold leading-tight opacity-80">Team only — customer never sees it</span>
                     </button>
                   </div>
+                  </div>
 
-                  <form onSubmit={handleSendMessage} className="space-y-3">
+                  <form onSubmit={handleSendMessage} className="space-y-2">
                     <label className="sr-only" htmlFor="inbox-composer">
                       {internalNoteMode ? 'Internal note — team only, never sent to the customer' : 'Your reply to the customer'}
                     </label>
                     <textarea
                       id="inbox-composer"
                       ref={composerRef}
-                      rows={3}
+                      rows={2}
                       placeholder={internalNoteMode ? 'Write a note for your team…' : 'Write your reply here — or tap Draft with AI below and edit it in your own words…'}
                       value={composerText}
                       onChange={(e) => setComposerText(e.target.value)}
-                      className={`w-full rounded-2xl border px-4 py-3 text-base leading-relaxed text-white placeholder-gray-500 focus:outline-none transition-all resize-y min-h-[88px] ${internalNoteMode ? 'bg-amber-950/30 border-amber-500/40 focus:border-amber-400' : 'bg-[#161a1d] border-white/10 focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)]'}`}
+                      className={`w-full rounded-2xl border px-4 py-3 text-base leading-relaxed text-white placeholder-gray-500 focus:outline-none transition-all resize-y min-h-[56px] max-h-36 ${internalNoteMode ? 'bg-amber-950/30 border-amber-500/40 focus:border-amber-400' : 'bg-[#161a1d] border-white/10 focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)]'}`}
                     />
 
                     {!internalNoteMode && (
                       <details className="rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2">
-                        <summary className="min-h-[44px] cursor-pointer list-none py-2 text-xs font-bold text-gray-300">
+                        <summary className="cursor-pointer list-none py-1 text-xs font-bold text-gray-300">
                           Quick replies <span className="font-normal text-gray-500">(optional — tap one, then edit)</span>
                         </summary>
                         <div className="flex flex-wrap gap-2 pb-2">
@@ -1332,7 +1258,7 @@ export default function InboxClient({
                           type="button"
                           onClick={handleDraftWithAi}
                           disabled={isDrafting}
-                          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-40"
+                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-40"
                         >
                           <Sparkles size={16} className="text-accent-lime" />
                           {isDrafting ? 'Drafting…' : 'Draft with AI'}
@@ -1341,7 +1267,7 @@ export default function InboxClient({
                       <button
                         type="submit"
                         disabled={isSending || !composerText.trim()}
-                        className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold shadow-md transition disabled:opacity-40 ${internalNoteMode ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 sm:col-span-2' : 'bg-emerald-500 text-slate-950 shadow-emerald-500/25 hover:bg-emerald-400'}`}
+                        className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold shadow-md transition disabled:opacity-40 ${internalNoteMode ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 sm:col-span-2' : 'bg-emerald-500 text-slate-950 shadow-emerald-500/25 hover:bg-emerald-400'}`}
                       >
                         <Send size={16} />
                         {isSending ? 'Sending…' : internalNoteMode ? 'Save internal note' : 'Send reply'}
@@ -1371,7 +1297,7 @@ export default function InboxClient({
             <div className="flex-1 flex items-center justify-center p-6">
               <EmptyState
                 title="Pick a conversation on the left."
-                description="Then follow the steps at the top: reply, qualify, book. One clear next action at a time."
+                description="Then reply, qualify, and book the call. The card tells you what each enquiry needs next."
                 icon="MessageSquare"
               />
             </div>

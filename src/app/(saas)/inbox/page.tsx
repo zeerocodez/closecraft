@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { redirect } from 'next/navigation';
 import InboxClient from './InboxClient';
-import { MessageSquare, Sparkles, ShieldCheck } from 'lucide-react';
+import { MessageSquare, ShieldCheck } from 'lucide-react';
 
 export const metadata = {
   title: 'Inbox — Reply, Qualify, Book | CloseCraft HQ',
@@ -94,25 +94,22 @@ export default async function InboxPage({
       : undefined;
 
   return (
-    <div className="flex flex-col gap-3 w-full lg:h-[calc(100dvh-8.5rem)] min-h-[580px] p-4 sm:p-6">
-      {/* Header */}
-      <div className="flex flex-row items-center justify-between gap-4 border-b border-outline-variant/30 pb-3 shrink-0">
-        <div>
-          <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20 mb-1 shadow-xs">
-            <MessageSquare size={12} />
-            <span>Reply → Qualify → Book</span>
-          </div>
-          <h1 className="text-xl md:text-2xl font-heading font-extrabold text-on-surface tracking-tight">
-            Inbox
-          </h1>
-          <p className="text-sm text-on-surface-variant mt-0.5">Pick a conversation, then follow <strong>Your next step</strong> at the top. One clear action at a time.</p>
-        </div>
-
-        {/* Security & Tenant Badge */}
-        <div className="flex items-center gap-2 text-xs text-on-surface-variant font-mono">
+    <div className="flex h-full min-h-0 w-full flex-col gap-2 p-2 sm:p-3">
+      {/* Compact header — one row. The thread gets the height, not chrome. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-1">
+        <h1 className="inline-flex items-center gap-2 text-lg font-heading font-extrabold tracking-tight text-on-surface">
+          <MessageSquare size={18} className="text-emerald-400" /> Inbox
+        </h1>
+        <span className="hidden rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-400 sm:inline">
+          Reply → Qualify → Book
+        </span>
+        <p className="hidden min-w-0 flex-1 truncate text-sm text-on-surface-variant lg:block">
+          Pick a conversation, reply, qualify, then <strong>Book call</strong> at the top.
+        </p>
+        <span className="ml-auto hidden items-center gap-1.5 text-xs text-on-surface-variant md:inline-flex">
           <ShieldCheck size={14} className="text-emerald-400" />
-          <span className="hidden sm:inline">WhatsApp &bull; Meta Ads &bull; Web enquiries, one place</span>
-        </div>
+          WhatsApp &bull; Meta Ads &bull; Web enquiries, one place
+        </span>
       </div>
 
       {/* Main Inbox Client */}

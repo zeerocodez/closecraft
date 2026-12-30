@@ -63,9 +63,13 @@ export default function AppShell({ children, user }: AppShellProps) {
   };
 
   const bottomNavItems = getBottomNavItems();
+  // Inbox is the primary workspace: it owns the full viewport height.
+  // No page padding, no outer scroll — the thread scrolls internally so
+  // messages are never hidden behind cards or cut off at the bottom.
+  const isInbox = pathname === '/inbox' || pathname.startsWith('/inbox/');
 
   return (
-    <div className="flex h-screen bg-canvas font-sans text-on-surface antialiased overflow-hidden relative">
+    <div className="flex h-dvh bg-canvas font-sans text-on-surface antialiased overflow-hidden relative">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-on-primary"
@@ -92,8 +96,14 @@ export default function AppShell({ children, user }: AppShellProps) {
           menuOpen={isSidebarOpen}
         />
 
-        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto w-full pb-24 focus:outline-none md:pb-8">
-          <div className="max-w-[1600px] mx-auto w-full p-4 sm:p-6 md:p-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={isInbox
+            ? 'flex-1 min-h-0 overflow-hidden w-full pb-[calc(4.5rem+env(safe-area-inset-bottom))] focus:outline-none md:pb-0'
+            : 'flex-1 overflow-y-auto w-full pb-24 focus:outline-none md:pb-8'}
+        >
+          <div className={isInbox ? 'h-full w-full' : 'max-w-[1600px] mx-auto w-full p-4 sm:p-6 md:p-8'}>
             {children}
           </div>
         </main>

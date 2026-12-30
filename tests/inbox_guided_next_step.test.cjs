@@ -168,7 +168,9 @@ describe('Inbox guided next step: Reply → Qualify → Book, never a dead end',
       'utf8'
     );
     assert.ok(client.includes('guidedNextStep'), 'guide logic drives the UI');
-    assert.ok(client.includes('Your next step'), 'guided card is labelled plainly');
+    assert.ok(!client.includes('Your next step'), 'no next-step card over the thread (Emmanuel 30 Dec)');
+    assert.ok(client.includes('Book call'), 'booking is a compact header action');
+    assert.ok(client.includes('Claim conversation'), 'claim stays one tap in header');
     assert.ok(!client.includes('window.innerWidth >= 1536'), 'inspector never auto-opens and cramps the thread');
     assert.ok(client.includes('max-w-3xl'), 'conversation column is centred and readable');
     const page = fs.readFileSync(path.join(ROOT, 'src/app/(saas)/inbox/page.tsx'), 'utf8');
@@ -189,7 +191,7 @@ describe('Inbox novice redesign: primary, spacious, latest visible, no clipping'
     assert.ok(client.includes('Reply to customer'));
     assert.ok(client.includes('Team only — customer never sees it'));
     assert.ok(client.includes('Save internal note'));
-    assert.ok(client.includes('min-h-[52px]'), 'thumb-sized draft/send actions');
+    assert.ok(client.includes('min-h-[46px]'), 'thumb-sized draft/send actions (>=44px, compact so thread keeps height)');
     assert.ok(!client.includes('overflow-x-auto'), 'no horizontally clipped chip rows');
     assert.ok(client.includes('Quick replies'), 'quick replies tucked away, wrapped');
   });
@@ -204,10 +206,13 @@ describe('Inbox novice redesign: primary, spacious, latest visible, no clipping'
   });
 });
 
-describe('Thread primary: next step compact + collapsible', () => {
+describe('Thread primary: no card, compact header actions', () => {
   const client = fs.readFileSync(path.join(ROOT, 'src/app/(saas)/inbox/InboxClient.tsx'), 'utf8');
-  test('guidance detail collapses, title + action stay visible', () => {
-    assert.ok(client.includes('Why this step? Tap for guidance'));
-    assert.ok(client.includes('compact & collapsible so the thread stays'));
+  test('card removed entirely; thread expanded; booking compact in header', () => {
+    assert.ok(!client.includes('Why this step?'), 'guidance card gone');
+    assert.ok(!client.includes('guided.rail'), 'reply/qualify/book rail gone');
+    assert.ok(client.includes('View booking'), 'booked state still reachable');
+    assert.ok(client.includes('Qualify: need, budget, timing'), 'qualify words live in quick replies');
+    assert.ok(client.includes('Owner:'), 'whose move stated in header, not a card');
   });
 });
