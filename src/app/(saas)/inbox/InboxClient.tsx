@@ -6,6 +6,7 @@ import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import { assignLeadToUser } from '@/app/(saas)/actions';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { guidedNextStep, leadStatusLabel } from '@/lib/inbox/nextStep';
+import { responseSla, slaPriority, qualificationMetrics } from '@/lib/inbox/sla';
 import { validateWhatsAppMedia, formatFileSize, WHATSAPP_MEDIA_ACCEPT } from '@/lib/whatsapp/media';
 import { 
   MessageSquare, 
@@ -107,6 +108,12 @@ export default function InboxClient({
   useEffect(() => {
     setLeads(initialLeads);
   }, [initialLeads]);
+
+  const [nowTick, setNowTick] = useState(() => new Date());
+  useEffect(() => {
+    const tick = setInterval(() => setNowTick(new Date()), 30000);
+    return () => clearInterval(tick);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -791,7 +798,7 @@ export default function InboxClient({
                 />
               )
             ) : (
-              filteredLeads.map((lead) => {
+              slaPriority(filteredLeads, nowTick).map((lead) => {
                 const latestMsg = lead.conversations?.[0]?.messages?.[0];
                 const isSelected = lead.id === currentActiveId;
                 const isHot = lead.buyingIntent && lead.buyingIntent >= 70;
@@ -884,6 +891,16 @@ export default function InboxClient({
 
                       <span className="flex items-center gap-1.5 shrink-0">
                         {(() => {
+                          const sla = responseSla(lead, nowTick);
+                          if (!sla.waiting) return null;
+                          const cls = sla.level === 'ok'
+                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                            : sla.level === 'due'
+                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
+                              : 'bg-red-500/15 text-red-300 border border-red-500/40';
+                          return <span className={`px-2 py-0.5 rounded-md font-bold text-[10px] ${cls}`}>{sla.label}</span>;
+                        })()}
+                        {(() => {
                           const chip = outcomeChip(lead);
                           return (
                             <span className={`px-2 py-0.5 rounded-md font-bold text-[10px] ${chip.urgent ? 'bg-emerald-500 text-slate-950' : 'bg-white/5 text-gray-300 border border-white/10'}`}>
@@ -926,12 +943,33 @@ export default function InboxClient({
                         {leadStatusLabel(activeLead.status)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-400 truncate mt-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-400 mt-0.5">
                       <span className="font-mono">{activeLead.phone || activeLead.email}</span>
                       <span>•</span>
                       <span className="text-emerald-400 font-medium">{ENQUIRY_SOURCE_LABEL[getEnquirySource(activeLead)]} enquiry</span>
                       <span>•</span>
                       <span>{assignedRep ? `Owner: ${assignedRep.name}` : 'Unassigned — claim it to reply'}</span>
+                      {(() => {
+                        const sla = responseSla(activeLead, nowTick);
+                        if (!sla.waiting) return null;
+                        const cls = sla.level === 'ok'
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          : sla.level === 'due'
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                            : 'bg-red-500/15 text-red-300 border-red-500/40';
+                        return <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${cls}`}>{sla.label}</span>;
+                      })()}
+                      {(() => {
+                        const q = qualificationMetrics(activeLead);
+                        return (
+                          <span title={q.missing.length ? `Still to ask: ${q.missing.join(', ')}` : 'Fully qualified — book the call'}>
+                            Qualified {q.answered}/{q.total}
+                            {q.fields.map((f) => (
+                              <span key={f.key} className={f.known ? 'text-emerald-300' : 'text-gray-500'}> · {f.label} {f.known ? '✓' : '—'}</span>
+                            ))}
+                          </span>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
