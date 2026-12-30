@@ -141,11 +141,11 @@ test('pricing split: plans stand alone, streams moved verbatim', () => { // stre
 
   const streams = read('src/components/landing/ServicesPricingSection.tsx');
   assert.ok(streams.includes('RECOVERY_TIERS_PUBLIC'), 'recovery tiers live in the services section');
-  // RE-PINNED 15 Dec 2026: commission-for-supplied-closers panel
-  // replaced by the upgraded offer ladder + Team Sprint.
-  assert.ok(streams.includes('UPGRADED_OFFERS'), 'upgraded offers live in the services section');
+  // RE-PINNED 30 Dec 2026: upgraded ladder productized into fixed
+  // packages (ProductPackages) with setters/closers provision.
+  assert.ok(streams.includes('ProductPackages'), 'productized packages live in the services section');
   assert.ok(streams.includes('Lead Recovery &amp; Introductory Services'));
-  assert.ok(streams.includes('Upgraded Offers &amp; DSS Team Sprint'));
+  assert.ok(streams.includes('Every Service Is a Fixed Package'));
 
   const servicesPricingPage = read('src/app/(marketing)/pricing/services/page.tsx');
   assert.ok(servicesPricingPage.includes('ServicesPricingSection'), '/pricing/services renders the streams');

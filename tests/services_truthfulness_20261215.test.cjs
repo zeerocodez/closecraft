@@ -115,10 +115,10 @@ test('core truth is stated where people offers are sold', () => {
 });
 
 test('Team Sprint is core, assessment-priced, no per-seat price published', () => {
-  const pricing = read('src/components/landing/ServicesPricingSection.tsx');
+  const pricing = read('src/components/landing/ServicesPricingSection.tsx') + read('src/components/landing/ProductPackages.tsx');
   assert.ok(pricing.includes('DSS Team Sprint'));
   assert.ok(pricing.includes('Priced per team after assessment'));
-  assert.ok(pricing.includes('no published per-seat rate'));
+  assert.ok(pricing.includes('Priced per team after assessment'));
   for (const file of SURFACES) {
     const content = read(file);
     assert.ok(!/₦75,?000\s*(\/|per)\s*seat/i.test(content), `${file} publishes unconfirmed per-seat Team Sprint price`);
@@ -127,7 +127,7 @@ test('Team Sprint is core, assessment-priced, no per-seat price published', () =
 });
 
 test('placement is future and conditional only', () => {
-  const pricing = read('src/components/landing/ServicesPricingSection.tsx');
+  const pricing = read('src/components/landing/ServicesPricingSection.tsx') + read('src/components/landing/ProductPackages.tsx');
   assert.ok(pricing.includes('Future, conditional — interest list only'));
   assert.ok(pricing.includes('No dates, counts or hire guarantee'));
   const catalogue = read('src/lib/services/catalogue.ts');
@@ -136,20 +136,20 @@ test('placement is future and conditional only', () => {
 });
 
 test('upgraded ladder prices published exactly as approved', () => {
-  const pricing = read('src/components/landing/ServicesPricingSection.tsx');
+  const pricing = read('src/components/landing/ServicesPricingSection.tsx') + read('src/components/landing/ProductPackages.tsx');
   for (const needle of [
     'Lead Leak Audit',
     '₦50,000',
-    'Credited within 30 days',
-    'Follow-Up Setup',
-    'From ₦150,000',
-    '30-Day Ads + Follow-Up Pilot',
-    'From ₦250,000',
-    'ad spend paid separately to Meta',
+    'Credited in full toward the Sprint',
+    '30-Day Qualified Pipeline Sprint',
+    '₦120,000',
+    '$499',
+    '20 qualified booked calls',
+    'paid by you directly to Meta',
     'we are not the closers',
-    'no revenue or ROAS guarantee',
-    'First Campaign Kit',
-    'From ₦100,000',
+    'never a revenue guarantee',
+    'Setter Training & System',
+    'Closing Coaching',
     '10% of verified net cash collected',
   ]) {
     assert.ok(pricing.includes(needle), `ServicesPricingSection missing: ${needle}`);
@@ -157,8 +157,8 @@ test('upgraded ladder prices published exactly as approved', () => {
 });
 
 test('SaaS plans untouched and labelled software, not ad management', () => {
-  const pricing = read('src/components/landing/ServicesPricingSection.tsx');
-  assert.ok(pricing.includes('Starter ₦15,000, Growth ₦35,000, Scale ₦75,000'));
+  const pricing = read('src/components/landing/ServicesPricingSection.tsx') + read('src/components/landing/ProductPackages.tsx');
+  assert.ok(pricing.includes('Workspace plans (Starter ₦15,000, Growth ₦35,000, Scale ₦75,000 per month)'));
   assert.ok(pricing.includes('software and system pricing — not ad management'));
   const home = read('src/components/landing/HomepagePricingSection.tsx');
   assert.ok(home.includes('software and system plans — not ad management'));

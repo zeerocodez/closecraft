@@ -18,6 +18,7 @@ import {
 import Logo from '@/components/ui/Logo';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { ProductPackages } from '@/components/landing/ProductPackages';
 import FindRightSupportModal from '@/components/marketing/FindRightSupportModal';
 
 export default function SalesClosingClient() {
@@ -50,11 +51,11 @@ export default function SalesClosingClient() {
   const faqs = [
     {
       q: 'Do you supply closers to close our deals for us?',
-      a: 'No. We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house sales team, and the 30-Day Ads + Follow-Up Pilot coaches your closers while we run the campaign and follow-up system — we are not the closers. Graduate placement is a future, conditional interest list only, with no dates, counts or hire guarantee.',
+      a: 'No. We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house sales team, and the 30-Day Qualified Pipeline Sprint (₦120,000 / $499) coaches your closers while we run ads, WhatsApp response, qualification and booking — we are not the closers. Graduate placement is a future, conditional interest list only, with no dates, counts or hire guarantee.',
     },
     {
       q: 'Do you promise or guarantee closed revenue figures?',
-      a: 'No. CloseCraft provides training, coaching, structured playbooks, and revenue infrastructure for your in-house team. There is no revenue or ROAS guarantee; closing velocity depends on genuine market fit and your team\u2019s execution. The pilot carries a bounded process guarantee only, agreed before launch.',
+      a: 'No. CloseCraft provides training, coaching, structured playbooks, and revenue infrastructure for your in-house team. There is no revenue or ROAS guarantee; closing velocity depends on genuine market fit and your team\u2019s execution. The Sprint guarantee is 20 qualified booked calls in 30 days from ads-live or free work up to 30 more days, then a pro-rata fee credit — never a revenue guarantee.',
     },
     {
       q: 'How is our team assessed?',
@@ -62,7 +63,7 @@ export default function SalesClosingClient() {
     },
     {
       q: 'How does the commercial model work?',
-      a: 'Start with a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment — Team Sprint is priced per team after assessment, with no published per-seat rate. The 30-Day Ads + Follow-Up Pilot starts from ₦250,000 plus ad spend paid separately to Meta.',
+      a: 'Start with a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment — Team Sprint is priced per team after assessment, with no published per-seat rate. The 30-Day Qualified Pipeline Sprint is ₦120,000 in Nigeria / $499 internationally, plus ad spend (at least ₦150,000 / $500) paid by you directly to Meta.',
     },
   ];
 
@@ -154,6 +155,17 @@ export default function SalesClosingClient() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#090e1a] border-y border-slate-800">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">Productized Packages</h2>
+            <p className="text-2xl font-bold text-white">Fixed scope. Published price. Written terms.</p>
+            <p className="text-sm text-slate-400 mt-2">Nigeria ₦ shown — international USD pricing on the services pricing page.</p>
+          </div>
+          <ProductPackages only={['closer-coaching', 'sprint', 'audit', 'placement']} />
         </div>
       </section>
 

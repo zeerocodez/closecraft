@@ -19,6 +19,7 @@ import {
 import Logo from '@/components/ui/Logo';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { ProductPackages } from '@/components/landing/ProductPackages';
 import FindRightSupportModal from '@/components/marketing/FindRightSupportModal';
 
 export default function AppointmentSettingClient() {
@@ -155,6 +156,17 @@ export default function AppointmentSettingClient() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#090e1a] border-y border-slate-800">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">Productized Packages</h2>
+            <p className="text-2xl font-bold text-white">Fixed scope. Published price. Written terms.</p>
+            <p className="text-sm text-slate-400 mt-2">Nigeria ₦ shown — international USD pricing on the services pricing page.</p>
+          </div>
+          <ProductPackages only={['setter-training', 'sprint', 'audit', 'placement']} />
         </div>
       </section>
 

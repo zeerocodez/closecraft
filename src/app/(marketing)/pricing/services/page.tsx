@@ -10,12 +10,12 @@ export const metadata: Metadata = {
     canonical: 'https://www.closecrafthq.com/pricing/services',
   },
   description:
-    'CloseCraft HQ services pricing: Free Teardown, Audit ₦50,000 / $149 credited, 30-Day Sprint ₦120,000 / $499, continuation ₦150,000 / $599 monthly, Ads-Only and Ads Test in naira or USD (Grey Business invoice). Ad spend paid directly to Meta.',
+    'CloseCraft HQ productized packages: Free Teardown, Lead Leak Audit ₦50,000 / $149 credited, 30-Day Qualified Pipeline Sprint ₦120,000 / $499, Continuation, Ads-Only, 14-Day Ads Test, setter and closer training, Lead Recovery. Fixed scope, published prices, Nigeria and international.',
   openGraph: {
-    title: 'CloseCraft HQ Services Pricing | Audit, Setup, Pilot & Team Sprint',
+    title: 'CloseCraft HQ Services Pricing | Fixed Packages, Nigeria & International',
     url: 'https://www.closecrafthq.com/pricing/services',
     description:
-      'Upgraded offers with published prices. We do not currently supply closers or setters — DSS Team Sprint trains your in-house team.',
+      'Fixed packages with published ₦ and $ prices. DSS trains your in-house setters and closers; graduate placement is future and conditional.',
   },
 };
 

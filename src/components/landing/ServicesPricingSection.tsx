@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Briefcase, Database, Globe, Users } from 'lucide-react';
+import { Database, Globe, Users } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
+import { ProductPackages } from '@/components/landing/ProductPackages';
 
 type MarketCode = 'NG' | 'US' | 'GB' | 'CA';
 
@@ -21,21 +22,6 @@ const RECOVERY_TIERS_PUBLIC = [
   { code: 'CUSTOM', name: '5,000+ Enterprise Reactivation', ngn: 'Custom Quote', usd: 'Custom Quote', detail: 'Dedicated data cleanup & staged regional delivery.' },
 ];
 
-/**
- * Upgraded offer ladder (Emmanuel, 15 Dec 2026): we do not currently
- * supply closers or appointment setters. DSS Team Sprint trains the
- * client's in-house sales team; graduate placement is future and
- * conditional only. Team Sprint carries no published per-seat price —
- * it is priced per team after assessment.
- */
-const UPGRADED_OFFERS = [
-  { tier: 'Lead Leak Audit', range: '₦50,000', model: 'Credited within 30 days', desc: 'Enquiry-to-close diagnostic, tracking/WhatsApp review, economics, fix order and an eligibility verdict — including “do not proceed”. Written findings are yours either way.' },
-  { tier: 'Follow-Up Setup', range: 'From ₦150,000', model: '+ Growth workspace ₦35,000/mo (software)', desc: 'Pipeline, routing, response deadlines, templates, qualification script, calendar/reminders, dashboard, staff training and an acceptance test for your in-house team.' },
-  { tier: '30-Day Ads + Follow-Up Pilot', range: 'From ₦250,000', model: '+ ad spend paid separately to Meta', desc: 'One offer and audience, campaign management, speed-to-lead system, weekly scorecard and coaching for your closers. We coach and train your closers — we are not the closers. Bounded process guarantee agreed before launch; no revenue or ROAS guarantee.' },
-  { tier: 'First Campaign Kit', range: 'From ₦100,000', model: 'One campaign, wired to follow-up', desc: 'Flyer, UGC-style video, landing page wired via web form or click-to-WhatsApp, VSL and two revision rounds to the agreed brief. No appointment guarantee.' },
-  { tier: 'DSS Team Sprint', range: 'Priced per team after assessment', model: 'Core people offer — no published per-seat rate', desc: '4 weeks, 12 workshops, 84 hours training your in-house sales team on your own pipeline: speed-to-lead, qualification, follow-up cadences, objection and closing drills, per-rep scorecards (rubric pass 12 of 16) and a manager playbook.' },
-  { tier: 'DSS Graduate Placement', range: 'Future, conditional — interest list only', model: 'No dates, counts or hire guarantee', desc: 'We do not currently supply closers or appointment setters. Join the interest list to interview first when certified graduates exist; any future employer pays the graduate directly and CloseCraft holds no placement money.' },
-];
 
 /**
  * ServicesPricingSection — Lead Recovery tiers and the upgraded offer
@@ -58,7 +44,7 @@ export function ServicesPricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           size="display"
           eyebrow="Pricing"
           title="Services Pricing"
-          description="Lead Leak Audit, Follow-Up Setup, the 30-Day Ads + Follow-Up Pilot, First Campaign Kit, Lead Recovery and DSS Team Sprint — training for your in-house sales team."
+          description="Fixed packages, published prices, written terms — Nigeria ₦ / International $. Free Teardown, Audit, 30-Day Sprint, Ads-Only, setter and closer training, and Lead Recovery."
         />
 
         {/* Regional Currency Control — mirrors the workspace plans page */}
@@ -141,11 +127,11 @@ export function ServicesPricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-mk-accent-strong font-bold">
-                    Digital Sales School — Train Your Team
+                    Productized Packages — Fixed Scope, Fixed Price
                   </span>
                   <h3 className="text-lg font-heading font-extrabold text-mk-ink mt-1 flex items-center gap-2">
                     <Users size={18} className="text-mk-accent-strong" />
-                    <span>Upgraded Offers &amp; DSS Team Sprint</span>
+                    <span>Every Service Is a Fixed Package</span>
                   </h3>
                 </div>
                 {onOpenEnterpriseModal ? (
@@ -167,22 +153,10 @@ export function ServicesPricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
               </div>
 
               <p className="text-xs text-mk-muted leading-relaxed">
-                We do not currently supply closers or appointment setters. Our core people offer is DSS Team Sprint: we train your in-house sales team. Workspace plans (Starter ₦15,000, Growth ₦35,000, Scale ₦75,000 per month) are software and system pricing — not ad management and not supplied salespeople.
+                Fixed scope, fixed timeline, named deliverables, published price — Nigeria in naira, international in USD invoiced via our Grey Business account (details on your invoice). Ad spend is always paid by you directly to Meta. Setters and closers: DSS trains your in-house team now; graduate placement is future and conditional — we do not currently supply setters or closers. Workspace plans (Starter ₦15,000, Growth ₦35,000, Scale ₦75,000 per month) are software and system pricing — not ad management and not supplied salespeople.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {UPGRADED_OFFERS.map((item) => (
-                  <div key={item.tier} className="p-3 rounded-xl bg-mkt-tier border border-mk-line space-y-1">
-                    <div className="text-xs font-bold text-mk-ink flex items-center gap-1.5">
-                      <Briefcase size={12} className="text-mk-accent-strong" />
-                      <span>{item.tier}</span>
-                    </div>
-                    <div className="text-xs font-mono font-extrabold text-mk-accent-strong">{item.range}</div>
-                    <p className="text-[11px] font-semibold text-mk-ink">{item.model}</p>
-                    <p className="text-[11px] text-mk-muted">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
+              <ProductPackages market={market === 'NG' ? 'NG' : 'INTL'} />
             </div>
           </div>
       </div>
