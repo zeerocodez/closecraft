@@ -101,7 +101,7 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     );
     assert.ok(leadGenClientContent.includes('Discuss my campaign'));
     assert.ok(leadGenClientContent.includes('See what’s included'));
-    assert.ok(leadGenClientContent.includes('Built for proven offers with a ticket of ₦500,000 or more'));
+    assert.ok(leadGenClientContent.includes('Built for proven offers with a ticket of ₦100,000 or more'));
     assert.ok(leadGenClientContent.includes('PREMIUM RATE CARD'));
     assert.ok(!leadGenClientContent.includes('₦19,000'));
 

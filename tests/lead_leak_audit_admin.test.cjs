@@ -60,11 +60,11 @@ describe('lead leak audit — zones and scoring', () => {
 describe('lead leak audit — verdict and fit gate', () => {
   it('guarantee is quoted only when every fit-gate item passes', () => {
     const base = { scores: fullScores(1), ticketNgn: 650000,
-      adSpendNgn: 250000, adSpendNgn: 250000 };
+      adSpendNgn: 150000 };
     const eligible = audit.verdict({ ...base, fitGate: fullFit() });
     assert.equal(eligible.kind, 'SPRINT_ELIGIBLE');
-    assert.match(eligible.text, /₦295,000/);
-    assert.match(eligible.text, /5 qualified booked calls in 14 days/);
+    assert.match(eligible.text, /₦120,000/);
+    assert.match(eligible.text, /20 qualified booked calls in 30 days/);
 
     const oneOpen = fullFit();
     delete oneOpen['7'];
@@ -73,13 +73,13 @@ describe('lead leak audit — verdict and fit gate', () => {
     assert.match(notReady.text, /do not quote the guarantee/);
   });
 
-  it('ticket under ₦500,000 routes away from the guarantee', () => {
+  it('ticket under ₦100,000 routes away from the guarantee', () => {
     const v = audit.verdict({ scores: fullScores(1), fitGate: {}, ticketNgn: 60000 });
     assert.equal(v.kind, 'TICKET_TOO_LOW');
-    assert.match(v.text, /Bundle into a ₦500k\+ package/);
+    assert.match(v.text, /Bundle into a ₦100k\+ package/);
     // Numeric veto beats ticked checkboxes; missing numbers block too.
-    assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 100000, adSpendNgn: 250000 }).kind, 'TICKET_TOO_LOW');
-    assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 750000, adSpendNgn: 100000 }).kind, 'NOT_SPRINT_READY');
+    assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 60000, adSpendNgn: 150000 }).kind, 'TICKET_TOO_LOW');
+    assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 100000, adSpendNgn: 100000 }).kind, 'NOT_SPRINT_READY');
     assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: null, adSpendNgn: null }).kind, 'NOT_SPRINT_READY');
   });
 
@@ -92,7 +92,10 @@ describe('lead leak audit — verdict and fit gate', () => {
   it('no founding tier anywhere in the domain logic', () => {
     const src = read('src/lib/audits/leadLeakAudit.ts');
     assert.doesNotMatch(src, /195,?000/);
-    assert.equal(audit.SPRINT_PRICE_NGN, 295000);
+    assert.equal(audit.SPRINT_PRICE_NGN, 120000);
+    assert.equal(audit.TICKET_FLOOR_NGN, 100000);
+    assert.equal(audit.AD_SPEND_FLOOR_NGN, 150000);
+    assert.equal(audit.GUARANTEED_BOOKED_CALLS, 20);
   });
 });
 
@@ -140,12 +143,12 @@ describe('lead leak audit — report, funnel, credit', () => {
   });
 
   it('conversion math shows gross − credit = net, expired converts at gross', () => {
-    assert.deepEqual(audit.conversionMath(295000, 'ACTIVE'),
-      { grossNgn: 295000, creditNgn: 50000, netNgn: 245000 });
-    assert.deepEqual(audit.conversionMath(295000, 'EXPIRED'),
-      { grossNgn: 295000, creditNgn: 0, netNgn: 295000 });
-    assert.deepEqual(audit.conversionMath(295000, 'APPLIED'),
-      { grossNgn: 295000, creditNgn: 0, netNgn: 295000 });
+    assert.deepEqual(audit.conversionMath(120000, 'ACTIVE'),
+      { grossNgn: 120000, creditNgn: 50000, netNgn: 70000 });
+    assert.deepEqual(audit.conversionMath(120000, 'EXPIRED'),
+      { grossNgn: 120000, creditNgn: 0, netNgn: 120000 });
+    assert.deepEqual(audit.conversionMath(120000, 'APPLIED'),
+      { grossNgn: 120000, creditNgn: 0, netNgn: 120000 });
   });
 });
 

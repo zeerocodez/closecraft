@@ -104,7 +104,7 @@ describe('SEO meta fixes: canonicals, sitemap, honest pricing meta, real phone',
   it('homepage title and description match the approved short copy', () => {
     const home = read(`${M}/page.tsx`);
     assert.ok(home.includes('Done-For-You Qualified Booked Calls | CloseCraft HQ'));
-    assert.ok(home.includes('5 qualified booked calls in 14 days from ads-live'));
+    assert.ok(home.includes('20 qualified booked calls in 30 days from ads-live'));
   });
 
   it('about and contact display the real business phone number, not the placeholder', () => {

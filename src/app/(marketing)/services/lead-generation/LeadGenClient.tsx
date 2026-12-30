@@ -55,7 +55,7 @@ export default function LeadGenClient() {
   const faqs = [
     {
       q: 'Do you guarantee leads or sales?',
-      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is narrower and conditional: 5 qualified booked calls in 14 days from ads-live for eligible clinics and education businesses, or we work free for up to 30 more days, then pro-rata fee credit. Closing and revenue stay with you.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is narrower and conditional: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦100,000+, margin and close-rate maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. Closing and revenue stay with you.',
     },
     {
       q: 'Is ad spend included in your fee?',
@@ -71,7 +71,7 @@ export default function LeadGenClient() {
     },
     {
       q: 'Who handles the enquiries when they come in?',
-      a: 'On Ads-Only, your own team handles every enquiry — that service is ads management only, with no WhatsApp answering, qualification or booking. On the 14-Day Qualified Pipeline Sprint, a named human on our team answers WhatsApp in coverage, qualifies against criteria you sign off and books the call; you close the sale. We do not supply a bench of closers or appointment setters, and DSS graduate placement is future and conditional only.',
+      a: 'On Ads-Only, your own team handles every enquiry — that service is ads management only, with no WhatsApp answering, qualification or booking. On the 30-Day Qualified Pipeline Sprint, a named human on our team answers WhatsApp in coverage, qualifies against criteria you sign off and books the call; you close the sale. We do not supply a bench of closers or appointment setters, and DSS graduate placement is future and conditional only.',
     },
     {
       q: 'Can you train our sales team to handle these leads?',
@@ -105,7 +105,7 @@ export default function LeadGenClient() {
           </h1>
 
           <p className="text-base sm:text-lg text-[#A7B7C7] leading-relaxed">
-            Your ad account. Your money goes directly to Meta. We build, launch and optimise the campaigns — and report every naira. Want enquiries qualified and booked for you? That is the 14-Day Qualified Pipeline Sprint.
+            Your ad account. Your money goes directly to Meta. We build, launch and optimise the campaigns — and report every naira. Want enquiries qualified and booked for you? That is the 30-Day Qualified Pipeline Sprint.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
@@ -125,7 +125,7 @@ export default function LeadGenClient() {
           </div>
 
           <div className="p-4 rounded-2xl bg-[#111C26] border border-white/10 text-xs sm:text-sm text-[#8A9CAE] max-w-xl mx-auto">
-            Built for proven offers with a ticket of ₦500,000 or more and calendar capacity to take calls. If the maths does not work, we will say so before you spend.
+            Built for proven offers with a ticket of ₦100,000 or more and calendar capacity to take calls. If the maths does not work, we will say so before you spend.
           </div>
         </section>
 
@@ -269,7 +269,7 @@ export default function LeadGenClient() {
             <div className="rounded-3xl bg-[#090D12] border border-white/15 p-6 space-y-4 shadow-xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#248277]/20 text-[#45bfae] font-bold">ADS ONLY · SETUP</span>
               <h3 className="font-bold text-white text-lg">Campaign Setup</h3>
-              <p className="text-3xl font-extrabold text-white">₦75,000 <span className="text-sm text-[#8A9CAE] font-semibold">once</span></p>
+              <p className="text-3xl font-extrabold text-white">₦50,000 <span className="text-sm text-[#8A9CAE] font-semibold">once</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>Page, Instagram and ad-account linking check</li>
                 <li>Pixel/dataset and tracking/UTM plan</li>
@@ -281,25 +281,25 @@ export default function LeadGenClient() {
             <div className="rounded-3xl bg-[#090D12] border-2 border-[#248277] p-6 space-y-4 shadow-2xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ADS ONLY · MANAGEMENT</span>
               <h3 className="font-bold text-white text-lg">Meta Ads Management</h3>
-              <p className="text-3xl font-extrabold text-[#45bfae]">₦200,000<span className="text-sm text-[#8A9CAE] font-semibold">/month, one price for everyone</span></p>
+              <p className="text-3xl font-extrabold text-[#45bfae]">₦100,000<span className="text-sm text-[#8A9CAE] font-semibold">/month, one price for everyone</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>1 offer, 1 location; copy variants, audience and placement setup</li>
                 <li>Monitoring, optimisation and a weekly scorecard with denominators</li>
-                <li>Recommended ad spend from ₦250,000/month, paid by you directly to Meta</li>
+                <li>Recommended ad spend from ₦150,000/month, paid by you directly to Meta</li>
                 <li>Not included: WhatsApp answering, qualification, booking, reminders or any lead/booked-call guarantee</li>
               </ul>
-              <p className="text-[11px] text-[#8A9CAE]">14-day Ads Test, only where the Sprint is not a fit or you already have a landing page and setter: ₦95,000 management + at least ₦150,000 ad spend direct to Meta, with ₦50,000 credited toward a Sprint within 30 days.</p>
+              <p className="text-[11px] text-[#8A9CAE]">14-day Ads Test, only where the Sprint is not a fit or you already have a landing page and setter: ₦60,000 management + at least ₦75,000 ad spend direct to Meta, with ₦50,000 credited toward a Sprint within 30 days.</p>
             </div>
 
             <div className="rounded-3xl bg-[#090D12] border border-amber-500/40 p-6 space-y-4 shadow-xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">FLAGSHIP · DONE FOR YOU</span>
-              <h3 className="font-bold text-white text-lg">14-Day Qualified Pipeline Sprint</h3>
-              <p className="text-3xl font-extrabold text-white">₦295,000 <span className="text-sm text-[#8A9CAE] font-semibold">one price, same pathway for every client</span></p>
+              <h3 className="font-bold text-white text-lg">30-Day Qualified Pipeline Sprint</h3>
+              <p className="text-3xl font-extrabold text-white">₦120,000 <span className="text-sm text-[#8A9CAE] font-semibold">one price, same pathway for every client</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>Page, Instagram and ad account created in your name if needed, landing page, Meta ads</li>
                 <li>WhatsApp answered in under a minute in coverage; AI drafts, a named human sends, qualifies and books</li>
-                <li>5 qualified booked calls in 14 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit</li>
-                <li>Conditions: proven offer, ticket ₦500,000+, at least ₦250,000 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours</li>
+                <li>20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit</li>
+                <li>Conditions: proven offer, ticket ₦100,000+, margin/close-rate maths checked in the Audit, at least ₦150,000 ad spend (₦5,000/day) paid directly to Meta, calendar capacity, approvals within 48 hours</li>
               </ul>
             </div>
           </div>

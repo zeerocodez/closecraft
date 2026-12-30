@@ -18,10 +18,10 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
   assert.match(hero, /Same pathway for every client/);
   assert.ok(!hero.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
   assert.ok(!hero.includes('01 / Booked calls'), 'hero meta label removed 30 Dec');
-  assert.match(hero, /14-Day Qualified Pipeline Sprint: ₦295,000/);
-  assert.match(hero, /5 qualified booked calls in 14 days from ads-live/);
-  assert.match(hero, /ticket ₦500,000\+/);
-  assert.match(hero, /₦250,000 ad spend paid directly to Meta/);
+  assert.match(hero, /30-Day Qualified Pipeline Sprint: ₦120,000/);
+  assert.match(hero, /20 qualified booked calls in 30 days from ads-live/);
+  assert.match(hero, /ticket ₦100,000\+/);
+  assert.match(hero, /₦150,000 ad spend \(₦5,000\/day\) paid directly to Meta/);
   assert.match(hero, /You own every asset/);
   assert.match(hero, /openAudit\('TEARDOWN'\)/); // form first: record created, WhatsApp after submit
   assert.match(hero, /min-h-\[52px\][^"]*Get My Free Lead Leak Teardown|Get My Free Lead Leak Teardown/);
@@ -33,7 +33,7 @@ test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
   assert.match(homepage, /Nothing autonomous, no supplied closers/);
   assert.match(landing, /We do not supply closers, promise revenue, or run autonomous AI on your customers\./);
   assert.match(homepage, /answered in under a minute in coverage/);
-  assert.match(landing, /the 14-day clock starts at ads-live/);
+  assert.match(landing, /the 30-day clock starts at ads-live/);
   // No autonomous-sending claims survive on the homepage.
   for (const banned of [
     'replies within minutes',

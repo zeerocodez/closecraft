@@ -61,7 +61,7 @@ export default function AboutClient() {
     {
       year: 'Today',
       headline: 'Premium, Honest, Accountable',
-      text: 'Every CloseCraft Sprint client follows the same pathway at the same ₦295,000 price, with the guarantee conditions printed beside the promise. Slow, honest work: proof first, then scale.',
+      text: 'Every CloseCraft Sprint client follows the same pathway at the same ₦120,000 price, with the guarantee conditions printed beside the promise. Slow, honest work: proof first, then scale.',
     },
   ];
 

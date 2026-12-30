@@ -424,7 +424,7 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
         'Primary CTA "Get My Free Lead Leak Teardown" must be preserved'
       );
       assert.ok(
-        content.includes('5 qualified booked calls in 14 days from ads-live'),
+        content.includes('20 qualified booked calls in 30 days from ads-live'),
         'Hero guarantee terms must be preserved verbatim'
       );
       assert.ok(

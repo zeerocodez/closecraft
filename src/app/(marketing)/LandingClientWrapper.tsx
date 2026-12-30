@@ -229,7 +229,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <span>Same pathway for every client</span>
                 </p>
                 <h1 className="max-w-3xl font-serif-display text-[2.9rem] font-semibold leading-[0.95] tracking-[-0.035em] text-mk-ink sm:text-7xl lg:text-[5rem]">
-                  5 qualified <span className="italic text-mk-accent">booked calls</span> in 14 days — or we work free.
+                  20 qualified <span className="italic text-mk-accent">booked calls</span> in 30 days — or we work free.
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-mk-muted sm:text-xl">
                   Your enquiries should become booked calls. We build the system that gets them there. No Page, Instagram or ad account? We create them, build your landing page and launch Meta ads; WhatsApp answered in under a
@@ -246,13 +246,13 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <div className="grid gap-px overflow-hidden rounded-2xl border border-mk-line bg-mk-line sm:grid-cols-2">
                   <div className="bg-mk-surface p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-accent">The guarantee</p>
-                    <p className="mt-2 text-base font-bold leading-snug text-mk-ink">5 qualified booked calls in 14 days from ads-live — or we work free for up to 30 more days until delivered.</p>
-                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦500,000+, you fund at least ₦250,000 ad spend paid directly to Meta. Then pro-rata fee credit.</p>
+                    <p className="mt-2 text-base font-bold leading-snug text-mk-ink">20 qualified booked calls in 30 days from ads-live — or we work free for up to 30 more days until delivered.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+, margin and close-rate maths checked in the Audit, you fund at least ₦150,000 ad spend (₦5,000/day) paid directly to Meta. Then pro-rata fee credit.</p>
                   </div>
                   <div className="bg-mk-ink p-5 text-mk-canvas">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">14-Day Sprint</p>
-                    <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight">₦295,000 <span className="font-sans text-sm font-bold text-mk-accent">one price, everyone</span></p>
-                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>14-Day Qualified Pipeline Sprint: ₦295,000</strong> · same pathway for every client · Audit ₦50,000 credited toward it.</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">30-Day Sprint</p>
+                    <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight">₦120,000 <span className="font-sans text-sm font-bold text-mk-accent">one price, everyone</span></p>
+                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦120,000</strong> · same pathway for every client · Audit ₦50,000 credited toward it.</p>
                   </div>
                 </div>
                 <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — proof is built in the open, on your daily scoreboard.</p>
@@ -363,13 +363,13 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <p className="text-sm text-mk-muted">You close the sale. We do not supply closers, promise revenue, or run autonomous AI on your customers.</p>
             </div>
             <div className="rounded-3xl bg-mk-canvas border border-mk-line p-7 sm:p-8 space-y-4 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">14-Day Qualified Pipeline Sprint</p>
-              <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦295,000 <span className="text-base text-mk-muted font-sans">one price for every client</span></p>
+              <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">30-Day Qualified Pipeline Sprint</p>
+              <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦120,000 <span className="text-base text-mk-muted font-sans">one price for every client</span></p>
               <ul className="space-y-2 text-sm text-mk-muted">
                 <li>Same pathway for everyone: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
                 <li>Free Lead Leak Teardown first — no pitch if we cannot help</li>
                 <li>Or start with the ₦50,000 Audit, credited toward the Sprint</li>
-                <li>Continuation ₦600,000/month after proof</li>
+                <li>Continuation ₦150,000/month after proof</li>
                 <li>Ad spend is yours, paid directly to Meta — we never hold it</li>
               </ul>
               <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('pricing'); openAudit('TEARDOWN'); }} data-cta-location="pricing" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
@@ -385,18 +385,18 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="rounded-3xl bg-mk-accent-soft border border-mk-accent/30 p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">The guarantee, plainly.</h2>
               <p className="text-sm sm:text-base text-mk-muted leading-relaxed">
-                5 qualified booked calls within 14 days of ads going live. Miss it and we work
+                20 qualified booked calls within 30 days of ads going live. Miss it and we work
                 free for up to 30 more days until delivered, then credit the fee pro-rata.
                 &ldquo;Qualified&rdquo; means criteria we agree and sign before launch — not raw leads.
               </p>
-              <p className="text-sm font-semibold text-mk-ink">The maths needs a ₦500,000+ ticket — below that, five booked calls cannot pay for the Sprint, and we will tell you so in the Audit.</p>
+              <p className="text-sm font-semibold text-mk-ink">Built to work from a ₦100,000 ticket: ₦120,000 fee + ₦150,000 ads = ₦270,000 cash in, against 20 guaranteed qualified booked calls. The Audit checks your margin and close rate first — if the maths does not work for your business, we will tell you so before you spend.</p>
             </div>
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">Who this is for — and the timeline.</h2>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, average ticket ₦500,000 or more (or first-year client value), calendar capacity to take calls.</span></li>
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>At least ₦250,000 ad spend, paid by you directly to Meta.</span></li>
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Approvals within 48 hours. Build takes 3–5 extra days if starting from zero assets; the 14-day clock starts at ads-live.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, average ticket ₦100,000 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>At least ₦150,000 ad spend over 30 days (₦5,000/day), paid by you directly to Meta.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Approvals within 48 hours. Build takes 3–5 extra days if starting from zero assets; the 30-day clock starts at ads-live.</span></li>
               </ul>
             </div>
           </div>
@@ -449,7 +449,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     ['Answers and qualifies on WhatsApp','Rarely','Automated replies','Human-sent, under a minute in coverage'],
                     ['Books and reminds','No','No','Yes, to signed criteria'],
                     ['You own assets and ad money','Often unclear','Yes','Always — revocable access only'],
-                    ['Guarantee','Reports and reach','None','5 qualified booked calls, or we work free'],
+                    ['Guarantee','Reports and reach','None','20 qualified booked calls, or we work free'],
                   ].map((r) => (
                     <tr key={r[0]} className="border-b border-mk-line last:border-0">
                       <td className="px-3 py-4 sm:px-5 font-semibold text-mk-ink">{r[0]}</td><td className="px-3 py-4 sm:px-5">{r[1]}</td><td className="px-3 py-4 sm:px-5">{r[2]}</td><td className="px-3 py-4 sm:px-5 font-semibold text-mk-ink">{r[3]}</td>
@@ -465,7 +465,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-mk-accent-soft text-mk-accent">Demo data</span>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4">
-                {[['Enquiries','—'],['Qualified','—'],['Booked calls','5 guaranteed'],['First reply','< 1 min in coverage']].map(([k,v]) => (
+                {[['Enquiries','—'],['Qualified','—'],['Booked calls','20 guaranteed'],['First reply','< 1 min in coverage']].map(([k,v]) => (
                   <div key={k} className="space-y-1 border-b border-r border-mk-line px-5 py-6 even:border-r-0 lg:border-b-0 lg:even:border-r lg:last:border-r-0">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-mk-faint">{k}</p>
                     <p className="font-serif-display text-xl sm:text-2xl font-semibold text-mk-ink">{v}</p>
@@ -482,7 +482,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
             <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink text-center">Burned by an agency before? Read this first.</h2>
             <div className="space-y-4 text-sm sm:text-base text-mk-muted leading-relaxed">
-              <p><strong className="text-mk-ink">No invented results.</strong> Every client pays the same ₦295,000 Sprint price and follows the same pathway, because our proof is built in the open — daily dashboard, weekly scorecard, real denominators.</p>
+              <p><strong className="text-mk-ink">No invented results.</strong> Every client pays the same ₦120,000 Sprint price and follows the same pathway, because our proof is built in the open — daily dashboard, weekly scorecard, real denominators.</p>
               <p><strong className="text-mk-ink">You can fire us and keep everything.</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Our access is revocable partner access, never sole admin.</p>
               <p><strong className="text-mk-ink">We will tell you not to buy.</strong> If your offer, ticket or ad budget cannot support the guarantee, the free teardown will say so before you spend a naira with us.</p>
             </div>
@@ -528,7 +528,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           <div className="flex items-center gap-3 max-w-xl mx-auto">
             <p className="text-xs leading-tight text-mk-muted shrink-0">
               <span className="block text-sm font-bold text-mk-ink">Free teardown</span>
-              Sprint ₦295,000
+              Sprint ₦120,000
             </p>
             <a
               href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('sticky'); openAudit('TEARDOWN'); }} data-cta-location="sticky"

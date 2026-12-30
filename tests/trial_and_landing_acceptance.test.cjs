@@ -257,7 +257,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
     assert.ok(landingWrapperContent.includes('Done-for-you client acquisition'));
     assert.ok(landingWrapperContent.includes('Get My Free Lead Leak Teardown'));
     assert.ok(landingWrapperContent.includes('Or request the ₦50,000 Audit'));
-    assert.ok(landingWrapperContent.includes('5 qualified booked calls in 14 days from ads-live'));
+    assert.ok(landingWrapperContent.includes('20 qualified booked calls in 30 days from ads-live'));
     assert.ok(landingWrapperContent.includes('wa.me/2349026365853'));
   });
 
@@ -306,11 +306,11 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // are asserted in the visible FAQ data and on the pricing page.
   it('verifies approved Pricing tiers for the homepage surfaces', () => {
     assert.ok(landingWrapperContent.includes('CloseCraft software from ₦15,000/month, 7-day free trial'));
-    assert.ok(landingWrapperContent.includes('₦295,000'));
+    assert.ok(landingWrapperContent.includes('₦120,000'));
     const faqDataContent = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
     assert.ok(faqDataContent.includes('₦15,000'));
-    assert.ok(faqDataContent.includes('₦295,000'));
-    assert.ok(faqDataContent.includes('₦295,000'));
+    assert.ok(faqDataContent.includes('₦120,000'));
+    assert.ok(faqDataContent.includes('₦120,000'));
     assert.ok(pricingContent.includes('₦15,000'));
     assert.ok(pricingContent.includes('₦35,000'));
     assert.ok(pricingContent.includes('₦75,000'));
@@ -359,6 +359,6 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
 
   it('verifies CloseCraft HQ SEO title and description in Marketing page metadata', () => {
     assert.ok(marketingPageContent.includes('Done-For-You Qualified Booked Calls | CloseCraft HQ'));
-    assert.ok(marketingPageContent.includes('5 qualified booked calls in 14 days from ads-live, or we work free. Ticket ₦500,000+.'));
+    assert.ok(marketingPageContent.includes('20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.'));
   });
 });

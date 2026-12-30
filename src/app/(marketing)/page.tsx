@@ -8,7 +8,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: "Done-For-You Qualified Booked Calls | CloseCraft HQ" },
-  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 5 qualified booked calls in 14 days from ads-live, or we work free. Ticket ₦500,000+.",
+  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.",
   keywords: [
     "CloseCraft HQ",
     "AI revenue operations platform",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 5 qualified booked calls in 14 days from ads-live, or we work free. Ticket ₦500,000+.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.",
     url: "https://www.closecrafthq.com",
     siteName: "CloseCraft HQ",
     locale: "en_US",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 5 qualified booked calls in 14 days from ads-live, or we work free. Ticket ₦500,000+.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",
   },

@@ -157,8 +157,8 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.ok(!wrapper.includes('REVENUE OPERATIONS PLATFORM'), 'Top hero clutter badge removed');
     assert.ok(!wrapper.includes('Interactive Walkthrough &rarr;'), 'Top hero walkthrough pill removed');
     assert.match(wrapper, /Get My Free Lead Leak Teardown/);
-    assert.match(wrapper, /5 qualified booked calls in 14 days from ads-live/);
-    assert.match(wrapper, /14-Day Qualified Pipeline Sprint: ₦295,000/);
+    assert.match(wrapper, /20 qualified booked calls in 30 days from ads-live/);
+    assert.match(wrapper, /30-Day Qualified Pipeline Sprint: ₦120,000/);
     // The audit path is still on the page (closing CTA + header open
     // the same modal); the calculator, demo case studies and pricing
     // table now live on their own routes (/calculator, /demo,

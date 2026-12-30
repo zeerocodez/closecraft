@@ -63,25 +63,25 @@ export default function EarlyAccessClient() {
       return {
         title: 'Meta Ads Management — Ads Only',
         slug: 'ads-only-management',
-        price: '₦75,000 setup + ₦200,000/month',
+        price: '₦50,000 setup + ₦100,000/month',
         description: 'Premium ads management for a proven offer: setup, copy variants, monitoring, optimisation and a weekly scorecard. You pay Meta directly — we never hold ad money. Ads-Only does not include WhatsApp answering, qualification or booking.',
         sla: 'Weekly scorecard; no lead or booked-call guarantee',
         highlights: [
           'Client-owned Page, Instagram and ad account',
           'Campaign architecture, tracking and launch QA',
           'Copy variants, monitoring and optimisation',
-          'Recommended ad spend from ₦250,000/month, paid by you directly to Meta',
+          'Recommended ad spend from ₦150,000/month, paid by you directly to Meta',
         ],
       };
     }
 
     if (formData.primaryBottleneck === 'Closing high-value deals' || formData.targetService === 'SALES_CLOSING') {
       return {
-        title: '14-Day Qualified Pipeline Sprint',
+        title: '30-Day Qualified Pipeline Sprint',
         slug: 'qualified-pipeline-sprint',
-        price: '₦295,000 + at least ₦250,000 ad spend direct to Meta',
+        price: '₦120,000 + at least ₦150,000 ad spend direct to Meta',
         description: 'Done for you, same pathway for every client: foundation assets in your name, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
-        sla: '5 qualified booked calls in 14 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
+        sla: '20 qualified booked calls in 30 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
         highlights: [
           'Page, Instagram and ad account created in your name if needed',
           'Landing page, ads creation and launch',
@@ -156,11 +156,11 @@ export default function EarlyAccessClient() {
   const faqs = [
     {
       q: 'What is the CloseCraft Early Access Programme?',
-      a: 'CloseCraft Early Access is the onboarding track every client follows: free Lead Leak Teardown, ₦50,000 Audit credited toward the Sprint, the 14-Day Qualified Pipeline Sprint, premium Ads-Only management where the Sprint is not a fit, and DSS Team Sprint training for in-house teams.',
+      a: 'CloseCraft Early Access is the onboarding track every client follows: free Lead Leak Teardown, ₦50,000 Audit credited toward the Sprint, the 30-Day Qualified Pipeline Sprint, premium Ads-Only management where the Sprint is not a fit, and DSS Team Sprint training for in-house teams.',
     },
     {
       q: 'Do you guarantee sales revenue or lead numbers?',
-      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is conditional and specific: 5 qualified booked calls in 14 days from ads-live for eligible clinics and education businesses, or we work free for up to 30 more days, then pro-rata fee credit. We do not supply a bench of closers or setters, and closing stays with you.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is conditional and specific: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦100,000+, maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. We do not supply a bench of closers or setters, and closing stays with you.',
     },
     {
       q: 'How does CloseCraft integrate with our existing team?',
@@ -182,7 +182,7 @@ export default function EarlyAccessClient() {
       <div className="bg-emerald-950/60 border-b border-emerald-800/40 px-4 py-2 text-center text-xs text-emerald-300 font-medium">
         <span className="inline-flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          14-Day Sprint: ₦295,000, the same price and pathway for every client — eligibility checked before any spend.
+          30-Day Sprint: ₦120,000, the same price and pathway for every client — eligibility checked before any spend.
         </span>
       </div>
 

@@ -36,7 +36,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // The single primary CTA, repeated only as the closing CTA
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
     assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
-    assert.ok(landingContent.includes('14-Day Qualified Pipeline Sprint: ₦295,000'));
+    assert.ok(landingContent.includes('30-Day Qualified Pipeline Sprint: ₦120,000'));
     assert.ok(landingContent.includes('wa.me/2349026365853'));
 
     // DFY rework (29 Dec 2026): no demo-workspace visual and no fake
@@ -45,7 +45,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(landingContent.includes('No case-study theatre'));
     assert.ok(landingContent.includes('You can fire us and keep everything.'));
     assert.ok(landingContent.includes('We will tell you not to buy.'));
-    assert.ok(landingContent.includes('5 qualified booked calls in 14 days from ads-live'));
+    assert.ok(landingContent.includes('20 qualified booked calls in 30 days from ads-live'));
 
     // The hidden duplicate block itself is gone (its signature was a
     // screen-reader-only, aria-hidden copy of the whole page)
@@ -61,7 +61,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(landingContent.includes('We launch and manage ads'));
     // Who it is for first: clinics and education, with eligibility maths
     assert.ok(!landingContent.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
-    assert.ok(landingContent.includes('The maths needs a ₦500,000+ ticket'));
+    assert.ok(landingContent.includes('Built to work from a ₦100,000 ticket'));
     // The leak story, with its honest price anchor
     assert.ok(landingContent.includes('Ads are not your problem. The leak after the click is.'));
     assert.ok(landingContent.includes('one price for every client'));
@@ -120,7 +120,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(faqData.includes('Will AI message my customers on its own?'));
     assert.ok(faqData.includes('Can I just use the software instead?'));
     // Canonical DFY pricing, plus the secondary software trial terms
-    assert.ok(faqData.includes('₦295,000 — the same price and the same pathway for every client'));
+    assert.ok(faqData.includes('₦120,000 — the same price and the same pathway for every client'));
     assert.ok(!faqData.includes('founding'), 'no founding Sprint pricing');
     assert.ok(faqData.includes('₦50,000 Audit is credited toward the Sprint'));
     assert.ok(faqData.includes('starts at ₦15,000/month'));

@@ -19,9 +19,9 @@ test('Premium DFY truth on deeper pages (29 Dec 2026)', async (t) => {
     }
     assert.match(leadGen, /₦75,000/);
     assert.match(leadGen, /₦150,000/);
-    assert.match(leadGen, /₦295,000/);
+    assert.match(leadGen, /₦120,000/);
     assert.match(leadGen, /never hold client ad money/);
-    assert.match(catalogue, /14-Day Qualified Pipeline Sprint \(Done For You\)/);
+    assert.match(catalogue, /30-Day Qualified Pipeline Sprint \(Done For You\)/);
   });
 
   await t.test('no invented proof', () => {
