@@ -156,12 +156,12 @@ export function BundlePricingSection({
                   className={ctaClass}
                 >
                   <MessageCircle size={14} aria-hidden />
-                  <span>Start With the Free Teardown</span>
+                  <span>Get Offer</span>
                 </button>
               ) : (
                 <a
                   href={`https://wa.me/2349026365853?text=${encodeURIComponent(
-                    `Hello CloseCraft, I want the free Lead Leak Teardown for the ${plan.name} bundle (ref: bundle-${plan.code.toLowerCase()})`,
+                    `Hello CloseCraft, I want to get the ${plan.name} bundle offer (ref: bundle-${plan.code.toLowerCase()})`,
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -169,7 +169,7 @@ export function BundlePricingSection({
                   className={ctaClass}
                 >
                   <MessageCircle size={14} aria-hidden />
-                  <span>Start With the Free Teardown</span>
+                  <span>Get Offer</span>
                 </a>
               )}
             </article>
