@@ -170,4 +170,17 @@ describe('Webhook self-tests, expiry UI & expanded Inbox', () => {
     assert.ok(inboxClient.includes('setLeads(initialLeads)'));
     assert.ok(inboxClient.includes('showInspector'));
   });
+
+  it('operator manual connect shows inline feedback, never silent', () => {
+    const waCard = read('src/app/(saas)/settings/WhatsAppConfigCard.tsx');
+    // Feedback mirrored inside the operator form (top-of-card banners are off-screen)
+    assert.ok(waCard.includes('operatorFeedbackRef'));
+    assert.ok(waCard.includes('Not connected:'));
+    assert.ok(waCard.includes('Validating the IDs and token with Meta'));
+    assert.ok(waCard.includes("Connecting… validating with Meta"));
+    // Client validation + bounded request so a hang cannot look like a dead button
+    assert.ok(waCard.includes('Phone Number ID must be digits only'));
+    assert.ok(waCard.includes('AbortController'));
+    assert.ok(waCard.includes('45_000'));
+  });
 });

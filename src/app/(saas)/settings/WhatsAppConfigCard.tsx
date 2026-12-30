@@ -247,27 +247,71 @@ export function WhatsAppConfigCard() {
     );
   };
 
+  const operatorFeedbackRef = useRef<HTMLDivElement | null>(null);
+  const showOperatorFeedback = () => {
+    // The shared error/notice banners render at the top of the card, far
+    // above this form — a failed connect looked like "nothing happens".
+    // Feedback is mirrored inside the form and scrolled into view.
+    requestAnimationFrame(() =>
+      operatorFeedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+    );
+  };
+
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
     setNotice(null);
     setWarning(null);
+    // Client-side validation first, with the message inside the form.
+    if (!/^\d{5,25}$/.test(phoneNumberId.trim())) {
+      setError('Phone Number ID must be digits only (the numeric ID from Meta, not the phone number itself).');
+      showOperatorFeedback();
+      return;
+    }
+    if (businessAccountId.trim() && !/^\d{5,25}$/.test(businessAccountId.trim())) {
+      setError('WhatsApp Business Account ID must be digits only.');
+      showOperatorFeedback();
+      return;
+    }
+    if (accessToken.trim().length < 20) {
+      setError('Paste the full system-user access token (it is a long string starting with EAA).');
+      showOperatorFeedback();
+      return;
+    }
+    setSubmitting(true);
     try {
-      const res = await fetch('/api/integrations/whatsapp/connect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phoneNumberId, businessAccountId, accessToken }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Connection failed');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45_000);
+      let res: Response;
+      try {
+        res = await fetch('/api/integrations/whatsapp/connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phoneNumberId: phoneNumberId.trim(),
+            businessAccountId: businessAccountId.trim(),
+            accessToken: accessToken.trim(),
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Connection failed (server returned ${res.status}). Check the IDs and token.`);
       setConnection(data.connection);
       setNotice(data.message || 'WhatsApp connected.');
       setWarning(data.subscription?.warning || null);
       setAccessToken('');
       setLiveState(null);
+      showOperatorFeedback();
     } catch (err: any) {
-      setError(err.message || 'Connection failed. Check the IDs and token.');
+      setError(
+        err?.name === 'AbortError'
+          ? 'Meta did not answer within 45 seconds, so nothing was connected. Check the IDs/token and press Connect again.'
+          : err.message || 'Connection failed. Check the IDs and token.',
+      );
+      showOperatorFeedback();
     } finally {
       setSubmitting(false);
     }
@@ -504,21 +548,45 @@ export function WhatsAppConfigCard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1.5 block">
                 <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">Phone Number ID *</span>
-                <input value={phoneNumberId} onChange={(e) => setPhoneNumberId(e.target.value)} placeholder="e.g. 105234987654321" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" required />
+                <input disabled={submitting} value={phoneNumberId} onChange={(e) => setPhoneNumberId(e.target.value)} placeholder="e.g. 105234987654321" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" required />
               </label>
               <label className="space-y-1.5 block">
                 <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">WhatsApp Business Account ID</span>
-                <input value={businessAccountId} onChange={(e) => setBusinessAccountId(e.target.value)} placeholder="e.g. 987654321098765" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" />
+                <input disabled={submitting} value={businessAccountId} onChange={(e) => setBusinessAccountId(e.target.value)} placeholder="e.g. 987654321098765" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" />
               </label>
             </div>
             <label className="space-y-1.5 block">
               <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">System-User Access Token *</span>
-              <input type="password" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} placeholder="EAA…" autoComplete="off" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" required />
+              <input disabled={submitting} type="password" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} placeholder="EAA…" autoComplete="off" className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0d12] border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono" required />
               <span className="text-[10px] text-gray-500 block">Stored encrypted, validated with Meta before saving, never shown again.</span>
             </label>
+            <div ref={operatorFeedbackRef} aria-live="polite" className="space-y-2">
+              {submitting && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-white/5 border border-white/10 text-gray-200 text-xs">
+                  <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin" />
+                  <span>Validating the IDs and token with Meta… this can take up to 45 seconds. Do not press Connect again.</span>
+                </div>
+              )}
+              {error && (
+                <div role="alert" className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-xs">
+                  <AlertCircle size={14} className="mt-0.5 shrink-0" /> <span><strong>Not connected:</strong> {error}</span>
+                </div>
+              )}
+              {notice && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs">
+                  <CheckCircle2 size={14} className="mt-0.5 shrink-0" /> <span>{notice}</span>
+                </div>
+              )}
+              {warning && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs">
+                  <AlertCircle size={14} className="mt-0.5 shrink-0" /> <span>{warning}</span>
+                </div>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <button type="submit" disabled={submitting} className="px-4 py-2.5 bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-xs rounded-xl flex items-center gap-2 disabled:opacity-60">
-                {submitting ? <Loader2 size={14} className="animate-spin" /> : <PlugZap size={14} />} Connect WhatsApp Number
+                {submitting ? <Loader2 size={14} className="animate-spin" /> : <PlugZap size={14} />}
+                {submitting ? 'Connecting… validating with Meta' : 'Connect WhatsApp Number'}
               </button>
               <button type="button" onClick={() => handleWebhookSelfTest(false)} disabled={testingWebhook} className="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-emerald-300 font-bold text-xs rounded-xl border border-emerald-500/25 flex items-center gap-2 disabled:opacity-60">
                 {testingWebhook ? <Loader2 size={14} className="animate-spin" /> : <Radio size={14} />} Verify Webhook
