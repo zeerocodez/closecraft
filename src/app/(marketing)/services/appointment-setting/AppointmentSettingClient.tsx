@@ -64,7 +64,7 @@ export default function AppointmentSettingClient() {
     },
     {
       q: 'What is the commitment term?',
-      a: 'Follow-Up Setup starts from ₦150,000 plus the Growth workspace (₦35,000/mo software). Team Sprint is priced per team after a short assessment — no published per-seat rate. Start with a Lead Leak Audit (₦50,000, credited within 30 days) if you want the diagnosis first.',
+      a: 'Follow-Up Setup starts from ₦150,000 plus the Growth workspace (₦50,000/mo software). Team Sprint is priced per team after a short assessment — no published per-seat rate. Start with a Lead Leak Audit (₦50,000, credited within 30 days) if you want the diagnosis first.',
     },
   ];
 

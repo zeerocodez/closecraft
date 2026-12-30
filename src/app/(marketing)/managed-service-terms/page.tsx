@@ -36,7 +36,7 @@ export default function ManagedServiceTermsPage() {
               <span className="text-primary font-mono text-sm">01.</span> Distinction from Software Subscription
             </h2>
             <p className="text-on-surface-variant mb-3">
-              The CloseCraft SaaS subscription (Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo) is software and system pricing for your existing internal sales personnel — not ad management and not supplied salespeople.
+              The CloseCraft SaaS subscription (Starter ₦25,000/mo, Growth ₦50,000/mo, Scale ₦100,000/mo) is software and system pricing for your existing internal sales personnel — not ad management and not supplied salespeople.
             </p>
             <p className="text-on-surface-variant">
               Published service prices: <strong>Lead Leak Audit</strong> ₦50,000 credited within 30 days; <strong>Follow-Up Setup</strong> from ₦150,000 plus the Growth workspace; <strong>30-Day Ads + Follow-Up Pilot</strong> from ₦250,000 plus ad spend paid separately to Meta (we coach and train your closers — we are not the closers); <strong>First Campaign Kit</strong> from ₦100,000; <strong>Lead Recovery</strong> campaign tiers plus 10% of verified net cash collected, capped upfront. <strong>DSS Team Sprint</strong> is priced per team after assessment, with no published per-seat rate.

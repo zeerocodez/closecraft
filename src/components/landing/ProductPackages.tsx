@@ -69,8 +69,8 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
   {
     id: 'sprint',
     name: '30-Day Qualified Pipeline Sprint',
-    ngn: '₦120,000',
-    usd: '$499',
+    ngn: '₦150,000',
+    usd: '$599',
     timeline: '30 days from ads-live · 50% to start, 50% at ads-live',
     deliverables: [
       'Foundation built or fixed with you: Page, Instagram, ad account, landing/funnel — you own every asset, subject to Meta approval and your documents',
@@ -79,7 +79,7 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
       'Weekly scoreboard: enquiries → qualified → booked → showed, with denominators',
     ],
     terms:
-      'Guarantee: 20 qualified booked calls in 30 days from ads-live, or we work free up to 30 more days (you keep funding ads), then a pro-rata fee credit. Fit gate: ticket ₦100,000+ / $500+, ad spend at least ₦150,000 / $500 over 30 days paid by you directly to Meta, 1 offer / 1 location / 150-lead cap. Booked calls are guaranteed on those terms — never a revenue guarantee.',
+      'Guarantee: 20 qualified booked calls in 30 days from ads-live, or we work free up to 30 more days (you keep funding ads), then a pro-rata fee credit. Fit gate: ticket ₦150,000+ / $750+, ad spend at least ₦150,000 / $500 over 30 days paid by you directly to Meta, 1 offer / 1 location / 150-lead cap. Booked calls are guaranteed on those terms — never a revenue guarantee.',
     cta: 'Check my fit',
     href: '/audit',
     flagship: true,
@@ -87,8 +87,8 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
   {
     id: 'continuation',
     name: 'Continuation',
-    ngn: '₦150,000/mo',
-    usd: '$599/mo',
+    ngn: '₦200,000/mo',
+    usd: '$799/mo',
     timeline: 'Monthly, after Sprint proof · no lock-in',
     deliverables: [
       'Ads, WhatsApp response, qualification and booking kept running',
@@ -102,8 +102,8 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
   {
     id: 'ads-only',
     name: 'Ads-Only',
-    ngn: '₦50,000 setup + ₦100,000/mo',
-    usd: '$149 setup + $399/mo',
+    ngn: '₦75,000 setup + ₦125,000/mo',
+    usd: '$199 setup + $499/mo',
     timeline: 'Setup, then monthly management',
     deliverables: [
       'Full campaign setup: objective, audiences, placements, creative, copy, tracking',
@@ -117,8 +117,8 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
   {
     id: 'ads-test',
     name: '14-Day Ads Test',
-    ngn: '₦60,000',
-    usd: '$249',
+    ngn: '₦90,000',
+    usd: '$349',
     timeline: '14 days · ad spend at least ₦75,000 / $250',
     deliverables: [
       'One offer, one audience test, wired to your WhatsApp or landing page',

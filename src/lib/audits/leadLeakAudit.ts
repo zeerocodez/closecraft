@@ -8,13 +8,13 @@
  * the Sprint fit gate and the ₦50,000 credit.
  *
  * Rules that must never drift:
- * - One pathway, one price for everybody: Sprint ₦120,000
+ * - One pathway, one price for everybody: Sprint ₦150,000
  *   (50% start / 50% ads-live). No founding tier.
  * - The 20-qualified-booked-calls guarantee is quoted ONLY when every
  *   fit-gate item passes, with its conditions in writing.
- * - Ticket floor ₦100,000 (starting-out market). Sprint fee ₦120,000
- *   + ads ≥₦150,000/30 days = ₦270,000 client cash; guarantee floor
- *   20 booked calls. Ticket under ₦100,000, or margin/close-rate
+ * - Ticket floor ₦150,000. Sprint fee ₦150,000
+ *   + ads ≥₦150,000/30 days = ₦300,000 client cash; guarantee floor
+ *   20 booked calls. Ticket under ₦150,000, or margin/close-rate
  *   maths that cannot cover that cash at the floor: bundle/LTV, or
  *   Ads-Only / Audit route — do not quote the guarantee.
  * - Audit fee ₦50,000 credited ONCE toward Sprint/Pilot/Setup
@@ -25,16 +25,16 @@
  */
 
 export const AUDIT_FEE_NGN = 50000;
-export const SPRINT_PRICE_NGN = 120000;
-export const TICKET_FLOOR_NGN = 100000;
+export const SPRINT_PRICE_NGN = 150000;
+export const TICKET_FLOOR_NGN = 150000;
 export const AD_SPEND_FLOOR_NGN = 150000;
 export const GUARANTEED_BOOKED_CALLS = 20;
 export const SPRINT_DAYS = 30;
 export const CREDIT_WINDOW_DAYS = 30;
 /** International (USD via Grey Business invoice) equivalents. */
 export const AUDIT_FEE_USD = 149;
-export const SPRINT_PRICE_USD = 499;
-export const TICKET_FLOOR_USD = 500;
+export const SPRINT_PRICE_USD = 599;
+export const TICKET_FLOOR_USD = 750;
 export const AD_SPEND_FLOOR_USD = 500;
 export type AuditCurrency = 'NGN' | 'USD';
 
@@ -56,7 +56,7 @@ export interface AuditZone {
 export const AUDIT_ZONES: AuditZone[] = [
   { name: 'Offer & ticket', weight: 15, items: [
     'Proven offer already selling (not an idea)',
-    'Ticket ≥₦100,000 or clear bundle/first-year-value path to it',
+    'Ticket ≥₦150,000 or clear bundle/first-year-value path to it',
     'One clear buyer + outcome in one sentence',
     'Price & top objections defined in writing',
   ] },
@@ -107,7 +107,7 @@ export const AUDIT_ZONES: AuditZone[] = [
 /** Sprint fit gate — ALL must hold before the guarantee is quoted. */
 export const FIT_GATE: string[] = [
   'Proven offer already selling',
-  'Ticket ≥₦100,000 (or written bundle/first-year-value equivalent), margin ≥60%, and show/close maths covering ₦270,000 cash at 20 booked calls',
+  'Ticket ≥₦150,000 (or written bundle/first-year-value equivalent), margin ≥60%, and show/close maths covering ₦300,000 cash at 20 booked calls',
   '≥₦150,000 ad spend direct to Meta (₦5,000/day × 30); projected cost/qualified booked call ≤₦7,500 (else raise ad floor to 20 × projected CPQB, or no guarantee)',
   '1 offer / 1 location / 150-lead cap accepted',
   'Calendar capacity + named closer + escalation owner',

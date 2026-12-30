@@ -153,7 +153,7 @@ export function ServicesPricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
               </div>
 
               <p className="text-xs text-mk-muted leading-relaxed">
-                Fixed scope, fixed timeline, named deliverables, published price — Nigeria in naira, international in USD invoiced via our Grey Business account (details on your invoice). Ad spend is always paid by you directly to Meta. Setters and closers: DSS trains your in-house team now; graduate placement is future and conditional — we do not currently supply setters or closers. Workspace plans (Starter ₦15,000, Growth ₦35,000, Scale ₦75,000 per month) are software and system pricing — not ad management and not supplied salespeople.
+                Fixed scope, fixed timeline, named deliverables, published price — Nigeria in naira, international in USD invoiced via our Grey Business account (details on your invoice). Ad spend is always paid by you directly to Meta. Setters and closers: DSS trains your in-house team now; graduate placement is future and conditional — we do not currently supply setters or closers. Workspace plans (Starter ₦25,000, Growth ₦50,000, Scale ₦100,000 per month) are software and system pricing — not ad management and not supplied salespeople.
               </p>
 
               <ProductPackages market={market === 'NG' ? 'NG' : 'INTL'} />

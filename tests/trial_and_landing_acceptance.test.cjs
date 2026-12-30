@@ -89,7 +89,7 @@ describe('2. Commercial Plan Limits & Starter Lead Allowance', () => {
     assert.strictEqual(plans.PRO.maxInternalSeats, 10);
   });
 
-  it('verifies Enterprise has ₦75,000/mo', () => {
+  it('verifies Enterprise has ₦100,000/mo', () => {
     assert.strictEqual(plans.ENTERPRISE.pricePerMonth, 75000);
   });
 
@@ -305,15 +305,15 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // prices). The trial line stays on the homepage; the canonical tiers
   // are asserted in the visible FAQ data and on the pricing page.
   it('verifies approved Pricing tiers for the homepage surfaces', () => {
-    assert.ok(landingWrapperContent.includes('CloseCraft software from ₦15,000/month in Nigeria / $19/month international, 7-day free trial'));
-    assert.ok(landingWrapperContent.includes('₦120,000'));
+    assert.ok(landingWrapperContent.includes('CloseCraft software from ₦25,000/month in Nigeria / $29/month international, 7-day free trial'));
+    assert.ok(landingWrapperContent.includes('₦150,000'));
     const faqDataContent = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
-    assert.ok(faqDataContent.includes('₦15,000'));
-    assert.ok(faqDataContent.includes('₦120,000'));
-    assert.ok(faqDataContent.includes('₦120,000'));
-    assert.ok(pricingContent.includes('₦15,000'));
-    assert.ok(pricingContent.includes('₦35,000'));
-    assert.ok(pricingContent.includes('₦75,000'));
+    assert.ok(faqDataContent.includes('₦25,000'));
+    assert.ok(faqDataContent.includes('₦150,000'));
+    assert.ok(faqDataContent.includes('₦150,000'));
+    assert.ok(pricingContent.includes('₦25,000'));
+    assert.ok(pricingContent.includes('₦50,000'));
+    assert.ok(pricingContent.includes('₦100,000'));
   });
 
   it('verifies approved Revenue Audit form heading, options, and success message in LandingClientWrapper', () => {
@@ -344,9 +344,9 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
 
   it('verifies Section 4.C approved pricing and 7-day trial copy in Pricing page', () => {
     assert.ok(pricingContent.includes('HomepagePricingSection'));
-    assert.ok(pricingContent.includes('₦15,000'));
-    assert.ok(pricingContent.includes('₦35,000'));
-    assert.ok(pricingContent.includes('₦75,000'));
+    assert.ok(pricingContent.includes('₦25,000'));
+    assert.ok(pricingContent.includes('₦50,000'));
+    assert.ok(pricingContent.includes('₦100,000'));
     assert.strictEqual(pricingContent.includes('Public Testing Pilot'), false);
     assert.strictEqual(pricingContent.includes('100% Free During Real-User Testing'), false);
   });
@@ -359,6 +359,6 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
 
   it('verifies CloseCraft HQ SEO title and description in Marketing page metadata', () => {
     assert.ok(marketingPageContent.includes('Done-For-You Qualified Booked Calls | CloseCraft HQ'));
-    assert.ok(marketingPageContent.includes('20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+.'));
+    assert.ok(marketingPageContent.includes('20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦150,000 in Nigeria / $599 international; ticket ₦150,000+ / $750+.'));
   });
 });

@@ -10,9 +10,9 @@ test('three bundle tiers bundle software + service at approved global prices', (
   assert.match(lib, /code: 'LAUNCH'[\s\S]*?price: GLOBAL_PRICING\.adsTest/);
   assert.match(lib, /code: 'GROWTH'[\s\S]*?price: GLOBAL_PRICING\.sprint/);
   assert.match(lib, /code: 'SCALE'[\s\S]*?price: GLOBAL_PRICING\.continuationMonthly/);
-  assert.match(lib, /adsTest: \{ NGN: 60000, USD: 249 \}/);
-  assert.match(lib, /sprint: \{ NGN: 120000, USD: 499 \}/);
-  assert.match(lib, /continuationMonthly: \{ NGN: 150000, USD: 599 \}/);
+  assert.match(lib, /adsTest: \{ NGN: 90000, USD: 349 \}/);
+  assert.match(lib, /sprint: \{ NGN: 150000, USD: 599 \}/);
+  assert.match(lib, /continuationMonthly: \{ NGN: 200000, USD: 799 \}/);
   // Each bundle names the included workspace tier.
   assert.match(lib, /Starter workspace included/);
   assert.match(lib, /Growth workspace included/);
@@ -34,11 +34,11 @@ test('bundle cards render on homepage only, USD default, both currencies visible
   assert.match(component, /USD_PAYMENT_NOTE/);
   const home = read('src/app/(marketing)/LandingClientWrapper.tsx');
   assert.match(home, /<BundlePricingSection/);
-  assert.match(home, /₦120,000 \/ \$499/);
+  assert.match(home, /₦150,000 \/ \$599/);
   const pricing = read('src/app/(marketing)/pricing/page.tsx');
   // Pricing page carries ONE pricing plan (software); bundles were removed
   // from /pricing at Emmanuel's direction (30 Dec) and live on the homepage.
   assert.doesNotMatch(pricing, /BundlePricingSection/);
   assert.match(pricing, /HomepagePricingSection/);
-  assert.match(pricing, /Starter ₦15,000 \/ \$19 monthly/);
+  assert.match(pricing, /Starter ₦25,000 \/ \$29 monthly/);
 });

@@ -70,7 +70,7 @@ export default function EarlyAccessClient() {
           'Client-owned Page, Instagram and ad account',
           'Campaign architecture, tracking and launch QA',
           'Copy variants, monitoring and optimisation',
-          'Recommended ad spend from ₦150,000/month, paid by you directly to Meta',
+          'Recommended ad spend from ₦200,000/month, paid by you directly to Meta',
         ],
       };
     }
@@ -79,7 +79,7 @@ export default function EarlyAccessClient() {
       return {
         title: '30-Day Qualified Pipeline Sprint',
         slug: 'qualified-pipeline-sprint',
-        price: '₦120,000 / $499 + at least ₦150,000 / $500 ad spend direct to Meta',
+        price: '₦150,000 / $599 + at least ₦150,000 / $500 ad spend direct to Meta',
         description: 'Done for you, one defined pathway tailored to your business: foundation assets set up with you in your name (subject to Meta approval), landing page, Meta ads, WhatsApp acknowledged instantly with a named human reply within 15 minutes in coverage, human qualification and booking when a prospect qualifies. You close the sale. We do not supply a bench of closers or setters.',
         sla: '20 qualified booked calls in 30 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
         highlights: [
@@ -182,7 +182,7 @@ export default function EarlyAccessClient() {
       <div className="bg-emerald-950/60 border-b border-emerald-800/40 px-4 py-2 text-center text-xs text-emerald-300 font-medium">
         <span className="inline-flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          30-Day Sprint: ₦120,000 Nigeria / $499 international, the same pathway for every client — eligibility checked before any spend.
+          30-Day Sprint: ₦150,000 Nigeria / $599 international, the same pathway for every client — eligibility checked before any spend.
         </span>
       </div>
 

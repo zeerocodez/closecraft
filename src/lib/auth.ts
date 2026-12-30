@@ -178,7 +178,7 @@ export const {
                     organizationId: org.id,
                     status: "TRIALING",
                     plan: "STARTER",
-                    pricePerMonth: 15000.0,
+                    pricePerMonth: 25000.0,
                     currency: "NGN",
                     trialStartedAt,
                     trialEndsAt,

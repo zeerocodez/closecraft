@@ -89,7 +89,7 @@ describe('SEO meta fixes: canonicals, sitemap, honest pricing meta, real phone',
 
   it('pricing meta description quotes only the canonical NGN pricing', () => {
     const pricing = read(`${M}/pricing/page.tsx`);
-    assert.ok(pricing.includes('Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo'));
+    assert.ok(pricing.includes('Starter ₦25,000/mo, Growth ₦50,000/mo, Scale ₦100,000/mo'));
     assert.ok(!pricing.includes('($19)'), 'pricing meta must not quote dollar prices the page does not show');
     assert.ok(!pricing.includes('($49)'));
     assert.ok(!pricing.includes('($99)'));

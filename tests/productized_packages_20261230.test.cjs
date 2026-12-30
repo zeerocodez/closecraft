@@ -20,7 +20,7 @@ test('productized packages: fixed scope, dual currency, setters/closers provisio
     'DSS Graduate Placement',
   ]) assert.ok(pkg.includes(name), `missing package ${name}`);
   // current governing prices, Nigeria + international
-  for (const price of ['₦50,000', '$149', '₦120,000', '$499', '₦150,000/mo', '$599/mo', '$249'])
+  for (const price of ['₦50,000', '$149', '₦150,000', '$599', '₦200,000/mo', '$799/mo', '$349'])
     assert.ok(pkg.includes(price), `missing price ${price}`);
   assert.ok(pkg.includes('20 qualified booked calls'));
   assert.ok(pkg.includes('Grey Business'));

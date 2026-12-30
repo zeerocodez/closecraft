@@ -216,7 +216,7 @@ export async function POST(req: Request) {
           organizationId: org.id,
           status: "TRIALING",
           plan: "STARTER",
-          pricePerMonth: 15000.0,
+          pricePerMonth: 25000.0,
           currency: "NGN",
           billingMode: "MANUAL_MONTHLY",
           billingInterval: "MONTHLY",

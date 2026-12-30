@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: 'https://www.closecrafthq.com/pricing/services',
   },
   description:
-    'CloseCraft HQ productized packages: Free Teardown, Lead Leak Audit ₦50,000 / $149 credited, 30-Day Qualified Pipeline Sprint ₦120,000 / $499, Continuation, Ads-Only, 14-Day Ads Test, setter and closer training, Lead Recovery. Fixed scope, published prices, Nigeria and international.',
+    'CloseCraft HQ productized packages: Free Teardown, Lead Leak Audit ₦50,000 / $149 credited, 30-Day Qualified Pipeline Sprint ₦150,000 / $599, Continuation, Ads-Only, 14-Day Ads Test, setter and closer training, Lead Recovery. Fixed scope, published prices, Nigeria and international.',
   openGraph: {
     title: 'CloseCraft HQ Services Pricing | Fixed Packages, Nigeria & International',
     url: 'https://www.closecrafthq.com/pricing/services',

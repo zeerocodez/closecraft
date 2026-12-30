@@ -12,14 +12,14 @@ test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', ()
     'Your enquiries should become booked calls.', 'We build the system that gets them there.',
     'One defined pathway, tailored to your business',
     '20 qualified booked calls in 30 days from ads-live',
-    '₦120,000',
+    '₦150,000',
     'Get My Free Lead Leak Teardown',
     'wa.me/2349026365853',
   ]) assert.ok(wrapper.includes(s), s);
 });
 
 test('guarantee conditions and truth guardrails present', () => {
-  for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦100,000+ / $500+', 'You own every asset', 'do not supply appointment setters or closers, and we do not promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement'])
+  for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦150,000+ / $750+', 'You own every asset', 'do not supply appointment setters or closers, and we do not promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement'])
     assert.ok(wrapper.includes(s), s);
   assert.ok(!/guarantee.*revenue|guaranteed sales/i.test(wrapper.replace('we do not supply appointment setters or closers, and we do not promise revenue', '')));
 });
@@ -27,7 +27,7 @@ test('guarantee conditions and truth guardrails present', () => {
 test('metadata and FAQs match DFY offer', () => {
   assert.ok(page.includes('Done-For-You Qualified Booked Calls'));
   assert.ok(faqs.includes('20 qualified booked calls'));
-  assert.ok(faqs.includes('₦120,000'));
+  assert.ok(faqs.includes('₦150,000'));
 });
 
 test('teardown CTAs instrumented for iteration', () => {

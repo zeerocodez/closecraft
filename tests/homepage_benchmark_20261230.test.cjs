@@ -38,7 +38,7 @@ test('comparison is honest about DIY automation capability', () => {
 
 test('homepage keeps the governing offer and human-send boundary', () => {
   assert.ok(wrapper.includes('20 qualified booked calls in 30 days from ads-live'));
-  assert.ok(wrapper.includes('₦120,000'));
+  assert.ok(wrapper.includes('₦150,000'));
   assert.ok(wrapper.includes('AI drafts, a named human sends'));
   assert.ok(wrapper.includes('You own the assets'));
 });

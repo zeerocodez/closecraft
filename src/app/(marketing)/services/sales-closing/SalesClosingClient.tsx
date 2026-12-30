@@ -51,7 +51,7 @@ export default function SalesClosingClient() {
   const faqs = [
     {
       q: 'Do you supply closers to close our deals for us?',
-      a: 'No. We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house sales team, and the 30-Day Qualified Pipeline Sprint (₦120,000 / $499) coaches your closers while we run ads, WhatsApp response, qualification and booking — we are not the closers. Graduate placement is a future, conditional interest list only, with no dates, counts or hire guarantee.',
+      a: 'No. We do not currently supply closers or appointment setters. DSS Team Sprint trains your in-house sales team, and the 30-Day Qualified Pipeline Sprint (₦150,000 / $599) coaches your closers while we run ads, WhatsApp response, qualification and booking — we are not the closers. Graduate placement is a future, conditional interest list only, with no dates, counts or hire guarantee.',
     },
     {
       q: 'Do you promise or guarantee closed revenue figures?',
@@ -63,7 +63,7 @@ export default function SalesClosingClient() {
     },
     {
       q: 'How does the commercial model work?',
-      a: 'Start with a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment — Team Sprint is priced per team after assessment, with no published per-seat rate. The 30-Day Qualified Pipeline Sprint is ₦120,000 in Nigeria / $499 internationally, plus ad spend (at least ₦150,000 / $500) paid by you directly to Meta.',
+      a: 'Start with a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment — Team Sprint is priced per team after assessment, with no published per-seat rate. The 30-Day Qualified Pipeline Sprint is ₦150,000 in Nigeria / $599 internationally, plus ad spend (at least ₦150,000 / $500) paid by you directly to Meta.',
     },
   ];
 

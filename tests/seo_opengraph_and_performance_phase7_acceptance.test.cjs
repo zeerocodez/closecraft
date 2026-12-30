@@ -55,7 +55,7 @@ test('CloseCraft HQ Phase 7: SEO, OpenGraph, Structured Data & Performance Accep
   // 3. Homepage JSON-LD Integration
   await t.test('3. Homepage Injects SoftwareApplication & 15 FAQ Structured Data', () => {
     assert.ok(homePageContent.includes('<JsonLd'));
-    assert.ok(homePageContent.includes('getServiceJsonLd({')); // Sprint ₦120,000 primary offer
+    assert.ok(homePageContent.includes('getServiceJsonLd({')); // Sprint ₦150,000 primary offer
     assert.ok(homePageContent.includes('getSoftwareApplicationJsonLd({')); // self-serve software named separately
     assert.ok(homePageContent.includes('getFaqJsonLd('));
     assert.ok(faqDataContent.includes('export const HOMEPAGE_FAQS'));

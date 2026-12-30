@@ -288,24 +288,24 @@ export default function LeadGenClient() {
                 <li>Recommended ad spend from ₦150,000 / $500 per month, paid by you directly to Meta</li>
                 <li>Not included: WhatsApp answering, qualification, booking, reminders or any lead/booked-call guarantee</li>
               </ul>
-              <p className="text-[11px] text-[#8A9CAE]">14-day Ads Test, only where the Sprint is not a fit or you already have a landing page and setter: ₦60,000 / $249 management + at least ₦75,000 / $250 ad spend direct to Meta, with the Audit credited toward a Sprint within 30 days.</p>
+              <p className="text-[11px] text-[#8A9CAE]">14-day Ads Test, only where the Sprint is not a fit or you already have a landing page and setter: ₦90,000 / $349 management + at least ₦75,000 / $250 ad spend direct to Meta, with the Audit credited toward a Sprint within 30 days.</p>
             </div>
 
             <div className="rounded-3xl bg-[#090D12] border border-amber-500/40 p-6 space-y-4 shadow-xl">
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">FLAGSHIP · DONE FOR YOU</span>
               <h3 className="font-bold text-white text-lg">30-Day Qualified Pipeline Sprint</h3>
-              <p className="text-3xl font-extrabold text-white">₦120,000 / $499 <span className="text-sm text-[#8A9CAE] font-semibold">Nigeria / international, same pathway</span></p>
+              <p className="text-3xl font-extrabold text-white">₦150,000 / $599 <span className="text-sm text-[#8A9CAE] font-semibold">Nigeria / international, same pathway</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>Page, Instagram and ad account created in your name if needed, landing page, Meta ads</li>
                 <li>WhatsApp acknowledged instantly; named human reply within 15 minutes in coverage — AI drafts, the human sends, qualifies and books when a prospect qualifies</li>
                 <li>20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit</li>
-                <li>Conditions: proven offer, ticket ₦100,000+ / $500+, margin/close-rate maths checked in the Audit, at least ₦150,000 / $500 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours. USD by invoice via Grey Business</li>
+                <li>Conditions: proven offer, ticket ₦150,000+ / $750+, margin/close-rate maths checked in the Audit, at least ₦150,000 / $500 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours. USD by invoice via Grey Business</li>
               </ul>
             </div>
           </div>
 
           <p className="text-xs text-[#8A9CAE] text-center">
-            Add-ons: creative pack from ₦60,000 · landing page from ₦120,000 · asset creation/remediation ₦100,000. Sprint-fit businesses start with the free Lead Leak Teardown or the Audit (₦50,000 / $149), credited toward the Sprint.
+            Add-ons: creative pack from ₦60,000 · landing page from ₦150,000 · asset creation/remediation ₦100,000. Sprint-fit businesses start with the free Lead Leak Teardown or the Audit (₦50,000 / $149), credited toward the Sprint.
           </p>
         </section>
 

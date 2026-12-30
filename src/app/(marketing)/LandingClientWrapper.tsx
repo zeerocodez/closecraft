@@ -242,12 +242,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <div className="bg-mk-surface p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-accent">The guarantee</p>
                     <p className="mt-2 text-base font-bold leading-snug text-mk-ink">20 qualified booked calls in 30 days from ads-live — or we work free for up to 30 more days until delivered.</p>
-                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦100,000+ / $500+, margin and close-rate maths checked in the Audit, you fund at least ₦150,000 / $500 ad spend paid directly to Meta. Then pro-rata fee credit. Caps: 1 offer, 1 location, 150 leads; calendar capacity and 48-hour approvals required; clock pauses as agreed in writing. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally — USD by invoice, route confirmed on your invoice.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦150,000+ / $750+, margin and close-rate maths checked in the Audit, you fund at least ₦150,000 / $500 ad spend paid directly to Meta. Then pro-rata fee credit. Caps: 1 offer, 1 location, 150 leads; calendar capacity and 48-hour approvals required; clock pauses as agreed in writing. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally — USD by invoice, route confirmed on your invoice.</p>
                   </div>
                   <div className="bg-mk-ink p-5 text-mk-canvas">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">30-Day Sprint</p>
-                    <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight">₦120,000 / $499 <span className="font-sans text-sm font-bold text-mk-accent">Nigeria / international</span></p>
-                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦120,000 Nigeria / $499 international</strong> · tailored to your offer, criteria, catalogue and tone · Audit ₦50,000 / $149 credited toward it.</p>
+                    <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight">₦150,000 / $599 <span className="font-sans text-sm font-bold text-mk-accent">Nigeria / international</span></p>
+                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦150,000 Nigeria / $599 international</strong> · tailored to your offer, criteria, catalogue and tone · Audit ₦50,000 / $149 credited toward it.</p>
                   </div>
                 </div>
                 <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">Not a regular ads agency: we answer, qualify and book — not just run ads. You own the assets · Ad money goes direct to Meta · Daily scoreboard · No case-study theatre — proof is built in the open. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally, in agreed coverage hours (Africa/Lagos, UTC+1) stated in your timezone before you pay.</p>
@@ -470,12 +470,12 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             </div>
             <div className="rounded-3xl bg-mk-canvas border border-mk-line p-7 sm:p-8 space-y-4 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">30-Day Qualified Pipeline Sprint</p>
-              <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦120,000 / $499 <span className="text-base text-mk-muted font-sans">Nigeria / international, same pathway</span></p>
+              <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦150,000 / $599 <span className="text-base text-mk-muted font-sans">Nigeria / international, same pathway</span></p>
               <ul className="space-y-2 text-sm text-mk-muted">
                 <li>One defined pathway, tailored to your business: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
                 <li>Free Lead Leak Teardown first — no pitch if we cannot help</li>
                 <li>Or start with the Audit (₦50,000 / $149), credited toward the Sprint</li>
-                <li>Continuation ₦150,000/month Nigeria / $599/month international after proof</li>
+                <li>Continuation ₦200,000/month Nigeria / $799/month international after proof</li>
                 <li>Ad spend is yours, paid directly to Meta — we never hold it</li>
               </ul>
               <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('pricing'); openAudit('TEARDOWN'); }} data-cta-location="pricing" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
@@ -503,7 +503,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 free for up to 30 more days until delivered, then credit the fee pro-rata.
                 &ldquo;Qualified&rdquo; means criteria we agree and sign before launch — not raw leads.
               </p>
-              <p className="text-sm font-semibold text-mk-ink">Built to work from a ₦100,000 / $500 ticket: ₦120,000 fee + ₦150,000 ads in Nigeria ($499 + $500 international), against 20 guaranteed qualified booked calls. The Audit checks your margin and close rate first — if the maths does not work for your business, we will tell you so before you spend.</p>
+              <p className="text-sm font-semibold text-mk-ink">Built to work from a ₦150,000 / $750 ticket: ₦150,000 fee + ₦150,000 ads in Nigeria ($599 + $500 international), against 20 guaranteed qualified booked calls. The Audit checks your margin and close rate first — if the maths does not work for your business, we will tell you so before you spend.</p>
             </div>
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">Who this is for — and the timeline.</h2>
@@ -687,7 +687,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
             <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink text-center">Burned by an agency before? Read this first.</h2>
             <div className="space-y-4 text-sm sm:text-base text-mk-muted leading-relaxed">
-              <p><strong className="text-mk-ink">No invented results.</strong> Every client follows the same pathway at the published market price (₦120,000 Nigeria / $499 international); the pathway is tailored to your offer, criteria, catalogue and tone, because our proof is built in the open — daily dashboard, weekly scorecard, real denominators.</p>
+              <p><strong className="text-mk-ink">No invented results.</strong> Every client follows the same pathway at the published market price (₦150,000 Nigeria / $599 international); the pathway is tailored to your offer, criteria, catalogue and tone, because our proof is built in the open — daily dashboard, weekly scorecard, real denominators.</p>
               <p><strong className="text-mk-ink">You can fire us and keep everything.</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Our access is revocable partner access, never sole admin.</p>
               <p><strong className="text-mk-ink">We will tell you not to buy.</strong> If your offer, ticket or ad budget cannot support the guarantee, the free teardown will say so before you spend a naira with us.</p>
             </div>
@@ -697,7 +697,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         {/* SECONDARY: SaaS + DSS, deliberately small */}
         <section className="py-10 bg-mk-surface border-y border-mk-line">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-            <p className="text-sm text-mk-muted"><strong className="text-mk-ink">Prefer to run it yourself?</strong> CloseCraft software from ₦15,000/month in Nigeria / $19/month international, 7-day free trial. Digital Sales School January cohort trains setters and closers with scored practice and mentorship. No job guarantee.</p>
+            <p className="text-sm text-mk-muted"><strong className="text-mk-ink">Prefer to run it yourself?</strong> CloseCraft software from ₦25,000/month in Nigeria / $29/month international, 7-day free trial. Digital Sales School January cohort trains setters and closers with scored practice and mentorship. No job guarantee.</p>
             <div className="flex gap-4 shrink-0">
               <Link href="/pricing" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">Software pricing</Link>
               <Link href="/dss" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">DSS January cohort</Link>
@@ -733,7 +733,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           <div className="flex items-center gap-3 max-w-xl mx-auto">
             <p className="text-xs leading-tight text-mk-muted shrink-0">
               <span className="block text-sm font-bold text-mk-ink">Free teardown</span>
-              Sprint ₦120,000 / $499
+              Sprint ₦150,000 / $599
             </p>
             <a
               href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('sticky'); openAudit('TEARDOWN'); }} data-cta-location="sticky"

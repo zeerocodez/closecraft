@@ -8,7 +8,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: "Done-For-You Qualified Booked Calls | CloseCraft HQ" },
-  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally.",
+  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦150,000 in Nigeria / $599 international; ticket ₦150,000+ / $750+. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally.",
   keywords: [
     "CloseCraft HQ",
     "AI revenue operations platform",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦150,000 in Nigeria / $599 international; ticket ₦150,000+ / $750+. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally.",
     url: "https://www.closecrafthq.com",
     siteName: "CloseCraft HQ",
     locale: "en_US",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦150,000 in Nigeria / $599 international; ticket ₦150,000+ / $750+. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",
   },
@@ -50,8 +50,8 @@ export const metadata: Metadata = {
 export default async function MarketingPage() {
   const jsonLdData = [
     getOrganizationJsonLd(),
-    // Primary offer on this page: the done-for-you Sprint at ₦120,000.
-    // The self-serve software (₦15,000/month) is named separately so
+    // Primary offer on this page: the done-for-you Sprint at ₦150,000.
+    // The self-serve software (₦25,000/month) is named separately so
     // search and social previews never confuse the two prices.
     getServiceJsonLd({
       name: "CloseCraft 30-Day Qualified Pipeline Sprint",
@@ -60,12 +60,12 @@ export default async function MarketingPage() {
       url: "/",
       serviceType: "Done-for-you client acquisition",
       areaServed: "Nigeria",
-      offers: { price: "120000.00", priceCurrency: "NGN" },
+      offers: { price: "150000.00", priceCurrency: "NGN" },
     }),
     getSoftwareApplicationJsonLd({
       name: "CloseCraft Software (self-serve)",
       description:
-        "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦15,000/month in Nigeria / $19/month international, 7-day free trial. Separate from the done-for-you Sprint (₦120,000 / $499).",
+        "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦25,000/month in Nigeria / $29/month international, 7-day free trial. Separate from the done-for-you Sprint (₦150,000 / $599).",
     }),
     // No Person schema on the homepage: CloseCraft is a corporate brand.
     // The founder profile and its Person schema live on /about.

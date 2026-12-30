@@ -92,11 +92,11 @@ export const DEFAULT_SUBSCRIPTION_PLANS: DefaultPlanDefinition[] = [
       'Basic customer enquiry management',
     ],
     regionalPrices: [
-      { marketRegion: 'NG', currency: 'NGN', monthlyPrice: 15000, annualPrice: 150000, annualSavingsLabel: 'Save ₦30,000 (2 months free)' },
-      { marketRegion: 'US', currency: 'USD', monthlyPrice: 19, annualPrice: 190, annualSavingsLabel: 'Save $38 (2 months free)' },
-      { marketRegion: 'GB', currency: 'GBP', monthlyPrice: 15, annualPrice: 150, annualSavingsLabel: 'Save £30 (2 months free)' },
-      { marketRegion: 'CA', currency: 'CAD', monthlyPrice: 25, annualPrice: 250, annualSavingsLabel: 'Save CA$50 (2 months free)' },
-      { marketRegion: 'GLOBAL', currency: 'USD', monthlyPrice: 19, annualPrice: 190, annualSavingsLabel: 'Save $38 (2 months free)' },
+      { marketRegion: 'NG', currency: 'NGN', monthlyPrice: 25000, annualPrice: 250000, annualSavingsLabel: 'Save ₦50,000 (2 months free)' },
+      { marketRegion: 'US', currency: 'USD', monthlyPrice: 29, annualPrice: 290, annualSavingsLabel: 'Save $58 (2 months free)' },
+      { marketRegion: 'GB', currency: 'GBP', monthlyPrice: 23, annualPrice: 230, annualSavingsLabel: 'Save £46 (2 months free)' },
+      { marketRegion: 'CA', currency: 'CAD', monthlyPrice: 39, annualPrice: 390, annualSavingsLabel: 'Save CA$78 (2 months free)' },
+      { marketRegion: 'GLOBAL', currency: 'USD', monthlyPrice: 29, annualPrice: 290, annualSavingsLabel: 'Save $58 (2 months free)' },
     ],
     entitlements: {
       maxWorkspaces: 1,
@@ -151,11 +151,11 @@ export const DEFAULT_SUBSCRIPTION_PLANS: DefaultPlanDefinition[] = [
       'Enhanced AI assistance',
     ],
     regionalPrices: [
-      { marketRegion: 'NG', currency: 'NGN', monthlyPrice: 35000, annualPrice: 350000, annualSavingsLabel: 'Save ₦70,000 (2 months free)' },
-      { marketRegion: 'US', currency: 'USD', monthlyPrice: 49, annualPrice: 490, annualSavingsLabel: 'Save $98 (2 months free)' },
-      { marketRegion: 'GB', currency: 'GBP', monthlyPrice: 39, annualPrice: 390, annualSavingsLabel: 'Save £78 (2 months free)' },
-      { marketRegion: 'CA', currency: 'CAD', monthlyPrice: 65, annualPrice: 650, annualSavingsLabel: 'Save CA$130 (2 months free)' },
-      { marketRegion: 'GLOBAL', currency: 'USD', monthlyPrice: 49, annualPrice: 490, annualSavingsLabel: 'Save $98 (2 months free)' },
+      { marketRegion: 'NG', currency: 'NGN', monthlyPrice: 50000, annualPrice: 500000, annualSavingsLabel: 'Save ₦100,000 (2 months free)' },
+      { marketRegion: 'US', currency: 'USD', monthlyPrice: 59, annualPrice: 590, annualSavingsLabel: 'Save $118 (2 months free)' },
+      { marketRegion: 'GB', currency: 'GBP', monthlyPrice: 47, annualPrice: 470, annualSavingsLabel: 'Save £94 (2 months free)' },
+      { marketRegion: 'CA', currency: 'CAD', monthlyPrice: 79, annualPrice: 790, annualSavingsLabel: 'Save CA$158 (2 months free)' },
+      { marketRegion: 'GLOBAL', currency: 'USD', monthlyPrice: 59, annualPrice: 590, annualSavingsLabel: 'Save $118 (2 months free)' },
     ],
     entitlements: {
       maxWorkspaces: 1,
@@ -210,11 +210,11 @@ export const DEFAULT_SUBSCRIPTION_PLANS: DefaultPlanDefinition[] = [
       'Higher AI usage allowance',
     ],
     regionalPrices: [
-      { marketRegion: 'NG', currency: 'NGN', monthlyPrice: 75000, annualPrice: 750000, annualSavingsLabel: 'Save ₦150,000 (2 months free)' },
-      { marketRegion: 'US', currency: 'USD', monthlyPrice: 99, annualPrice: 990, annualSavingsLabel: 'Save $198 (2 months free)' },
-      { marketRegion: 'GB', currency: 'GBP', monthlyPrice: 79, annualPrice: 790, annualSavingsLabel: 'Save £158 (2 months free)' },
-      { marketRegion: 'CA', currency: 'CAD', monthlyPrice: 129, annualPrice: 1290, annualSavingsLabel: 'Save CA$258 (2 months free)' },
-      { marketRegion: 'GLOBAL', currency: 'USD', monthlyPrice: 99, annualPrice: 990, annualSavingsLabel: 'Save $198 (2 months free)' },
+      { marketRegion: 'NG', currency: 'NGN', monthlyPrice: 100000, annualPrice: 1000000, annualSavingsLabel: 'Save ₦200,000 (2 months free)' },
+      { marketRegion: 'US', currency: 'USD', monthlyPrice: 119, annualPrice: 1190, annualSavingsLabel: 'Save $238 (2 months free)' },
+      { marketRegion: 'GB', currency: 'GBP', monthlyPrice: 95, annualPrice: 950, annualSavingsLabel: 'Save £190 (2 months free)' },
+      { marketRegion: 'CA', currency: 'CAD', monthlyPrice: 159, annualPrice: 1590, annualSavingsLabel: 'Save CA$318 (2 months free)' },
+      { marketRegion: 'GLOBAL', currency: 'USD', monthlyPrice: 119, annualPrice: 1190, annualSavingsLabel: 'Save $238 (2 months free)' },
     ],
     entitlements: {
       maxWorkspaces: 1,
@@ -378,7 +378,7 @@ export const DEFAULT_COMMISSION_TIERS = [
     displayName: 'Future (conditional): Sales Team Engagement',
     minCommissionPercent: 5.0,
     maxCommissionPercent: 12.0,
-    defaultRetainerNgn: 150000,
+    defaultRetainerNgn: 200000,
     notes: 'Not currently offered — we do not supply sales teams. Graduate placement is an interest list only.',
   },
 ];
@@ -397,7 +397,7 @@ export const USAGE_CREDIT_PACKS = [
     creditType: 'AI_OPS' as const,
     name: '+2,000 AI Qualification Operations',
     units: 2000,
-    priceNgn: 15000,
+    priceNgn: 25000,
     priceUsd: 19,
   },
   {

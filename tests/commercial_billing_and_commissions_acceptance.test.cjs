@@ -11,24 +11,24 @@ function readRel(relPath) {
 }
 
 describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Acceptance Suite', () => {
-  test('1. Commercial Catalog defines Starter ₦15k/$19, Growth Recommended ₦35k/$49, Scale ₦75k/$99 & custom Enterprise', () => {
+  test('1. Commercial Catalog defines Starter ₦25k/$29, Growth Recommended ₦50k/$59, Scale ₦100k/$119 & custom Enterprise', () => {
     const catalog = readRel('src/lib/billing/catalog.ts');
     assert.match(catalog, /code:\s*'STARTER'/);
-    assert.match(catalog, /marketRegion:\s*'NG'[\s\S]*monthlyPrice:\s*15000,\s*annualPrice:\s*150000/);
-    assert.match(catalog, /marketRegion:\s*'US'[\s\S]*monthlyPrice:\s*19,\s*annualPrice:\s*190/);
+    assert.match(catalog, /marketRegion:\s*'NG'[\s\S]*monthlyPrice:\s*25000,\s*annualPrice:\s*250000/);
+    assert.match(catalog, /marketRegion:\s*'US'[\s\S]*monthlyPrice:\s*29,\s*annualPrice:\s*290/);
     assert.match(catalog, /maxActiveLeads:\s*500/);
     assert.match(catalog, /maxTeamMembers:\s*2/);
 
     assert.match(catalog, /code:\s*'GROWTH'/);
     assert.match(catalog, /isRecommended:\s*true/);
-    assert.match(catalog, /marketRegion:\s*'NG'[\s\S]*monthlyPrice:\s*35000,\s*annualPrice:\s*350000/);
-    assert.match(catalog, /marketRegion:\s*'US'[\s\S]*monthlyPrice:\s*49,\s*annualPrice:\s*490/);
+    assert.match(catalog, /marketRegion:\s*'NG'[\s\S]*monthlyPrice:\s*50000,\s*annualPrice:\s*500000/);
+    assert.match(catalog, /marketRegion:\s*'US'[\s\S]*monthlyPrice:\s*59,\s*annualPrice:\s*590/);
     assert.match(catalog, /maxActiveLeads:\s*2000/);
     assert.match(catalog, /maxTeamMembers:\s*5/);
 
     assert.match(catalog, /code:\s*'SCALE'/);
-    assert.match(catalog, /marketRegion:\s*'NG'[\s\S]*monthlyPrice:\s*75000,\s*annualPrice:\s*750000/);
-    assert.match(catalog, /marketRegion:\s*'US'[\s\S]*monthlyPrice:\s*99,\s*annualPrice:\s*990/);
+    assert.match(catalog, /marketRegion:\s*'NG'[\s\S]*monthlyPrice:\s*100000,\s*annualPrice:\s*1000000/);
+    assert.match(catalog, /marketRegion:\s*'US'[\s\S]*monthlyPrice:\s*119,\s*annualPrice:\s*1190/);
     assert.match(catalog, /maxActiveLeads:\s*10000/);
     assert.match(catalog, /maxTeamMembers:\s*15/);
 
@@ -47,7 +47,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.match(catalog, /APPOINTMENT_SETTING[\s\S]*minCommissionPercent:\s*2[\s\S]*maxCommissionPercent:\s*5/);
     assert.match(catalog, /SALES_CLOSING[\s\S]*minCommissionPercent:\s*5[\s\S]*maxCommissionPercent:\s*10/);
     assert.match(catalog, /COMBINED[\s\S]*minCommissionPercent:\s*8[\s\S]*maxCommissionPercent:\s*15/);
-    assert.match(catalog, /DEDICATED_TEAM[\s\S]*defaultRetainerNgn:\s*150000/);
+    assert.match(catalog, /DEDICATED_TEAM[\s\S]*defaultRetainerNgn:\s*200000/);
   });
 
   test('3. Subscription State Machine supports all 7 commercial states + permitted transitions + 7-day trial & 5-day grace', () => {
@@ -99,9 +99,9 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.match(docRoute, /Content-Disposition/);
   });
 
-  test('6. Registration starts Starter 7-day trial at ₦15,000 & 2 seats; Proposals support discount/tax math', () => {
+  test('6. Registration starts Starter 7-day trial at ₦25,000 & 2 seats; Proposals support discount/tax math', () => {
     const reg = readRel('src/app/api/auth/register/route.ts');
-    assert.match(reg, /pricePerMonth:\s*15000/);
+    assert.match(reg, /pricePerMonth:\s*25000/);
     assert.match(reg, /maxInternalSeats:\s*2/);
     assert.match(reg, /gracePeriodDays:\s*5/);
 
@@ -162,7 +162,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.ok(!wrapper.includes('Interactive Walkthrough &rarr;'), 'Top hero walkthrough pill removed');
     assert.match(wrapper, /Get My Free Lead Leak Teardown/);
     assert.match(wrapper, /20 qualified booked calls in 30 days from ads-live/);
-    assert.match(wrapper, /30-Day Qualified Pipeline Sprint: ₦120,000/);
+    assert.match(wrapper, /30-Day Qualified Pipeline Sprint: ₦150,000/);
     // The audit path is still on the page (closing CTA + header open
     // the same modal); the calculator, demo case studies and pricing
     // table now live on their own routes (/calculator, /demo,
@@ -203,10 +203,10 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
   });
 
   test('11. Pure commercial pricing & invoice calculation invariants hold cleanly', () => {
-    const ngStarterAnnual = 15000 * 10;
-    const ngGrowthAnnual = 35000 * 10;
-    assert.equal(ngStarterAnnual, 150000);
-    assert.equal(ngGrowthAnnual, 350000);
+    const ngStarterAnnual = 25000 * 10;
+    const ngGrowthAnnual = 50000 * 10;
+    assert.equal(ngStarterAnnual, 250000);
+    assert.equal(ngGrowthAnnual, 500000);
 
     const subtotal = 100000;
     const discount = 10000;

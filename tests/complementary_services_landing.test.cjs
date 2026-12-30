@@ -33,7 +33,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // The single primary CTA, repeated only as the closing CTA
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
     assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
-    assert.ok(landingContent.includes('30-Day Qualified Pipeline Sprint: ₦120,000'));
+    assert.ok(landingContent.includes('30-Day Qualified Pipeline Sprint: ₦150,000'));
     assert.ok(landingContent.includes('wa.me/2349026365853'));
 
     // DFY rework (29 Dec 2026): no demo-workspace visual and no fake
@@ -58,7 +58,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(landingContent.includes('We launch and manage ads'));
     // Who it is for first: clinics and education, with eligibility maths
     assert.ok(!landingContent.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
-    assert.ok(landingContent.includes('Built to work from a ₦100,000 / $500 ticket'));
+    assert.ok(landingContent.includes('Built to work from a ₦150,000 / $750 ticket'));
     // The leak story, with its honest price anchor
     assert.ok(landingContent.includes('Ads are not your problem. The leak after the click is.'));
     assert.ok(landingContent.includes('one price for every client'));
@@ -117,10 +117,10 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(faqData.includes('Will AI message my customers on its own?'));
     assert.ok(faqData.includes('Can I just use the software instead?'));
     // Canonical DFY pricing, plus the secondary software trial terms
-    assert.ok(faqData.includes('₦120,000 in Nigeria / $499 international — one defined pathway tailored to your offer'));
+    assert.ok(faqData.includes('₦150,000 in Nigeria / $599 international — one defined pathway tailored to your offer'));
     assert.ok(!faqData.includes('founding'), 'no founding Sprint pricing');
     assert.ok(faqData.includes('Audit (₦50,000 / $149) is credited toward the Sprint'));
-    assert.ok(faqData.includes('starts at ₦15,000/month'));
+    assert.ok(faqData.includes('starts at ₦25,000/month'));
     assert.ok(faqData.includes('7-day free trial'));
   });
 

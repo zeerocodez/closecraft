@@ -335,7 +335,7 @@ export default function AuditWorkspaceClient(props: Props) {
           ))}
         </div>
         <p className="mt-3 text-sm text-on-surface-variant">
-          Sprint ₦120,000 for everybody (50% start / 50% ads-live), ads at least ₦150,000 direct to Meta. Guarantee: 20 qualified booked
+          Sprint ₦150,000 for everybody (50% start / 50% ads-live), ads at least ₦150,000 direct to Meta. Guarantee: 20 qualified booked
           calls in 30 days from ads-live or free work up to +30 days, then pro-rata fee credit.
           Ticket under ₦100,000, or margin/close-rate maths that cannot cover ₦270,000 cash at the guarantee floor → bundle/LTV, foundation/Ads-Only route, no booked-call guarantee.
         </p>

@@ -11,7 +11,7 @@ export const metadata = {
     canonical: 'https://www.closecrafthq.com/pricing',
   },
   description:
-    'CloseCraft HQ software pricing in naira and USD: Starter ₦15,000 / $19 monthly, Growth ₦35,000 / $49 monthly, Scale ₦75,000 / $99 monthly, Enterprise custom. 7-day free trial, no credit card. Done-for-you bundle pricing is on the homepage.',
+    'CloseCraft HQ software pricing in naira and USD: Starter ₦25,000 / $29 monthly, Growth ₦50,000 / $59 monthly, Scale ₦100,000 / $119 monthly, Enterprise custom. 7-day free trial, no credit card. Done-for-you bundle pricing is on the homepage.',
   openGraph: {
     title: 'CloseCraft HQ Pricing | Workspace Subscriptions, Growth Services & Lead Recovery',
     url: 'https://www.closecrafthq.com/pricing',

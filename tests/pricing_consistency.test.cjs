@@ -10,9 +10,9 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 describe('Phase 2: pricing / trial / RC consistency', () => {
   it('catalog defines the canonical offer', () => {
     const catalog = read('src/lib/billing/catalog.ts');
-    assert.ok(catalog.includes("monthlyPrice: 15000"));
-    assert.ok(catalog.includes("monthlyPrice: 35000"));
-    assert.ok(catalog.includes("monthlyPrice: 75000"));
+    assert.ok(catalog.includes("monthlyPrice: 25000"));
+    assert.ok(catalog.includes("monthlyPrice: 50000"));
+    assert.ok(catalog.includes("monthlyPrice: 100000"));
     assert.ok(read('src/lib/billing/stateMachine.ts').includes('DEFAULT_TRIAL_DAYS = 7'));
   });
 

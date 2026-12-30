@@ -142,8 +142,8 @@ test('upgraded ladder prices published exactly as approved', () => {
     '₦50,000',
     'Credited in full toward the Sprint',
     '30-Day Qualified Pipeline Sprint',
-    '₦120,000',
-    '$499',
+    '₦150,000',
+    '$599',
     '20 qualified booked calls',
     'paid by you directly to Meta',
     'we are not the closers',
@@ -158,7 +158,7 @@ test('upgraded ladder prices published exactly as approved', () => {
 
 test('SaaS plans untouched and labelled software, not ad management', () => {
   const pricing = read('src/components/landing/ServicesPricingSection.tsx') + read('src/components/landing/ProductPackages.tsx');
-  assert.ok(pricing.includes('Workspace plans (Starter ₦15,000, Growth ₦35,000, Scale ₦75,000 per month)'));
+  assert.ok(pricing.includes('Workspace plans (Starter ₦25,000, Growth ₦50,000, Scale ₦100,000 per month)'));
   assert.ok(pricing.includes('software and system pricing — not ad management'));
   const home = read('src/components/landing/HomepagePricingSection.tsx');
   assert.ok(home.includes('software and system plans — not ad management'));

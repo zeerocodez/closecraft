@@ -70,9 +70,9 @@ test('sticky mobile CTA and single FAQ heading', () => {
 
 test('metadata distinguishes Sprint price from software price', () => {
   assert.ok(page.includes('CloseCraft 30-Day Qualified Pipeline Sprint'));
-  assert.ok(page.includes('price: "120000.00"'));
+  assert.ok(page.includes('price: "150000.00"'));
   assert.ok(page.includes('CloseCraft Software (self-serve)'));
-  assert.ok(page.includes('Sprint ₦120,000'));
+  assert.ok(page.includes('Sprint ₦150,000'));
   assert.ok(schema.includes("addressLocality: 'Uyo'"));
   assert.ok(!schema.includes("addressLocality: 'Lagos'"));
 });

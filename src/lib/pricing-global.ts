@@ -6,18 +6,18 @@
 export const GLOBAL_PRICING = {
   teardown: { NGN: 0, USD: 0 },
   audit: { NGN: 50000, USD: 149 },
-  sprint: { NGN: 120000, USD: 499 },
-  continuationMonthly: { NGN: 150000, USD: 599 },
-  adsOnlySetup: { NGN: 50000, USD: 149 },
-  adsOnlyMonthly: { NGN: 100000, USD: 399 },
-  adsTest: { NGN: 60000, USD: 249 },
+  sprint: { NGN: 150000, USD: 599 },
+  continuationMonthly: { NGN: 200000, USD: 799 },
+  adsOnlySetup: { NGN: 75000, USD: 199 },
+  adsOnlyMonthly: { NGN: 125000, USD: 499 },
+  adsTest: { NGN: 90000, USD: 349 },
   adsTestSpendFloor: { NGN: 75000, USD: 250 },
   adSpendFloor30d: { NGN: 150000, USD: 500 },
-  ticketFloor: { NGN: 100000, USD: 500 },
+  ticketFloor: { NGN: 150000, USD: 750 },
   cpqbCap: { NGN: 7500, USD: 25 },
-  saasStarterMonthly: { NGN: 15000, USD: 19 },
-  saasGrowthMonthly: { NGN: 35000, USD: 49 },
-  saasScaleMonthly: { NGN: 75000, USD: 99 },
+  saasStarterMonthly: { NGN: 25000, USD: 29 },
+  saasGrowthMonthly: { NGN: 50000, USD: 59 },
+  saasScaleMonthly: { NGN: 100000, USD: 119 },
 } as const;
 export type PricingCurrency = 'NGN' | 'USD';
 

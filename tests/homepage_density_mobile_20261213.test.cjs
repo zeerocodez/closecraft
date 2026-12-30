@@ -18,7 +18,7 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
   assert.ok(!hero.includes('One defined pathway, tailored to your business'), 'hero eyebrow removed 30 Dec at Emmanuel direction');
   assert.ok(!hero.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
   assert.ok(!hero.includes('01 / Booked calls'), 'hero meta label removed 30 Dec');
-  assert.match(hero, /30-Day Qualified Pipeline Sprint: ₦120,000/);
+  assert.match(hero, /30-Day Qualified Pipeline Sprint: ₦150,000/);
   assert.match(hero, /20 qualified booked calls in 30 days from ads-live/);
   assert.match(hero, /ticket ₦100,000\+/);
   assert.ok(hero.includes('₦150,000 / $500 ad spend paid directly to Meta'));
