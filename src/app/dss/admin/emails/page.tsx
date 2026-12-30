@@ -106,6 +106,34 @@ export default async function DSSAdminEmailsPage() {
       trial_end_datetime: '7 November 2026 at 18:00 WAT',
       billing_url: `${baseUrl}/billing`,
     },
+    'CC-14': {
+      first_name: 'Alex',
+      workspace_name: 'Acme Growth Labs',
+      plan_name: 'Growth',
+      period_end_datetime: '7 November 2026 at 18:00 WAT',
+      billing_url: `${baseUrl}/billing`,
+    },
+    'CC-15': {
+      first_name: 'Alex',
+      workspace_name: 'Acme Growth Labs',
+      plan_name: 'Growth',
+      period_end_datetime: '7 November 2026 at 18:00 WAT',
+      billing_url: `${baseUrl}/billing`,
+    },
+    'CC-16': {
+      first_name: 'Alex',
+      workspace_name: 'Acme Growth Labs',
+      plan_name: 'Growth',
+      period_end_datetime: '7 November 2026 at 18:00 WAT',
+      billing_url: `${baseUrl}/billing`,
+    },
+    'CC-17': {
+      first_name: 'Alex',
+      workspace_name: 'Acme Growth Labs',
+      plan_name: 'Growth',
+      period_end_datetime: '7 November 2026 at 18:00 WAT',
+      billing_url: `${baseUrl}/billing`,
+    },
 
     // DSS by Closecraft Templates
     'DSS-01': {

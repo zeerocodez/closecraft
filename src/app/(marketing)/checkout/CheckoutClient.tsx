@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
-import { resolveBundleCheckoutQuote } from '@/lib/billing/bundle-checkout';
+import { resolveBundleCheckoutQuote, bundleFitQuestions, evaluateBundleFit } from '@/lib/billing/bundle-checkout';
 import { BUNDLE_PLANS } from '@/lib/pricing-global';
 import { MARKET_META, type MarketCode } from '@/components/landing/PricingControls';
 
@@ -29,6 +29,7 @@ export default function CheckoutClient() {
   const plan = BUNDLE_PLANS.find((p) => p.code === quote?.bundleCode);
 
   const [agreed, setAgreed] = useState(false);
+  const [fitAnswers, setFitAnswers] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -77,6 +78,12 @@ export default function CheckoutClient() {
           market: quote.market,
           billingInterval: quote.billingInterval,
           consentConfirmed: true,
+          fitAnswers,
+          attribution: {
+            utm_source: searchParams.get('utm_source') || undefined,
+            utm_medium: searchParams.get('utm_medium') || undefined,
+            utm_campaign: searchParams.get('utm_campaign') || undefined,
+          },
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -149,6 +156,35 @@ export default function CheckoutClient() {
             </p>
           </dl>
 
+          <div className="mt-5 rounded-2xl border border-mk-line bg-mk-raised p-4">
+            <p className="text-sm font-extrabold text-mk-ink">Fit check before payment</p>
+            <p className="mt-1 text-xs leading-relaxed text-mk-muted">
+              Tick every line that is true today. If any line is not true yet, do not pay — start
+              with the free Lead Leak Teardown and we will tell you plainly what to fix first.
+            </p>
+            <div className="mt-3 space-y-2.5">
+              {bundleFitQuestions(quote.bundleCode).map((q) => (
+                <label key={q.key} className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-mk-muted">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(fitAnswers[q.key])}
+                    onChange={(e) => setFitAnswers((prev) => ({ ...prev, [q.key]: e.target.checked }))}
+                    className="mt-1 h-4 w-4 shrink-0 accent-current"
+                  />
+                  <span>{q.label}</span>
+                </label>
+              ))}
+            </div>
+            {!evaluateBundleFit(quote.bundleCode, fitAnswers).ok && (
+              <Link
+                href="/#teardown"
+                className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold text-mk-accent-strong hover:underline"
+              >
+                Not all true yet — get the free teardown first <ArrowRight size={15} aria-hidden />
+              </Link>
+            )}
+          </div>
+
           <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-mk-muted">
             <input
               type="checkbox"
@@ -185,7 +221,7 @@ export default function CheckoutClient() {
           ) : (
             <button
               type="button"
-              disabled={!agreed || busy || signedIn === null}
+              disabled={!agreed || !evaluateBundleFit(quote.bundleCode, fitAnswers).ok || busy || signedIn === null}
               onClick={startCheckout}
               className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-lime px-6 py-3 text-sm font-extrabold text-deep-ink transition-colors hover:bg-accent-lime-soft disabled:cursor-not-allowed disabled:opacity-50"
             >

@@ -59,6 +59,51 @@ export function payNowSignupHref(intent: PayNowIntent): string {
   return `/signup?plan=${intent.plan}&intent=pay&market=${intent.market}&interval=${intent.interval}`;
 }
 
+export interface SelectedPlanIntent extends PayNowIntent {
+  /** pay = skip trial and check out; trial = 7-day trial on this plan. */
+  mode: 'pay' | 'trial';
+  /** Enterprise is custom-quoted: trial runs on Starter while sales quotes. */
+  enterpriseQuote: boolean;
+}
+
+/**
+ * Parse the plan a pricing card selected, for BOTH doors. Before this,
+ * only pay-now carried plan/market/interval; a Growth/Scale trial (or a
+ * US/GB/CA trial) silently became a Nigeria Starter trial at signup.
+ * Unknown/absent plan = null (plain Starter trial door).
+ */
+export function parseSelectedPlanIntent(params: {
+  intent?: string | null;
+  plan?: string | null;
+  market?: string | null;
+  interval?: string | null;
+}): SelectedPlanIntent | null {
+  const rawPlan = (params.plan || '').toUpperCase();
+  if (!rawPlan) return null;
+  const enterpriseQuote = rawPlan === 'ENTERPRISE';
+  if (!enterpriseQuote && !(PAY_NOW_PLANS as readonly string[]).includes(rawPlan)) return null;
+  const marketRaw = (params.market || 'NG').toUpperCase();
+  const market = (MARKETS as readonly string[]).includes(marketRaw)
+    ? (marketRaw as PayNowIntent['market'])
+    : 'NG';
+  const interval = (params.interval || '').toUpperCase() === 'ANNUAL' ? 'ANNUAL' : 'MONTHLY';
+  return {
+    plan: enterpriseQuote ? 'STARTER' : (rawPlan as PayNowPlan),
+    market,
+    interval,
+    mode: (params.intent || '').toLowerCase() === 'pay' && !enterpriseQuote ? 'pay' : 'trial',
+    enterpriseQuote,
+  };
+}
+
+/** Internal paths only — never an open redirect. */
+export function safeInternalPath(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const v = value.trim();
+  if (!v.startsWith('/') || v.startsWith('//') || v.includes('\\')) return null;
+  return v;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Whole days left, ceiling so "1 day left" shows until the final hour. */

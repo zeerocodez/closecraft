@@ -13,7 +13,11 @@ export type ClosecraftTemplateId =
   | 'CC-10'
   | 'CC-11'
   | 'CC-12'
-  | 'CC-13';
+  | 'CC-13'
+  | 'CC-14'
+  | 'CC-15'
+  | 'CC-16'
+  | 'CC-17';
 
 export type DSSTemplateId =
   | 'DSS-01'
@@ -157,6 +161,19 @@ export type CC13Data = BaseEmailData & {
   trial_end_datetime: string;
   billing_url: string;
 };
+
+// Paid retention lifecycle (30 Dec 2026) — manual billing means a
+// paying client must be reminded before lapse, never silently charged.
+export type PaidRetentionData = BaseEmailData & {
+  workspace_name: string;
+  plan_name: string;
+  period_end_datetime: string;
+  billing_url: string;
+};
+export type CC14Data = PaidRetentionData;
+export type CC15Data = PaidRetentionData;
+export type CC16Data = PaidRetentionData;
+export type CC17Data = PaidRetentionData;
 
 // DSS Data Types
 export type DSS01Data = BaseEmailData & {

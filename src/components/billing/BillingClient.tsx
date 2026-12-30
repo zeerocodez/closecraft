@@ -144,8 +144,14 @@ export default function BillingClient({
   };
 
   const handleSubscriptionAction = async (action: 'CANCEL' | 'REACTIVATE') => {
-    if (action === 'CANCEL' && !confirm('Schedule subscription cancellation at the end of your current paid period? All your workspace data will remain preserved.')) {
-      return;
+    let reason: string | undefined;
+    if (action === 'CANCEL') {
+      if (!confirm('Schedule subscription cancellation at the end of your current paid period? All your workspace data will remain preserved, and you can reactivate in one click before then.')) {
+        return;
+      }
+      // Reason capture (optional) — tells us what to fix; never blocks.
+      const entered = prompt('Optional: what is the main reason? (price, not using it, missing feature, switching, other)');
+      reason = entered?.trim() ? entered.trim().slice(0, 200) : undefined;
     }
     setActionBusy(true);
     setFeedbackMsg(null);
@@ -153,7 +159,7 @@ export default function BillingClient({
       const res = await fetch('/api/billing/subscription', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, reason }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Action failed');

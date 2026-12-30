@@ -161,7 +161,9 @@ export const {
               }
             });
 
-            // Initialize 7-day Starter trial (idempotent: does not overwrite existing subscription)
+            // Initialize 7-day trial on the plan selected at pricing
+            // (carried in a short-lived cookie through Google sign-in);
+            // plain Starter when no selection was made. Idempotent.
             const org = dbUser.memberships[0]?.organization;
             if (org) {
               const existingSub = await db.workspaceSubscription.findUnique({
@@ -170,6 +172,28 @@ export const {
 
               if (!existingSub) {
                 const { TRIAL_DURATION_MS } = await import('@/lib/payments/subscription');
+                const { parseSelectedPlanIntent } = await import('@/lib/billing/trialRetention');
+                const { DEFAULT_SUBSCRIPTION_PLANS } = await import('@/lib/billing/catalog');
+                let selected = null;
+                try {
+                  const { cookies } = await import('next/headers');
+                  const raw = (await cookies()).get('cc_plan_intent')?.value;
+                  if (raw) {
+                    const parsed = JSON.parse(decodeURIComponent(raw));
+                    selected = parseSelectedPlanIntent({
+                      intent: parsed.mode,
+                      plan: parsed.enterpriseQuote ? 'ENTERPRISE' : parsed.plan,
+                      market: parsed.market,
+                      interval: parsed.interval,
+                    });
+                  }
+                } catch {}
+                const trialPlan = selected?.plan || 'STARTER';
+                const trialMarket = selected?.market || 'NG';
+                const planDef = DEFAULT_SUBSCRIPTION_PLANS.find((d) => d.code === trialPlan)!;
+                const regional =
+                  planDef.regionalPrices.find((r) => r.marketRegion === trialMarket) ||
+                  planDef.regionalPrices[0];
                 const trialStartedAt = new Date();
                 const trialEndsAt = new Date(trialStartedAt.getTime() + TRIAL_DURATION_MS);
 
@@ -177,14 +201,23 @@ export const {
                   data: {
                     organizationId: org.id,
                     status: "TRIALING",
-                    plan: "STARTER",
-                    pricePerMonth: 25000.0,
-                    currency: "NGN",
+                    plan: trialPlan,
+                    pricePerMonth: regional.monthlyPrice,
+                    currency: regional.currency,
+                    billingInterval: selected?.interval || 'MONTHLY',
+                    billingMode: selected?.interval === 'ANNUAL' ? 'MANUAL_ANNUAL' : 'MANUAL_MONTHLY',
+                    marketRegion: trialMarket,
                     trialStartedAt,
                     trialEndsAt,
-                    maxInternalSeats: 2,
+                    maxInternalSeats: planDef.entitlements.maxTeamMembers,
                   }
                 });
+                if (trialPlan !== 'STARTER') {
+                  await db.organization.update({
+                    where: { id: org.id },
+                    data: { plan: trialPlan },
+                  }).catch(() => {});
+                }
               }
             }
           }

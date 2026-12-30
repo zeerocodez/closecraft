@@ -38,6 +38,10 @@ export const ALL_TEMPLATES: TemplateMeta[] = [
   { id: 'CC-11', name: 'Trial day 1: connect channels', brand: 'Closecraft', trigger: 'Trial lifecycle sweep, 1 day after trial start (trial running)' },
   { id: 'CC-12', name: 'Trial day 3: first follow-up', brand: 'Closecraft', trigger: 'Trial lifecycle sweep, 3 days after trial start (trial running)' },
   { id: 'CC-13', name: 'Trial day 5: two days left', brand: 'Closecraft', trigger: 'Trial lifecycle sweep, 48 hours before trial expiration' },
+  { id: 'CC-14', name: 'Paid renewal due in 7 days', brand: 'Closecraft', trigger: 'Paid retention sweep, paid period ends within 7 days' },
+  { id: 'CC-15', name: 'Paid renewal due tomorrow', brand: 'Closecraft', trigger: 'Paid retention sweep, paid period ends within 24 hours' },
+  { id: 'CC-16', name: 'Paid period ended: grace window', brand: 'Closecraft', trigger: 'Paid retention sweep, inside grace window' },
+  { id: 'CC-17', name: 'Paid win-back: workspace preserved', brand: 'Closecraft', trigger: 'Paid retention sweep, grace ended within 14 days' },
 
   // DSS by Closecraft Templates
   { id: 'DSS-01', name: 'Application received', brand: 'DSS by Closecraft', trigger: 'Real DSS application stored' },

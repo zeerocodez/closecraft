@@ -6,7 +6,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Logo from '@/components/ui/Logo';
 
 function postVerifyHref(): string {
+  // Bundle/checkout callback carried in the URL wins (durable across
+  // devices and email links); pay-now session intent is the fallback.
   try {
+    const callback = new URLSearchParams(window.location.search).get('callbackUrl');
+    if (callback && callback.startsWith('/') && !callback.startsWith('//')) return callback;
     const href = sessionStorage.getItem('payNowBillingHref');
     if (href && href.startsWith('/billing?pay=')) return href;
   } catch {}

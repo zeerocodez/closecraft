@@ -13,6 +13,7 @@ import {
   CC11Data,
   CC12Data,
   CC13Data,
+  PaidRetentionData,
 } from '../types';
 import { wrapEmailHtml, escapeHtml, EMAIL_CONFIG } from '../base-layout';
 
@@ -629,6 +630,64 @@ ${EMAIL_CONFIG.closecraft.brandName} · ${EMAIL_CONFIG.closecraft.legalEntityNam
   return { templateId: 'CC-13', context: 'CLOSECRAFT', subject, preheader, html, text };
 }
 
+
+function renderPaidRetention(
+  templateId: 'CC-14' | 'CC-15' | 'CC-16' | 'CC-17',
+  data: PaidRetentionData,
+): RenderedEmail {
+  const firstName = fallbackName(data.first_name);
+  const copy = {
+    'CC-14': {
+      subject: `Your Closecraft ${data.plan_name} period ends soon`,
+      preheader: `Renew before ${data.period_end_datetime} to avoid a break.`,
+      body: `The paid period for <strong>${escapeHtml(data.workspace_name)}</strong> (${escapeHtml(data.plan_name)}) ends on <strong>${escapeHtml(data.period_end_datetime)}</strong>. Billing is manual, so nothing is charged automatically. Renew in one checkout to keep your inbox, follow-ups and automations running without a break.`,
+      textBody: `The paid period for ${data.workspace_name} (${data.plan_name}) ends on ${data.period_end_datetime}. Billing is manual, so nothing is charged automatically. Renew in one checkout to keep everything running without a break.`,
+      button: 'Renew My Plan',
+    },
+    'CC-15': {
+      subject: `Your Closecraft ${data.plan_name} period ends tomorrow`,
+      preheader: 'Renew today to avoid a break in service.',
+      body: `The paid period for <strong>${escapeHtml(data.workspace_name)}</strong> (${escapeHtml(data.plan_name)}) ends on <strong>${escapeHtml(data.period_end_datetime)}</strong> — tomorrow. Renew today and nothing pauses. Nothing is charged automatically; renewal is one explicit checkout.`,
+      textBody: `The paid period for ${data.workspace_name} (${data.plan_name}) ends on ${data.period_end_datetime} — tomorrow. Renew today and nothing pauses. Nothing is charged automatically.`,
+      button: 'Renew My Plan',
+    },
+    'CC-16': {
+      subject: 'Your Closecraft paid period has ended — grace window open',
+      preheader: 'Renew now to restore full operation.',
+      body: `The paid period for <strong>${escapeHtml(data.workspace_name)}</strong> (${escapeHtml(data.plan_name)}) ended on <strong>${escapeHtml(data.period_end_datetime)}</strong>. You are inside the grace window: your data and setup are intact. Renew now to restore full operation before the window closes.`,
+      textBody: `The paid period for ${data.workspace_name} (${data.plan_name}) ended on ${data.period_end_datetime}. You are inside the grace window: your data and setup are intact. Renew now to restore full operation.`,
+      button: 'Renew and Restore',
+    },
+    'CC-17': {
+      subject: 'Your Closecraft workspace is preserved — reactivate any time',
+      preheader: 'Leads, conversations and settings are exactly where you left them.',
+      body: `The ${escapeHtml(data.plan_name)} plan for <strong>${escapeHtml(data.workspace_name)}</strong> has lapsed. Nothing was deleted: leads, conversations and settings are preserved. Pick a plan whenever you are ready and everything switches back on — no new setup.`,
+      textBody: `The ${data.plan_name} plan for ${data.workspace_name} has lapsed. Nothing was deleted: leads, conversations and settings are preserved. Pick a plan to switch everything back on.`,
+      button: 'Reactivate My Workspace',
+    },
+  }[templateId];
+
+  const contentHtml = `
+    <p style="margin: 0 0 16px 0;">Hi ${escapeHtml(firstName)},</p>
+    <p style="margin: 0 0 16px 0;">${copy.body}</p>
+  `;
+  const html = wrapEmailHtml({
+    context: 'CLOSECRAFT',
+    subject: copy.subject,
+    preheader: copy.preheader,
+    contentHtml,
+    buttonText: copy.button,
+    buttonUrl: data.billing_url,
+  });
+  const text = `Hi ${firstName},\n\n${copy.textBody}\n\n${copy.button}: ${data.billing_url}\n\nClosecraft\n${EMAIL_CONFIG.closecraft.brandName} · ${EMAIL_CONFIG.closecraft.legalEntityName}`;
+  return { templateId, context: 'CLOSECRAFT', subject: copy.subject, preheader: copy.preheader, html, text };
+}
+
+export function renderCC14(data: PaidRetentionData): RenderedEmail { return renderPaidRetention('CC-14', data); }
+export function renderCC15(data: PaidRetentionData): RenderedEmail { return renderPaidRetention('CC-15', data); }
+export function renderCC16(data: PaidRetentionData): RenderedEmail { return renderPaidRetention('CC-16', data); }
+export function renderCC17(data: PaidRetentionData): RenderedEmail { return renderPaidRetention('CC-17', data); }
+
 export function renderClosecraftEmail(templateId: string, data: any): RenderedEmail {
   switch (templateId) {
     case 'CC-01': return renderCC01(data);
@@ -644,6 +703,10 @@ export function renderClosecraftEmail(templateId: string, data: any): RenderedEm
     case 'CC-11': return renderCC11(data);
     case 'CC-12': return renderCC12(data);
     case 'CC-13': return renderCC13(data);
+    case 'CC-14': return renderCC14(data);
+    case 'CC-15': return renderCC15(data);
+    case 'CC-16': return renderCC16(data);
+    case 'CC-17': return renderCC17(data);
     default:
       throw new Error(`Unsupported Closecraft email template: ${templateId}`);
   }

@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import EvaluatorBanner from '@/components/layout/EvaluatorBanner';
 import { getOrCreateWorkspaceSubscription } from '@/lib/payments/subscription';
+import { paidRetentionBanner } from '@/lib/billing/retentionLifecycle';
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -107,7 +108,7 @@ export default async function SaasLayout({ children }: { children: React.ReactNo
                 <p className="text-on-surface-variant text-[11px] mt-0.5">
                   {endingSoon
                     ? 'Upgrade now to maintain active lead SLA monitoring, automated reminders, and multi-channel webhook routing.'
-                    : 'Your Starter trial is running — no card required. Choose a plan any time to keep everything running after the trial.'}
+                    : `Your ${subscription.plan ? subscription.plan.charAt(0) + subscription.plan.slice(1).toLowerCase() : 'Starter'} trial is running — no card required. Choose a plan any time to keep everything running after the trial.`}
                 </p>
               </div>
             </div>
@@ -122,7 +123,34 @@ export default async function SaasLayout({ children }: { children: React.ReactNo
         );
       })()}
 
-      {subscription?.status === 'EXPIRED' && (
+      {subscription && subscription.status !== 'TRIALING' && (() => {
+        const banner = paidRetentionBanner(subscription as any, new Date());
+        if (!banner) return null;
+        const urgent = banner.kind === 'GRACE' || banner.kind === 'RENEWAL_1D';
+        return (
+          <div
+            role="status"
+            className={`mb-6 p-4 rounded-2xl border text-on-surface text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm ${urgent ? 'bg-warning/10 border-warning/40' : 'bg-primary/10 border-primary/30'}`}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[20px] shrink-0 text-primary">event_repeat</span>
+              <div>
+                <p className="font-bold text-on-surface text-sm">{banner.headline}</p>
+                <p className="text-on-surface-variant text-[11px] mt-0.5">{banner.detail}</p>
+              </div>
+            </div>
+            <Link
+              href="/billing"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-xl bg-primary px-4 py-2 text-sm font-bold text-on-primary shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-auto"
+            >
+              <span>{banner.cta}</span>
+              <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+            </Link>
+          </div>
+        );
+      })()}
+
+      {subscription?.status === 'EXPIRED' && !subscription?.paidThroughDate && (
         <div className="mb-6 p-4 rounded-2xl bg-error/10 border border-error/40 text-on-surface text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-2.5">
             <span className="material-symbols-outlined text-error text-[20px] shrink-0">warning</span>

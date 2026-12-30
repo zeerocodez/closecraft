@@ -314,7 +314,15 @@ export default function LoginPage() {
             <button
               type="button"
               className="w-full h-11 px-4 rounded-xl border border-outline-variant/40 bg-surface-container-high/60 hover:bg-surface-container-high active:scale-[0.99] flex items-center justify-center gap-3 transition-colors text-on-surface text-xs font-semibold shadow-sm"
-              onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+              onClick={() => {
+                const callback = new URLSearchParams(window.location.search).get('callbackUrl');
+                signIn('google', {
+                  callbackUrl:
+                    callback && callback.startsWith('/') && !callback.startsWith('//')
+                      ? callback
+                      : '/dashboard',
+                });
+              }}
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />

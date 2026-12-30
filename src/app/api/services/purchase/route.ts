@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { getServiceCatalogue } from '@/lib/services/catalogue';
 import { createBachsCheckoutSession } from '@/lib/payments/bachs';
 import { rateLimit } from '@/lib/rateLimit';
+import { assertWorkspacePermission } from '@/lib/permissions/matrix';
 
 export async function GET() {
   try {
@@ -33,8 +34,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Too many checkout attempts. Please try again shortly.' }, { status: 429 });
     }
 
+    try {
+      await assertWorkspacePermission(organizationId, session.user.id, 'billing:manage');
+    } catch {
+      return NextResponse.json(
+        { error: 'Forbidden: You do not have permission to manage billing for this workspace' },
+        { status: 403 },
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const { packageSlug, packageId } = body;
+    if (!body.consentConfirmed) {
+      return NextResponse.json(
+        { error: 'Please confirm the service terms before checkout.' },
+        { status: 400 },
+      );
+    }
 
     if (!packageSlug && !packageId) {
       return NextResponse.json({ error: 'Package identifier (packageSlug or packageId) is required' }, { status: 400 });
@@ -70,8 +86,19 @@ export async function POST(req: Request) {
       deliverablesList = [];
     }
 
-    // Create client service record
-    const clientService = await db.clientService.create({
+    // Reuse an unpaid pending record for the same package (repeated
+    // clicks must not stack delivery records); pricePaid stays 0
+    // until the webhook confirms payment.
+    const pending = await db.clientService.findFirst({
+      where: {
+        organizationId,
+        servicePackageId: pkg.id,
+        status: 'PENDING_SETUP',
+        createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    const clientService = pending || await db.clientService.create({
       data: {
         organizationId,
         servicePackageId: pkg.id,
@@ -80,7 +107,7 @@ export async function POST(req: Request) {
         description: pkg.description,
         tier: pkg.title.split(' ')[0],
         status: 'PENDING_SETUP',
-        pricePaid: pkg.defaultBasePrice,
+        pricePaid: 0,
         currency: pkg.currency,
         billingFrequency: pkg.billingFrequency,
         progressPercent: 10,
@@ -101,7 +128,7 @@ export async function POST(req: Request) {
       organizationId,
       customerEmail: session.user.email || undefined,
       customerName: session.user.name || undefined,
-      type: 'WORKSPACE_INVOICE',
+      type: 'SERVICE_PURCHASE',
       successUrl,
       cancelUrl,
       metadata: {

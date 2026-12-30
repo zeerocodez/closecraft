@@ -228,6 +228,9 @@ export default function ServicesClient({
   };
 
   const handleSelfServicePurchase = async (pkg: ServicePackageItem) => {
+    if (!confirm(`Continue to secure checkout for ${pkg.title}? Delivery setup starts after payment clears and fit is confirmed.`)) {
+      return;
+    }
     setPurchasingSlug(pkg.slug);
     setErrorMessage(null);
 
@@ -235,7 +238,7 @@ export default function ServicesClient({
       const res = await fetch('/api/services/purchase', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ packageSlug: pkg.slug }),
+        body: JSON.stringify({ packageSlug: pkg.slug, consentConfirmed: true }),
       });
 
       const data = await res.json();

@@ -171,15 +171,36 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Incorrect verification code. Please check and try again.' }, { status: 400 });
     }
 
-    // Mark email verified
+    // Mark email verified. The 7-day trial clock starts HERE — when
+    // the workspace is actually ready — not at form submit, so a user
+    // who verifies late does not burn trial days. First verification
+    // only (this branch), never for a workspace that has paid.
+    const verifiedAt = new Date();
     await db.user.update({
       where: { id: user.id },
       data: {
-        emailVerified: new Date(),
+        emailVerified: verifiedAt,
         emailVerificationCode: null,
         emailVerificationExpiresAt: null,
       },
     });
+    const primaryOrgForTrial = user.memberships[0]?.organization;
+    if (primaryOrgForTrial) {
+      const { TRIAL_DURATION_MS } = await import('@/lib/payments/subscription');
+      await db.workspaceSubscription.updateMany({
+        where: {
+          organizationId: primaryOrgForTrial.id,
+          status: { in: ['TRIALING', 'EXPIRED'] },
+          paidThroughDate: null,
+        },
+        data: {
+          status: 'TRIALING',
+          trialStartedAt: verifiedAt,
+          trialEndsAt: new Date(verifiedAt.getTime() + TRIAL_DURATION_MS),
+          expiredAt: null,
+        },
+      }).catch((err: any) => console.error('[Verify Email] Trial start reset failed:', err));
+    }
 
     // Dispatch CC-02 "workspace ready" now that the workspace is usable.
     // The template existed but was never sent. Once per organization via

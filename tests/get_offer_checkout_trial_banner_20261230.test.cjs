@@ -25,7 +25,8 @@ test('webhook fulfils a paid bundle: delivery record + included workspace, no do
   assert.match(bachs, /purchaseType === 'DFY_BUNDLE'/);
   assert.match(bachs, /DFY_BUNDLE_PAID/);
   assert.match(bachs, /PENDING_SETUP/);
-  assert.match(bachs, /keepExisting/);
+  assert.match(bachs, /effectivePlan/);
+  assert.match(bachs, /Never downgrade a higher paid plan/);
 });
 
 test('checkout page: summary, terms, account return path, secure hosted payment', () => {
@@ -39,7 +40,7 @@ test('checkout page: summary, terms, account return path, secure hosted payment'
   assert.ok(!page.includes('wa.me'));
   const signup = read('src/app/(auth)/signup/page.tsx');
   assert.match(signup, /callbackUrl/);
-  assert.match(signup, /!callback\.startsWith\('\/\/'\)/);
+  assert.match(signup, /safeInternalPath/);
 });
 
 test('trial banner always shows days left while trialling', () => {

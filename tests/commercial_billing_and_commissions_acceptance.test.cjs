@@ -99,11 +99,17 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.match(docRoute, /Content-Disposition/);
   });
 
-  test('6. Registration starts Starter 7-day trial at ₦25,000 & 2 seats; Proposals support discount/tax math', () => {
+  test('6. Registration starts selected-plan 7-day trial (Starter ₦25,000 & 2 seats by default); Proposals support discount/tax math', () => {
     const reg = readRel('src/app/api/auth/register/route.ts');
-    assert.match(reg, /pricePerMonth:\s*25000/);
-    assert.match(reg, /maxInternalSeats:\s*2/);
+    // Selected plan/market provisions the trial; no selection defaults
+    // to Starter/NG, whose catalog price is ₦25,000 with 2 seats.
+    assert.match(reg, /parseSelectedPlanIntent/);
+    assert.match(reg, /const trialPlan = selected\?\.plan \|\| 'STARTER'/);
+    assert.match(reg, /pricePerMonth: regional\.monthlyPrice/);
+    assert.match(reg, /maxInternalSeats: planDef\.entitlements\.maxTeamMembers/);
     assert.match(reg, /gracePeriodDays:\s*5/);
+    const catalog = readRel('src/lib/billing/catalog.ts');
+    assert.match(catalog, /monthlyPrice: 25000/);
 
     const prop = readRel('src/lib/growth/proposals.ts');
     assert.match(prop, /discountAmount/);

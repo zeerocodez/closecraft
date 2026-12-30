@@ -45,7 +45,9 @@ export interface BachsCheckoutParams {
     | 'LEAD_RECOVERY'
     | 'USAGE_CREDIT'
     | 'DSS_TUITION'
-    | 'DFY_BUNDLE';
+    | 'DFY_BUNDLE'
+    | 'DFY_BUNDLE_BALANCE'
+    | 'SERVICE_PURCHASE';
   plan?: 'STARTER' | 'GROWTH' | 'SCALE' | 'ENTERPRISE' | 'PRO';
   billingInterval?: 'MONTHLY' | 'ANNUAL';
   marketRegion?: string;
@@ -895,11 +897,13 @@ export async function processBachsWebhookEvent(event: any): Promise<{
 
       let activatedServiceId: string | null = null;
       if (clientServiceId) {
+        const pendingSvc = await db.clientService.findUnique({ where: { id: clientServiceId } }).catch(() => null);
         await db.clientService.update({
           where: { id: clientServiceId },
           data: {
-            status: 'ACTIVE',
+            status: 'PENDING_SETUP',
             progressPercent: 20,
+            pricePaid: pendingSvc && pendingSvc.pricePaid > 0 ? pendingSvc.pricePaid : invoice.amount,
             paidThroughDate: paidThrough,
             lastActivityAt: now,
           }
@@ -969,12 +973,24 @@ export async function processBachsWebhookEvent(event: any): Promise<{
       const termDays = Number(metadata.termDays || parsedMetadata.termDays || 30);
       const paidThrough = new Date(now.getTime() + termDays * 24 * 60 * 60 * 1000);
 
-      const existingService = await db.clientService.findFirst({
-        where: { organizationId: targetOrgId, name: `CloseCraft ${bundleName} bundle` },
+      // One delivery record per paid invoice: a renewal/repurchase is
+      // a new engagement, never silently merged into the old record.
+      // Webhook retries dedupe on the invoice id in metadata.
+      const bundleServices = await db.clientService.findMany({
+        where: { organizationId: targetOrgId, category: 'DONE_FOR_YOU_BUNDLE' },
         orderBy: { createdAt: 'desc' },
-      }).catch(() => null);
+        take: 20,
+      }).catch(() => []);
+      const existingService =
+        bundleServices.find((svc: any) => {
+          try {
+            return JSON.parse(svc.metadata || '{}').invoiceId === invoice.id;
+          } catch {
+            return false;
+          }
+        }) || null;
       let serviceId = existingService?.id ?? null;
-      if (!existingService || existingService.status === 'COMPLETED' || existingService.status === 'CANCELLED') {
+      if (!existingService) {
         const created = await db.clientService.create({
           data: {
             organizationId: targetOrgId,
@@ -989,6 +1005,13 @@ export async function processBachsWebhookEvent(event: any): Promise<{
             paidThroughDate: paidThrough,
             assignedTeamMember: 'CloseCraft Service Delivery Specialist',
             accountManagerEmail: 'sales@closecrafthq.com',
+            metadata: JSON.stringify({
+              invoiceId: invoice.id,
+              bundleCode,
+              totalAmount: parsedMetadata.totalAmount || invoice.amount,
+              balanceDue: Number(parsedMetadata.balanceDue || 0),
+              fitAnswers: parsedMetadata.fitAnswers || undefined,
+            }),
           },
         }).catch((err) => {
           console.warn('[Bachs Webhook] Error creating bundle service:', err.message);
@@ -1002,38 +1025,108 @@ export async function processBachsWebhookEvent(event: any): Promise<{
         });
       }
 
+      // Balance due at ads-live becomes a real payable invoice in
+      // Billing (was only a metadata note nobody could collect).
+      const balanceDue = Number(parsedMetadata.balanceDue || 0);
+      if (balanceDue > 0) {
+        const existingBalances = await db.bachsInvoice.findMany({
+          where: { organizationId: targetOrgId, type: 'DFY_BUNDLE_BALANCE' },
+          orderBy: { createdAt: 'desc' },
+          take: 20,
+        }).catch(() => []);
+        const already = existingBalances.some((inv: any) => {
+          try {
+            return JSON.parse(inv.metadata || '{}').parentInvoiceId === invoice.id;
+          } catch {
+            return false;
+          }
+        });
+        if (!already) {
+          await db.bachsInvoice.create({
+            data: {
+              organizationId: targetOrgId,
+              invoiceNumber: `CC-INV-BND-BAL-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
+              type: 'DFY_BUNDLE_BALANCE',
+              subtotalAmount: balanceDue,
+              amount: balanceDue,
+              currency: invoice.currency,
+              status: 'APPROVED',
+              billingInterval: parsedMetadata.billingInterval || 'MONTHLY',
+              customerEmail: invoice.customerEmail,
+              customerName: invoice.customerName,
+              lineItemsJson: JSON.stringify([
+                { description: `CloseCraft ${bundleName} bundle — balance due at ads-live`, quantity: 1, unitPrice: balanceDue, total: balanceDue },
+              ]),
+              metadata: JSON.stringify({
+                type: 'DFY_BUNDLE_BALANCE',
+                description: `CloseCraft ${bundleName} bundle balance due at ads-live`,
+                parentInvoiceId: invoice.id,
+                clientServiceId: serviceId,
+                bundleCode,
+                bundleName,
+                plan: workspacePlan,
+                marketRegion: parsedMetadata.marketRegion || 'NG',
+              }),
+            },
+          }).catch((err) => console.warn('[Bachs Webhook] Balance invoice creation failed:', err.message));
+        }
+      }
+
       // Included workspace: activate the bundle tier for the term,
       // never shortening or downgrading an existing paid plan.
       const planRank: Record<string, number> = { STARTER: 1, GROWTH: 2, SCALE: 3, ENTERPRISE: 4 };
       const sub = await db.workspaceSubscription.findUnique({ where: { organizationId: targetOrgId } });
-      const keepExisting =
-        sub?.status === 'ACTIVE' &&
-        sub.paidThroughDate && sub.paidThroughDate > paidThrough &&
-        (planRank[String(sub.plan || '').toUpperCase()] || 0) >= (planRank[workspacePlan] || 0);
-      if (!keepExisting) {
-        await db.workspaceSubscription.upsert({
-          where: { organizationId: targetOrgId },
-          update: {
-            status: 'ACTIVE',
-            plan: workspacePlan,
-            currency: invoice.currency || 'NGN',
-            marketRegion: parsedMetadata.marketRegion || 'NG',
-            paidThroughDate: sub?.paidThroughDate && sub.paidThroughDate > paidThrough ? sub.paidThroughDate : paidThrough,
-            expiredAt: null,
-            suspendedAt: null,
-          },
-          create: {
-            organizationId: targetOrgId,
-            status: 'ACTIVE',
-            plan: workspacePlan,
-            currency: invoice.currency || 'NGN',
-            marketRegion: parsedMetadata.marketRegion || 'NG',
-            trialStartedAt: now,
-            trialEndsAt: now,
-            paidThroughDate: paidThrough,
-          },
-        }).catch((err) => console.warn('[Bachs Webhook] Bundle workspace activation failed:', err.message));
-      }
+      // Never downgrade a higher paid plan, never shorten paid time:
+      // the workspace keeps the better of (existing plan, bundle plan)
+      // until the later of the two paid-through dates.
+      const existingRank = planRank[String(sub?.plan || '').toUpperCase()] || 0;
+      const bundleRank = planRank[workspacePlan] || 0;
+      const existingPaidActive =
+        sub?.status === 'ACTIVE' && sub.paidThroughDate && sub.paidThroughDate > now;
+      const effectivePlan = existingPaidActive && existingRank > bundleRank ? String(sub!.plan).toUpperCase() : workspacePlan;
+      const effectivePaidThrough =
+        sub?.paidThroughDate && sub.paidThroughDate > paidThrough ? sub.paidThroughDate : paidThrough;
+      const { DEFAULT_SUBSCRIPTION_PLANS } = await import('@/lib/billing/catalog');
+      const planDef = DEFAULT_SUBSCRIPTION_PLANS.find((d) => d.code === effectivePlan);
+      const regional = planDef?.regionalPrices.find(
+        (r) => r.marketRegion === (parsedMetadata.marketRegion || 'NG'),
+      );
+      await db.workspaceSubscription.upsert({
+        where: { organizationId: targetOrgId },
+        update: {
+          status: 'ACTIVE',
+          plan: effectivePlan,
+          pricePerMonth: regional?.monthlyPrice ?? sub?.pricePerMonth ?? 0,
+          currency: regional?.currency || invoice.currency || 'NGN',
+          billingInterval: parsedMetadata.billingInterval || sub?.billingInterval || 'MONTHLY',
+          billingMode:
+            (parsedMetadata.billingInterval || sub?.billingInterval) === 'ANNUAL'
+              ? 'MANUAL_ANNUAL'
+              : 'MANUAL_MONTHLY',
+          marketRegion: parsedMetadata.marketRegion || sub?.marketRegion || 'NG',
+          maxInternalSeats: planDef?.entitlements.maxTeamMembers ?? sub?.maxInternalSeats ?? 2,
+          paidThroughDate: effectivePaidThrough,
+          gracePeriodEndsAt: new Date(effectivePaidThrough.getTime() + (sub?.gracePeriodDays || 5) * 24 * 60 * 60 * 1000),
+          pastDueSince: null,
+          cancelledAt: null,
+          cancelAtPeriodEnd: false,
+          expiredAt: null,
+          suspendedAt: null,
+        },
+        create: {
+          organizationId: targetOrgId,
+          status: 'ACTIVE',
+          plan: workspacePlan,
+          pricePerMonth: regional?.monthlyPrice ?? 0,
+          currency: invoice.currency || 'NGN',
+          billingInterval: parsedMetadata.billingInterval || 'MONTHLY',
+          marketRegion: parsedMetadata.marketRegion || 'NG',
+          maxInternalSeats: planDef?.entitlements.maxTeamMembers ?? 2,
+          trialStartedAt: now,
+          trialEndsAt: now,
+          paidThroughDate: paidThrough,
+        },
+      }).catch((err) => console.warn('[Bachs Webhook] Bundle workspace activation failed:', err.message));
 
       await db.auditLog.create({
         data: {
@@ -1043,6 +1136,48 @@ export async function processBachsWebhookEvent(event: any): Promise<{
           resourceType: 'SERVICE',
           resourceId: serviceId || invoice.id,
           newState: JSON.stringify({ bundleCode, invoiceNumber: invoice.invoiceNumber, amount: invoice.amount, currency: invoice.currency, balanceDue: parsedMetadata.balanceDue || 0, paidThrough }),
+        },
+      }).catch(() => {});
+    }
+
+    // 4.B3 Bundle balance paid at ads-live: record against the
+    // delivery record; does not re-activate workspace or re-bill.
+    if (purchaseType === 'DFY_BUNDLE_BALANCE') {
+      let parsedMetadata: any = {};
+      try {
+        parsedMetadata = typeof invoice.metadata === 'string' ? JSON.parse(invoice.metadata) : (invoice.metadata || {});
+      } catch (_) {}
+      const clientServiceId = metadata.clientServiceId || parsedMetadata.clientServiceId;
+      if (clientServiceId) {
+        const svc = await db.clientService.findUnique({ where: { id: clientServiceId } }).catch(() => null);
+        if (svc && svc.organizationId === targetOrgId) {
+          let svcMeta: any = {};
+          try { svcMeta = JSON.parse(svc.metadata || '{}'); } catch {}
+          if (!svcMeta.balancePaidInvoiceId) {
+            await db.clientService.update({
+              where: { id: svc.id },
+              data: {
+                pricePaid: (svc.pricePaid || 0) + invoice.amount,
+                lastActivityAt: now,
+                metadata: JSON.stringify({
+                  ...svcMeta,
+                  balanceDue: 0,
+                  balancePaidInvoiceId: invoice.id,
+                  balancePaidAt: now.toISOString(),
+                }),
+              },
+            }).catch((err) => console.warn('[Bachs Webhook] Balance record update failed:', err.message));
+          }
+        }
+      }
+      await db.auditLog.create({
+        data: {
+          organizationId: targetOrgId,
+          actorType: 'INTEGRATION',
+          action: 'DFY_BUNDLE_BALANCE_PAID',
+          resourceType: 'SERVICE',
+          resourceId: clientServiceId || invoice.id,
+          newState: JSON.stringify({ invoiceNumber: invoice.invoiceNumber, amount: invoice.amount, currency: invoice.currency }),
         },
       }).catch(() => {});
     }

@@ -99,6 +99,10 @@ export const trialLifecycleSweep = inngest.createFunction(
   async ({ step }) => {
     const { runTrialLifecycleSweep } = await import('@/lib/marketing/trialLifecycle');
     const summary = await step.run('run-trial-lifecycle-sweep', async () => runTrialLifecycleSweep());
-    return { success: true, ...summary };
+    // Paid retention (30 Dec 2026): renewal/grace/win-back for paying
+    // clients on manual billing, once per moment per paid period.
+    const { runPaidLifecycleSweep } = await import('@/lib/marketing/paidLifecycle');
+    const paid = await step.run('run-paid-lifecycle-sweep', async () => runPaidLifecycleSweep());
+    return { success: true, ...summary, paid };
   }
 );

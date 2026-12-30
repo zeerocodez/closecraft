@@ -66,8 +66,33 @@ export async function POST(req: Request) {
         organizationId,
         actorId: session.user.id,
         immediate: Boolean(body.immediate),
-        reason: body.reason ? String(body.reason) : undefined,
+        reason: body.reason ? String(body.reason).slice(0, 200) : undefined,
       });
+      // CC-07 cancellation confirmation (existed, never dispatched).
+      try {
+        const org = await db.organization.findUnique({ where: { id: organizationId } });
+        const base = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || 'https://www.closecrafthq.com';
+        const { sendTransactionalEmailEvent } = await import('@/lib/email/service');
+        const { formatTrialDateTime } = await import('@/lib/marketing/trialLifecycle');
+        await sendTransactionalEmailEvent({
+          templateId: 'CC-07',
+          recipientEmail: session.user.email as string,
+          recipientName: session.user.name || undefined,
+          organizationId,
+          sourceEvent: 'subscription.cancelled',
+          data: {
+            first_name: session.user.name ? session.user.name.split(' ')[0] : undefined,
+            workspace_name: org?.name || 'your workspace',
+            access_end_datetime: updated.paidThroughDate
+              ? formatTrialDateTime(updated.paidThroughDate)
+              : 'the end of your paid period',
+            recurring_disabled: true,
+            billing_url: `${base}/billing`,
+          },
+        });
+      } catch (emailErr) {
+        console.error('[Subscription] CC-07 dispatch failed:', emailErr);
+      }
       return NextResponse.json({ success: true, subscription: updated });
     }
 

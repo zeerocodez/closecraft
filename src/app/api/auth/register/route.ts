@@ -10,6 +10,8 @@ import {
   provisionStudentProfile,
 } from "@/lib/dss/student-account";
 import { resolveDssOrganizationId } from "@/lib/dss/home-org";
+import { parseSelectedPlanIntent } from "@/lib/billing/trialRetention";
+import { DEFAULT_SUBSCRIPTION_PLANS } from "@/lib/billing/catalog";
 
 export async function POST(req: Request) {
   // Rate limit registration attempts: max 10 attempts per 15 minutes per IP
@@ -179,6 +181,26 @@ export async function POST(req: Request) {
       );
     }
 
+    // Selected plan/market/interval from pricing (both doors). The
+    // trial provisions the plan the buyer chose — before this, every
+    // trial silently became Nigeria Starter. Enterprise trials run on
+    // Starter while sales prepares the custom quote.
+    const selected = parseSelectedPlanIntent({
+      intent: body.intent,
+      plan: body.plan,
+      market: body.market,
+      interval: body.interval,
+    });
+    const trialPlan = selected?.plan || 'STARTER';
+    const trialMarket = selected?.market || 'NG';
+    const trialInterval = selected?.interval || 'MONTHLY';
+    const planDef = DEFAULT_SUBSCRIPTION_PLANS.find((d) => d.code === trialPlan)!;
+    const regional =
+      planDef.regionalPrices.find((r) => r.marketRegion === trialMarket) ||
+      planDef.regionalPrices[0];
+    const attribution =
+      body.attribution && typeof body.attribution === 'object' ? body.attribution : null;
+
     // Generate a unique URL slug for the organization
     const baseSlug = cleanCompanyName
       .toLowerCase()
@@ -202,7 +224,7 @@ export async function POST(req: Request) {
           name: cleanCompanyName,
           slug,
           whatsappNumber: cleanWhatsApp,
-          plan: "STARTER",
+          plan: trialPlan,
           status: "APPROVED",
         }
       });
@@ -215,16 +237,18 @@ export async function POST(req: Request) {
         data: {
           organizationId: org.id,
           status: "TRIALING",
-          plan: "STARTER",
-          pricePerMonth: 25000.0,
-          currency: "NGN",
-          billingMode: "MANUAL_MONTHLY",
-          billingInterval: "MONTHLY",
-          marketRegion: "NG",
+          plan: trialPlan,
+          pricePerMonth: regional.monthlyPrice,
+          currency: regional.currency,
+          billingMode: trialInterval === 'ANNUAL' ? "MANUAL_ANNUAL" : "MANUAL_MONTHLY",
+          billingInterval: trialInterval,
+          marketRegion: trialMarket,
           gracePeriodDays: 5,
+          // Provisional clock: reset at email verification so the
+          // 7 days run from workspace-ready, not from form submit.
           trialStartedAt: now,
           trialEndsAt,
-          maxInternalSeats: 2,
+          maxInternalSeats: planDef.entitlements.maxTeamMembers,
         }
       });
 
@@ -268,6 +292,36 @@ export async function POST(req: Request) {
         } catch (affErr) {
           console.warn('[Registration Affiliate Attribution Error]', affErr);
         }
+      }
+
+      // Funnel attribution: preserve source through signup so
+      // teardown -> signup -> checkout -> paid can be measured.
+      const attributionFields = attribution
+        ? Object.fromEntries(
+            ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']
+              .filter((k) => typeof attribution[k] === 'string' && attribution[k])
+              .map((k) => [k, String(attribution[k]).slice(0, 200)]),
+          )
+        : {};
+      if (Object.keys(attributionFields).length > 0 || selected) {
+        await tx.auditLog.create({
+          data: {
+            organizationId: org.id,
+            actorId: user.id,
+            actorType: 'USER',
+            action: 'SIGNUP_ATTRIBUTION',
+            resourceType: 'ORGANIZATION',
+            resourceId: org.id,
+            newState: JSON.stringify({
+              ...attributionFields,
+              ref: activeRefCode || undefined,
+              selectedPlan: selected?.enterpriseQuote ? 'ENTERPRISE' : trialPlan,
+              market: trialMarket,
+              interval: trialInterval,
+              mode: selected?.mode || 'trial',
+            }),
+          },
+        }).catch(() => {});
       }
 
       return { user, org, verificationCode };

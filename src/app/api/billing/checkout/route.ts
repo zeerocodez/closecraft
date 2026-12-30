@@ -7,7 +7,7 @@ import { rateLimit } from '@/lib/rateLimit';
 import { resolveServerPlanPrice, USAGE_CREDIT_PACKS } from '@/lib/billing/catalog';
 import { validatePromotionalCode } from '@/lib/billing/documents';
 import { paymentTagMetadata, classifyBachsInvoice } from '@/lib/payments/payment-tags';
-import { resolveBundleCheckoutQuote } from '@/lib/billing/bundle-checkout';
+import { resolveBundleCheckoutQuote, evaluateBundleFit } from '@/lib/billing/bundle-checkout';
 
 export async function POST(req: Request) {
   try {
@@ -154,10 +154,68 @@ export async function POST(req: Request) {
       if (!quote) {
         return NextResponse.json({ error: 'Unknown bundle selected' }, { status: 400 });
       }
+      // Fit before money: the published fit conditions must be
+      // attested; anyone who cannot tick them belongs in the free
+      // teardown, not in a paid guarantee.
+      const fit = evaluateBundleFit(quote.bundleCode, body.fitAnswers);
+      if (!fit.ok) {
+        return NextResponse.json(
+          {
+            error:
+              'This bundle needs the fit conditions confirmed first. If any line is not true yet, start with the free Lead Leak Teardown — we will tell you plainly what to fix before you pay.',
+            fitMissing: fit.missing,
+          },
+          { status: 422 },
+        );
+      }
+      // Scale is continuation after Sprint proof, not a cold purchase.
+      if (quote.bundleCode === 'SCALE') {
+        const proof = await db.clientService.findFirst({
+          where: {
+            organizationId,
+            category: 'DONE_FOR_YOU_BUNDLE',
+            status: { in: ['COMPLETED', 'ACTIVE'] },
+            name: { contains: 'Growth' },
+          },
+        });
+        if (!proof) {
+          return NextResponse.json(
+            {
+              error:
+                'Scale is the continuation after a Growth Sprint proof review. Start with the Growth Sprint (or the free teardown) and Scale opens once the proof is reviewed.',
+            },
+            { status: 422 },
+          );
+        }
+      }
       targetPlan = quote.workspacePlan;
       billingInterval = quote.billingInterval;
       marketRegion = quote.market;
       checkoutType = 'DFY_BUNDLE';
+      // Idempotency: repeated clicks/retries reuse the open invoice
+      // for the same bundle intent instead of stacking payable copies.
+      const openBundleInvoices = await db.bachsInvoice.findMany({
+        where: {
+          organizationId,
+          type: 'DFY_BUNDLE',
+          status: 'APPROVED',
+          amount: quote.dueToday,
+          currency: quote.currency,
+          createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      });
+      invoice =
+        openBundleInvoices.find((inv: any) => {
+          try {
+            const meta = JSON.parse(inv.metadata || '{}');
+            return meta.bundleCode === quote.bundleCode && meta.marketRegion === quote.market && meta.billingInterval === quote.billingInterval;
+          } catch {
+            return false;
+          }
+        }) || null;
+      if (!invoice) {
       const invoiceNumber = `CC-INV-BND-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
       invoice = await db.bachsInvoice.create({
         data: {
@@ -190,9 +248,12 @@ export async function POST(req: Request) {
             dueToday: quote.dueToday,
             balanceDue: quote.balanceDue,
             termDays: quote.termDays,
+            fitAnswers: body.fitAnswers,
+            attribution: body.attribution || undefined,
           }),
         },
       });
+      }
     } else if (body.planCode || body.plan) {
       const resolved = await resolveServerPlanPrice({
         planCode: body.planCode || body.plan,
@@ -225,9 +286,33 @@ export async function POST(req: Request) {
         appliedPromoCode = promoResult.code || null;
       }
 
-      const invoiceNumber = `CC-INV-SUB-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
       const desc = `CloseCraft HQ ${resolved.plan.name} Plan (${billingInterval === 'ANNUAL' ? 'Annual · 12 Months' : 'Monthly'})`;
 
+      if (!appliedPromoCode) {
+        const openSubs = await db.bachsInvoice.findMany({
+          where: {
+            organizationId,
+            type: 'SOFTWARE_SUBSCRIPTION',
+            status: 'APPROVED',
+            amount: finalAmount,
+            currency: resolved.currency,
+            createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        });
+        invoice =
+          openSubs.find((inv: any) => {
+            try {
+              const meta = JSON.parse(inv.metadata || '{}');
+              return meta.plan === resolved.plan.code && meta.marketRegion === resolved.marketRegion && meta.billingInterval === billingInterval;
+            } catch {
+              return false;
+            }
+          }) || null;
+      }
+      if (!invoice) {
+      const invoiceNumber = `CC-INV-SUB-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
       invoice = await db.bachsInvoice.create({
         data: {
           organizationId,
@@ -252,9 +337,11 @@ export async function POST(req: Request) {
             billingInterval,
             marketRegion: resolved.marketRegion,
             promotionalCode: appliedPromoCode,
+            attribution: body.attribution || undefined,
           }),
         },
       });
+      }
     } else {
       invoice = await db.bachsInvoice.findFirst({
         where: {

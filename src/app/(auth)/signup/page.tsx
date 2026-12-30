@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import Logo from '@/components/ui/Logo';
-import { parsePayNowIntent, payNowBillingHref } from '@/lib/billing/trialRetention';
+import { parsePayNowIntent, parseSelectedPlanIntent, payNowBillingHref, safeInternalPath } from '@/lib/billing/trialRetention';
 
 function SignupFormContent() {
   const searchParams = useSearchParams();
@@ -22,6 +22,20 @@ function SignupFormContent() {
     market: searchParams.get('market'),
     interval: searchParams.get('interval'),
   });
+  // Selected plan for BOTH doors (30 Dec 2026): a Growth/Scale or
+  // US/GB/CA trial must provision that plan/market, not Nigeria Starter.
+  const selected = parseSelectedPlanIntent({
+    intent: searchParams.get('intent'),
+    plan: searchParams.get('plan'),
+    market: searchParams.get('market'),
+    interval: searchParams.get('interval'),
+  });
+  const selectedLabel = selected
+    ? selected.enterpriseQuote
+      ? 'ENTERPRISE (custom quote)'
+      : `${selected.plan} PLAN`
+    : null;
+  const callbackPath = safeInternalPath(searchParams.get('callbackUrl'));
   const auditLeak = searchParams.get('leak');
 
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +70,21 @@ function SignupFormContent() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, companyName, email, whatsappNumber, password }),
+        body: JSON.stringify({
+          name, companyName, email, whatsappNumber, password,
+          plan: selected?.enterpriseQuote ? 'ENTERPRISE' : selected?.plan,
+          market: selected?.market,
+          interval: selected?.interval,
+          intent: selected?.mode,
+          ref: searchParams.get('ref') || undefined,
+          attribution: {
+            utm_source: searchParams.get('utm_source') || undefined,
+            utm_medium: searchParams.get('utm_medium') || undefined,
+            utm_campaign: searchParams.get('utm_campaign') || undefined,
+            utm_content: searchParams.get('utm_content') || undefined,
+            utm_term: searchParams.get('utm_term') || undefined,
+          },
+        }),
       });
 
       const data = await res.json();
@@ -81,16 +109,19 @@ function SignupFormContent() {
 
       if (loginRes?.error) {
         // Fallback to login page with success notification
-        window.location.href = '/login?registered=true';
+        window.location.assign('/login?registered=true');
       } else {
         // Bundle checkout sends new clients here with a callback so
         // their purchase continues after account creation. Internal
         // paths only — never an open redirect.
-        const callback = searchParams.get('callbackUrl');
-        window.location.href =
-          callback && callback.startsWith('/') && !callback.startsWith('//')
-            ? callback
-            : '/verify-email';
+        // Verification first, purchase intent preserved: the callback
+        // (e.g. bundle checkout) runs after email verification, so a
+        // buyer never pays from an unverified account and never loses
+        // the bundle they chose.
+        const destination = callbackPath
+          ? `/verify-email?callbackUrl=${encodeURIComponent(callbackPath)}`
+          : '/verify-email';
+        window.location.assign(destination);
       }
     } catch (err: any) {
       setErrorMessage('A network error occurred. Please try again.');
@@ -124,7 +155,7 @@ function SignupFormContent() {
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container mb-4 shadow-sm">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-            <span className="text-xs font-semibold uppercase text-primary tracking-wider">{payNow ? `PAY NOW · ${payNow.plan} PLAN` : '7-DAY FREE TRIAL'}</span>
+            <span className="text-xs font-semibold uppercase text-primary tracking-wider">{payNow ? `PAY NOW · ${payNow.plan} PLAN` : selectedLabel ? `7-DAY FREE TRIAL · ${selectedLabel}` : '7-DAY FREE TRIAL'}</span>
           </div>
           <div className="flex items-center gap-1 text-on-surface-variant">
             <span className="material-symbols-outlined text-[16px] text-primary">credit_card_off</span>
@@ -150,14 +181,18 @@ function SignupFormContent() {
           </Link>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded bg-primary/20 text-primary text-xs font-bold uppercase tracking-widest text-[10px]">
-              {payNow ? `PAY NOW · ${payNow.plan}` : '7-DAY FREE TRIAL'}
+              {payNow ? `PAY NOW · ${payNow.plan}` : selectedLabel ? `7-DAY TRIAL · ${selectedLabel}` : '7-DAY FREE TRIAL'}
             </span>
           </div>
           <h1 className="font-headline-xl text-2xl md:text-3xl text-on-surface font-bold tracking-tight mb-2">
             Put your follow-up in one workspace.
           </h1>
           <p className="font-body-md text-sm text-on-surface-variant max-w-sm leading-relaxed">
-            {payNow ? `Create your workspace, verify your email, then complete ${payNow.plan} checkout — no trial wait. Your workspace is ready either way.` : 'Create your Closecraft workspace and start organising the enquiries you already have. Your seven-day Starter trial begins when your workspace is ready.'}
+            {payNow ? `Create your workspace, verify your email, then complete ${payNow.plan} checkout — no trial wait. Your workspace is ready either way.` : selected?.enterpriseQuote
+                  ? 'Create your workspace and start on a seven-day Starter trial while we prepare your Enterprise quote. The trial clock starts when you verify your email.'
+                  : selected
+                    ? `Create your workspace and start organising the enquiries you already have. Your seven-day ${selected.plan.charAt(0) + selected.plan.slice(1).toLowerCase()} trial begins when you verify your email.`
+                    : 'Create your Closecraft workspace and start organising the enquiries you already have. Your seven-day trial begins when you verify your email.'}
           </p>
         </div>
 
@@ -334,7 +369,7 @@ function SignupFormContent() {
                 </>
               ) : (
                 <>
-                  <span>Create My Trial Workspace</span>
+                  <span>{payNow ? 'Create Workspace & Continue to Checkout' : 'Create My Trial Workspace'}</span>
                   <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </>
               )}
@@ -359,7 +394,19 @@ function SignupFormContent() {
             <button
               className="w-full h-11 px-4 rounded bg-surface-container hover:bg-surface-container-high active:scale-[0.99] flex items-center justify-center gap-3 transition-colors text-on-surface text-sm font-medium shadow-sm"
               type="button"
-              onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+              onClick={() => {
+                // Carry plan intent + callback through Google: intent in
+                // a short-lived cookie read by the auth callback when it
+                // provisions the workspace; destination as callbackUrl.
+                try {
+                  if (selected) {
+                    document.cookie = `cc_plan_intent=${encodeURIComponent(JSON.stringify(selected))}; path=/; max-age=1800; samesite=lax`;
+                  }
+                } catch {}
+                signIn('google', {
+                  callbackUrl: callbackPath || (payNow ? payNowBillingHref(payNow) : '/onboarding'),
+                });
+              }}
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
@@ -392,10 +439,10 @@ function SignupFormContent() {
         <div className="flex flex-col items-center justify-center gap-2 text-center px-3">
           <div className="flex items-center gap-1.5 text-on-surface-variant">
             <span className="material-symbols-outlined text-[16px] text-primary">security</span>
-            <span className="text-xs font-semibold uppercase tracking-wider">Enterprise Security Protocol</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">Workspace Security</span>
           </div>
           <p className="text-sm text-secondary">
-            SOC2 Type II Certified • 256-Bit NDPR & GDPR Compliant Multi-Tenant Isolation
+            Encrypted connections · tenant-isolated workspaces · your data stays yours
           </p>
         </div>
 

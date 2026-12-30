@@ -95,3 +95,58 @@ export function resolveBundleCheckoutQuote(input: {
       : `CloseCraft ${plan.name} bundle — ${annual ? 'annual (10 months, 2 months free)' : 'first month'}`,
   };
 }
+
+
+/**
+ * Fit gate before money (whole-system pass, 30 Dec 2026). Emmanuel's
+ * pathway is teardown -> fit check -> checkout -> onboarding, but the
+ * checkout collected 50% before any fit evidence. The buyer now
+ * attests the published fit conditions on the checkout itself; anyone
+ * who cannot tick every box is routed to the free teardown instead of
+ * paying. The server re-checks the same answers — a browser that skips
+ * the form cannot buy the guarantee. Scale additionally requires a
+ * completed Growth Sprint on the account (continuation after proof),
+ * enforced server-side against the delivery record.
+ */
+export interface BundleFitQuestion {
+  key: string;
+  label: string;
+}
+
+const FIT_QUESTIONS: Record<BundleCode, BundleFitQuestion[]> = {
+  LAUNCH: [
+    { key: 'existingAssets', label: 'We already have a Facebook Page and ad account CloseCraft can use.' },
+    { key: 'ownWhatsapp', label: 'We have our own WhatsApp Business number for enquiries.' },
+    { key: 'responder', label: 'A named person on our team will answer WhatsApp enquiries during the test.' },
+    { key: 'adBudget', label: 'We will fund at least ₦75,000 / $250 of ad spend, paid directly to Meta.' },
+    { key: 'provenOffer', label: 'Our offer already sells — this is a test of ads, not of whether the offer works.' },
+  ],
+  GROWTH: [
+    { key: 'ticketFloor', label: 'Our offer sells for at least ₦150,000 / $750 (or that in first-year value).' },
+    { key: 'adBudget', label: 'We will fund at least ₦150,000 / $500 of ad spend, paid directly to Meta.' },
+    { key: 'closer', label: 'The owner or a named closer will take and close the booked calls.' },
+    { key: 'calendarCapacity', label: 'Our calendar can take 20 qualified booked calls in 30 days.' },
+    { key: 'approvals', label: 'We can approve creative, copy and access within 48 hours when asked.' },
+    { key: 'provenOffer', label: 'Our offer already sells and the margin maths can carry fee + ad spend.' },
+  ],
+  SCALE: [
+    { key: 'sprintProof', label: 'We completed a Growth Sprint and reviewed the proof with CloseCraft.' },
+    { key: 'closer', label: 'The owner or a named closer will keep taking and closing booked calls.' },
+    { key: 'adBudget', label: 'We will keep funding ad spend directly to Meta at the agreed level.' },
+    { key: 'approvals', label: 'We can approve creative, copy and access within 48 hours when asked.' },
+  ],
+};
+
+export function bundleFitQuestions(bundleCode: BundleCode): BundleFitQuestion[] {
+  return FIT_QUESTIONS[bundleCode] || [];
+}
+
+export function evaluateBundleFit(
+  bundleCode: BundleCode,
+  answers: Record<string, unknown> | null | undefined,
+): { ok: boolean; missing: string[] } {
+  const missing = bundleFitQuestions(bundleCode)
+    .filter((q) => answers?.[q.key] !== true)
+    .map((q) => q.key);
+  return { ok: missing.length === 0, missing };
+}
