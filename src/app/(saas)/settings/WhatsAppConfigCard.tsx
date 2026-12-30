@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, AlertCircle, Loader2, PlugZap, Radio, Send, ShieldCheck, Unplug } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CheckCircle2, AlertCircle, Loader2, MessageCircle, PlugZap, Radio, Send, ShieldCheck, Unplug } from 'lucide-react';
 
 interface Connection {
   connected: boolean;
@@ -9,6 +9,33 @@ interface Connection {
   businessAccountId: string | null;
   displayPhoneNumber: string | null;
   hasToken: boolean;
+}
+
+interface EmbeddedSignupConfig {
+  available: boolean;
+  appId: string | null;
+  configId: string | null;
+  graphVersion: string;
+  missing: string[];
+}
+
+interface EmbeddedSessionInfo {
+  wabaId: string | null;
+  phoneNumberId: string | null;
+  event: string;
+}
+
+declare global {
+  interface Window {
+    FB?: {
+      init: (params: Record<string, unknown>) => void;
+      login: (
+        callback: (response: { authResponse?: { code?: string } | null; status?: string }) => void,
+        params: Record<string, unknown>,
+      ) => void;
+    };
+    fbAsyncInit?: () => void;
+  }
 }
 
 export function WhatsAppConfigCard() {
@@ -33,12 +60,21 @@ export function WhatsAppConfigCard() {
   } | null>(null);
   const [testingWebhook, setTestingWebhook] = useState(false);
   const [testPhone, setTestPhone] = useState('');
+  const [embedded, setEmbedded] = useState<EmbeddedSignupConfig | null>(null);
+  const [sdkReady, setSdkReady] = useState(false);
+  const [connectingFacebook, setConnectingFacebook] = useState(false);
+  const [twoStepPin, setTwoStepPin] = useState('');
+  const [pinToSave, setPinToSave] = useState<string | null>(null);
+  const sessionInfoRef = useRef<EmbeddedSessionInfo | null>(null);
 
   const loadStatus = useCallback(async () => {
     try {
       const res = await fetch('/api/integrations/whatsapp/status');
       const data = await res.json();
-      if (res.ok) setConnection(data.connection);
+      if (res.ok) {
+        setConnection(data.connection);
+        setEmbedded(data.embeddedSignup || null);
+      }
     } catch {
       // leave connection null; the form explains itself
     } finally {
@@ -49,6 +85,157 @@ export function WhatsAppConfigCard() {
   useEffect(() => {
     loadStatus();
   }, [loadStatus]);
+
+  // Embedded Signup: Meta returns the selected account IDs on a separate
+  // postMessage channel from the authorization code. Listen for it (only
+  // from facebook.com origins) and keep the latest finish event; the server
+  // re-validates every ID against the exchanged token regardless.
+  useEffect(() => {
+    const listener = (event: MessageEvent) => {
+      if (event.origin !== 'https://www.facebook.com' && event.origin !== 'https://web.facebook.com') return;
+      let data: any = event.data;
+      if (typeof data === 'string') {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          return;
+        }
+      }
+      if (!data || data.type !== 'WA_EMBEDDED_SIGNUP') return;
+      const eventName = String(data.event || '').toUpperCase();
+      const payload = data.data || {};
+      const digits = (value: unknown) => {
+        const text = String(value ?? '').trim();
+        return /^\d{5,25}$/.test(text) ? text : null;
+      };
+      if (eventName === 'CANCEL') {
+        setConnectingFacebook(false);
+        setError('Facebook connection was cancelled before finishing. Your WhatsApp number is not connected yet — try again when ready.');
+        return;
+      }
+      if (eventName === 'ERROR') {
+        setConnectingFacebook(false);
+        setError('Meta could not complete the WhatsApp connection. Try again, or use the manual connection below.');
+        return;
+      }
+      sessionInfoRef.current = {
+        wabaId:
+          digits(payload.waba_id) ||
+          digits(Array.isArray(payload.messaging_account_ids) ? payload.messaging_account_ids[0] : null),
+        phoneNumberId: digits(payload.phone_number_id),
+        event: eventName,
+      };
+    };
+    window.addEventListener('message', listener);
+    return () => window.removeEventListener('message', listener);
+  }, []);
+
+  // Preload the Facebook SDK so FB.login can run synchronously inside the
+  // click handler — awaiting anything first makes browsers block the popup.
+  useEffect(() => {
+    if (!embedded?.available || !embedded.appId || connection?.connected) return;
+    if (window.FB) {
+      setSdkReady(true);
+      return;
+    }
+    window.fbAsyncInit = () => {
+      window.FB?.init({
+        appId: embedded.appId,
+        autoLogAppEvents: true,
+        xfbml: true,
+        version: embedded.graphVersion,
+      });
+      setSdkReady(true);
+    };
+    if (!document.getElementById('facebook-jssdk')) {
+      const script = document.createElement('script');
+      script.id = 'facebook-jssdk';
+      script.async = true;
+      script.defer = true;
+      script.crossOrigin = 'anonymous';
+      script.src = 'https://connect.facebook.net/en_US/sdk.js';
+      document.body.appendChild(script);
+    }
+  }, [embedded, connection?.connected]);
+
+  const completeEmbeddedSignup = useCallback(
+    async (code: string) => {
+      // The ID message and the code race; give the message a short grace
+      // period before sending what we have (the server can also discover
+      // the granted account from the token itself).
+      for (let i = 0; i < 15 && !sessionInfoRef.current; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+      const session = sessionInfoRef.current;
+      try {
+        const res = await fetch('/api/integrations/whatsapp/embedded-signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code,
+            wabaId: session?.wabaId || undefined,
+            phoneNumberId: session?.phoneNumberId || undefined,
+            flowEvent: session?.event || undefined,
+            pin: twoStepPin.trim() || undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Facebook connection failed');
+        setConnection(data.connection);
+        setNotice(data.message || 'WhatsApp connected.');
+        setWarning(data.warning || null);
+        setPinToSave(data.pinToSave || null);
+        setTwoStepPin('');
+        setLiveState(null);
+      } catch (err: any) {
+        setError(err.message || 'Facebook connection failed. Try again.');
+      } finally {
+        setConnectingFacebook(false);
+        sessionInfoRef.current = null;
+      }
+    },
+    [twoStepPin],
+  );
+
+  const handleConnectWithFacebook = () => {
+    setError(null);
+    setNotice(null);
+    setWarning(null);
+    setPinToSave(null);
+    if (twoStepPin.trim() && !/^\d{6}$/.test(twoStepPin.trim())) {
+      setError('The two-step verification PIN must be exactly 6 digits, or leave it blank if your number has none.');
+      return;
+    }
+    if (!embedded?.available || !embedded.configId || !window.FB || !sdkReady) {
+      setError('Facebook connect is still loading. Wait a moment and tap again, or use the manual connection below.');
+      return;
+    }
+    sessionInfoRef.current = null;
+    setConnectingFacebook(true);
+    window.FB.login(
+      (response) => {
+        const code = response.authResponse?.code;
+        if (code) {
+          void completeEmbeddedSignup(code);
+        } else {
+          setConnectingFacebook(false);
+          setError('Facebook connection did not finish. Your WhatsApp number is not connected yet — try again and complete every step.');
+        }
+      },
+      {
+        config_id: embedded.configId,
+        response_type: 'code',
+        override_default_response_type: true,
+        extras: {
+          setup: {},
+          sessionInfoVersion: '3',
+          // Offer keeping the number on the WhatsApp Business app
+          // (coexistence) — most clients already run their number there.
+          featureType: 'whatsapp_business_app_onboarding',
+        },
+      },
+    );
+  };
 
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -161,6 +348,15 @@ export function WhatsAppConfigCard() {
           <AlertCircle size={14} className="mt-0.5 shrink-0" /> <span>{warning}</span>
         </div>
       )}
+      {pinToSave && (
+        <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200 text-xs">
+          <ShieldCheck size={14} className="mt-0.5 shrink-0" />
+          <span>
+            Save this two-step verification PIN for your WhatsApp number now — Meta may ask for it later and
+            CloseCraft does not store it: <strong className="font-mono text-sm tracking-widest">{pinToSave}</strong>
+          </span>
+        </div>
+      )}
 
       {connection?.connected ? (
         <div className="space-y-4">
@@ -238,7 +434,52 @@ export function WhatsAppConfigCard() {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleConnect} className="space-y-4">
+        <div className="space-y-5">
+          <div className="p-4 rounded-2xl bg-[#0a0d12] border border-white/5 space-y-3">
+            <p className="text-sm font-bold text-white">Connect your WhatsApp number with Facebook</p>
+            <p className="text-[11px] text-gray-400 leading-relaxed">
+              You only need your WhatsApp number — no account IDs, no tokens. Tap the button, log in with
+              Facebook, choose or create your business and WhatsApp account, add or select your number, and
+              approve. CloseCraft receives the connection automatically and switches on inbound messages.
+              You can keep using the number on the WhatsApp Business app if Meta offers that option.
+            </p>
+            <label className="space-y-1.5 block max-w-xs">
+              <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider">
+                Two-step PIN (only if your number already has one)
+              </span>
+              <input
+                value={twoStepPin}
+                onChange={(e) => setTwoStepPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="6 digits, or leave blank"
+                inputMode="numeric"
+                autoComplete="off"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-[#45bfae]/60 font-mono"
+              />
+            </label>
+            {embedded?.available ? (
+              <button
+                type="button"
+                onClick={handleConnectWithFacebook}
+                disabled={connectingFacebook}
+                className="px-5 py-3 bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] font-bold text-sm rounded-xl transition-all flex items-center gap-2 disabled:opacity-60"
+              >
+                {connectingFacebook ? <Loader2 size={16} className="animate-spin" /> : <MessageCircle size={16} />}
+                {connectingFacebook ? 'Connecting…' : 'Connect WhatsApp with Facebook'}
+              </button>
+            ) : (
+              <p className="text-[11px] text-amber-300/90 leading-relaxed">
+                Facebook connect is not switched on yet — CloseCraft still has to finish its Meta configuration
+                {embedded?.missing?.length ? ` (${embedded.missing.join(', ')})` : ''}. Until then, use the
+                manual connection below or ask CloseCraft support to connect your number with you.
+              </p>
+            )}
+          </div>
+
+          <details className="rounded-2xl border border-white/5 bg-[#0a0d12]/60">
+            <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-gray-300">
+              Manual connection (advanced fallback — needs Meta IDs and a token)
+            </summary>
+            <form onSubmit={handleConnect} className="space-y-4 px-4 pb-4">
           <p className="text-[11px] text-gray-400 leading-relaxed">
             Connect the WhatsApp Business number this workspace sends and receives on. You will need, from
             <strong className="text-gray-200"> Meta Business Settings → WhatsApp Accounts → API Setup</strong>: the
@@ -303,7 +544,9 @@ export function WhatsAppConfigCard() {
               Verify Webhook
             </button>
           </div>
-        </form>
+            </form>
+          </details>
+        </div>
       )}
 
       {webhookCheck && (

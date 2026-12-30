@@ -18,6 +18,8 @@ export interface WhatsAppPhoneNumberInfo {
   displayPhoneNumber?: string;
   verifiedName?: string;
   qualityRating?: string;
+  /** Cloud API registration status, e.g. CONNECTED once registered. */
+  status?: string;
 }
 
 /**
@@ -29,7 +31,7 @@ export async function fetchWhatsAppPhoneNumberInfo(
   phoneNumberId: string,
   accessToken: string,
 ): Promise<WhatsAppPhoneNumberInfo> {
-  const url = `${GRAPH_BASE}/${encodeURIComponent(phoneNumberId)}?fields=id,display_phone_number,verified_name,quality_rating&access_token=${encodeURIComponent(accessToken)}`;
+  const url = `${GRAPH_BASE}/${encodeURIComponent(phoneNumberId)}?fields=id,display_phone_number,verified_name,quality_rating,status&access_token=${encodeURIComponent(accessToken)}`;
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -40,6 +42,7 @@ export async function fetchWhatsAppPhoneNumberInfo(
     displayPhoneNumber: data.display_phone_number,
     verifiedName: data.verified_name,
     qualityRating: data.quality_rating,
+    status: data.status,
   };
 }
 

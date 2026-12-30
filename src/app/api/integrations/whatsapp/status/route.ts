@@ -8,6 +8,7 @@ import {
   isWabaSubscribedToApp,
 } from '@/lib/integrations/whatsapp/config';
 import { funnelReadiness, webhookConfiguredFromEnv } from '@/lib/funnel/readiness';
+import { getEmbeddedSignupPublicConfig } from '@/lib/integrations/whatsapp/embeddedSignup';
 
 /**
  * Returns the workspace's WhatsApp connection state. Never exposes the token.
@@ -84,6 +85,10 @@ export async function GET(req: Request) {
       liveDispatchEnabled: process.env.WHATSAPP_LIVE_DISPATCH_ENABLED === 'true',
       approvedTemplateCount,
       readiness,
+      // Public Embedded Signup launch config (app ID + configuration ID are
+      // not secrets) so Settings can offer "Connect with Facebook" when the
+      // Meta configuration exists, and say plainly when it does not yet.
+      embeddedSignup: getEmbeddedSignupPublicConfig(),
     });
   } catch (err: any) {
     console.error('[WhatsApp Status] Error:', err);
