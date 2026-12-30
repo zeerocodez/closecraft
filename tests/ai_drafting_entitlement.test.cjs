@@ -148,6 +148,10 @@ before(() => {
   // '@/lib/ai/config' import so the key gate under test is the real one.
   const configFile = transpileToTmp('src/lib/ai/config.ts');
   stubs['@/lib/ai/config'] = require(configFile);
+  // Tenant-tailored drafts (30 Dec 2026): real profile builder over
+  // the real qualification config; loader returns an untailored
+  // profile for this suite's stub tenant.
+  stubs['@/lib/capture/scoring'] = require(transpileToTmp('src/lib/capture/scoring.ts'));
 
   originalLoad = Module._load;
   Module._load = function (request, parent, isMain) {
@@ -157,6 +161,12 @@ before(() => {
     return originalLoad.apply(this, arguments);
   };
   try {
+    const tenantProfile = require(transpileToTmp('src/lib/ai/tenantProfile.ts'));
+    stubs['@/lib/ai/tenantProfile'] = {
+      ...tenantProfile,
+      loadTenantResponseProfile: async () =>
+        tenantProfile.buildTenantResponseProfile({ businessName: 'CloseCraft Realty', catalogue: [] }),
+    };
     route = require(transpileToTmp('src/app/api/ai/draft-reply/route.ts'));
     service = require(transpileToTmp('src/lib/ai/draftReply.ts'));
   } catch (err) {

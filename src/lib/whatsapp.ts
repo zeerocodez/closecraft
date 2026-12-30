@@ -21,7 +21,7 @@ import { isTemplateSendApproved } from './whatsapp/templates';
  * the WhatsApp connect route both encrypt). Decrypt before use; values that
  * were stored as legacy plaintext pass through decryptCredential unchanged.
  */
-function resolveOrgToken(stored: string | null | undefined): string | null {
+export function resolveOrgToken(stored: string | null | undefined): string | null {
   if (!stored) return null;
   try {
     return decryptCredential(stored);

@@ -3,8 +3,9 @@
  *
  * Before the engine spends an AI call on a new lead, two things must
  * allow it: the workspace's own `qualification` toggle, and the plan's
- * AI_QUALIFICATIONS entitlement (the check that previously existed
- * only in the uncalled qualificationEngine adapter).
+ * AI_QUALIFICATIONS entitlement. This gate + the Revenue Engine are
+ * the only qualification path (the dead adapter was removed
+ * 30 Dec 2026 so it cannot invite a second, divergent one).
  *
  * This gate NEVER throws. A "no" is not an error — the caller falls
  * back to the extractor's deterministic analysis, so lead ingestion

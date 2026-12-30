@@ -71,9 +71,13 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.match(ent, /UsageCredit/);
     assert.match(ent, /estimatedProviderCostUsd/);
 
-    const qual = readRel('src/lib/ai/qualificationEngine.ts');
-    assert.match(qual, /assertEntitlementLimit\(lead\.organizationId,\s*'AI_QUALIFICATIONS'\)/);
-    assert.match(qual, /recordMeteredUsage/);
+    // Canonical qualification path: gate checks entitlement, engine meters.
+    // (Dead qualificationEngine adapter removed 30 Dec 2026.)
+    const qual = readRel('src/lib/ai/qualificationGate.ts');
+    assert.match(qual, /assertEntitlementLimit\(organizationId, 'AI_QUALIFICATIONS'\)/);
+    const engine = readRel('src/lib/revenue-engine/engine.ts');
+    assert.match(engine, /recordMeteredUsage/);
+    assert.equal(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'src/lib/ai/qualificationEngine.ts')), false);
 
     const checkout = readRel('src/app/api/billing/checkout/route.ts');
     assert.match(checkout, /resolveServerPlanPrice/);

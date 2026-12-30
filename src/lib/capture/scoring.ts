@@ -42,6 +42,11 @@ export interface TenantQualificationConfig {
   disqualifiers: Disqualifier[];
   /** Questions a human should ask when evidence is missing. */
   questions: string[];
+  /** How this business sounds. Drafts follow it; never generic. */
+  tone: string;
+  /** Hard rules drafts must never break (no discounts, no medical
+   *  advice, never promise admission, ...). One rule per entry. */
+  guardrails: string[];
   /** Score at/above which a lead is QUALIFIED (0-100). */
   qualifiedThreshold: number;
   /** Score at/above which a lead is REVIEW rather than NEEDS_INFO. */
@@ -122,6 +127,11 @@ export const DEFAULT_CONFIG: TenantQualificationConfig = {
   ],
   qualifiedThreshold: 60,
   reviewThreshold: 35,
+  tone: 'Warm, professional Nigerian business English. Short WhatsApp messages.',
+  guardrails: [
+    'Never invent prices, discounts, timelines or commitments not stated in the offer, catalogue or knowledge base.',
+    'Never promise results, admission, approval or outcomes.',
+  ],
 };
 
 const MARKER = 'closecraftQualification';
@@ -174,6 +184,12 @@ function sanitizeConfig(raw: any): TenantQualificationConfig {
     questions: asStringArray(raw?.questions, 20).length
       ? asStringArray(raw?.questions, 20)
       : DEFAULT_CONFIG.questions,
+    tone: typeof raw?.tone === 'string' && raw.tone.trim()
+      ? raw.tone.trim().slice(0, 500)
+      : DEFAULT_CONFIG.tone,
+    guardrails: asStringArray(raw?.guardrails, 30).length
+      ? asStringArray(raw?.guardrails, 30)
+      : DEFAULT_CONFIG.guardrails,
     qualifiedThreshold,
     reviewThreshold,
   };

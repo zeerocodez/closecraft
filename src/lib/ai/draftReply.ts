@@ -1,6 +1,12 @@
 import { generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { AI_MODELS, hasOpenAiKey } from '@/lib/ai/config';
+import {
+  formatCataloguePrice,
+  matchCatalogueItem,
+  nextQualificationQuestion,
+  type TenantResponseProfile,
+} from '@/lib/ai/tenantProfile';
 
 /**
  * AI Copilot drafting (Phase AI-1): suggested replies for the Unified
@@ -15,6 +21,13 @@ import { AI_MODELS, hasOpenAiKey } from '@/lib/ai/config';
  * OPENAI_API_KEY (or on any model error) it returns a deterministic
  * draft built from the lead's own data, labelled source: 'FALLBACK' so
  * the UI can say plainly which kind of draft it inserted.
+ *
+ * Tailored per tenant (30 Dec 2026): when a TenantResponseProfile is
+ * supplied, both the AI prompt and the deterministic fallback speak
+ * from that business's own offer, catalogue prices, qualification
+ * criteria/questions, tone, knowledge base and guardrails. A clinic
+ * and a school never get the same generic draft, and the only prices
+ * a draft may state are the tenant's own catalogue prices.
  */
 
 export type DraftPurpose = 'REPLY' | 'FOLLOW_UP';
@@ -34,6 +47,8 @@ export interface DraftReplyInput {
   purpose: DraftPurpose;
   /** Chronological — oldest first, most recent last. */
   messages: DraftMessage[];
+  /** This tenant's offer/catalogue/criteria/tone/knowledge/guardrails. */
+  tenantProfile?: TenantResponseProfile | null;
 }
 
 export interface DraftReplyResult {
@@ -47,9 +62,35 @@ function firstNameOf(name: string): string {
   return /^[A-Za-z][A-Za-z'-]*$/.test(first) ? first : '';
 }
 
-function deterministicDraft(input: DraftReplyInput): string {
+function prospectText(input: DraftReplyInput): string {
+  return input.messages
+    .filter((m) => m.senderType === 'PROSPECT')
+    .map((m) => m.content)
+    .join('\n');
+}
+
+export function deterministicDraft(input: DraftReplyInput): string {
   const first = firstNameOf(input.leadName);
   const greeting = first ? `Hello ${first},` : 'Hello,';
+  const profile = input.tenantProfile;
+
+  if (profile?.tailored) {
+    // Tailored fallback: this business's offer, the catalogue item
+    // they asked about (their own price only), and the one
+    // qualification question still unanswered.
+    const item = matchCatalogueItem(profile, prospectText(input));
+    const price = item ? formatCataloguePrice(item) : null;
+    const question = nextQualificationQuestion(profile, prospectText(input));
+    const offerLine = item
+      ? ` On ${item.name}${price ? ` (${price})` : ''}, I can help you with that.`
+      : profile.offer
+        ? ` We help with ${profile.offer.charAt(0).toLowerCase()}${profile.offer.slice(1)}${/[.!?]$/.test(profile.offer.trim()) ? '' : '.'}`
+        : '';
+    if (input.purpose === 'FOLLOW_UP') {
+      return `${greeting} following up from ${profile.businessName}.${offerLine}${question ? ` ${question}` : ' Would you like us to proceed?'}`;
+    }
+    return `${greeting} thank you for reaching out to ${profile.businessName}.${offerLine}${question ? ` ${question}` : ' Would you be available for a quick call today so we can move this forward?'}`;
+  }
 
   if (input.purpose === 'FOLLOW_UP') {
     const step = input.nextAction
@@ -64,16 +105,34 @@ function deterministicDraft(input: DraftReplyInput): string {
   return `${greeting} thank you for reaching out.${guidance} Would you be available for a quick call today so we can move this forward?`;
 }
 
-function buildPrompts(input: DraftReplyInput): { system: string; user: string } {
-  const system = [
+export function buildPrompts(input: DraftReplyInput): { system: string; user: string } {
+  const profile = input.tenantProfile;
+  const systemParts = [
     `You are an expert sales assistant drafting WhatsApp messages on behalf of ${input.businessName}, a Nigerian business.`,
-    'Write in warm, professional Nigerian business English. Keep it short — two to four sentences, WhatsApp length.',
+    profile?.tone
+      ? `Tone for this business: ${profile.tone} Keep it short — two to four sentences, WhatsApp length.`
+      : 'Write in warm, professional Nigerian business English. Keep it short — two to four sentences, WhatsApp length.',
     'Address the lead by first name when it reads naturally.',
     'Never invent prices, discounts, timelines or commitments the business has not stated in the conversation or notes provided.',
     'Never mention that you are an AI or that this is a draft.',
     'End with one clear question or next step that moves the sale forward.',
     'Output only the message text — no quotes, no preamble, no sign-off name.',
-  ].join(' ');
+  ];
+  if (profile) {
+    // Guardrails are hard rules from the tenant themselves.
+    for (const rule of profile.guardrails) systemParts.push(`Guardrail: ${rule}`);
+    if (profile.catalogue.length) {
+      systemParts.push(
+        'The only prices you may state are these catalogue prices, exactly as written. If asked about anything not listed, say you will confirm and get back — never guess a price.'
+      );
+    }
+    if (profile.disqualifiers.length) {
+      systemParts.push(
+        `If the enquiry is clearly one of these, close politely and do not sell: ${profile.disqualifiers.map((d) => `${d.label} (${d.reason})`).join('; ')}.`
+      );
+    }
+  }
+  const system = systemParts.join(' ');
 
   const lines: string[] = [];
   lines.push(
@@ -82,6 +141,24 @@ function buildPrompts(input: DraftReplyInput): { system: string; user: string } 
       : "Draft a reply to the lead's latest message."
   );
   lines.push(`Lead: ${input.leadName}${input.leadSource ? ` (came in via ${input.leadSource})` : ''}`);
+  if (profile?.offer) lines.push(`This business's offer: ${profile.offer}`);
+  if (profile?.catalogue.length) {
+    lines.push('Catalogue (only prices you may state):');
+    for (const item of profile.catalogue) {
+      const price = formatCataloguePrice(item);
+      lines.push(`- ${item.name}${price ? ` — ${price}` : ''}${item.description ? `: ${item.description}` : ''}`);
+    }
+  }
+  if (profile?.knowledgeBase.length) {
+    lines.push('Knowledge base facts you may rely on (nothing beyond these):');
+    for (const fact of profile.knowledgeBase) lines.push(`- ${fact}`);
+  }
+  if (profile) {
+    const question = nextQualificationQuestion(profile, prospectText(input));
+    if (question) {
+      lines.push(`Qualification still missing — end by asking this, in your own words: ${question}`);
+    }
+  }
   if (input.aiAssessment) lines.push(`What we know about this lead: ${input.aiAssessment}`);
   if (input.nextStepsRecommendation) lines.push(`Recommended next steps: ${input.nextStepsRecommendation}`);
   if (input.messages.length > 0) {

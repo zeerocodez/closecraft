@@ -60,6 +60,8 @@ export function QualificationConfigEditor({ initial }: { initial: TenantQualific
   const [criteria, setCriteria] = useState(criteriaToText(initial));
   const [disqualifiers, setDisqualifiers] = useState(disqualifiersToText(initial));
   const [questions, setQuestions] = useState(initial.questions.join('\n'));
+  const [tone, setTone] = useState(initial.tone || '');
+  const [guardrails, setGuardrails] = useState((initial.guardrails || []).join('\n'));
   const [qualifiedThreshold, setQualifiedThreshold] = useState(initial.qualifiedThreshold);
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -79,6 +81,8 @@ export function QualificationConfigEditor({ initial }: { initial: TenantQualific
             fitCriteria: parseCriteria(criteria),
             disqualifiers: parseDisqualifiers(disqualifiers),
             questions: questions.split('\n').map((l: string) => l.trim()).filter(Boolean),
+            tone,
+            guardrails: guardrails.split('\n').map((l: string) => l.trim()).filter(Boolean),
             qualifiedThreshold,
             reviewThreshold: initial.reviewThreshold,
           },
@@ -138,6 +142,21 @@ export function QualificationConfigEditor({ initial }: { initial: TenantQualific
         <label className={labelClass} htmlFor="qc-questions">Questions to ask when evidence is missing — one per line</label>
         <textarea id="qc-questions" className={inputClass} rows={3} value={questions}
           onChange={(e) => setQuestions(e.target.value)} />
+      </div>
+
+      <div>
+        <label className={labelClass} htmlFor="qc-tone">Your tone — how your business sounds</label>
+        <input id="qc-tone" className={inputClass} value={tone}
+          onChange={(e) => setTone(e.target.value)}
+          placeholder="e.g. Calm and reassuring, like a doctor explaining clearly. Short messages." />
+        <p className={hintClass}>Every AI draft for your workspace follows this tone, your offer, catalogue prices and facts above — never a generic script.</p>
+      </div>
+
+      <div>
+        <label className={labelClass} htmlFor="qc-guardrails">Guardrails — rules drafts must never break, one per line</label>
+        <textarea id="qc-guardrails" className={inputClass} rows={3} value={guardrails}
+          onChange={(e) => setGuardrails(e.target.value)}
+          placeholder={'Never offer discounts\nNever give medical advice — book a consultation instead'} />
       </div>
 
       <div>

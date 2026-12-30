@@ -70,14 +70,15 @@ export async function POST(request: Request) {
     capacityPerMember: Number(body?.capacityPerMember) || undefined,
     limit: Math.min(BULK_ASSIGN_MAX, Number(body?.limit) || BULK_ASSIGN_MAX),
     notify: async ({ to, name, count }) => {
-      const { sendTransactionalEmail } = await import('@/lib/email');
-      const delivery: any = await sendTransactionalEmail({
+      // Same logged sender as inbound/escalation alerts — one
+      // "notify the responder" service, not four paths.
+      const { sendInboxEmail, escapeHtml } = await import('@/lib/notifications/responder');
+      return sendInboxEmail(db as any, {
         to,
         subject: `${count} enquir${count === 1 ? 'y is' : 'ies are'} yours — reply within 1 minute`,
         text: `Hi ${name}, ${count} inbox enquir${count === 1 ? 'y was' : 'ies were'} just assigned to you. You are the only responder on each, so replies never contradict. Open the inbox and reply within 1 minute: https://www.closecrafthq.com/inbox`,
-        html: `<p>Hi ${name}, <strong>${count}</strong> inbox enquir${count === 1 ? 'y was' : 'ies were'} just assigned to you. You are the only responder on each, so replies never contradict.</p><p><a href="https://www.closecrafthq.com/inbox">Open the inbox — reply within 1 minute</a></p>`,
+        html: `<p>Hi ${escapeHtml(name)}, <strong>${count}</strong> inbox enquir${count === 1 ? 'y was' : 'ies were'} just assigned to you. You are the only responder on each, so replies never contradict.</p><p><a href="https://www.closecrafthq.com/inbox">Open the inbox — reply within 1 minute</a></p>`,
       });
-      return Boolean(delivery?.success);
     },
   });
   return NextResponse.json({ success: true, strategy, ...result });

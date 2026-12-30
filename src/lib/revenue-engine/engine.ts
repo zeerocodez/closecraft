@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { extractLeadQualificationData, deterministicAnalyze } from '../ai/extractor';
 import { shouldRunAiQualification } from '../ai/qualificationGate';
+import { planBulkAssignment } from '../inbox/bulkAssign';
 
 export const RevenueEngine = {
   
@@ -140,48 +141,73 @@ export const RevenueEngine = {
     // 3. Update Lead Status, AI Assessment & Prescriptive Next Steps
     const updatedStatus = aiData.intentScore >= 80 ? 'OPPORTUNITY' : (aiData.intentScore >= 50 ? 'ENGAGED' : 'NEW');
     
-    // Check Team Routing Mode & Availability
+    // ONE assignment engine: inbound auto-assign uses the same
+    // planner as bulk-assign (available responders incl. MEMBER,
+    // least-open, capacity-capped, longest-since-last tie-break), so
+    // a lead landing from Meta ads and a manager bulk-assigning 100
+    // follow identical rules. OWNER_MANUAL routing opts out.
     const routingMode = lead.organization?.leadRoutingMode || 'OPEN_POOL';
     let assignedUserId = lead.assignedUserId;
     let assignedRole = lead.assignedRole || aiData.targetRole;
     let claimedAt = lead.claimedAt;
+    let newlyAssigned = false;
 
-    if (!assignedUserId) {
-      // Auto-push qualified lead to next available team member
-      const availableMembers = await db.organizationMember.findMany({
-        where: {
-          organizationId: lead.organizationId,
-          isAvailable: true,
-          role: { in: ['OWNER', 'ADMIN', 'MANAGER', 'CLOSER', 'SETTER'] }
-        },
-        include: {
-          user: {
-            include: {
-              assignedLeads: {
-                select: { id: true, claimedAt: true },
-                orderBy: { claimedAt: 'desc' },
-                take: 1
-              }
-            }
-          }
-        }
+    if (!assignedUserId && routingMode !== 'OWNER_MANUAL') {
+      const [members, openAssigned] = await Promise.all([
+        db.organizationMember.findMany({
+          where: { organizationId: lead.organizationId },
+          select: { userId: true, role: true, isAvailable: true },
+        }),
+        db.lead.findMany({
+          where: {
+            organizationId: lead.organizationId,
+            assignedUserId: { not: null },
+            status: { notIn: ['WON', 'LOST', 'DISQUALIFIED', 'CLOSED'] },
+            isArchived: false,
+          },
+          select: { assignedUserId: true, claimedAt: true },
+        }),
+      ]);
+      const openCounts = new Map<string, number>();
+      const lastAssigned = new Map<string, number>();
+      for (const l of openAssigned) {
+        if (!l.assignedUserId) continue;
+        openCounts.set(l.assignedUserId, (openCounts.get(l.assignedUserId) ?? 0) + 1);
+        const t = l.claimedAt ? new Date(l.claimedAt).getTime() : 0;
+        if (t > (lastAssigned.get(l.assignedUserId) ?? 0)) lastAssigned.set(l.assignedUserId, t);
+      }
+      const plan = planBulkAssignment({
+        leads: [{ id: lead.id, waitingMinutes: 0 }],
+        members: members.map((m) => ({
+          userId: m.userId, role: m.role, isAvailable: m.isAvailable,
+          openCount: openCounts.get(m.userId) ?? 0,
+          lastAssignedAt: lastAssigned.get(m.userId) ? new Date(lastAssigned.get(m.userId)!) : null,
+        })),
+        strategy: routingMode === 'ROUND_ROBIN' ? 'round-robin' : 'least-open',
       });
-
-      if (availableMembers.length > 0) {
-        const matched = routingMode === 'ROUND_ROBIN'
-          ? availableMembers.filter(m => m.role === aiData.targetRole)
-          : availableMembers.filter(m => ['OWNER', 'ADMIN', 'MANAGER'].includes(m.role));
-        const pool = matched.length > 0 ? matched : availableMembers;
-        // Fair sequential round-robin: assign to the member who has waited the longest since last lead
-        const sorted = [...pool].sort((a, b) => {
-          const aLast = a.user?.assignedLeads?.[0]?.claimedAt ? new Date(a.user.assignedLeads[0].claimedAt).getTime() : 0;
-          const bLast = b.user?.assignedLeads?.[0]?.claimedAt ? new Date(b.user.assignedLeads[0].claimedAt).getTime() : 0;
-          return aLast - bLast;
+      const chosen = plan.assignments[0];
+      if (chosen) {
+        // Atomic: only assign if still unassigned — a teammate who
+        // claimed meanwhile is never overwritten (sole responder).
+        const now = new Date();
+        const won = await db.lead.updateMany({
+          where: { id: lead.id, organizationId: lead.organizationId, assignedUserId: null },
+          data: { assignedUserId: chosen.userId, assignedRole: chosen.role, claimedAt: now },
         });
-        const chosen = sorted[0];
-        assignedUserId = chosen.userId;
-        assignedRole = chosen.role;
-        claimedAt = new Date();
+        if (won.count === 1) {
+          assignedUserId = chosen.userId;
+          assignedRole = chosen.role;
+          claimedAt = now;
+          newlyAssigned = true;
+        } else {
+          const current = await db.lead.findUnique({
+            where: { id: lead.id },
+            select: { assignedUserId: true, assignedRole: true, claimedAt: true },
+          });
+          assignedUserId = current?.assignedUserId ?? null;
+          assignedRole = current?.assignedRole || assignedRole;
+          claimedAt = current?.claimedAt ?? claimedAt;
+        }
       }
     }
 
@@ -322,6 +348,7 @@ export const RevenueEngine = {
     }
 
     console.log(`[RevenueEngine] Completed processing lead: ${leadId}. Generated Action: ${aiData.nextActionType} assigned to ${aiData.recommendedActor}`);
+    return { assignedUserId, assignedRole, newlyAssigned };
   },
 
   /**

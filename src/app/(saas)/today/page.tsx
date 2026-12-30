@@ -46,14 +46,12 @@ export default async function TodayPage() {
     orderBy: { createdAt: 'desc' }
   });
 
-  // Automated onboarding for business owners:
-  // If owner/admin has neither completed nor explicitly skipped qualification, guide them to /onboarding
-  const isOwnerOrAdmin = userRole === 'OWNER' || userRole === 'ADMIN';
-  if (isOwnerOrAdmin) {
-    if (!latestQualification || latestQualification.status === 'DRAFT') {
-      redirect('/onboarding');
-    }
-  }
+  // One onboarding path (30 Dec 2026): /onboarding leads with the
+  // 3-step activation (connect WhatsApp -> first enquiry -> reply,
+  // qualify, book); the qualification wizard there is optional.
+  // Owners are no longer trapped into it from /today — a novice who
+  // wants their inbox gets their inbox. Setup guidance lives on
+  // /onboarding and the dashboard checklist, reachable any time.
 
   // Fetch today view data with strict tenant and role isolation
   const [todayData, org, unrespondedCount, pilot, serviceReq] = await Promise.all([

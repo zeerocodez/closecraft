@@ -65,10 +65,11 @@ describe('audit pathway contract', () => {
 });
 
 describe('whatsapp response + qualification loop', () => {
-  it('inbound sets 60s SLA, alerts operator, leaves internal AI draft, never auto-sends', () => {
+  it('inbound sets 60s SLA, alerts assigned responder, leaves internal AI draft, never auto-sends', () => {
     const src = read('src/app/api/webhooks/whatsapp/route.ts');
     assert.match(src, /60 \* 1000.*under-a-minute/);
-    assert.match(src, /dispatchNotificationAlert/);
+    // Tenant responder, not CloseCraft operator (30 Dec 2026 gap fix).
+    assert.match(src, /notifyTenantInbox/);
     assert.match(src, /senderType: 'INTERNAL_NOTE'/);
     assert.match(src, /AI DRAFT/);
   });

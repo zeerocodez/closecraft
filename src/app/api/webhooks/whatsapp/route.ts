@@ -6,6 +6,7 @@ import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { normalizeWhatsAppNumber } from '@/lib/whatsapp';
 import { isOptOutMessage } from '@/lib/whatsapp/optOut';
 import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
+import { extractInboundMedia } from '@/lib/whatsapp/inboundMedia';
 import crypto from 'crypto';
 
 export async function GET(request: Request) {
@@ -324,8 +325,10 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
     whatsappReferral: message.referral || null,
   });
 
-  // 5. Create Message record
-  await db.message.create({
+  // 5. Create Message record (+ media part, so customer photos,
+  // videos, voice notes and documents display in the thread).
+  const inboundMedia = extractInboundMedia(message);
+  const createdMessage = await db.message.create({
     data: {
       conversationId: conversation.id,
       content,
@@ -335,6 +338,23 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       deliveredAt: new Date(),
     },
   });
+  if (inboundMedia) {
+    // Failure-isolated: before the MessageMedia migration runs this
+    // no-ops and the caption/placeholder still shows. Never lose the
+    // enquiry over an attachment row.
+    await (db as any).messageMedia.create({
+      data: {
+        messageId: createdMessage.id,
+        organizationId: org.id,
+        kind: inboundMedia.kind,
+        metaMediaId: inboundMedia.metaMediaId,
+        mimeType: inboundMedia.mimeType,
+        fileName: inboundMedia.fileName,
+      },
+    }).catch((err: any) => {
+      console.warn('[WhatsApp Webhook] Inbound media row not stored (migration pending?):', err?.message);
+    });
+  }
 
   console.log(`[WhatsApp Webhook] Ingested message from ${contactName} (${fromPhone}) into org "${org.name}" (Lead ID: ${lead.id})`);
 
@@ -346,22 +366,27 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
     console.error(`[WhatsApp Webhook] RevenueEngine evaluation error for lead ${lead.id}:`, err.message);
   }
 
-  // 6b. Under-a-minute loop: alert the operator immediately and leave
+  // 6b. Under-a-minute loop: alert the assigned responder immediately and leave
   // an AI draft in the thread as an internal note, so the named human
   // only reviews/edits/sends. The draft is NEVER dispatched — sender
   // type INTERNAL_NOTE is team-only in the inbox and sendWhatsAppMessage
   // is not called here. Failure-isolated: alert/draft problems must
   // not lose the enquiry (already persisted above).
   try {
-    const { dispatchNotificationAlert } = await import('@/lib/notifications/router');
-    await dispatchNotificationAlert({
-      category: 'SALES',
+    // Alert the tenant's assigned responder — the person who must
+    // reply within a minute — not CloseCraft's operator inboxes.
+    // Operator fallback only if the tenant has nobody reachable.
+    const { notifyTenantInbox, escapeHtml } = await import('@/lib/notifications/responder');
+    await notifyTenantInbox(db as any, {
+      organizationId: org.id,
+      leadId: lead.id,
+      kind: 'inbound',
       subject: `WhatsApp enquiry — reply within 1 minute: ${contactName} (${org.name})`,
-      text: `New WhatsApp enquiry in ${org.name} from ${contactName} (${fromPhone}):\n"${content.slice(0, 300)}"\n\nOpen the team inbox now — an AI draft is waiting for human review/send: https://www.closecrafthq.com/inbox`,
-      html: `<p>New WhatsApp enquiry in <strong>${org.name}</strong> from ${contactName} (${fromPhone}).</p><p>"${content.slice(0, 300)}"</p><p><a href="https://www.closecrafthq.com/inbox">Open team inbox — AI draft waiting for human review/send</a></p>`,
+      text: `New WhatsApp enquiry in ${org.name} from ${contactName} (${fromPhone}):\n"${content.slice(0, 300)}"\n\nYou are the responder on this conversation. Open the team inbox now — an AI draft is waiting for your review/send: https://www.closecrafthq.com/inbox?leadId=${lead.id}`,
+      html: `<p>New WhatsApp enquiry in <strong>${escapeHtml(org.name)}</strong> from ${escapeHtml(contactName)} (${escapeHtml(fromPhone)}).</p><p>"${escapeHtml(content.slice(0, 300))}"</p><p>You are the responder on this conversation.</p><p><a href="https://www.closecrafthq.com/inbox?leadId=${lead.id}">Open team inbox — AI draft waiting for your review/send</a></p>`,
     });
   } catch (err) {
-    console.error('[WhatsApp Webhook] Operator alert failed:', err);
+    console.error('[WhatsApp Webhook] Responder alert failed:', err);
   }
   try {
     const { draftReply } = await import('@/lib/ai/draftReply');
@@ -375,6 +400,8 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       take: 20,
       select: { senderType: true, content: true },
     });
+    const { loadTenantResponseProfile } = await import('@/lib/ai/tenantProfile');
+    const tenantProfile = await loadTenantResponseProfile(db as any, org.id).catch(() => null);
     const draft = await draftReply({
       businessName: org.name,
       leadName: freshLead?.name || contactName,
@@ -384,6 +411,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       nextAction: freshLead?.nextAction,
       purpose: 'REPLY',
       messages: thread,
+      tenantProfile,
     });
     if (draft.draft?.trim()) {
       await db.message.create({

@@ -101,6 +101,10 @@ export async function POST(request: Request) {
       messages = [{ senderType: 'PROSPECT', content: lead.message }];
     }
 
+    // Tailored to this tenant: offer, catalogue, criteria, tone,
+    // knowledge, guardrails — never a generic draft.
+    const { loadTenantResponseProfile } = await import('@/lib/ai/tenantProfile');
+    const tenantProfile = await loadTenantResponseProfile(db as any, organizationId).catch(() => null);
     const result = await draftReply({
       businessName: lead.organization?.name || 'our team',
       leadName: lead.name,
@@ -110,6 +114,7 @@ export async function POST(request: Request) {
       nextAction: lead.nextAction,
       purpose,
       messages,
+      tenantProfile,
     });
 
     // Meter only real provider calls — a deterministic fallback draft

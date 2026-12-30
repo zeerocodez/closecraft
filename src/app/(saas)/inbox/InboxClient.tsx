@@ -1172,7 +1172,48 @@ export default function InboxClient({
                               : 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white rounded-tr-sm shadow-emerald-950/30'
                           }`}
                         >
-                          <p className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${isNote ? 'max-h-56 overflow-y-auto overscroll-contain pr-1' : ''}`}>{msg.content}</p>
+                          {/* Customer attachment, shown in the thread —
+                              streamed via the tenant-scoped proxy. */}
+                          {msg.media?.url && (msg.media.kind === 'image' || msg.media.kind === 'sticker') && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={msg.media.url}
+                              alt={msg.media.fileName || 'Photo sent by the customer'}
+                              className="mb-2 max-h-72 w-auto max-w-full rounded-xl object-contain"
+                              loading="lazy"
+                            />
+                          )}
+                          {msg.media?.url && msg.media.kind === 'video' && (
+                            <video
+                              src={msg.media.url}
+                              controls
+                              preload="metadata"
+                              className="mb-2 max-h-72 w-full max-w-sm rounded-xl"
+                              aria-label="Video sent by the customer"
+                            />
+                          )}
+                          {msg.media?.url && msg.media.kind === 'audio' && (
+                            <audio
+                              src={msg.media.url}
+                              controls
+                              preload="metadata"
+                              className="mb-2 w-full max-w-sm"
+                              aria-label="Voice note sent by the customer"
+                            />
+                          )}
+                          {msg.media?.url && msg.media.kind === 'document' && (
+                            <a
+                              href={msg.media.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mb-2 flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-black/20 px-3 py-2 font-semibold underline-offset-2 hover:underline"
+                            >
+                              📄 {msg.media.fileName || 'Document sent by the customer'} — open
+                            </a>
+                          )}
+                          {!(msg.media?.url && /^\[(Image|Video|Voice\/Audio) attachment received\]$|^\[Document: .+\]$/.test(String(msg.content || '').trim())) && (
+                            <p className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${isNote ? 'max-h-56 overflow-y-auto overscroll-contain pr-1' : ''}`}>{msg.content}</p>
+                          )}
 
                           {/* WhatsApp Delivery Receipt Indicators for Outbound Messages */}
                           {!isProspect && !isNote && (

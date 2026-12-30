@@ -105,6 +105,7 @@ export interface LeadRecoveryDeps {
     nextAction?: string | null;
     purpose: 'REPLY' | 'FOLLOW_UP';
     messages: { senderType: string; content: string }[];
+    tenantProfile?: import('@/lib/ai/tenantProfile').TenantResponseProfile | null;
   }) => Promise<{ draft: string; source: 'AI' | 'FALLBACK' }>;
   sendWhatsApp: (params: {
     organizationId: string;
@@ -697,6 +698,24 @@ async function draftAgentMessage(
     ...messages.map((m: any) => m.content || ''),
   ];
 
+  // Tailored to this tenant's offer/catalogue/criteria/tone/
+  // knowledge/guardrails; catalogue facts join the fact-check corpus
+  // so a true catalogue price is never flagged as invented.
+  let tenantProfile: any = null;
+  try {
+    const { loadTenantResponseProfile, formatCataloguePrice } = await import('@/lib/ai/tenantProfile');
+    tenantProfile = await loadTenantResponseProfile(db as any, params.organizationId);
+    corpus.push(
+      tenantProfile.offer || '',
+      ...tenantProfile.knowledgeBase,
+      ...tenantProfile.catalogue.map(
+        (i: any) => `${i.name} ${formatCataloguePrice(i) || ''} ${i.description || ''}`
+      )
+    );
+  } catch {
+    tenantProfile = null;
+  }
+
   let drafted: { draft: string; source: 'AI' | 'FALLBACK' } | null = null;
   try {
     drafted = await deps.draftReply({
@@ -711,6 +730,7 @@ async function draftAgentMessage(
         senderType: m.senderType,
         content: m.content,
       })),
+      tenantProfile,
     });
   } catch {
     drafted = null;

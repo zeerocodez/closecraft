@@ -77,6 +77,39 @@ export default async function InboxPage({
     })
   ]);
 
+  // Inbound customer media parts, attached to their messages so the
+  // thread shows the photo/video/voice note, not a placeholder.
+  // Failure-isolated: before the MessageMedia migration runs this is
+  // empty and captions/placeholders show as before.
+  const messageIds = leads.flatMap((lead) =>
+    lead.conversations.flatMap((conv) => conv.messages.map((m) => m.id))
+  );
+  const mediaRows: Array<{ messageId: string; kind: string; mimeType: string | null; fileName: string | null }> =
+    messageIds.length
+      ? await (db as any).messageMedia.findMany({
+          where: { organizationId, messageId: { in: messageIds } },
+          select: { messageId: true, kind: true, mimeType: true, fileName: true },
+        }).catch(() => [])
+      : [];
+  const mediaByMessage = new Map(mediaRows.map((r) => [r.messageId, r]));
+  const leadsWithMedia = leads.map((lead) => ({
+    ...lead,
+    conversations: lead.conversations.map((conv) => ({
+      ...conv,
+      messages: conv.messages.map((m) => ({
+        ...m,
+        media: mediaByMessage.get(m.id)
+          ? {
+              kind: mediaByMessage.get(m.id)!.kind,
+              mimeType: mediaByMessage.get(m.id)!.mimeType,
+              fileName: mediaByMessage.get(m.id)!.fileName,
+              url: `/api/inbox/media/${m.id}`,
+            }
+          : null,
+      })),
+    })),
+  }));
+
   const teamMembers = members.map((m) => ({
     id: m.userId,
     name: m.user.name || m.user.email?.split('@')[0] || 'Team Member',
@@ -114,7 +147,7 @@ export default async function InboxPage({
       </div>
 
       {/* Main Inbox Client */}
-      <InboxClient initialLeads={leads} teamMembers={teamMembers} currentUserId={session.user.id} initialLeadId={initialLeadId} />
+      <InboxClient initialLeads={leadsWithMedia} teamMembers={teamMembers} currentUserId={session.user.id} initialLeadId={initialLeadId} />
     </div>
   );
 }
