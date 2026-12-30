@@ -50,7 +50,7 @@ test('journey model: whose move is stated in words for all three owners', () => 
   assert.ok(JOURNEY.includes('export function onboardingNextAction'));
   assert.ok(JOURNEY.includes('export function todayNextAction'));
   // Channel connection beats everything on onboarding.
-  assert.ok(JOURNEY.indexOf('Connect your WhatsApp') < JOURNEY.indexOf('Finish these setup questions'));
+  assert.ok(JOURNEY.indexOf('Connect your WhatsApp') < JOURNEY.indexOf('See your first enquiry'), 'WhatsApp step precedes first-enquiry step');
   // Today all-clear is productive, never a dead end.
   assert.ok(JOURNEY.includes('All caught up'));
   assert.ok(JOURNEY.includes("href: '/recovery'"));
@@ -73,7 +73,7 @@ test('activation panel: journey rail, dominant action, progressbar, light-safe t
   // No hardcoded dark panel / white text (breaks on a light shell).
   assert.ok(!PANEL.includes('#0f1214') && !PANEL.includes('text-white') && !PANEL.includes('emerald-200'));
   assert.ok(PANEL.includes("href: '/settings#whatsapp'"));
-  assert.ok(PANEL.includes("href: '/settings#meta-ads'"));
+  assert.ok(PANEL.includes('href="/settings#meta-ads"'));
 });
 
 test('wizard: fake 10-step checklist is gone, status comes from real props', () => {

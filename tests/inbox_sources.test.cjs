@@ -68,20 +68,20 @@ describe('Inbox source model', () => {
 describe('Inbox readability pass', () => {
   it('list pane is wider with roomier cards and two-line previews', () => {
     const src = read('src/app/(saas)/inbox/InboxClient.tsx');
-    assert.ok(src.includes('lg:w-[340px]'));
+    assert.ok(src.includes('lg:w-[300px]'), 'list pane yields room to the conversation');
     assert.ok(src.includes('line-clamp-2'));
     assert.ok(src.includes('p-4 rounded-2xl cursor-pointer'));
   });
 
   it('thread and composer have generous padding', () => {
     const src = read('src/app/(saas)/inbox/InboxClient.tsx');
-    assert.ok(src.includes('md:px-8 md:py-8'));
+    assert.ok(src.includes('max-w-3xl'), 'thread column centred at readable width');
     assert.ok(src.includes('p-4 md:p-5 bg-[#0a0d12] border-t'));
   });
 
   it('page frame breathes', () => {
     const src = read('src/app/(saas)/inbox/page.tsx');
     assert.ok(src.includes('p-4 sm:p-6'));
-    assert.ok(src.includes('WhatsApp &bull; Meta Ads &bull; Web Capture'));
+    assert.ok(src.includes('WhatsApp &bull; Meta Ads &bull; Web enquiries'));
   });
 });

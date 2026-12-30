@@ -148,61 +148,46 @@ export interface NextAction {
  * stage is theatre. After that, the wizard itself is the action.
  */
 export function onboardingNextAction(state: OnboardingState): NextAction {
+  // Shortest path to value (30 Dec 2026 dropout fix): WhatsApp → first
+  // enquiry → reply in the Inbox. Meta Lead Ads is valuable but optional
+  // at setup — it must never block a new client from their first reply.
   if (!state.whatsappConnected) {
     return {
       owner: 'you',
-      title: 'Connect your WhatsApp Business number',
+      title: 'Step 1 of 3 — Connect your WhatsApp number',
       detail:
-        'This is the Capture stage: enquiries to your number land in your Inbox automatically. It takes about two minutes in Settings.',
+        'You only need your WhatsApp number — no account IDs or tokens. Enquiries to your number then land in your Inbox automatically.',
       href: '/settings#whatsapp',
       ctaLabel: 'Connect WhatsApp',
     };
   }
-  if (!state.metaConnected) {
+  if (state.leadCount === 0) {
     return {
       owner: 'you',
-      title: 'Connect Meta Lead Ads',
+      title: 'Step 2 of 3 — See your first enquiry',
       detail:
-        'Leads from your Facebook and Instagram ads then flow straight into CloseCraft — no spreadsheet exports, no forgotten enquiries.',
-      href: '/settings#meta-ads',
-      ctaLabel: 'Connect Meta Ads',
-    };
-  }
-  if (state.step >= 5 || state.qualificationComplete) {
-    if (state.leadCount === 0) {
-      return {
-        owner: 'you',
-        title: 'Add your first live enquiry',
-        detail:
-          'Channels are connected. Add one real prospect below and CloseCraft starts the follow-up timer for you.',
-        ctaLabel: 'Add first enquiry',
-      };
-    }
-    return {
-      owner: 'system',
-      title: 'Enquiries are flowing — check Today',
-      detail:
-        'Capture is live and you have enquiries in the system. Your daily next actions now live on the Today page.',
-      href: '/today',
-      ctaLabel: 'Go to Today',
+        'WhatsApp is connected. Send a test message to your business number from another phone — it appears in your Inbox within moments.',
+      href: '/inbox',
+      ctaLabel: 'Open my Inbox',
     };
   }
   return {
     owner: 'you',
-    title: 'Finish these setup questions',
+    title: 'Step 3 of 3 — Reply, qualify, book',
     detail:
-      'A few honest answers about your enquiry volume and follow-up today, so guidance matches your business. You can skip and come back.',
-    ctaLabel: 'Continue setup',
+      'Enquiries are flowing. Open the Inbox and follow Your next step at the top of each conversation: reply, qualify, book. Connect Meta Lead Ads any time from Settings — it is optional.',
+    href: '/inbox',
+    ctaLabel: 'Work my Inbox',
   };
 }
 
 /** Honest onboarding progress: only real state counts. 0–100. */
 export function onboardingProgress(state: OnboardingState): number {
+  // Meta is optional at setup, so it never caps setup progress.
   const parts = [
     state.whatsappConnected,
-    state.metaConnected,
-    state.qualificationComplete,
     state.leadCount > 0,
+    state.qualificationComplete,
   ];
   const done = parts.filter(Boolean).length;
   return Math.round((done / parts.length) * 100);

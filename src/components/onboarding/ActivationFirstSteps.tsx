@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Circle, MessageCircle, Share2, ArrowRight } from 'lucide-react';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { onboardingNextAction, onboardingProgress } from '@/lib/onboarding/journey';
 import { JourneyRail, NextActionCard, primaryActionClass } from './JourneyRail';
 
@@ -8,29 +8,32 @@ interface ActivationFirstStepsProps {
   whatsappConnected: boolean;
   metaConnected: boolean;
   leadCount: number;
-  /** Wizard step, so the dominant next action can defer to the questions. */
+  /** Real human replies sent from the Inbox. */
+  replyCount?: number;
+  /** Wizard step, kept for callers that still pass it. */
   step?: number;
   totalSteps?: number;
   qualificationComplete?: boolean;
 }
 
 /**
- * Shown at the top of /onboarding, before the qualification questions.
- * Activation comes first for a business that runs ads: enquiries only flow
- * once a channel is connected. All states come from real connection data
- * fetched by the page — this component never guesses.
+ * Top of /onboarding: the shortest path to value, three numbered steps.
  *
- * Slice E (29 Dec 2026): framed as the Capture stage of the client
- * journey (Attract → Capture → Respond → Qualify → Book →
- * Close-support → Retain), with one dominant next action that names
- * whose move it is, and semantic colour tokens only — the previous
- * hardcoded near-black panel with white text was unreadable the moment
- * the shell is rendered light.
+ * 30 Dec 2026 dropout fix — the old panel stacked channel cards, a tour,
+ * a long qualification wizard and five guide cards, and treated Meta
+ * Lead Ads as a blocking step. A new client now sees exactly where they
+ * are, the one dominant next action, and what happens after it:
+ *   1. Connect your WhatsApp number (number only, no IDs or tokens)
+ *   2. See your first enquiry (send yourself a test message)
+ *   3. Reply → qualify → book in the Inbox, guided at the top
+ * Meta Lead Ads is offered as an optional extra, never a gate.
+ * All done-states come from real connection/lead data from the page.
  */
 export default function ActivationFirstSteps({
   whatsappConnected,
   metaConnected,
   leadCount,
+  replyCount = 0,
   step = 1,
   totalSteps = 3,
   qualificationComplete = false,
@@ -45,30 +48,44 @@ export default function ActivationFirstSteps({
   };
   const nextAction = onboardingNextAction(state);
   const progress = onboardingProgress(state);
-  const allDone = whatsappConnected && metaConnected && leadCount > 0;
 
-  const channels = [
+  const steps = [
     {
-      icon: MessageCircle,
-      title: 'WhatsApp',
-      desc: 'Enquiries to your WhatsApp Business number land in your Inbox automatically.',
+      title: 'Connect your WhatsApp number',
+      desc: 'You only need your WhatsApp number — no account IDs, no tokens. We guide you through it.',
       isDone: whatsappConnected,
       href: '/settings#whatsapp',
       actionLabel: whatsappConnected ? 'Manage connection' : 'Connect WhatsApp',
     },
     {
-      icon: Share2,
-      title: 'Meta Lead Ads',
-      desc: 'Leads from your Facebook and Instagram ads flow straight into CloseCraft.',
-      isDone: metaConnected,
-      href: '/settings#meta-ads',
-      actionLabel: metaConnected ? 'Manage connection' : 'Connect Meta Ads',
+      title: 'See your first enquiry',
+      desc: 'Send a test message to your business number from another phone. It lands in your Inbox within moments.',
+      isDone: leadCount > 0,
+      href: '/inbox',
+      actionLabel: 'Open my Inbox',
+    },
+    {
+      title: 'Reply, qualify, book',
+      desc: 'Open a conversation and follow Your next step at the top. AI drafts, you edit and send — nothing goes out automatically.',
+      isDone: replyCount > 0,
+      href: '/inbox',
+      actionLabel: 'Work my Inbox',
     },
   ];
+  const currentIndex = steps.findIndex((s) => !s.isDone);
 
   return (
     <div className="mx-auto mb-6 w-full max-w-3xl space-y-4 px-4 sm:px-0">
-      <JourneyRail currentStage={allDone ? 'respond' : 'capture'} />
+      <div>
+        <h1 className="font-heading text-2xl font-extrabold tracking-tight text-on-surface">
+          Welcome — let&apos;s get your first enquiry answered
+        </h1>
+        <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
+          Three short steps. Do them in order; everything else on this page is optional and can wait.
+        </p>
+      </div>
+
+      <JourneyRail currentStage={whatsappConnected ? 'respond' : 'capture'} />
 
       <NextActionCard
         nextAction={nextAction}
@@ -85,7 +102,7 @@ export default function ActivationFirstSteps({
       <div>
         <div className="flex items-center justify-between gap-3 text-xs text-on-surface-variant">
           <span className="font-semibold">Setup progress</span>
-          <span>{progress}% — channels, questions, first enquiry</span>
+          <span>{progress}% — WhatsApp, first enquiry, optional questions</span>
         </div>
         <div
           role="progressbar"
@@ -99,72 +116,71 @@ export default function ActivationFirstSteps({
         </div>
       </div>
 
-      {allDone ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-4">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-          <p className="text-sm leading-relaxed text-on-surface">
-            Your channels are connected and enquiries are flowing. The questions below are optional — they help
-            personalise CloseCraft to your business, and you can skip them.
-          </p>
-        </div>
-      ) : (
-        <section
-          aria-labelledby="connect-channels-heading"
-          className="space-y-4 rounded-3xl border border-outline-variant/30 bg-surface-container p-5 shadow-sm sm:p-6"
-        >
-          <div>
-            <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-primary">
-              First — connect your channels
-            </span>
-            <h2
-              id="connect-channels-heading"
-              className="mt-3 font-heading text-lg font-bold tracking-tight text-on-surface md:text-xl"
+      <ol className="space-y-3" aria-label="Setup steps">
+        {steps.map((s, i) => {
+          const isCurrent = i === currentIndex;
+          return (
+            <li
+              key={s.title}
+              aria-current={isCurrent ? 'step' : undefined}
+              className={`flex gap-3 rounded-2xl border p-4 sm:p-5 ${
+                isCurrent
+                  ? 'border-primary/50 bg-primary/[0.06]'
+                  : 'border-outline-variant/30 bg-surface-container'
+              }`}
             >
-              Your enquiries can&apos;t arrive until a channel is connected
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
-              This takes about two minutes, and it is the whole point of CloseCraft: every enquiry from your ads and
-              your WhatsApp lands in one Inbox, gets followed up, and gets closed. Connect now, or after the questions
-              below — the setup checklist will be waiting on your Overview page either way.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {channels.map((channel) => (
-              <div
-                key={channel.title}
-                className="space-y-2 rounded-2xl border border-outline-variant/30 bg-surface-container-low p-4"
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                  s.isDone
+                    ? 'bg-primary text-on-primary'
+                    : isCurrent
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface-container-high text-on-surface-variant'
+                }`}
+                aria-hidden="true"
               >
-                <div className="flex items-center gap-2">
-                  {channel.isDone ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  ) : (
-                    <Circle className="h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+                {s.isDone ? <CheckCircle2 className="h-4 w-4" /> : i + 1}
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold text-on-surface sm:text-base">
+                  {s.title}
+                  {s.isDone && <span className="ml-2 text-xs font-semibold text-primary">Done</span>}
+                  {isCurrent && !s.isDone && (
+                    <span className="ml-2 text-xs font-semibold text-primary">You are here</span>
                   )}
-                  <channel.icon className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <h3 className="text-sm font-semibold text-on-surface">{channel.title}</h3>
-                  <span
-                    className={`ml-auto text-xs font-bold uppercase tracking-wider ${
-                      channel.isDone ? 'text-primary' : 'text-warning'
-                    }`}
+                </h2>
+                <p className="mt-0.5 text-sm leading-relaxed text-on-surface-variant">{s.desc}</p>
+                {isCurrent && (
+                  <Link
+                    href={s.href}
+                    className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold text-primary transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    {channel.isDone ? 'Connected' : 'Not connected'}
-                  </span>
-                </div>
-                <p className="text-sm leading-relaxed text-on-surface-variant">{channel.desc}</p>
-                <Link
-                  href={channel.href}
-                  aria-label={`${channel.actionLabel} (${channel.title})`}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-primary transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <span>{channel.actionLabel}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                    <span>{s.actionLabel}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className="rounded-2xl border border-outline-variant/30 bg-surface-container p-4 text-sm leading-relaxed text-on-surface-variant">
+        {metaConnected ? (
+          <>Meta Lead Ads is connected — ad leads flow into the same Inbox. Manage it in Settings.</>
+        ) : (
+          <>
+            <strong className="text-on-surface">Optional, later:</strong> connect Meta Lead Ads so Facebook and
+            Instagram ad leads land in the same Inbox. It never blocks setup.{' '}
+            <Link
+              href="/settings#meta-ads"
+              className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Connect Meta Ads
+            </Link>
+          </>
+        )}
+      </p>
     </div>
   );
 }

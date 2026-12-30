@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import { assignLeadToUser } from '@/app/(saas)/actions';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { guidedNextStep, leadStatusLabel } from '@/lib/inbox/nextStep';
 import { 
   MessageSquare, 
   Send, 
@@ -30,6 +31,8 @@ import {
   Megaphone,
   PanelRight,
   RefreshCw,
+  CalendarCheck,
+  ListChecks,
   X
 } from 'lucide-react';
 
@@ -135,23 +138,22 @@ export default function InboxClient({
   const [mobileTab, setMobileTab] = useState<'LIST' | 'CHAT' | 'CONTEXT'>(initialLeadId ? 'CHAT' : 'LIST');
   const [isAssigning, startAssignTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const composerRef = React.useRef<HTMLTextAreaElement>(null);
 
   // Human Takeover / AI Pause state per conversation
   const [pausedAiLeads, setPausedAiLeads] = useState<Record<string, boolean>>({});
   const [showInspector, setShowInspector] = useState(false);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 1536) {
-      setShowInspector(true);
-    }
-  }, []);
-
+  // Lead details stay closed until asked for — the conversation gets the
+  // room. (Auto-opening the inspector on wide screens cramped the thread
+  // into a third column; Emmanuel's trial run, 30 Dec 2026.)
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Quick Response Presets
+  // Quick Response Presets — shown contextually under the guided step so
+  // the composer offers the words for the step the client is actually on.
   const quickTemplates = [
     { label: 'Book Demo 📅', text: 'Hi! Let’s schedule a brief 15-minute walkthrough to review your revenue targets. What time works best for you this week?' },
     { label: 'Send Scoped Quote 📄', text: 'Thanks for clarifying your requirements. I have prepared our verified scope and proposal for your review. Would you like me to share the link here?' },
@@ -308,8 +310,8 @@ export default function InboxClient({
         setComposerText(data.draft);
         showToast(
           data.source === 'AI'
-            ? 'AI draft ready — edit it, then Log & Send'
-            : 'Template draft inserted (AI unavailable) — edit it, then Log & Send'
+            ? 'AI draft ready — edit it, then Send reply'
+            : 'Template draft inserted (AI unavailable) — edit it, then Send reply'
         );
       }
     } catch (err) {
@@ -442,6 +444,78 @@ export default function InboxClient({
 
   const assignedRep = activeLead?.assignedUser || teamMembers.find((m) => m.id === activeLead?.assignedUserId);
 
+  // Guided next step: Reply → Qualify → Book, one dominant action, whose
+  // move stated. Derived from real state in src/lib/inbox/nextStep.ts.
+  const myRole = teamMembers.find((m) => m.id === currentUserId)?.role || '';
+  const guided = activeLead
+    ? guidedNextStep(activeLead, {
+        currentUserId,
+        role: myRole,
+        assignedName: assignedRep?.name || null,
+      })
+    : null;
+
+  const focusComposer = () => {
+    setInternalNoteMode(false);
+    requestAnimationFrame(() => composerRef.current?.focus());
+  };
+
+  const claimAction = async (action: 'claim' | 'takeover' | 'release') => {
+    if (!activeLead) return;
+    const res = await fetch('/api/inbox/claim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ leadId: activeLead.id, action }),
+    });
+    const data = await res.json().catch(() => ({}));
+    showToast(
+      res.ok
+        ? action === 'claim'
+          ? 'Conversation claimed — it is yours. Now send the first reply.'
+          : action === 'takeover'
+            ? 'Taken over — assigned to you'
+            : 'Released to open pool'
+        : data.error || 'Could not update assignment'
+    );
+    router.refresh();
+  };
+
+  const handleGuidedCta = () => {
+    if (!activeLead || !guided) return;
+    switch (guided.id) {
+      case 'claim':
+        void claimAction('claim');
+        break;
+      case 'teammate':
+        void claimAction('takeover');
+        break;
+      case 'reply':
+        focusComposer();
+        void handleDraftWithAi();
+        break;
+      case 'qualify':
+        setComposerText(
+          `Thanks ${activeLead.name?.split(' ')[0] || 'there'} — so I point you to the right option: what exactly do you need, what budget range are you working with, and when would you like to start?`
+        );
+        focusComposer();
+        break;
+      case 'waiting':
+        setComposerText(
+          `Hi ${activeLead.name?.split(' ')[0] || 'there'}, just checking you saw my last message. Happy to answer any question here — what would help you decide?`
+        );
+        focusComposer();
+        break;
+      case 'book':
+        router.push(`/appointments?leadId=${activeLead.id}&book=1`);
+        break;
+      case 'booked':
+        router.push(`/appointments?leadId=${activeLead.id}`);
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <div className="flex flex-col flex-1 bg-[#0f1214] border border-white/10 rounded-2xl overflow-hidden shadow-2xl card-sheen min-h-0 relative">
       {/* Toast Notification */}
@@ -474,7 +548,7 @@ export default function InboxClient({
               : 'text-gray-400 border-transparent hover:text-white disabled:opacity-40'
           }`}
         >
-          Active Thread
+          Conversation
         </button>
         <button
           type="button"
@@ -486,7 +560,7 @@ export default function InboxClient({
               : 'text-gray-400 border-transparent hover:text-white disabled:opacity-40'
           }`}
         >
-          Lead Intel
+          Details
         </button>
       </div>
 
@@ -495,7 +569,7 @@ export default function InboxClient({
             PANE 1: Conversation List (Triage Stream)
             ========================================================================= */}
         <section
-          className={`w-full lg:w-[340px] xl:w-[320px] shrink-0 border-r border-white/5 flex flex-col bg-[#0a0d12] h-full overflow-hidden ${
+          className={`w-full lg:w-[300px] xl:w-[320px] shrink-0 border-r border-white/5 flex flex-col bg-[#0a0d12] h-full overflow-hidden ${
             mobileTab !== 'LIST' ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -579,7 +653,7 @@ export default function InboxClient({
                     : 'bg-white/5 hover:bg-white/10 text-gray-400'
                 }`}
               >
-                Handoff
+                Needs reply
               </button>
             </div>
           </div>
@@ -664,7 +738,7 @@ export default function InboxClient({
                     {latestMsg && (
                       <p className={`text-xs line-clamp-2 mb-2.5 leading-relaxed ${unreadCount > 0 ? 'text-gray-200 font-medium' : 'text-gray-400'}`}>
                         <strong className="text-gray-300 font-medium">
-                          {latestMsg.senderType === 'PROSPECT' ? 'Buyer: ' : latestMsg.senderType === 'AI' ? 'AI: ' : 'You: '}
+                          {latestMsg.senderType === 'PROSPECT' ? '' : latestMsg.senderType === 'AI' ? 'AI draft: ' : 'You: '}
                         </strong>
                         {latestMsg.content}
                       </p>
@@ -726,8 +800,8 @@ export default function InboxClient({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="font-serif font-bold text-white text-base md:text-lg truncate">{activeLead.name}</h2>
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-gray-400 border border-white/10 shrink-0">
-                        {activeLead.status}
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 shrink-0">
+                        {leadStatusLabel(activeLead.status)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-gray-400 truncate mt-0.5">
@@ -739,21 +813,6 @@ export default function InboxClient({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  {/* AI Auto-Pilot Toggle Button */}
-                  <button
-                    type="button"
-                    onClick={toggleAiHandoff}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all border whitespace-nowrap ${
-                      isAiPaused
-                        ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                        : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                    }`}
-                    title={isAiPaused ? 'Resume AI Auto-Pilot' : 'Pause AI and Take Over'}
-                  >
-                    {isAiPaused ? <Pause size={13} /> : <Bot size={13} />}
-                    <span className="hidden sm:inline">{isAiPaused ? 'Human Active' : 'AI Copilot'}</span>
-                  </button>
-
                   {/* Toggle Lead Intelligence Inspector Drawer */}
                   <button
                     type="button"
@@ -763,23 +822,11 @@ export default function InboxClient({
                         ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                         : 'bg-white/5 hover:bg-white/10 text-gray-200 border-white/10'
                     }`}
-                    title="Show/Hide Lead Intelligence details"
+                    title="Show or hide lead details (Lead Intel)"
                   >
                     <PanelRight size={14} />
-                    <span>Lead Intel</span>
+                    <span>Details</span>
                   </button>
-
-                  {/* Direct WhatsApp Web Button */}
-                  {activeLead.phone && (
-                    <button
-                      type="button"
-                      onClick={handleDirectWhatsAppOutreach}
-                      className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-emerald-950/40 whitespace-nowrap"
-                    >
-                      <Phone size={13} />
-                      <span className="hidden sm:inline">WhatsApp</span>
-                    </button>
-                  )}
 
                   {/* Manual Refresh */}
                   <button
@@ -795,6 +842,65 @@ export default function InboxClient({
                   </button>
                 </div>
               </header>
+
+              {/* Guided next step — the client always knows what to do next */}
+              {guided && (
+                <div className="px-4 md:px-6 pt-4 shrink-0">
+                  <div className="mx-auto max-w-3xl rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 md:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+                        <ListChecks size={13} /> Your next step
+                      </span>
+                      <span className="text-[11px] font-semibold text-gray-400">{guided.whoseMove}</span>
+                    </div>
+                    {/* Reply → Qualify → Book rail */}
+                    <ol className="mt-3 flex items-center gap-2" aria-label="Progress: reply, qualify, book">
+                      {guided.rail.map((step, i) => (
+                        <li key={step.id} className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                              step.state === 'done'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : step.state === 'current'
+                                  ? 'bg-emerald-500 text-slate-950'
+                                  : 'bg-white/5 text-gray-500'
+                            }`}
+                            aria-current={step.state === 'current' ? 'step' : undefined}
+                          >
+                            {step.state === 'done' ? <Check size={11} /> : <span>{i + 1}</span>}
+                            {step.label}
+                          </span>
+                          {i < guided.rail.length - 1 && <span className="h-px w-4 bg-white/15" aria-hidden="true" />}
+                        </li>
+                      ))}
+                    </ol>
+                    <h3 className="mt-3 text-base md:text-lg font-bold text-white">{guided.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-gray-300">{guided.detail}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {guided.ctaLabel && (
+                        <button
+                          type="button"
+                          onClick={handleGuidedCta}
+                          disabled={guided.id === 'reply' && isDrafting}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/25 transition hover:bg-emerald-400 disabled:opacity-50"
+                        >
+                          {guided.id === 'book' || guided.id === 'booked' ? <CalendarCheck size={15} /> : <Sparkles size={15} />}
+                          {guided.id === 'reply' && isDrafting ? 'Drafting…' : guided.ctaLabel}
+                        </button>
+                      )}
+                      {guided.id !== 'viewer' && activeLead.assignedUserId === currentUserId && (
+                        <button
+                          type="button"
+                          onClick={() => void claimAction('release')}
+                          className="min-h-[44px] rounded-xl px-3 py-2 text-xs font-semibold text-gray-400 transition hover:bg-white/5 hover:text-gray-200"
+                        >
+                          Release to team
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* AI Auto-Pilot Warning Banner */}
               {isAiPaused && (
@@ -814,11 +920,12 @@ export default function InboxClient({
               )}
 
               {/* Message Thread Scroll Area */}
-              <div className="flex-1 overflow-y-auto px-5 py-6 md:px-8 md:py-8 space-y-5 flex flex-col">
+              <div className="flex-1 overflow-y-auto px-4 py-6 md:px-6 md:py-8">
+                <div className="mx-auto flex max-w-3xl flex-col space-y-5">
                 {messages.length === 0 ? (
                   <EmptyState
-                    title="No messages exchanged yet."
-                    description="Use the smart composer below to send a verified introductory template, or click WhatsApp to initiate direct outreach."
+                    title="No messages yet — you make the first move."
+                    description="Follow Your next step above: draft a reply with AI, edit it in your own words, and send. Then qualify, then book the call."
                     icon="MessageSquare"
                     className="flex-1"
                   />
@@ -842,7 +949,7 @@ export default function InboxClient({
                           <span className={`text-[11px] uppercase font-bold tracking-wider ${
                             isProspect ? 'text-gray-400' : isAi ? 'text-emerald-400' : 'text-emerald-300'
                           }`}>
-                            {isProspect ? 'Buyer' : isNote ? 'Internal note — team only' : isAi ? 'AI Support' : 'Rep (Human)'}
+                            {isProspect ? (activeLead.name?.split(' ')[0] || 'Prospect') : isNote ? 'Internal note — team only' : isAi ? 'AI draft' : 'Your team'}
                           </span>
                         </div>
 
@@ -895,62 +1002,15 @@ export default function InboxClient({
                     );
                   })
                 )}
+                </div>
               </div>
-
-              {/* Team access: one dominant next action */}
-              {(() => {
-                const myRole = teamMembers.find((m) => m.id === currentUserId)?.role || '';
-                const isViewer = myRole === 'VIEWER' || myRole === 'READ_ONLY_REVIEWER';
-                const mine = activeLead.assignedUserId === currentUserId;
-                const unassigned = !activeLead.assignedUserId;
-                const canTakeover = ['OWNER', 'ADMIN', 'MANAGER', 'SALES_MANAGER'].includes(myRole);
-                return (
-                  <div className="px-4 md:px-5 py-3 bg-[#0a0d12] border-t border-white/5 flex flex-wrap items-center gap-2 shrink-0">
-                    <span className="text-xs text-gray-300">
-                      {isViewer
-                        ? 'Viewer — read-only. You can follow this conversation but cannot send.'
-                        : unassigned
-                          ? 'Unassigned — claim it so no teammate replies at the same time.'
-                          : mine
-                            ? 'Assigned to you — your move: reply below.'
-                            : `Assigned to ${assignedRep?.name || 'a teammate'} — their move. Add an internal note, or ask an admin/manager to reassign.`}
-                    </span>
-                    {!isViewer && unassigned && (
-                      <button type="button" className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs min-h-[40px]"
-                        onClick={async () => {
-                          const res = await fetch('/api/inbox/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId: activeLead.id, action: 'claim' }) });
-                          const data = await res.json().catch(() => ({}));
-                          showToast(res.ok ? 'Conversation claimed — it is yours' : data.error || 'Could not claim');
-                          router.refresh();
-                        }}>Claim conversation</button>
-                    )}
-                    {!isViewer && !unassigned && !mine && canTakeover && (
-                      <button type="button" className="px-4 py-2 rounded-xl bg-white/10 text-white font-bold text-xs min-h-[40px]"
-                        onClick={async () => {
-                          const res = await fetch('/api/inbox/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId: activeLead.id, action: 'takeover' }) });
-                          const data = await res.json().catch(() => ({}));
-                          showToast(res.ok ? 'Taken over — assigned to you' : data.error || 'Could not take over');
-                          router.refresh();
-                        }}>Take over</button>
-                    )}
-                    {!isViewer && mine && (
-                      <button type="button" className="px-3 py-2 rounded-xl bg-white/5 text-gray-300 font-bold text-xs min-h-[40px]"
-                        onClick={async () => {
-                          const res = await fetch('/api/inbox/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId: activeLead.id, action: 'release' }) });
-                          showToast(res.ok ? 'Released to open pool' : 'Could not release');
-                          router.refresh();
-                        }}>Release</button>
-                    )}
-                  </div>
-                );
-              })()}
-
               {/* Smart Composer & Presets */}
-              <div className="p-4 md:p-5 bg-[#0a0d12] border-t border-white/5 shrink-0 space-y-2.5">
+              <div className="p-4 md:p-5 bg-[#0a0d12] border-t border-white/5 shrink-0">
+                <div className="mx-auto max-w-3xl space-y-2.5">
                 {/* AI Preset Chips - Clean horizontal scroll with no truncation */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-thin scrollbar-thumb-white/10 shrink-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mr-0.5 flex items-center gap-1 shrink-0">
-                    <Sparkles size={12} /> Templates:
+                    <Sparkles size={12} /> Quick replies:
                   </span>
                   {quickTemplates.map((t, idx) => (
                     <button
@@ -967,8 +1027,9 @@ export default function InboxClient({
                 {/* Composer Form */}
                 <form onSubmit={handleSendMessage} className="space-y-2">
                   <textarea
-                    rows={2}
-                    placeholder={internalNoteMode ? 'Internal note — team only, never sent to the customer...' : 'Type a WhatsApp reply — AI drafts, you send...'}
+                    ref={composerRef}
+                    rows={3}
+                    placeholder={internalNoteMode ? 'Internal note — team only, never sent to the customer...' : 'Write your reply here — or tap Draft with AI and edit it...'}
                     value={composerText}
                     onChange={(e) => setComposerText(e.target.value)}
                     className="w-full bg-[#161a1d] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)] transition-all resize-none"
@@ -1017,16 +1078,21 @@ export default function InboxClient({
                         className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-500/25 hover:shadow-emerald-400/40 disabled:opacity-40 whitespace-nowrap"
                       >
                         <Send size={13} />
-                        <span>{isSending ? 'Sending...' : internalNoteMode ? 'Save note' : 'Log & Send'}</span>
+                        <span>{isSending ? 'Sending…' : internalNoteMode ? 'Save note' : 'Send reply'}</span>
                       </button>
                     </div>
                   </div>
                 </form>
+                </div>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
-              Select a conversation to start triaging.
+            <div className="flex-1 flex items-center justify-center p-6">
+              <EmptyState
+                title="Pick a conversation on the left."
+                description="Then follow the steps at the top: reply, qualify, book. One clear next action at a time."
+                icon="MessageSquare"
+              />
             </div>
           )}
         </section>
@@ -1062,6 +1128,20 @@ export default function InboxClient({
                   <X size={14} />
                 </button>
               </div>
+
+              {/* AI drafting pause — kept in Details so the thread stays spacious */}
+              <button
+                type="button"
+                onClick={toggleAiHandoff}
+                className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border ${
+                  isAiPaused
+                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                    : 'bg-white/5 text-gray-200 border-white/10'
+                }`}
+              >
+                {isAiPaused ? <Pause size={13} /> : <Bot size={13} />}
+                {isAiPaused ? 'Human Active — resume AI Copilot' : 'AI Copilot on — pause and take over'}
+              </button>
 
               {/* Commercial Snapshot Card */}
               <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/20 space-y-2.5">

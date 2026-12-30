@@ -89,10 +89,23 @@ export default async function OnboardingPage() {
         whatsappConnected={whatsappConnected}
         metaConnected={metaConnected}
         leadCount={leadCount}
+        replyCount={replyCount}
+        qualificationComplete={latestQualification?.status === 'COMPLETED'}
       />
-      <div className="mx-auto mb-6 w-full max-w-3xl px-4 sm:px-0">
-        <WalkthroughTour />
-      </div>
+      {/* Optional from here down. The three steps above are the whole
+          setup; these sections open only when the client asks, so a new
+          workspace never faces a wall of forms and cards. */}
+      <details
+        className="mx-auto mb-4 w-full max-w-3xl rounded-2xl border border-outline-variant/30 bg-surface-container px-4 py-3 sm:px-5"
+        open={Boolean(latestQualification && latestQualification.status !== 'COMPLETED' && latestQualification.status !== 'SKIPPED' && (latestQualification.currentStep || 1) > 1)}
+      >
+        <summary className="min-h-11 cursor-pointer list-none py-2 text-sm font-bold text-on-surface">
+          Optional: tell us about your business (2 minutes)
+          <span className="block text-xs font-normal text-on-surface-variant">
+            Helps us personalise guidance. Skip it — your Inbox works without it.
+          </span>
+        </summary>
+        <div className="pt-2">
       <OnboardingWizardClient
         initialQualification={latestQualification ? JSON.parse(JSON.stringify(latestQualification)) : null}
         organizationName={org.name}
@@ -101,7 +114,17 @@ export default async function OnboardingPage() {
         metaConnected={metaConnected}
         leadCount={leadCount}
       />
-      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-4 px-4 pb-6 sm:px-0">
+        </div>
+      </details>
+      <details className="mx-auto mb-6 w-full max-w-3xl rounded-2xl border border-outline-variant/30 bg-surface-container px-4 py-3 sm:px-5">
+        <summary className="min-h-11 cursor-pointer list-none py-2 text-sm font-bold text-on-surface">
+          Help, checklist and guides
+          <span className="block text-xs font-normal text-on-surface-variant">
+            Walkthrough, setup checklist, milestones and plain-language definitions — open when you need them.
+          </span>
+        </summary>
+        <div className="grid grid-cols-1 gap-4 pt-2 pb-2">
+        <WalkthroughTour />
         <ChecklistCard
           state={{
             whatsappConnected,
@@ -127,7 +150,8 @@ export default async function OnboardingPage() {
         <GlossaryCard />
         <DssPathCard />
         <HelpCard />
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

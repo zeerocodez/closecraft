@@ -42,47 +42,55 @@ export default function OnboardingChecklistCard({
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  // Shortest path first (30 Dec 2026): WhatsApp → first enquiry → reply.
+  // Meta Lead Ads is optional and never counts against setup progress.
   const steps = [
     {
       id: 1,
       icon: MessageCircle,
-      title: 'Connect WhatsApp',
-      desc: 'Enquiries sent to your WhatsApp Business number land in your Inbox automatically — no copying chats by hand.',
+      title: 'Step 1 — Connect WhatsApp',
+      desc: 'You only need your WhatsApp number. Enquiries to it land in your Inbox automatically — no copying chats by hand.',
       isDone: whatsappConnected,
+      optional: false,
       href: '/settings#whatsapp',
       actionLabel: whatsappConnected ? 'Manage connection' : 'Connect WhatsApp',
     },
     {
       id: 2,
-      icon: Share2,
-      title: 'Connect Meta Lead Ads',
-      desc: 'Every lead from your Facebook and Instagram ads flows straight into CloseCraft, with the campaign it came from.',
-      isDone: metaConnected,
-      href: '/settings#meta-ads',
-      actionLabel: metaConnected ? 'Manage connection' : 'Connect Meta Ads',
-    },
-    {
-      id: 3,
       icon: Inbox,
-      title: 'See your first enquiry',
-      desc: 'Send a test message to your number or run a test lead — it appears in your Inbox, qualified and ready to work.',
+      title: 'Step 2 — See your first enquiry',
+      desc: 'Send a test message to your number from another phone — it appears in your Inbox within moments.',
       isDone: leadCount > 0,
+      optional: false,
       href: '/inbox',
       actionLabel: 'Open Inbox',
     },
     {
-      id: 4,
+      id: 3,
       icon: Reply,
-      title: 'Reply & follow up',
-      desc: 'Answer from the Inbox and the reply goes out from your business number. CloseCraft keeps reminding you until the sale closes.',
+      title: 'Step 3 — Reply, qualify, book',
+      desc: 'Follow Your next step at the top of each conversation. AI drafts, you edit and send.',
       isDone: hasReplied,
+      optional: false,
       href: '/inbox',
       actionLabel: 'Reply from Inbox',
     },
+    {
+      id: 4,
+      icon: Share2,
+      title: 'Optional — Connect Meta Lead Ads',
+      desc: 'Facebook and Instagram ad leads flow into the same Inbox. Add it any time; it never blocks setup.',
+      isDone: metaConnected,
+      optional: true,
+      href: '/settings#meta-ads',
+      actionLabel: metaConnected ? 'Manage connection' : 'Connect Meta Ads',
+    },
   ];
 
-  const completedCount = steps.filter((s) => s.isDone).length;
-  const progressPercent = Math.round((completedCount / steps.length) * 100);
+  const requiredSteps = steps.filter((s) => !s.optional);
+  const completedCount = requiredSteps.filter((s) => s.isDone).length;
+  const currentStepId = requiredSteps.find((s) => !s.isDone)?.id;
+  const progressPercent = Math.round((completedCount / requiredSteps.length) * 100);
 
   const handleSeed = () => {
     setFeedback(null);
@@ -134,14 +142,14 @@ export default function OnboardingChecklistCard({
               Get Set Up
             </span>
             <span className="text-xs text-slate-400 font-medium">
-              {completedCount} of {steps.length} Steps Completed ({progressPercent}%)
+              {completedCount} of {requiredSteps.length} steps done ({progressPercent}%) — Meta Ads optional
             </span>
           </div>
           <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">
             Get {organizationName} catching every enquiry
           </h2>
           <p className="text-xs md:text-sm text-slate-400 mt-1">
-            Connect the places your enquiries come from. CloseCraft catches every one, reminds you to follow up, and helps you close the sale.
+            Three short steps, in order. The highlighted step is your next action — everything else can wait.
           </p>
           <div className="flex items-center gap-2 mt-3 flex-wrap">
             {channelPill('WhatsApp', whatsappConnected)}
@@ -167,7 +175,7 @@ export default function OnboardingChecklistCard({
               className="px-4 py-2 bg-[#248277] hover:bg-[#1f6f65] text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-sm shadow-[#248277]/20 disabled:opacity-50"
             >
               <Database className="w-3.5 h-3.5" />
-              <span>{isPending ? 'Seeding...' : 'Seed Sample Workspace'}</span>
+              <span>{isPending ? 'Seeding...' : 'Try sample enquiries'}</span>
             </button>
           )}
         </div>
@@ -195,10 +203,13 @@ export default function OnboardingChecklistCard({
         {steps.map((step) => (
           <div
             key={step.id}
+            aria-current={step.id === currentStepId ? 'step' : undefined}
             className={`p-4 rounded-2xl border transition-all ${
-              step.isDone
-                ? 'bg-[#13171a] border-white/5'
-                : 'bg-[#0a0d12] border-white/10 hover:border-white/20'
+              step.id === currentStepId
+                ? 'bg-[#0a0d12] border-emerald-500/50 ring-1 ring-emerald-500/25'
+                : step.isDone
+                  ? 'bg-[#13171a] border-white/5'
+                  : 'bg-[#0a0d12] border-white/10'
             }`}
           >
             <div className="flex items-start gap-3">
@@ -220,7 +231,11 @@ export default function OnboardingChecklistCard({
                 <div className="pt-2">
                   <Link
                     href={step.href}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#45bfae] hover:text-[#5cd4c3] transition"
+                    className={
+                      step.id === currentStepId
+                        ? 'inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400'
+                        : 'inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#45bfae] hover:text-[#5cd4c3] transition'
+                    }
                   >
                     <span>{step.actionLabel}</span>
                     <ArrowRight className="w-3 h-3" />

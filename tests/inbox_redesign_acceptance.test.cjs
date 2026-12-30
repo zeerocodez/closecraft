@@ -15,7 +15,7 @@ describe('CloseCraft HQ Phase 7: Unified Revenue Inbox & Multichannel Communicat
     assert.match(content, /await auth\(\)/, 'Requires authenticated session');
     assert.match(content, /redirect\(['"]\/login['"]\)/, 'Redirects unauthenticated visitors');
     assert.match(content, /where:\s*\{\s*organizationId\s*\}/, 'Enforces strict tenant isolation on lead query');
-    assert.match(content, /Omnichannel Communications Hub/, 'Rendered header badge');
+    assert.match(content, /Reply → Qualify → Book/, 'Rendered header badge names the guided steps');
   });
 
   test('2. Triage Stream provides channel filtering and real-time prospect search', () => {
@@ -90,8 +90,8 @@ describe('CloseCraft HQ Phase 7: Unified Revenue Inbox & Multichannel Communicat
 
     assert.match(content, /mobileTab/, 'Maintains state for mobile segment switching');
     assert.match(content, /Conversations/, 'Mobile tab for triage list');
-    assert.match(content, /Active Thread/, 'Mobile tab for conversation messages');
-    assert.match(content, /Lead Intel/, 'Mobile tab for context inspector');
+    assert.match(content, /Conversation/, 'Mobile tab for conversation messages');
+    assert.match(content, /Details/, 'Mobile tab for lead details');
   });
 });
 

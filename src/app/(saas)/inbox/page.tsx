@@ -6,8 +6,8 @@ import InboxClient from './InboxClient';
 import { MessageSquare, Sparkles, ShieldCheck } from 'lucide-react';
 
 export const metadata = {
-  title: 'Unified Revenue Inbox | CloseCraft HQ',
-  description: 'Multichannel prospect communications across WhatsApp, email, live chat, and AI bot handoffs.',
+  title: 'Inbox — Reply, Qualify, Book | CloseCraft HQ',
+  description: 'Every enquiry in one place. Follow the steps at the top of each conversation: reply, qualify, book.',
 };
 
 export default async function InboxPage({
@@ -44,6 +44,15 @@ export default async function InboxPage({
               orderBy: { createdAt: 'desc' }
             }
           }
+        },
+        appointments: {
+          where: { status: { notIn: ['CANCELLED', 'NO_SHOW'] } },
+          orderBy: { scheduledAt: 'asc' },
+          take: 3,
+          select: { id: true, status: true, scheduledAt: true },
+        },
+        qualificationData: {
+          select: { budget: true, need: true, timeline: true, authority: true },
         },
         revenueActions: {
           where: { status: 'PENDING' },
@@ -91,17 +100,18 @@ export default async function InboxPage({
         <div>
           <div className="inline-flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20 mb-1 shadow-xs">
             <MessageSquare size={12} />
-            <span>Omnichannel Communications Hub</span>
+            <span>Reply → Qualify → Book</span>
           </div>
           <h1 className="text-xl md:text-2xl font-heading font-extrabold text-on-surface tracking-tight">
-            Unified Revenue Inbox
+            Inbox
           </h1>
+          <p className="text-sm text-on-surface-variant mt-0.5">Pick a conversation, then follow <strong>Your next step</strong> at the top. One clear action at a time.</p>
         </div>
 
         {/* Security & Tenant Badge */}
         <div className="flex items-center gap-2 text-xs text-on-surface-variant font-mono">
           <ShieldCheck size={14} className="text-emerald-400" />
-          <span className="hidden sm:inline">Tenant Isolated &bull; WhatsApp &bull; Meta Ads &bull; Web Capture</span>
+          <span className="hidden sm:inline">WhatsApp &bull; Meta Ads &bull; Web enquiries, one place</span>
         </div>
       </div>
 

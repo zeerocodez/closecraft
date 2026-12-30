@@ -25,7 +25,7 @@ const ONBOARDING = read('src/app/(saas)/onboarding/page.tsx');
 const SETTINGS = read('src/app/(saas)/settings/page.tsx');
 
 test('checklist steps are the activation path, in customer language', () => {
-  for (const title of ['Connect WhatsApp', 'Connect Meta Lead Ads', 'See your first enquiry', 'Reply & follow up']) {
+  for (const title of ['Connect WhatsApp', 'Optional — Connect Meta Lead Ads', 'See your first enquiry', 'Reply, qualify, book']) {
     assert.ok(CARD.includes(title), `missing step: ${title}`);
   }
   // The old product-jargon steps are gone.
@@ -99,8 +99,8 @@ test('onboarding puts activation before the qualification wizard, which stays in
 
 test('activation panel links both channels and reports honest status', () => {
   assert.ok(PANEL.includes("href: '/settings#whatsapp'"));
-  assert.ok(PANEL.includes("href: '/settings#meta-ads'"));
+  assert.ok(PANEL.includes('href="/settings#meta-ads"'), 'optional Meta link present');
   assert.ok(PANEL.includes('whatsappConnected'), 'panel must render WhatsApp state from props');
   assert.ok(PANEL.includes('metaConnected'), 'panel must render Meta state from props');
-  assert.ok(PANEL.includes('Not connected'), 'panel must be able to say a channel is not connected');
+  assert.ok(PANEL.includes('You are here'), 'panel names the current step');
 });

@@ -111,8 +111,8 @@ test('wiring: send route gates role/collision/note, claim route tenant-scoped, U
   const claim = read('src/app/api/inbox/claim/route.ts');
   assert.ok(claim.includes('session.organizationId'));
   const inbox = read('src/app/(saas)/inbox/InboxClient.tsx');
-  assert.ok(inbox.includes('Claim conversation'));
-  assert.ok(inbox.includes('Viewer — read-only'));
+  assert.ok(read('src/lib/inbox/nextStep.ts').includes('Claim conversation'), 'claim CTA in guided logic');
+  assert.ok(read('src/lib/inbox/nextStep.ts').includes('Viewer — read-only'), 'viewer state in guided logic');
   assert.ok(inbox.includes('Internal note — team only'));
   const teamActions = read('src/app/(saas)/actions/teamActions.ts');
   assert.ok(teamActions.includes('revokeMemberAccess'));

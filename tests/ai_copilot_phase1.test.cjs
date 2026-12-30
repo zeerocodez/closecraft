@@ -45,7 +45,7 @@ test('inbox composer gains Draft with AI, inserted for human editing', () => {
   assert.ok(inbox.includes("purpose: 'REPLY'"));
   assert.ok(inbox.includes('setComposerText(data.draft)'), 'the draft lands in the composer, not in a send call');
   assert.ok(inbox.includes('Draft with AI'));
-  assert.ok(inbox.includes('AI draft ready — edit it, then Log & Send'));
+  assert.ok(inbox.includes('AI draft ready — edit it, then Send reply'));
   assert.ok(inbox.includes('Template draft inserted (AI unavailable)'), 'fallback drafts are labelled honestly in the UI');
 });
 
