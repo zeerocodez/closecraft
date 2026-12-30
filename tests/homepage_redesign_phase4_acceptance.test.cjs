@@ -161,7 +161,7 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
     // (the old WhoWeHelpSection is no longer composed on the homepage)
     assert.ok(!landingContent.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
     assert.ok(landingContent.includes('Proven offer, average ticket ₦100,000 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.'));
-    assert.ok(landingContent.includes('At least ₦150,000 ad spend over 30 days (₦5,000/day), paid by you directly to Meta.'));
+    assert.ok(landingContent.includes('At least ₦150,000 / $500 ad spend over 30 days, paid by you directly to Meta in your own currency.'));
 
     assert.ok(
       whyCloseCraftContent.includes(
@@ -172,7 +172,7 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
     assert.ok(whyCloseCraftContent.includes('With CloseCraft System'));
   });
 
-  await t.test('9. Section 11 (Proof and Trust) & Section 12 (9 DFY FAQs)', () => {
+  await t.test('9. Section 11 (Proof and Trust) & Section 12 (15 DFY FAQs)', () => {
     assert.ok(
       proofTrustContent.includes(
         'Better Follow-Up Starts With Better Visibility.'

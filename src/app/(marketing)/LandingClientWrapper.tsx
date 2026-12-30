@@ -643,6 +643,26 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           </div>
         </section>
 
+
+        {/* OPERATING TERMS — contract, setup, qualification, responder */}
+        <section className="pb-16 sm:pb-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+            <div className="grid gap-px overflow-hidden rounded-3xl border border-mk-line bg-mk-line md:grid-cols-2 lg:grid-cols-4">
+              {[
+                ['Contract before payment','Written scope, invoice, caps, ownership, qualification criteria, guarantee and clock-pause rules are agreed before the first Sprint payment: 50% to start, 50% at ads-live.'],
+                ['If we miss','We work free for up to 30 more days until 20 qualified booked calls are delivered, then credit the Sprint fee pro-rata for the shortfall. Ad spend is paid by you directly to Meta and is not held or refunded by CloseCraft.'],
+                ['Setup timeline','Teardown first; the Audit clock starts when records are complete. Starting from zero assets typically adds 3–5 build days, approvals are needed within 48 hours, and the 30-day clock starts at ads-live.'],
+                ['Qualified, defined','Only prospects meeting criteria you approve and sign before launch count — for example need, budget, timeline and decision-maker where relevant. Unknown is not qualified; a click or chat alone never counts. One named assigned responder owns each conversation and is the only person who sends.'],
+              ].map(([t,d]) => (
+                <article key={t} className="bg-mk-surface p-6 space-y-2">
+                  <h3 className="font-serif-display text-xl font-semibold text-mk-ink">{t}</h3>
+                  <p className="text-sm leading-relaxed text-mk-muted">{d}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* TRUST WITHOUT FAKE PROOF */}
         <section className="py-16 sm:py-24">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
