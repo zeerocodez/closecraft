@@ -20,6 +20,71 @@ export const GLOBAL_PRICING = {
   saasScaleMonthly: { NGN: 75000, USD: 119 },
 } as const;
 export type PricingCurrency = 'NGN' | 'USD';
+
+/** Productized bundles (30 Dec 2026): software workspace + done-for-you
+ * service in one fixed price. Bundle price = the approved service price;
+ * the matching workspace is included for the bundle term, then renews at
+ * the normal SaaS plan price if the client keeps it. Ad spend is never
+ * included — the client pays Meta directly. */
+export const BUNDLE_PLANS = [
+  {
+    code: 'LAUNCH',
+    name: 'Launch',
+    tagline: 'Prove the offer before you commit to the Sprint.',
+    price: GLOBAL_PRICING.adsTest,
+    period: 'one-time · 14 days',
+    software: 'Starter workspace included during the test',
+    softwareRenewal: GLOBAL_PRICING.saasStarterMonthly,
+    adSpendFloor: GLOBAL_PRICING.adsTestSpendFloor,
+    featured: false,
+    features: [
+      '14-Day Ads Test: one offer, one campaign, built and launched for you',
+      'Starter workspace included — team WhatsApp inbox, catalogue and booking',
+      'Qualification questions and booking link set up for your offer',
+      'Scoreboard: cost per enquiry, conversation and booked call',
+    ],
+    excluded: ['No booked-call guarantee', 'Existing Page and ad account required'],
+  },
+  {
+    code: 'GROWTH',
+    name: 'Growth',
+    tagline: 'The full done-for-you Sprint, software included.',
+    price: GLOBAL_PRICING.sprint,
+    period: 'one-time · 30 days from ads-live',
+    software: 'Growth workspace included during the Sprint',
+    softwareRenewal: GLOBAL_PRICING.saasGrowthMonthly,
+    adSpendFloor: GLOBAL_PRICING.adSpendFloor30d,
+    featured: true,
+    features: [
+      '20 qualified booked calls in 30 days — or we work free (conditions apply)',
+      'Foundation build: Page, Instagram, ad account, funnel — all in your name',
+      'Meta ads creative, copy, audiences and tracking, managed for you',
+      'WhatsApp qualification, booking, reminders and no-show follow-up',
+      'Named human responder in agreed coverage; AI drafts, humans send',
+      'Audit fee credited toward this bundle',
+    ],
+    excluded: [],
+  },
+  {
+    code: 'SCALE',
+    name: 'Scale',
+    tagline: 'Keep the pipeline full after the Sprint proves it.',
+    price: GLOBAL_PRICING.continuationMonthly,
+    period: 'per month · after Sprint proof',
+    software: 'Scale workspace included while subscribed',
+    softwareRenewal: GLOBAL_PRICING.saasScaleMonthly,
+    adSpendFloor: GLOBAL_PRICING.adSpendFloor30d,
+    featured: false,
+    features: [
+      'Ongoing ads and follow-up optimisation, managed for you',
+      'Scale workspace included — multi-pipeline, larger team, full scoreboard',
+      'Weekly scorecard and kill/scale decisions on booked-call cost',
+      'Coaching for your in-house setters and closers on live conversations',
+      'Priority escalation with manager review',
+    ],
+    excluded: ['Starts after Sprint proof and eligibility check'],
+  },
+] as const;
 export const USD_PAYMENT_NOTE =
   'International clients pay in USD by invoice to our Grey Business USD account; Nigerian clients pay in naira. Ad spend is always paid by you directly to Meta in your own currency — we never hold ad money.';
 export const GLOBAL_TAGLINE = 'Built in Nigeria. Serving businesses worldwide.';

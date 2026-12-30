@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { HomepagePricingSection } from '@/components/landing/HomepagePricingSection';
+import { BundlePricingSection } from '@/components/landing/BundlePricingSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
@@ -11,7 +12,7 @@ export const metadata = {
     canonical: 'https://www.closecrafthq.com/pricing',
   },
   description:
-    'CloseCraft HQ pricing: Nigeria: Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo. International: $29/$59/$119 per month, USD by invoice via Grey Business. Enterprise custom. Start a 7-day free trial — no credit card required.',
+    'CloseCraft HQ bundle pricing — software workspace plus done-for-you service in one fixed price: Launch ₦60,000 / $249, Growth Sprint ₦120,000 / $499, Scale ₦150,000 / $599 monthly. Nigeria naira or international USD by invoice via Grey Business. Software-only: Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo; international $29/$59/$119 monthly.',
   openGraph: {
     title: 'CloseCraft HQ Pricing | Workspace Subscriptions, Growth Services & Lead Recovery',
     url: 'https://www.closecrafthq.com/pricing',
@@ -27,6 +28,12 @@ export default function PricingPage() {
       <MarketingHeader />
 
       <main className="pt-20">
+        <section className="bg-mkt-canvas px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <BundlePricingSection />
+          </div>
+        </section>
+
         <HomepagePricingSection />
 
         {/* Phase 3: services pricing lives one click deeper, on its own page */}

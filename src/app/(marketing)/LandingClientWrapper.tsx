@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import HomepageFaqSection from '@/components/landing/HomepageFaqSection';
+import { BundlePricingSection } from '@/components/landing/BundlePricingSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
@@ -484,6 +485,14 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <MessageCircle size={18} /><span>Start With the Free Teardown</span>
               </a>
             </div>
+          </div>
+          <div className="mx-auto mt-14 max-w-7xl px-5 sm:px-8 lg:px-12">
+            <BundlePricingSection
+              onSelectBundle={(code) => {
+                trackTeardown(`bundle-${code.toLowerCase()}`);
+                openAudit('TEARDOWN');
+              }}
+            />
           </div>
         </section>
 
