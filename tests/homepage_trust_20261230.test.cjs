@@ -9,11 +9,18 @@ const page = read('src/app/(marketing)/page.tsx');
 const faqs = read('src/lib/data/homepage-faqs.ts');
 const faqSection = read('src/components/landing/HomepageFaqSection.tsx');
 const schema = read('src/lib/seo/schema.ts');
+const about = read('src/app/(marketing)/about/AboutClient.tsx');
+const aboutPage = read('src/app/(marketing)/about/page.tsx');
+const header = read('src/components/marketing/MarketingHeader.tsx');
 
-test('corporate brand: company trust card, no personal founder card or photo', () => {
+// RE-PINNED (30 Dec 2026, Emmanuel: "Remove me. It's a corporate brand" +
+// "You can create an about us page and add it there"): the founder proof
+// moved from the homepage to /about; the homepage carries corporate proof.
+test('corporate brand homepage, founder proof on About Us', () => {
   for (const s of ['The company behind CloseCraft', 'CloseCraft HQ', 'A Zeerocodes Automation Limited company',
     'Zeerocodes Automation Limited (RC 8181339)', 'Uyo, Akwa Ibom, Nigeria',
-    'Fit is checked before money changes hands', 'WhatsApp CloseCraft HQ: +234 902 636 5853'])
+    'Fit is checked before money changes hands', 'About Us — meet the founder',
+    'WhatsApp CloseCraft HQ: +234 902 636 5853'])
     assert.ok(landing.includes(s), s);
   for (const gone of ['Emmanuel Effiong', 'Founder and operator', 'Who you will deal with',
     'you will speak with me before you pay', 'WhatsApp me directly', 'emmanuel-effiong-founder', 'founder-led', 'Founder-led'])
@@ -22,7 +29,17 @@ test('corporate brand: company trust card, no personal founder card or photo', (
   assert.ok(!page.includes('Emmanuel Effiong'), 'no personal name in homepage metadata/schema');
   assert.ok(!faqs.includes('Emmanuel Effiong'), 'FAQ is corporate, not personal');
   assert.ok(faqs.includes('CloseCraft HQ, operated by Zeerocodes Automation Limited (RC 8181339'));
-  assert.ok(!fs.existsSync(path.join(root, 'public/images/emmanuel-effiong-founder.webp')), 'founder photo removed from public assets');
+  assert.ok(faqs.includes('Meet the founder on our About Us page'));
+  // Founder profile lives on About Us, with photo, RC and direct WhatsApp.
+  for (const s of ['Meet the founder', 'Emmanuel Effiong', 'Founder and operator, CloseCraft HQ',
+    'Zeerocodes Automation Limited (RC 8181339)', 'you will speak with me before you pay',
+    '/images/emmanuel-effiong-founder.webp', 'WhatsApp me directly: +234 902 636 5853'])
+    assert.ok(about.includes(s), s);
+  assert.ok(aboutPage.includes("'@type': 'Person'"), 'Person schema on About');
+  assert.ok(!aboutPage.includes('Lagos'), 'About metadata locality is Uyo, not Lagos');
+  assert.ok(fs.existsSync(path.join(root, 'public/images/emmanuel-effiong-founder.webp')), 'founder photo on disk for About');
+  // About Us is discoverable from the header, desktop and mobile.
+  assert.ok((header.match(/href="\/about"/g) || []).length >= 2, 'About Us in header nav');
 });
 
 test('coverage defined: agreed hours, clock, escalation, outside coverage', () => {

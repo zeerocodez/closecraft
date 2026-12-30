@@ -638,7 +638,10 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     <li key={item} className="flex gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span>{item}</span></li>
                   ))}
                 </ul>
-                <a href={teardownHref('company')} target="_blank" rel="noopener noreferrer" onClick={() => trackTeardown('company')} data-cta-location="company" className="inline-flex min-h-[48px] items-center gap-2 text-sm font-bold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong"><MessageCircle size={16} /><span>WhatsApp CloseCraft HQ: +234 902 636 5853</span></a>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                  <Link href="/about" className="inline-flex min-h-[48px] items-center gap-2 text-sm font-bold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong"><span>About Us — meet the founder</span></Link>
+                  <a href={teardownHref('company')} target="_blank" rel="noopener noreferrer" onClick={() => trackTeardown('company')} data-cta-location="company" className="inline-flex min-h-[48px] items-center gap-2 text-sm font-bold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong"><MessageCircle size={16} /><span>WhatsApp CloseCraft HQ: +234 902 636 5853</span></a>
+                </div>
               </div>
             </div>
             <div className="rounded-3xl border border-mk-line bg-mk-canvas p-7 sm:p-8">

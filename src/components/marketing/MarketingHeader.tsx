@@ -10,7 +10,7 @@ import ThemeToggle from '@/components/marketing/ThemeToggle';
  * Shared marketing header (Phase M-1 extraction, completed by Platform
  * Upgrade Phase 3) — every marketing route carries this same header.
  * Phase 3 finished the cross-page work M-1 deferred: the desktop nav is
- * five route links (Platform, Services, Pricing, Live Demo, DSS
+ * route links (Platform, Services, Pricing, About Us, Live Demo, DSS
  * Academy), the duplicate Live Demo pill is gone, homepage-only section
  * anchors (#how-it-works / #solutions / #services-catalogue) no longer
  * appear in the global header, and Sign In is visible at every width.
@@ -94,6 +94,9 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
             <Link href="/pricing" className={navLinkClass}>
               Pricing
             </Link>
+            <Link href="/about" className={navLinkClass}>
+              About Us
+            </Link>
             <Link href="/demo" className="min-h-[48px] px-3 py-1.5 text-sm font-semibold text-mk-accent hover:text-mk-accent-strong transition-colors flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Live Demo</span>
@@ -143,6 +146,9 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
           </Link>
           <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-mk-ink hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/pricing">
             Pricing
+          </Link>
+          <Link onClick={closeMenu} className="px-3 min-h-[48px] flex items-center text-mk-ink hover:bg-mkt-panel rounded-lg text-sm font-medium" href="/about">
+            About Us
           </Link>
           <Link onClick={closeMenu} className="px-3 min-h-[48px] rounded-lg bg-mk-accent-soft text-mk-accent font-bold text-sm flex items-center justify-between border border-mk-accent/30" href="/demo">
             <span className="flex items-center gap-2">

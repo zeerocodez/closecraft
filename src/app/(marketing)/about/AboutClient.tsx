@@ -2,18 +2,15 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { 
-  ArrowRight, 
-  Target, 
-  ShieldCheck, 
-  TrendingUp, 
-  Users2, 
-  Award, 
-  CheckCircle2, 
-  Sparkles,
+import Image from 'next/image';
+import {
+  ArrowRight,
+  Target,
+  ShieldCheck,
+  Award,
+  CheckCircle2,
   Building2,
-  Clock,
-  HeartHandshake
+  Clock
 } from 'lucide-react';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
@@ -84,8 +81,42 @@ export default function AboutClient() {
           </h1>
 
           <p className="text-base sm:text-lg text-[#A7B7C7] max-w-2xl mx-auto leading-relaxed">
-            CloseCraft is developed by Zeerocodes Automation Limited. Most businesses do not have a lead problem; they have a response and qualification problem. We build the system that fixes it — done for you, with client-owned assets and transparent reporting.
+            CloseCraft HQ is built and run by Zeerocodes Automation Limited (RC 8181339), Uyo, Akwa Ibom, Nigeria — built in Nigeria, serving businesses worldwide. Most businesses do not have a lead problem; they have a response and qualification problem. We build the system that fixes it — done for you, with client-owned assets and transparent reporting.
           </p>
+        </div>
+      </section>
+
+      {/* Meet the Founder — the personal profile lives here, not on the
+          homepage: CloseCraft is a corporate brand (30 Dec 2026). */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row gap-8 items-start rounded-3xl bg-[#0B1117] border border-white/10 p-7 sm:p-10">
+          <Image
+            src="/images/emmanuel-effiong-founder.webp"
+            alt="Emmanuel Effiong, founder of CloseCraft HQ"
+            width={574}
+            height={1000}
+            sizes="(max-width: 640px) 160px, 200px"
+            className="h-56 w-40 shrink-0 rounded-2xl object-cover object-top sm:h-64 sm:w-44"
+          />
+          <div className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#45bfae]">Meet the founder</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">Emmanuel Effiong</h2>
+            <p className="text-sm font-semibold text-white">Founder and operator, CloseCraft HQ</p>
+            <p className="text-sm text-[#A7B7C7] leading-relaxed">
+              CloseCraft is built and run by Zeerocodes Automation Limited (RC 8181339), Uyo, Akwa Ibom, Nigeria. Founder-led means exactly that: <strong className="text-white">you will speak with me before you pay</strong> — and I will tell you plainly if the Sprint maths does not work for your business.
+            </p>
+            <p className="text-sm text-[#A7B7C7] leading-relaxed">
+              The company promise is slow, honest work: no invented results, no supplied closers we do not have, and proof built in the open on your daily dashboard. You own your assets and close the sale; we make sure qualified people actually reach the call.
+            </p>
+            <a
+              href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20please%20help%20me%20with%20my%20free%20Lead%20Leak%20Teardown."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[48px] items-center text-sm font-bold text-[#45bfae] underline decoration-[#45bfae]/40 underline-offset-8 hover:text-white"
+            >
+              WhatsApp me directly: +234 902 636 5853
+            </a>
+          </div>
         </div>
       </section>
 
@@ -188,10 +219,10 @@ export default function AboutClient() {
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <h2 className="text-xl sm:text-2xl font-bold text-white">Operating Entity</h2>
           <p className="text-xs sm:text-sm text-[#8A9CAE] max-w-xl mx-auto leading-relaxed">
-            CloseCraft is engineered and operated by <strong>Zeerocodes Automation Limited</strong>, a technology company incorporated in the Federal Republic of Nigeria.
+            CloseCraft HQ is engineered and operated by <strong>Zeerocodes Automation Limited (RC 8181339)</strong>, a technology company incorporated in the Federal Republic of Nigeria — built in Nigeria, serving businesses worldwide. Nigerian clients pay in naira; international clients are invoiced in USD via our Grey Business account, and ad spend is always paid by the client directly to Meta.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#A7B7C7]">
-            <span>Nigeria</span>
+            <span>Uyo, Akwa Ibom, Nigeria</span>
             <span>•</span>
             <a href="mailto:info@closecrafthq.com" className="text-[#45bfae] hover:underline">info@closecrafthq.com</a>
             <span>•</span>
@@ -205,21 +236,23 @@ export default function AboutClient() {
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-white">Start With the Free Lead Leak Teardown</h2>
           <p className="text-xs sm:text-sm text-[#A7B7C7]">
-            See exactly where your enquiries leak, free. Sprint-fit clinics and education businesses then move to the ₦50,000 Audit, credited toward the Sprint.
+            See exactly where your enquiries leak, free — no call needed to start. Businesses that pass the fit check then move to the Lead Leak Audit (₦50,000 in Nigeria / $149 international), credited in full toward the Sprint.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/signup"
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2"
+            <a
+              href="https://wa.me/2349026365853?text=Hello%20CloseCraft%2C%20please%20help%20me%20with%20my%20free%20Lead%20Leak%20Teardown."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-[#248277] hover:bg-[#1f6f65] text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2"
             >
-              <span>Start 7-Day Free Trial</span>
+              <span>Get My Free Teardown</span>
               <ArrowRight size={16} />
-            </Link>
+            </a>
             <Link
-              href="/contact"
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs sm:text-sm transition-colors"
+              href="/pricing/services"
+              className="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center"
             >
-              Contact Our Team
+              See Packages &amp; Pricing
             </Link>
           </div>
         </div>
