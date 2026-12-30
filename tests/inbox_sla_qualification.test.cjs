@@ -49,6 +49,18 @@ describe('Qualification metrics: need, budget, timeline, decision-maker', () => 
     assert.equal(q.answered, 2);
     assert.deepEqual(q.missing, ['Timeline', 'Decision-maker']);
   });
+  test('legacy placeholders/inferences never count as known (false 4/4 fix)', () => {
+    const q = qualificationMetrics({ qualificationData: {
+      need: 'Hi, I run a clinic and need booked calls. Ticket ₦150,000.',
+      budget: '₦150,000', timeline: '1-3 months', authority: 'Contact / Pending Discovery',
+    } });
+    assert.equal(q.answered, 2);
+    assert.deepEqual(q.missing, ['Timeline', 'Decision-maker']);
+    const all = qualificationMetrics({ qualificationData: {
+      need: 'General inquiry', budget: 'Stated in notes', timeline: 'Flexible', authority: 'Individual',
+    } });
+    assert.equal(all.answered, 0);
+  });
   test('no data = 0/4, never guessed', () => {
     assert.equal(qualificationMetrics({}).answered, 0);
   });
@@ -59,7 +71,7 @@ describe('Inbox wiring: SLA + metrics visible, no card', () => {
   test('list priority + SLA chip, header pill + qualified x/4', () => {
     assert.ok(client.includes('slaPriority(filteredLeads, nowTick)'));
     assert.ok(client.includes('responseSla(lead, nowTick)'));
-    assert.ok(client.includes('Qualified {q.answered}/{q.total}'));
+    assert.ok(client.includes('Known {q.answered}/{q.total}'));
     assert.ok(!client.includes('Your next step'));
   });
 });

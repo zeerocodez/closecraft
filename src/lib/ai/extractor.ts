@@ -169,9 +169,9 @@ export function deterministicAnalyze(
       urgencyScore,
       estimatedValue,
       budget: leadAmount ? `₦${leadAmount.toLocaleString()}` : undefined,
-      authority: text.includes('founder') || text.includes('director') ? 'Executive' : 'Individual',
-      need: message ? message.slice(0, 150) : 'General inquiry',
-      timeline: urgencyScore >= 80 ? 'Immediate (< 14 days)' : 'Flexible',
+      authority: /founder|director|ceo|owner/.test(text) ? 'Executive' : undefined,
+      need: message?.trim() ? message.slice(0, 150) : undefined,
+      timeline: urgencyScore >= 80 ? 'Immediate (< 14 days)' : undefined,
       priority,
       nextActionType,
       recommendedActor,
@@ -248,10 +248,12 @@ export function deterministicAnalyze(
     fitScore,
     urgencyScore,
     estimatedValue,
-    budget: leadAmount ? `₦${leadAmount.toLocaleString()}` : (text.includes('budget') ? 'Stated in notes' : undefined),
-    authority: authorityRole,
-    need: message ? message.slice(0, 150) : 'Revenue & Sales Pipeline Automation',
-    timeline: urgencyScore >= 80 ? 'Immediate (< 30 days)' : '1-3 months',
+    budget: leadAmount ? `₦${leadAmount.toLocaleString()}` : undefined,
+    authority: /founder|ceo|director|owner|managing partner/.test(text)
+      ? 'Executive Decision Maker'
+      : text.includes('manager') ? 'Manager' : undefined,
+    need: message?.trim() ? message.slice(0, 150) : undefined,
+    timeline: urgencyScore >= 80 ? 'Immediate (< 30 days)' : urgencyScore === 75 ? 'Soon / next month' : undefined,
     priority,
     nextActionType,
     recommendedActor,
@@ -324,6 +326,11 @@ ${explicitIntent ?? 'None'}
 `
     });
 
+    const obj = result.object as Record<string, unknown>;
+    for (const k of ['budget', 'authority', 'need', 'timeline']) {
+      const v = obj[k];
+      if (typeof v === 'string' && /pending discovery|^flexible$|^individual$|stated in notes|general inquiry/i.test(v.trim())) obj[k] = undefined;
+    }
     return result.object;
   } catch (error) {
     console.warn('[AI Extractor] OpenAI call failed, falling back to policy-aware deterministic engine:', error);

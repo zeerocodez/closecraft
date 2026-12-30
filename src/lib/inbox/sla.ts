@@ -103,6 +103,18 @@ export interface QualificationField {
   known: boolean;
 }
 
+/** Values the old extractor invented; they are not evidence. */
+const PLACEHOLDERS = new Set([
+  'pending discovery', 'contact / pending discovery', 'individual',
+  'flexible', '1-3 months', '1-3 months (pending discovery)',
+  'stated in notes', 'general inquiry', 'revenue & sales pipeline automation',
+  'executive decision maker (stated/inferred)', 'evaluator / manager (inferred)',
+  'not yet established (pending discovery)', 'unknown', 'n/a', 'none',
+]);
+export function isQualificationPlaceholder(value: string): boolean {
+  return PLACEHOLDERS.has(value.trim().toLowerCase());
+}
+
 /** The four qualification metrics, plainly: what we know, what to ask. */
 export function qualificationMetrics(lead: SlaLead): {
   answered: number;
@@ -120,7 +132,10 @@ export function qualificationMetrics(lead: SlaLead): {
     ] as const
   ).map(([key, label]) => {
     const raw = q[key];
-    const value = typeof raw === 'string' && raw.trim() ? raw.trim() : null;
+    const trimmed = typeof raw === 'string' && raw.trim() ? raw.trim() : null;
+    // Unknown until evidence or a human confirms it: legacy extractor
+    // placeholders/inferences stored in the DB never count as known.
+    const value = trimmed && !isQualificationPlaceholder(trimmed) ? trimmed : null;
     return { key, label, value, known: !!value };
   });
   return {

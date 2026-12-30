@@ -962,10 +962,10 @@ export default function InboxClient({
                       {(() => {
                         const q = qualificationMetrics(activeLead);
                         return (
-                          <span title={q.missing.length ? `Still to ask: ${q.missing.join(', ')}` : 'Fully qualified — book the call'}>
-                            Qualified {q.answered}/{q.total}
+                          <span title={q.missing.length ? `Still unknown — ask and confirm: ${q.missing.join(', ')}` : 'All four confirmed — book the call'}>
+                            Known {q.answered}/{q.total}
                             {q.fields.map((f) => (
-                              <span key={f.key} className={f.known ? 'text-emerald-300' : 'text-gray-500'}> · {f.label} {f.known ? '✓' : '—'}</span>
+                              <span key={f.key} className={f.known ? 'text-emerald-300' : 'text-gray-500'}> · {f.label} {f.known ? '✓' : '?'}</span>
                             ))}
                           </span>
                         );
