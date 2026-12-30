@@ -6,6 +6,7 @@ import { formatWhatsAppUrl } from '@/lib/whatsapp';
 import { assignLeadToUser } from '@/app/(saas)/actions';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { guidedNextStep, leadStatusLabel } from '@/lib/inbox/nextStep';
+import { validateWhatsAppMedia, formatFileSize, WHATSAPP_MEDIA_ACCEPT } from '@/lib/whatsapp/media';
 import { 
   MessageSquare, 
   Send, 
@@ -33,6 +34,8 @@ import {
   RefreshCw,
   CalendarCheck,
   ListChecks,
+  ImagePlus,
+  Package,
   X
 } from 'lucide-react';
 
@@ -139,6 +142,20 @@ export default function InboxClient({
   const [isAssigning, startAssignTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const composerRef = React.useRef<HTMLTextAreaElement>(null);
+  const threadRef = React.useRef<HTMLDivElement>(null);
+  const [showLatestButton, setShowLatestButton] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [isSendingMedia, setIsSendingMedia] = useState(false);
+  const [showCatalogue, setShowCatalogue] = useState(false);
+  const [catalogueItems, setCatalogueItems] = useState<any[]>([]);
+  const [catalogueLoading, setCatalogueLoading] = useState(false);
+
+  const scrollToLatest = (smooth = true) => {
+    const el = threadRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    setShowLatestButton(false);
+  };
 
   // Human Takeover / AI Pause state per conversation
   const [pausedAiLeads, setPausedAiLeads] = useState<Record<string, boolean>>({});
@@ -237,6 +254,25 @@ export default function InboxClient({
     });
   }, [activeConversationId, activeUnreadCount, activeLeadId]);
   const messages = activeConversation?.messages ? [...activeConversation.messages].reverse() : [];
+  // Latest message always visible: jump to the bottom when a conversation
+  // opens, glide there when a new message arrives while reading near it.
+  const messageCount = messages.length;
+  const lastMessageId = messages[messages.length - 1]?.id;
+  const openedLeadRef = React.useRef<string | null>(null);
+  useEffect(() => {
+    const el = threadRef.current;
+    if (!el || messageCount === 0) return;
+    const justOpened = openedLeadRef.current !== activeLead?.id;
+    openedLeadRef.current = activeLead?.id || null;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 240;
+    if (justOpened || nearBottom) {
+      requestAnimationFrame(() => scrollToLatest(!justOpened));
+    } else {
+      setShowLatestButton(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLead?.id, lastMessageId, messageCount]);
+
   const activeDeal = activeLead?.deals?.[0];
   const activeDealAmount = activeDeal 
     ? `₦${(activeDeal.amount).toLocaleString()}` 
@@ -516,6 +552,116 @@ export default function InboxClient({
     }
   };
 
+  // Attach image/video/PDF: validate WhatsApp limits in the browser first
+  // (plain fix-it error inline), then upload + send via the tenant number.
+  const handleAttachFile = async (file: File | null) => {
+    if (!file || !activeLead || isSendingMedia) return;
+    setMediaError(null);
+    const validation = validateWhatsAppMedia({
+      fileName: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+      caption: composerText,
+    });
+    if (!validation.ok) {
+      setMediaError(validation.error || 'That file cannot be sent on WhatsApp.');
+      return;
+    }
+    setIsSendingMedia(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('send', '1');
+      form.append('leadId', activeLead.id);
+      if (activeConversation?.id) form.append('conversationId', activeConversation.id);
+      form.append('caption', composerText.trim());
+      const res = await fetch('/api/inbox/media', { method: 'POST', body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not send that file.');
+      if (data.dispatch?.error) {
+        setMediaError(data.dispatch.error);
+      } else if (data.dispatch?.dryRun) {
+        showToast('Live WhatsApp dispatch is off — media logged only, not sent');
+        setComposerText('');
+      } else {
+        showToast(`${validation.kind === 'video' ? 'Video' : validation.kind === 'document' ? 'Document' : 'Image'} sent via WhatsApp`);
+        setComposerText('');
+      }
+      router.refresh();
+    } catch (err) {
+      setMediaError(err instanceof Error ? err.message : 'Could not send that file.');
+    } finally {
+      setIsSendingMedia(false);
+    }
+  };
+
+  const openCatalogue = async () => {
+    setShowCatalogue((v) => !v);
+    setMediaError(null);
+    if (catalogueItems.length > 0) return;
+    setCatalogueLoading(true);
+    try {
+      const res = await fetch('/api/catalogue');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setMediaError(data.error || 'Could not load your catalogue.');
+      else setCatalogueItems((data.items || []).filter((i: any) => i.active !== false));
+    } catch {
+      setMediaError('Could not load your catalogue. Check your connection and retry.');
+    } finally {
+      setCatalogueLoading(false);
+    }
+  };
+
+  const handleSendCatalogueItem = async (item: any) => {
+    if (!activeLead || isSendingMedia) return;
+    setMediaError(null);
+    setIsSendingMedia(true);
+    try {
+      const res = await fetch('/api/inbox/media', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          catalogueItemId: item.id,
+          leadId: activeLead.id,
+          conversationId: activeConversation?.id,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not send that catalogue item.');
+      if (data.dispatch?.error) setMediaError(data.dispatch.error);
+      else {
+        showToast(data.note || `Sent: ${item.name}`);
+        setShowCatalogue(false);
+      }
+      router.refresh();
+    } catch (err) {
+      setMediaError(err instanceof Error ? err.message : 'Could not send that catalogue item.');
+    } finally {
+      setIsSendingMedia(false);
+    }
+  };
+
+  // Outcome chip per conversation card: a novice scans the list and sees
+  // what each enquiry needs next, without opening it.
+  const outcomeChip = (lead: any): { label: string; urgent: boolean } => {
+    const step = guidedNextStep(lead, {
+      currentUserId,
+      role: myRole,
+      assignedName: (lead.assignedUser || teamMembers.find((m) => m.id === lead.assignedUserId))?.name || null,
+    });
+    switch (step.id) {
+      case 'claim': return { label: 'Claim & reply', urgent: true };
+      case 'reply': return { label: 'Reply now', urgent: true };
+      case 'qualify': return { label: 'Qualify', urgent: false };
+      case 'book': return { label: 'Book call', urgent: true };
+      case 'booked': return { label: 'Booked ✓', urgent: false };
+      case 'waiting': return { label: 'Waiting for reply', urgent: false };
+      case 'teammate': return { label: "Teammate's move", urgent: false };
+      case 'viewer': return { label: 'Read-only', urgent: false };
+      default: return { label: 'Closed', urgent: false };
+    }
+  };
+
   return (
     <div className="flex flex-col flex-1 bg-[#0f1214] border border-white/10 rounded-2xl overflow-hidden shadow-2xl card-sheen min-h-0 relative">
       {/* Toast Notification */}
@@ -575,6 +721,12 @@ export default function InboxClient({
         >
           {/* Search & Channel Filters */}
           <div className="p-4 border-b border-white/5 space-y-3 shrink-0">
+            <div>
+              <h2 className="text-base font-bold text-white">Start here</h2>
+              <p className="text-xs leading-relaxed text-gray-400">
+                Work top to bottom. Each card says what that enquiry needs next — reply, qualify, or book.
+              </p>
+            </div>
             {/* Search Box */}
             <div className="relative">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -588,7 +740,7 @@ export default function InboxClient({
             </div>
 
             {/* Source Filters */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-nowrap">
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter conversations">
               <button
                 type="button"
                 onClick={() => setActiveChannelFilter('ALL')}
@@ -768,11 +920,19 @@ export default function InboxClient({
                         )}
                       </div>
 
-                      {dealVal && (
-                        <span className="font-mono text-emerald-400 font-bold text-xs shrink-0">
-                          {dealVal}
-                        </span>
-                      )}
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        {(() => {
+                          const chip = outcomeChip(lead);
+                          return (
+                            <span className={`px-2 py-0.5 rounded-md font-bold text-[10px] ${chip.urgent ? 'bg-emerald-500 text-slate-950' : 'bg-white/5 text-gray-300 border border-white/10'}`}>
+                              Next: {chip.label}
+                            </span>
+                          );
+                        })()}
+                        {dealVal && (
+                          <span className="font-mono text-emerald-400 font-bold text-xs">{dealVal}</span>
+                        )}
+                      </span>
                     </div>
                   </article>
                 );
@@ -843,61 +1003,66 @@ export default function InboxClient({
                 </div>
               </header>
 
-              {/* Guided next step — the client always knows what to do next */}
+              {/* Guided next step — compact & collapsible so the thread stays
+                  primary. Title + one action always visible; the why is one tap. */}
               {guided && (
-                <div className="px-4 md:px-6 pt-4 shrink-0">
-                  <div className="mx-auto max-w-3xl rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 md:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="px-4 md:px-6 pt-3 shrink-0">
+                  <div className="mx-auto max-w-3xl rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-300">
                         <ListChecks size={13} /> Your next step
                       </span>
+                      <ol className="flex items-center gap-1.5" aria-label="Progress: reply, qualify, book">
+                        {guided.rail.map((step, i) => (
+                          <li key={step.id} className="flex items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                step.state === 'done'
+                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  : step.state === 'current'
+                                    ? 'bg-emerald-500 text-slate-950'
+                                    : 'bg-white/5 text-gray-500'
+                              }`}
+                              aria-current={step.state === 'current' ? 'step' : undefined}
+                            >
+                              {step.state === 'done' ? <Check size={11} /> : <span>{i + 1}</span>}
+                              {step.label}
+                            </span>
+                            {i < guided.rail.length - 1 && <span className="h-px w-3 bg-white/15" aria-hidden="true" />}
+                          </li>
+                        ))}
+                      </ol>
                       <span className="text-[11px] font-semibold text-gray-400">{guided.whoseMove}</span>
                     </div>
-                    {/* Reply → Qualify → Book rail */}
-                    <ol className="mt-3 flex items-center gap-2" aria-label="Progress: reply, qualify, book">
-                      {guided.rail.map((step, i) => (
-                        <li key={step.id} className="flex items-center gap-2">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                              step.state === 'done'
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : step.state === 'current'
-                                  ? 'bg-emerald-500 text-slate-950'
-                                  : 'bg-white/5 text-gray-500'
-                            }`}
-                            aria-current={step.state === 'current' ? 'step' : undefined}
-                          >
-                            {step.state === 'done' ? <Check size={11} /> : <span>{i + 1}</span>}
-                            {step.label}
-                          </span>
-                          {i < guided.rail.length - 1 && <span className="h-px w-4 bg-white/15" aria-hidden="true" />}
-                        </li>
-                      ))}
-                    </ol>
-                    <h3 className="mt-3 text-base md:text-lg font-bold text-white">{guided.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-gray-300">{guided.detail}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <h3 className="min-w-0 flex-1 text-base font-bold text-white">{guided.title}</h3>
                       {guided.ctaLabel && (
                         <button
                           type="button"
                           onClick={handleGuidedCta}
                           disabled={guided.id === 'reply' && isDrafting}
-                          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/25 transition hover:bg-emerald-400 disabled:opacity-50"
+                          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/25 transition hover:bg-emerald-400 disabled:opacity-50"
                         >
                           {guided.id === 'book' || guided.id === 'booked' ? <CalendarCheck size={15} /> : <Sparkles size={15} />}
                           {guided.id === 'reply' && isDrafting ? 'Drafting…' : guided.ctaLabel}
                         </button>
                       )}
+                    </div>
+                    <details className="mt-1">
+                      <summary className="min-h-[44px] cursor-pointer list-none py-2 text-xs font-semibold text-emerald-300">
+                        Why this step? Tap for guidance
+                      </summary>
+                      <p className="pb-1 text-sm leading-relaxed text-gray-300">{guided.detail}</p>
                       {guided.id !== 'viewer' && activeLead.assignedUserId === currentUserId && (
                         <button
                           type="button"
                           onClick={() => void claimAction('release')}
-                          className="min-h-[44px] rounded-xl px-3 py-2 text-xs font-semibold text-gray-400 transition hover:bg-white/5 hover:text-gray-200"
+                          className="min-h-[44px] rounded-xl px-2 py-2 text-xs font-semibold text-gray-400 transition hover:bg-white/5 hover:text-gray-200"
                         >
                           Release to team
                         </button>
                       )}
-                    </div>
+                    </details>
                   </div>
                 </div>
               )}
@@ -919,8 +1084,17 @@ export default function InboxClient({
                 </div>
               )}
 
-              {/* Message Thread Scroll Area */}
-              <div className="flex-1 overflow-y-auto px-4 py-6 md:px-6 md:py-8">
+              {/* Message Thread Scroll Area — latest message visible */}
+              <div className="relative flex-1 min-h-0 flex flex-col">
+              <div
+                ref={threadRef}
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  setShowLatestButton(el.scrollHeight - el.scrollTop - el.clientHeight > 240);
+                }}
+                className="flex-1 overflow-y-auto px-4 py-5 md:px-6"
+                aria-label="Conversation messages, latest at the bottom"
+              >
                 <div className="mx-auto flex max-w-3xl flex-col space-y-5">
                 {messages.length === 0 ? (
                   <EmptyState
@@ -1004,85 +1178,192 @@ export default function InboxClient({
                 )}
                 </div>
               </div>
-              {/* Smart Composer & Presets */}
+              {showLatestButton && messages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => scrollToLatest(true)}
+                  className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-black/40 hover:bg-emerald-400"
+                >
+                  ↓ Latest message
+                </button>
+              )}
+              </div>
+              {/* Composer — novice-proof: choose who sees it, write, send.
+                  Everything wraps; nothing clips at phone width. */}
               <div className="p-4 md:p-5 bg-[#0a0d12] border-t border-white/5 shrink-0">
-                <div className="mx-auto max-w-3xl space-y-2.5">
-                {/* AI Preset Chips - Clean horizontal scroll with no truncation */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-thin scrollbar-thumb-white/10 shrink-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mr-0.5 flex items-center gap-1 shrink-0">
-                    <Sparkles size={12} /> Quick replies:
-                  </span>
-                  {quickTemplates.map((t, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setComposerText(t.text)}
-                      className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium transition-colors border border-white/5 shrink-0 whitespace-nowrap"
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Composer Form */}
-                <form onSubmit={handleSendMessage} className="space-y-2">
-                  <textarea
-                    ref={composerRef}
-                    rows={3}
-                    placeholder={internalNoteMode ? 'Internal note — team only, never sent to the customer...' : 'Write your reply here — or tap Draft with AI and edit it...'}
-                    value={composerText}
-                    onChange={(e) => setComposerText(e.target.value)}
-                    className="w-full bg-[#161a1d] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)] transition-all resize-none"
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[11px] text-gray-500">
-                      Channel: <strong className="text-gray-300">{activeLead.phone ? 'WhatsApp Cloud API' : 'Email'}</strong>
-                      {assignedRep && (
-                        <span className="ml-2 text-emerald-400">· Rep: {assignedRep.name}</span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setInternalNoteMode((v) => !v)}
-                        className={`px-3.5 py-2 rounded-xl border font-bold text-xs whitespace-nowrap ${internalNoteMode ? 'bg-amber-500/20 border-amber-500/50 text-amber-200' : 'bg-white/5 border-white/10 text-gray-200'}`}
-                      >
-                        {internalNoteMode ? 'Internal note ON' : 'Internal note'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleDraftWithAi}
-                        disabled={isDrafting}
-                        className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap disabled:opacity-40"
-                      >
-                        <Sparkles size={13} className="text-accent-lime" />
-                        <span>{isDrafting ? 'Drafting...' : 'Draft with AI'}</span>
-                      </button>
-
-                      {activeLead.phone && (
+                <div className="mx-auto max-w-3xl space-y-3">
+                  {/* Attach media or send a catalogue item — limits stated up front */}
+                  {!internalNoteMode && (
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-bold text-white hover:bg-white/10">
+                          <ImagePlus size={16} />
+                          {isSendingMedia ? 'Sending…' : 'Photo / video'}
+                          <input
+                            type="file"
+                            accept={WHATSAPP_MEDIA_ACCEPT}
+                            className="sr-only"
+                            disabled={isSendingMedia}
+                            onChange={(e) => { void handleAttachFile(e.target.files?.[0] || null); e.target.value = ''; }}
+                          />
+                        </label>
                         <button
                           type="button"
-                          onClick={handleDirectWhatsAppOutreach}
-                          className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md whitespace-nowrap"
+                          onClick={() => void openCatalogue()}
+                          aria-expanded={showCatalogue}
+                          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-bold text-white hover:bg-white/10"
                         >
-                          <ExternalLink size={13} />
-                          <span>Open in WhatsApp</span>
+                          <Package size={16} /> Catalogue
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-gray-500">
+                        WhatsApp limits: image max 5 MB · video MP4 max 16 MB · PDF max 100 MB. Your typed text becomes the caption.
+                      </p>
+                      {mediaError && (
+                        <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm leading-relaxed text-red-200">
+                          {mediaError}
+                        </p>
+                      )}
+                      {showCatalogue && (
+                        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+                          {catalogueLoading ? (
+                            <p className="text-sm text-gray-400">Loading your catalogue…</p>
+                          ) : catalogueItems.length === 0 ? (
+                            <p className="text-sm leading-relaxed text-gray-300">
+                              No catalogue items yet.{' '}
+                              <a href="/settings#catalogue" className="font-bold text-emerald-300 underline underline-offset-2">
+                                Set up your catalogue in Settings
+                              </a>{' '}
+                              — add name, price and photo once, send here in two taps.
+                            </p>
+                          ) : (
+                            <ul className="grid gap-2 sm:grid-cols-2">
+                              {catalogueItems.map((item: any) => (
+                                <li key={item.id}>
+                                  <button
+                                    type="button"
+                                    disabled={isSendingMedia}
+                                    onClick={() => void handleSendCatalogueItem(item)}
+                                    className="flex min-h-[64px] w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left hover:border-emerald-500/40 hover:bg-emerald-500/[0.06] disabled:opacity-40"
+                                  >
+                                    {item.mediaUrl && item.mediaType === 'image' ? (
+                                      // eslint-disable-next-line @next/next/no-img-element
+                                      <img src={item.mediaUrl} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+                                    ) : (
+                                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[9px] font-bold uppercase text-gray-400">
+                                        {item.mediaType || 'Text'}
+                                      </span>
+                                    )}
+                                    <span className="min-w-0">
+                                      <span className="block truncate text-sm font-bold text-white">{item.name}</span>
+                                      <span className="block text-xs font-semibold text-emerald-300">
+                                        {item.price != null ? `${item.currency || 'NGN'} ${Number(item.price).toLocaleString('en-NG')}` : 'Price on request'}
+                                        <span className="font-normal text-gray-500"> · tap to send</span>
+                                      </span>
+                                    </span>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Who sees this? The one choice that prevents accidents. */}
+                  <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/5 p-1" role="group" aria-label="Who sees this message">
+                    <button
+                      type="button"
+                      aria-pressed={!internalNoteMode}
+                      onClick={() => setInternalNoteMode(false)}
+                      className={`min-h-[48px] rounded-xl px-3 py-2 text-sm font-bold transition ${!internalNoteMode ? 'bg-emerald-500 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
+                    >
+                      Reply to customer
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={internalNoteMode}
+                      onClick={() => setInternalNoteMode(true)}
+                      className={`min-h-[48px] rounded-xl px-3 py-2 text-sm font-bold transition ${internalNoteMode ? 'bg-amber-400 text-slate-950' : 'text-gray-300 hover:bg-white/5'}`}
+                    >
+                      Internal note
+                      <span className="block text-[11px] font-semibold opacity-80">Team only — customer never sees it</span>
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleSendMessage} className="space-y-3">
+                    <label className="sr-only" htmlFor="inbox-composer">
+                      {internalNoteMode ? 'Internal note — team only, never sent to the customer' : 'Your reply to the customer'}
+                    </label>
+                    <textarea
+                      id="inbox-composer"
+                      ref={composerRef}
+                      rows={3}
+                      placeholder={internalNoteMode ? 'Write a note for your team…' : 'Write your reply here — or tap Draft with AI below and edit it in your own words…'}
+                      value={composerText}
+                      onChange={(e) => setComposerText(e.target.value)}
+                      className={`w-full rounded-2xl border px-4 py-3 text-base leading-relaxed text-white placeholder-gray-500 focus:outline-none transition-all resize-y min-h-[88px] ${internalNoteMode ? 'bg-amber-950/30 border-amber-500/40 focus:border-amber-400' : 'bg-[#161a1d] border-white/10 focus:border-emerald-500/60 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.12)]'}`}
+                    />
+
+                    {!internalNoteMode && (
+                      <details className="rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2">
+                        <summary className="min-h-[44px] cursor-pointer list-none py-2 text-xs font-bold text-gray-300">
+                          Quick replies <span className="font-normal text-gray-500">(optional — tap one, then edit)</span>
+                        </summary>
+                        <div className="flex flex-wrap gap-2 pb-2">
+                          {quickTemplates.map((t, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => { setComposerText(t.text); focusComposer(); }}
+                              className="min-h-[44px] rounded-xl bg-white/5 hover:bg-white/10 px-3 py-2 text-left text-xs font-medium text-gray-200 border border-white/10"
+                            >
+                              {t.label}
+                            </button>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {!internalNoteMode && (
+                        <button
+                          type="button"
+                          onClick={handleDraftWithAi}
+                          disabled={isDrafting}
+                          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-40"
+                        >
+                          <Sparkles size={16} className="text-accent-lime" />
+                          {isDrafting ? 'Drafting…' : 'Draft with AI'}
                         </button>
                       )}
-
                       <button
                         type="submit"
                         disabled={isSending || !composerText.trim()}
-                        className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-500/25 hover:shadow-emerald-400/40 disabled:opacity-40 whitespace-nowrap"
+                        className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold shadow-md transition disabled:opacity-40 ${internalNoteMode ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 sm:col-span-2' : 'bg-emerald-500 text-slate-950 shadow-emerald-500/25 hover:bg-emerald-400'}`}
                       >
-                        <Send size={13} />
-                        <span>{isSending ? 'Sending…' : internalNoteMode ? 'Save note' : 'Send reply'}</span>
+                        <Send size={16} />
+                        {isSending ? 'Sending…' : internalNoteMode ? 'Save internal note' : 'Send reply'}
                       </button>
                     </div>
-                  </div>
-                </form>
+
+                    <p className="text-center text-[11px] leading-relaxed text-gray-500">
+                      {internalNoteMode
+                        ? 'Saved to this conversation for your team. The customer does not receive it.'
+                        : activeLead.phone
+                          ? <>Sends from your WhatsApp Business number{assignedRep ? <> · Owner: <span className="text-emerald-400">{assignedRep.name}</span></> : null}. Nothing sends until you tap Send reply.</>
+                          : 'Nothing sends until you tap Send reply.'}
+                      {!internalNoteMode && activeLead.phone && (
+                        <>
+                          {' '}
+                          <button type="button" onClick={handleDirectWhatsAppOutreach} className="font-semibold text-gray-300 underline decoration-dotted underline-offset-2 hover:text-white">
+                            Open in WhatsApp instead
+                          </button>
+                        </>
+                      )}
+                    </p>
+                  </form>
                 </div>
               </div>
             </>

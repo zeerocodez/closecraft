@@ -9,6 +9,7 @@ import { policyToEditableText } from '@/lib/capture/scoring';
 import { WorkspaceIdentityForm } from './WorkspaceIdentityForm';
 import { MetaAdsConfigCard } from './MetaAdsConfigCard';
 import { WhatsAppConfigCard } from './WhatsAppConfigCard';
+import { CatalogueSettingsCard } from './CatalogueSettingsCard';
 import { WhatsAppTemplateRegistryCard } from './WhatsAppTemplateRegistryCard';
 import { AiSettingsCard } from './AiSettingsCard';
 import { GuardrailsCard } from './GuardrailsCard';
@@ -194,6 +195,19 @@ export default async function SettingsPage() {
         </div>
 
         <WhatsAppConfigCard />
+      </section>
+
+      {/* Catalogue setup — clear location, right after WhatsApp connect */}
+      <section id="catalogue" className="p-6 md:p-8 rounded-3xl bg-[#0f1214] border border-white/5 shadow-xl space-y-6 scroll-mt-24">
+        <div>
+          <h2 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+            <span>Your catalogue — products, prices, photos</span>
+          </h2>
+          <p className="text-xs text-gray-400 mt-0.5">
+            Set items up here once. Then, in any Inbox conversation, tap Catalogue and send the item with its photo/video and price.
+          </p>
+        </div>
+        <CatalogueSettingsCard />
       </section>
 
       {/* Section 1.C: templates only matter once a number is connected —

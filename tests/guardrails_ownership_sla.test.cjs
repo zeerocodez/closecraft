@@ -229,6 +229,7 @@ describe('WhatsApp sender kill switch', () => {
       './db': { db: fakeDb },
       './integrations/meta/crypto': cryptoMod,
       './whatsapp/templates': { isTemplateSendApproved: async () => true },
+      './whatsapp/media': require(transpileToTmp('src/lib/whatsapp/media.ts')),
     };
     originalLoad = Module._load;
     Module._load = function (request, parent, isMain) {

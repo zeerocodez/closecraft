@@ -24,8 +24,10 @@ export interface PrimaryNavItem {
 }
 
 export const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
-  { href: '/dashboard', icon: 'TrendingUp', label: 'Overview', exact: true },
+  // Inbox is the primary workspace (30 Dec 2026): enquiries are answered,
+  // qualified and booked there, so it leads the nav on every surface.
   { href: '/inbox', icon: 'Inbox', label: 'Inbox', countKey: 'unreadMessages' },
+  { href: '/dashboard', icon: 'TrendingUp', label: 'Overview', exact: true },
   { href: '/leads', icon: 'Users', label: 'Enquiries' },
   { href: '/pipeline', icon: 'Layers', label: 'Pipeline' },
   { href: '/today', icon: 'Clock', label: 'Follow-ups', countKey: 'followUpsDue' },

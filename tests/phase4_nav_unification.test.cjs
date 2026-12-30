@@ -25,8 +25,8 @@ const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const EXPECTED_PRIMARIES = [
-  ['/dashboard', 'Overview'],
   ['/inbox', 'Inbox'],
+  ['/dashboard', 'Overview'],
   ['/leads', 'Enquiries'],
   ['/pipeline', 'Pipeline'],
   ['/today', 'Follow-ups'],

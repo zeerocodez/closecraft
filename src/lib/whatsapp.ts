@@ -12,6 +12,7 @@
  */
 
 import { db } from './db';
+import { plainWhatsAppMediaError } from './whatsapp/media';
 import { decryptCredential } from './integrations/meta/crypto';
 import { isTemplateSendApproved } from './whatsapp/templates';
 
@@ -103,7 +104,12 @@ export interface SendWhatsAppMessageParams {
   organizationId: string;
   leadId: string;
   recipientPhone: string;
-  messageType?: 'text' | 'template';
+  messageType?: 'text' | 'template' | 'image' | 'video' | 'document';
+  /** Uploaded Meta media id (from /api/inbox/media) or public link. */
+  mediaId?: string;
+  mediaLink?: string;
+  mediaCaption?: string;
+  mediaFilename?: string;
   text?: string;
   templateName?: string;
   templateLanguage?: string;
@@ -147,10 +153,19 @@ export async function sendWhatsAppMessage(
     templateName,
     templateLanguage = 'en_US',
     templateComponents = [],
+    mediaId,
+    mediaLink,
+    mediaCaption,
+    mediaFilename,
     conversationId: providedConvId,
     senderType = 'AI',
   } = params;
 
+  const mediaLabel =
+    messageType === 'image' ? '[Image]' : messageType === 'video' ? '[Video]' : messageType === 'document' ? `[Document${mediaFilename ? `: ${mediaFilename}` : ''}]` : null;
+  const loggedText = mediaLabel
+    ? `${mediaLabel}${mediaCaption ? ` ${mediaCaption}` : ''}`.trim()
+    : text;
   const cleanPhone = normalizeWhatsAppNumber(recipientPhone);
   if (!cleanPhone) {
     return {
@@ -260,7 +275,7 @@ export async function sendWhatsAppMessage(
       await db.message.create({
         data: {
           conversationId: convId,
-          content: text || `[Template: ${templateName}]`,
+          content: loggedText || `[Template: ${templateName}]`,
           senderType,
           status: 'CANCELLED',
           errorMessage: errorMsg,
@@ -271,7 +286,7 @@ export async function sendWhatsAppMessage(
   }
 
   // 2. 24-Hour Customer Service Window Verification
-  if (messageType === 'text') {
+  if (messageType !== 'template') {
     const lastCustomerMsg = await db.message.findFirst({
       where: {
         conversationId: convId,
@@ -292,7 +307,7 @@ export async function sendWhatsAppMessage(
       await db.message.create({
         data: {
           conversationId: convId,
-          content: text || '[Failed Dispatch: Window Closed]',
+          content: loggedText || '[Failed Dispatch: Window Closed]',
           senderType,
           status: 'FAILED',
           errorMessage: errorMsg,
@@ -345,9 +360,9 @@ export async function sendWhatsAppMessage(
 
   if (!isLiveDispatchEnabled) {
     const dryRunId = `dry_run_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const loggedContent = messageType === 'template' 
+    const loggedContent = messageType === 'template'
       ? `[WhatsApp Template: ${templateName}] ${text || ''}`.trim()
-      : (text || '');
+      : (loggedText || '');
 
     await db.message.create({
       data: {
@@ -396,7 +411,7 @@ export async function sendWhatsAppMessage(
     await db.message.create({
       data: {
         conversationId: convId,
-        content: text || `[Template: ${templateName}]`,
+        content: loggedText || `[Template: ${templateName}]`,
         senderType,
         status: 'FAILED',
         errorMessage: credErr,
@@ -420,6 +435,12 @@ export async function sendWhatsAppMessage(
 
   if (messageType === 'text') {
     payload.text = { preview_url: false, body: text };
+  } else if (messageType === 'image' || messageType === 'video' || messageType === 'document') {
+    payload[messageType] = {
+      ...(mediaId ? { id: mediaId } : { link: mediaLink }),
+      ...(mediaCaption ? { caption: mediaCaption.slice(0, 1024) } : {}),
+      ...(messageType === 'document' && mediaFilename ? { filename: mediaFilename } : {}),
+    };
   } else if (messageType === 'template') {
     payload.template = {
       name: templateName,
@@ -454,7 +475,7 @@ export async function sendWhatsAppMessage(
         await db.message.create({
           data: {
             conversationId: convId,
-            content: text || `[Template: ${templateName}]`,
+            content: loggedText || `[Template: ${templateName}]`,
             senderType,
             status: 'SENT',
             providerMessageId: wamid,
@@ -469,7 +490,7 @@ export async function sendWhatsAppMessage(
           messageId: wamid,
         };
       } else {
-        lastError = data.error?.message || `HTTP ${response.status}: ${JSON.stringify(data)}`;
+        lastError = plainWhatsAppMediaError(data.error?.message || `HTTP ${response.status}`);
         console.warn(`[WhatsApp Cloud API Attempt ${attempt}/${MAX_ATTEMPTS} Failed]`, lastError);
       }
     } catch (netErr: any) {
@@ -482,7 +503,7 @@ export async function sendWhatsAppMessage(
   await db.message.create({
     data: {
       conversationId: convId,
-      content: text || `[Template: ${templateName}]`,
+      content: loggedText || `[Template: ${templateName}]`,
       senderType,
       status: 'FAILED',
       errorMessage: lastError || 'Unknown provider error',

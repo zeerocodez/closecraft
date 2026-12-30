@@ -94,7 +94,7 @@ describe('Sidebar plain-language navigation', () => {
     }
   });
 
-  it('orders the primary five first: Overview, Inbox, Enquiries, Pipeline, Follow-ups', () => {
+  it('orders the primary five first: Inbox (primary workspace), Overview, Enquiries, Pipeline, Follow-ups', () => {
     const src = read('src/components/layout/primaryNav.ts');
     const overview = src.indexOf("label: 'Overview'");
     const inbox = src.indexOf("label: 'Inbox'");
@@ -102,7 +102,7 @@ describe('Sidebar plain-language navigation', () => {
     const pipeline = src.indexOf("label: 'Pipeline'");
     const followUps = src.indexOf("label: 'Follow-ups'");
     assert.ok(
-      overview !== -1 && overview < inbox && inbox < enquiries && enquiries < pipeline && pipeline < followUps
+      inbox !== -1 && inbox < overview && overview < enquiries && enquiries < pipeline && pipeline < followUps
     );
   });
 });

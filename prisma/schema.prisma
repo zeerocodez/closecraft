@@ -76,6 +76,7 @@ model Organization {
 
   // Relations
   members             OrganizationMember[]
+  catalogueItems      CatalogueItem[]
   leads               Lead[]
   contacts            Contact[]
   opportunities       Opportunity[]
@@ -4027,4 +4028,29 @@ model LeadLeakAudit {
   @@index([status, createdAt])
   @@index([mode, createdAt])
   @@index([createdById])
+}
+
+
+// Tenant catalogue: the workspace's own products/services with prices and
+// photo/video media, sent from the Inbox as WhatsApp media messages.
+// mediaId is a Meta upload (expires ~30 days); mediaUrl is a public link
+// alternative. Tenant-scoped on every query.
+model CatalogueItem {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String   @default("")
+  price          Float?
+  currency       String   @default("NGN")
+  mediaType      String?  // image | video | document
+  mediaId        String?
+  mediaUrl       String?
+  mediaFileName  String?
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId, active])
 }

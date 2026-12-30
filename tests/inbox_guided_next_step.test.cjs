@@ -176,3 +176,38 @@ describe('Inbox guided next step: Reply → Qualify → Book, never a dead end',
     assert.ok(page.includes('qualificationData'), 'page loads qualification answers');
   });
 });
+
+describe('Inbox novice redesign: primary, spacious, latest visible, no clipping', () => {
+  const client = fs.readFileSync(path.join(ROOT, 'src/app/(saas)/inbox/InboxClient.tsx'), 'utf8');
+  test('latest message visible: auto-scroll + jump button', () => {
+    assert.ok(client.includes('threadRef'));
+    assert.ok(client.includes('scrollToLatest'));
+    assert.ok(client.includes('↓ Latest message'));
+    assert.ok(client.includes('latest at the bottom'));
+  });
+  test('composer: who-sees-it choice first, big actions, nothing clips', () => {
+    assert.ok(client.includes('Reply to customer'));
+    assert.ok(client.includes('Team only — customer never sees it'));
+    assert.ok(client.includes('Save internal note'));
+    assert.ok(client.includes('min-h-[52px]'), 'thumb-sized draft/send actions');
+    assert.ok(!client.includes('overflow-x-auto'), 'no horizontally clipped chip rows');
+    assert.ok(client.includes('Quick replies'), 'quick replies tucked away, wrapped');
+  });
+  test('cards state the outcome/next action; list says start here', () => {
+    assert.ok(client.includes('Next: {chip.label}'));
+    assert.ok(client.includes('Start here'));
+    assert.ok(client.includes('reply, qualify, or book'));
+  });
+  test('inbox leads primary navigation', () => {
+    const nav = fs.readFileSync(path.join(ROOT, 'src/components/layout/primaryNav.ts'), 'utf8');
+    assert.ok(nav.indexOf("href: '/inbox'") < nav.indexOf("href: '/dashboard'"));
+  });
+});
+
+describe('Thread primary: next step compact + collapsible', () => {
+  const client = fs.readFileSync(path.join(ROOT, 'src/app/(saas)/inbox/InboxClient.tsx'), 'utf8');
+  test('guidance detail collapses, title + action stay visible', () => {
+    assert.ok(client.includes('Why this step? Tap for guidance'));
+    assert.ok(client.includes('compact & collapsible so the thread stays'));
+  });
+});
