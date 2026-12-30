@@ -188,7 +188,7 @@ export default function LandingRetention({
       {returning && !exitOpen && (
         <div className="fixed inset-x-0 top-24 z-40 px-4" role="region" aria-label="Welcome back">
           <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl border border-mk-line bg-mk-surface px-4 py-3 shadow-xl">
-            <p className="min-w-[200px] flex-1 text-sm text-mk-muted">
+            <p className="min-w-0 flex-1 basis-48 text-sm text-mk-muted">
               <strong className="text-mk-ink">Welcome back.</strong>{' '}
               {returning.draft
                 ? 'You started a free teardown — your answers are saved on this device. Continue where you left off.'
@@ -197,7 +197,7 @@ export default function LandingRetention({
             <button
               type="button"
               onClick={() => { trackFunnel('returning_click', returning.draft ? 'resume_draft' : 'teardown'); setReturning(null); onTeardown('returning'); }}
-              className="min-h-[48px] rounded-xl bg-mk-accent px-4 py-2.5 text-sm font-bold text-mk-on-accent transition-all hover:bg-mk-accent-strong active:scale-95"
+              className="min-h-[48px] max-w-full rounded-xl bg-mk-accent px-4 py-2.5 text-sm font-bold text-mk-on-accent transition-all hover:bg-mk-accent-strong active:scale-95"
             >
               {returning.draft ? 'Continue my teardown' : 'Get My Free Teardown'}
             </button>
@@ -215,18 +215,18 @@ export default function LandingRetention({
 
       {/* Contextual sticky CTA: teardown until pricing is seen, then offer */}
       {stickyVisible && !exitOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-mk-line bg-mk-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-[400px] lg:rounded-2xl lg:border lg:shadow-2xl lg:pb-4">
-          <div className="mx-auto flex max-w-xl items-center gap-3 lg:max-w-none">
-            <p className="shrink-0 text-xs leading-tight text-mk-muted">
+        <div className="fixed inset-x-0 bottom-0 z-40 max-w-full border-t border-mk-line bg-mk-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-[min(540px,calc(100vw-3rem))] lg:rounded-2xl lg:border lg:shadow-2xl lg:pb-4">
+          <div className="mx-auto flex w-full min-w-0 max-w-xl items-center gap-3 lg:max-w-none">
+            <p className="min-w-0 flex-1 text-xs leading-tight text-mk-muted">
               {seenPricing ? (
                 <>
                   <span className="block text-sm font-bold text-mk-ink">Growth Sprint ₦150,000 / $599</span>
-                  20 booked calls or we work free
+                  <span className="block">20 booked calls or we work free</span>
                 </>
               ) : (
                 <>
                   <span className="block text-sm font-bold text-mk-ink">Free teardown</span>
-                  3 leaks · 15-minute call · no pitch if we cannot help
+                  <span className="block">3 leaks · 15-minute call · no pitch if we cannot help</span>
                 </>
               )}
             </p>
@@ -235,7 +235,7 @@ export default function LandingRetention({
                 href="/checkout?bundle=GROWTH&market=NG&interval=MONTHLY"
                 onClick={() => trackFunnel('sticky_click', 'get_offer')}
                 data-cta-location="sticky-get-offer"
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-mk-accent px-4 py-3 text-base font-bold text-mk-on-accent shadow-lg shadow-mk-accent/20 transition-all hover:bg-mk-accent-strong active:scale-95"
+                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-mk-accent px-3 py-3 text-sm font-bold text-mk-on-accent shadow-lg shadow-mk-accent/20 transition-all hover:bg-mk-accent-strong active:scale-95 sm:px-4 sm:text-base"
               >
                 <span>Get Offer</span>
                 <ArrowRight size={18} />
@@ -245,7 +245,7 @@ export default function LandingRetention({
                 type="button"
                 onClick={() => { trackFunnel('sticky_click', 'teardown'); onTeardown('sticky'); }}
                 data-cta-location="sticky"
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-mk-accent px-4 py-3 text-base font-bold text-mk-on-accent shadow-lg shadow-mk-accent/20 transition-all hover:bg-mk-accent-strong active:scale-95"
+                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-mk-accent px-3 py-3 text-sm font-bold text-mk-on-accent shadow-lg shadow-mk-accent/20 transition-all hover:bg-mk-accent-strong active:scale-95 sm:px-4 sm:text-base"
               >
                 <span>Get My Free Teardown</span>
                 <ArrowRight size={18} />
