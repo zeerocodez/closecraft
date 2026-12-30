@@ -42,7 +42,7 @@ const SAAS_PLANS: PlanView[] = [
     code: 'STARTER',
     name: 'Starter',
     tagline: 'Solo entrepreneurs and early-stage businesses establishing daily follow-up.',
-    ctaLabel: 'START FREE',
+    ctaLabel: 'Get Started',
     ctaHref: '/signup?plan=STARTER',
     prices: { NG: GLOBAL_PRICING.saasStarterMonthly.NGN, US: GLOBAL_PRICING.saasStarterMonthly.USD, GB: 23, CA: 39 }, // GB/CA mirror src/lib/billing/catalog.ts
     limits: {
@@ -65,7 +65,7 @@ const SAAS_PLANS: PlanView[] = [
     name: 'Growth',
     tagline: 'Growing businesses running active acquisition and multi-stage follow-up.',
     recommended: true,
-    ctaLabel: 'START FREE',
+    ctaLabel: 'Get Started',
     ctaHref: '/signup?plan=GROWTH',
     prices: { NG: GLOBAL_PRICING.saasGrowthMonthly.NGN, US: GLOBAL_PRICING.saasGrowthMonthly.USD, GB: 47, CA: 79 }, // GB/CA mirror src/lib/billing/catalog.ts
     limits: {
@@ -87,7 +87,7 @@ const SAAS_PLANS: PlanView[] = [
     code: 'SCALE',
     name: 'Scale',
     tagline: 'Established sales teams handling high enquiry volumes across multiple pipelines.',
-    ctaLabel: 'START FREE',
+    ctaLabel: 'Get Started',
     ctaHref: '/signup?plan=SCALE',
     prices: { NG: GLOBAL_PRICING.saasScaleMonthly.NGN, US: GLOBAL_PRICING.saasScaleMonthly.USD, GB: 95, CA: 159 }, // GB/CA mirror src/lib/billing/catalog.ts
     limits: {
@@ -109,7 +109,7 @@ const SAAS_PLANS: PlanView[] = [
     code: 'ENTERPRISE',
     name: 'Enterprise',
     tagline: 'Multi-location organisations requiring custom capacities, branches, and agreed response targets (SLAs).',
-    ctaLabel: 'TALK TO SALES',
+    ctaLabel: 'Get Started',
     ctaHref: '#contact-sales',
     prices: { NG: null, US: null, GB: null, CA: null },
     limits: {
