@@ -277,6 +277,14 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
                         </span>
                       )}
                     </div>
+                    {monthly !== null && (
+                      <p className="text-[11px] font-mono font-bold text-mk-muted mt-1">
+                        {market === 'NG'
+                          ? `$${(plan.prices.US ?? 0) * (interval === 'ANNUAL' ? 10 : 1)} international`
+                          : `₦${(plan.prices.NG ?? 0).toLocaleString()} in Nigeria`}
+                        {' '}/ {interval === 'ANNUAL' ? 'year' : 'month'}
+                      </p>
+                    )}
                     {monthly !== null && interval === 'ANNUAL' && annualSavings !== null && (
                       <p className="text-[11px] font-mono font-bold text-mk-accent-strong mt-1">
                         Save {meta.symbol}{annualSavings.toLocaleString()} / year (2 months free)

@@ -31,7 +31,7 @@ test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
   const line = 'AI drafts, a named human sends';
   assert.ok(homepage.replace(/\s+/g, ' ').split(line).length - 1 >= 2, 'honest line in how-it-works and FAQ');
   assert.match(homepage, /Only one pre-approved message: an instant acknowledgement/);
-  assert.match(landing, /We do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement\./);
+  assert.match(landing, /we do not supply appointment setters or closers, and we do not promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement\./);
   assert.match(homepage, /acknowledged instantly, a named human replies within 15/);
   assert.match(landing, /the 30-day clock starts at ads-live/);
   // No autonomous-sending claims survive on the homepage.

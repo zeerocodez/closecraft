@@ -20,7 +20,7 @@ export function BundlePricingSection({
 }: {
   onSelectBundle?: (bundleCode: string) => void;
 }) {
-  const [currency, setCurrency] = useState<PricingCurrency>('NGN');
+  const [currency, setCurrency] = useState<PricingCurrency>('USD');
 
   return (
     <div id="bundle-pricing">
@@ -96,7 +96,9 @@ export function BundlePricingSection({
                 {formatPrice(plan.price[currency], currency)}
               </p>
               <p className={`mt-1 text-sm ${plan.featured ? 'opacity-90' : 'text-mk-muted'}`}>
-                {plan.period} · {currency === 'NGN' ? 'Nigeria' : 'international'}
+                {plan.period} · {currency === 'NGN' ? 'Nigeria' : 'international'} ·{' '}
+                {formatPrice(plan.price[currency === 'NGN' ? 'USD' : 'NGN'], currency === 'NGN' ? 'USD' : 'NGN')}{' '}
+                {currency === 'NGN' ? 'international' : 'in Nigeria'}
               </p>
               <p className={`mt-3 text-sm leading-relaxed ${plan.featured ? 'opacity-90' : 'text-mk-muted'}`}>
                 {plan.tagline}
@@ -107,7 +109,7 @@ export function BundlePricingSection({
               <p className="rounded-xl bg-mk-accent-soft px-4 py-3 text-sm font-semibold text-mk-ink">
                 {plan.software}
                 <span className="mt-0.5 block text-xs font-normal text-mk-muted">
-                  Workspace included for the bundle term. Keeping it afterwards is optional at {formatPrice(plan.softwareRenewal[currency], currency)}/month; renewal or cancellation is confirmed in writing before any charge. No silent charge.
+                  Workspace included for the bundle term. Keeping it afterwards is optional at {formatPrice(plan.softwareRenewal[currency], currency)}/month ({formatPrice(plan.softwareRenewal[currency === 'NGN' ? 'USD' : 'NGN'], currency === 'NGN' ? 'USD' : 'NGN')}{currency === 'NGN' ? ' international' : ' in Nigeria'}); renewal or cancellation is confirmed in writing before any charge. No silent charge.
                 </span>
               </p>
               <ul className="mt-5 flex-1 space-y-2.5 text-sm leading-relaxed text-mk-muted">
@@ -125,7 +127,9 @@ export function BundlePricingSection({
                 ))}
               </ul>
               <p className="mt-5 text-xs leading-relaxed text-mk-muted">
-                Plus ad spend of at least {formatPrice(plan.adSpendFloor[currency], currency)},
+                Plus ad spend of at least {formatPrice(plan.adSpendFloor[currency], currency)} (
+                {formatPrice(plan.adSpendFloor[currency === 'NGN' ? 'USD' : 'NGN'], currency === 'NGN' ? 'USD' : 'NGN')}
+                {currency === 'NGN' ? ' international' : ' in Nigeria'}),
                 paid by you directly to Meta — we never hold ad money.
               </p>
               {onSelectBundle ? (
@@ -170,6 +174,14 @@ export function BundlePricingSection({
         (₦50,000 / $149, credited toward the Growth bundle) checks your ticket, margin and
         close-rate maths before any bundle starts. {USD_PAYMENT_NOTE} You own your Page,
         Instagram, ad account, WhatsApp number and data throughout.
+      </p>
+      <p className="mt-4 rounded-2xl border border-mk-accent/40 bg-mk-accent-soft px-5 py-4 text-sm leading-relaxed text-mk-muted">
+        <strong className="text-mk-ink">Every bundle needs a closer on your side.</strong>{' '}
+        The owner — or a named member of your team — takes the booked calls and closes the
+        sale. CloseCraft qualifies, books, reminds and briefs your closer; we do not supply
+        appointment setters or closers in any bundle. No setter or closer yet? DSS trains your
+        in-house team first, and the Growth guarantee does not start until closer capacity is
+        in place. Graduate placement is future and conditional on certified DSS graduates.
       </p>
     </div>
   );

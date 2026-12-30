@@ -19,9 +19,9 @@ test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', ()
 });
 
 test('guarantee conditions and truth guardrails present', () => {
-  for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦100,000+ / $500+', 'You own every asset', 'do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement'])
+  for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦100,000+ / $500+', 'You own every asset', 'do not supply appointment setters or closers, and we do not promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement'])
     assert.ok(wrapper.includes(s), s);
-  assert.ok(!/guarantee.*revenue|guaranteed sales/i.test(wrapper.replace('do not supply closers or promise revenue', '')));
+  assert.ok(!/guarantee.*revenue|guaranteed sales/i.test(wrapper.replace('we do not supply appointment setters or closers, and we do not promise revenue', '')));
 });
 
 test('metadata and FAQs match DFY offer', () => {

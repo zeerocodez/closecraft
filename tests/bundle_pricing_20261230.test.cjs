@@ -22,18 +22,23 @@ test('three bundle tiers bundle software + service at approved global prices', (
   assert.match(lib, /Starts after Sprint proof/);
 });
 
-test('bundle cards render on homepage and pricing with currency toggle', () => {
+test('bundle cards render on homepage only, USD default, both currencies visible', () => {
   const component = read('src/components/landing/BundlePricingSection.tsx');
   assert.match(component, /Bundle pricing — software \+ done-for-you service/);
   assert.match(component, /Nigeria ₦/);
   assert.match(component, /International \$/);
   assert.match(component, /Flagship/);
+  assert.doesNotMatch(component, /Most popular/);
+  assert.match(component, /useState<PricingCurrency>\('USD'\)/);
   assert.match(component, /paid by you directly to Meta/);
   assert.match(component, /USD_PAYMENT_NOTE/);
   const home = read('src/app/(marketing)/LandingClientWrapper.tsx');
   assert.match(home, /<BundlePricingSection/);
   assert.match(home, /₦120,000 \/ \$499/);
   const pricing = read('src/app/(marketing)/pricing/page.tsx');
-  assert.match(pricing, /<BundlePricingSection \/>/);
-  assert.match(pricing, /Launch ₦60,000 \/ \$249, Growth Sprint ₦120,000 \/ \$499, Scale ₦150,000 \/ \$599/);
+  // Pricing page carries ONE pricing plan (software); bundles were removed
+  // from /pricing at Emmanuel's direction (30 Dec) and live on the homepage.
+  assert.doesNotMatch(pricing, /BundlePricingSection/);
+  assert.match(pricing, /HomepagePricingSection/);
+  assert.match(pricing, /Starter ₦15,000 \/ \$19 monthly/);
 });

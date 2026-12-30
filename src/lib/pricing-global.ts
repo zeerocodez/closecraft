@@ -15,9 +15,9 @@ export const GLOBAL_PRICING = {
   adSpendFloor30d: { NGN: 150000, USD: 500 },
   ticketFloor: { NGN: 100000, USD: 500 },
   cpqbCap: { NGN: 7500, USD: 25 },
-  saasStarterMonthly: { NGN: 15000, USD: 29 },
-  saasGrowthMonthly: { NGN: 35000, USD: 59 },
-  saasScaleMonthly: { NGN: 75000, USD: 119 },
+  saasStarterMonthly: { NGN: 15000, USD: 19 },
+  saasGrowthMonthly: { NGN: 35000, USD: 49 },
+  saasScaleMonthly: { NGN: 75000, USD: 99 },
 } as const;
 export type PricingCurrency = 'NGN' | 'USD';
 

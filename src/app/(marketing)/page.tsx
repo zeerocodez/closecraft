@@ -65,7 +65,7 @@ export default async function MarketingPage() {
     getSoftwareApplicationJsonLd({
       name: "CloseCraft Software (self-serve)",
       description:
-        "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦15,000/month in Nigeria / $29/month international, 7-day free trial. Separate from the done-for-you Sprint (₦120,000 / $499).",
+        "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦15,000/month in Nigeria / $19/month international, 7-day free trial. Separate from the done-for-you Sprint (₦120,000 / $499).",
     }),
     // No Person schema on the homepage: CloseCraft is a corporate brand.
     // The founder profile and its Person schema live on /about.

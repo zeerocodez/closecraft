@@ -66,7 +66,7 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     // Fast first response in coverage, human-sent (DFY truth guardrail)
     assert.ok(landingContent.includes('instant acknowledgement, then a named human reply within 15 minutes in coverage'));
     assert.ok(landingContent.includes('AI drafts; the human sends.'));
-    assert.ok(landingContent.includes('We do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement.'));
+    assert.ok(landingContent.includes('we do not supply appointment setters or closers, and we do not promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement.'));
     // Qualified against signed criteria, booked, reminded, reported
     assert.ok(landingContent.includes('We qualify against criteria you sign off, book when a prospect qualifies, remind, and report daily.'));
     assert.ok(landingContent.includes('WhatsApp qualification and appointment booking'));

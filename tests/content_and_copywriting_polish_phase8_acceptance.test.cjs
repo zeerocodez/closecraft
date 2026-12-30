@@ -77,7 +77,7 @@ test('CloseCraft HQ Phase 8: Content, Copywriting Polish & Editorial Consistency
     // DFY homepage who-section (clinics/education + eligibility); the
     // old WhoWeHelpSection component is no longer composed on the homepage
     assert.ok(landingContent.includes('Built to work from a ₦100,000 / $500 ticket'));
-    assert.ok(landingContent.includes('Proven offer, average ticket ₦100,000 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.'));
+    assert.ok(landingContent.includes('Proven offer, average ticket ₦100,000 / $500 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.'));
     assert.ok(whyCloseCraftContent.includes('Stop Depending on Memory. Build a Process That Follows Through.'));
     assert.ok(whyCloseCraftContent.includes('Without a Reliable System'));
     assert.ok(whyCloseCraftContent.includes('With CloseCraft System'));

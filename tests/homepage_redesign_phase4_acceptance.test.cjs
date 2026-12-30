@@ -160,7 +160,7 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
     // DFY homepage who-section: clinics/education first + eligibility
     // (the old WhoWeHelpSection is no longer composed on the homepage)
     assert.ok(!landingContent.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
-    assert.ok(landingContent.includes('Proven offer, average ticket ₦100,000 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.'));
+    assert.ok(landingContent.includes('Proven offer, average ticket ₦100,000 / $500 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.'));
     assert.ok(landingContent.includes('At least ₦150,000 / $500 ad spend over 30 days, paid by you directly to Meta in your own currency.'));
 
     assert.ok(

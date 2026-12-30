@@ -433,11 +433,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="grid gap-px overflow-hidden rounded-3xl border border-mk-line bg-mk-line md:grid-cols-2">
               <div className="bg-mk-ink p-6 sm:p-8 text-mk-canvas space-y-3">
                 <h3 className="font-serif-display text-2xl font-semibold">Built for you if</h3>
-                <p className="text-sm sm:text-base leading-relaxed opacity-80">Your offer is proven, your ticket is ₦100,000 / $500 or more, you can fund ads directly to Meta, and your calendar can take the calls. You want the system built and run — not another dashboard to operate.</p>
+                <p className="text-sm sm:text-base leading-relaxed opacity-80">Your offer is proven, your ticket is ₦100,000 / $500 or more, you can fund ads directly to Meta, and you — or a named closer on your team — can take and close the booked calls. You want the system built and run — not another dashboard to operate.</p>
               </div>
               <div className="bg-mk-surface p-6 sm:p-8 space-y-3">
                 <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Not for you if</h3>
-                <p className="text-sm sm:text-base leading-relaxed text-mk-muted">You sell low-ticket impulse products, have no capacity to take calls, want cold WhatsApp blasts, or expect autonomous AI and sales promises. We will say so in the free teardown.</p>
+                <p className="text-sm sm:text-base leading-relaxed text-mk-muted">You sell low-ticket impulse products, have nobody who can take and close booked calls, want cold WhatsApp blasts, or expect us to supply your setter or closer. We do not supply setters or closers — we train your in-house team. We will say so in the free teardown.</p>
               </div>
             </div>
 
@@ -468,7 +468,10 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <li key={item} className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>{item}</span></li>
                 ))}
               </ul>
-              <p className="text-sm text-mk-muted">You close the sale. We do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement.</p>
+              <div className="rounded-2xl border border-mk-accent/40 bg-mk-accent-soft p-5 space-y-2">
+                <p className="text-sm font-bold text-mk-ink">Who closes? You do — this is a requirement, not a detail.</p>
+                <p className="text-sm leading-relaxed text-mk-muted">Every client must have a closer: the owner, or a named member of your team who takes the booked calls and closes the sale. We qualify, book, remind and brief that person — we do not supply appointment setters or closers, and we do not promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement. No closer and no owner capacity? We train your in-house team first (DSS setter/closer training), and the Sprint guarantee does not start until closer capacity is in place. If leads surge, we cap and queue bookings to your closer&rsquo;s real calendar and pause or scale ads — we never book calls nobody can take.</p>
+              </div>
             </div>
             <div className="rounded-3xl bg-mk-canvas border border-mk-line p-7 sm:p-8 space-y-4 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">30-Day Qualified Pipeline Sprint</p>
@@ -510,7 +513,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">Who this is for — and the timeline.</h2>
               <ul className="space-y-2.5 text-sm sm:text-base text-mk-muted">
-                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, average ticket ₦100,000 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Proven offer, average ticket ₦100,000 / $500 or more (or first-year client value), healthy margin, calendar capacity to take 20 calls.</span></li>
+                <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span><strong className="text-mk-ink">A closer on your side:</strong> you as owner, or a named team member, take every booked call and close. We do not supply setters or closers — DSS trains your in-house team, and graduate placement is future and conditional. No closer capacity, no Sprint guarantee.</span></li>
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>At least ₦150,000 / $500 ad spend over 30 days, paid by you directly to Meta in your own currency.</span></li>
                 <li className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>Approvals within 48 hours. Build takes 3–5 extra days if starting from zero assets; the 30-day clock starts at ads-live.</span></li>
               </ul>
@@ -698,7 +702,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         {/* SECONDARY: SaaS + DSS, deliberately small */}
         <section className="py-10 bg-mk-surface border-y border-mk-line">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-            <p className="text-sm text-mk-muted"><strong className="text-mk-ink">Prefer to run it yourself?</strong> CloseCraft software from ₦15,000/month in Nigeria / $29/month international, 7-day free trial. Digital Sales School January cohort trains setters and closers with scored practice and mentorship. No job guarantee.</p>
+            <p className="text-sm text-mk-muted"><strong className="text-mk-ink">Prefer to run it yourself?</strong> CloseCraft software from ₦15,000/month in Nigeria / $19/month international, 7-day free trial. Digital Sales School January cohort trains setters and closers with scored practice and mentorship. No job guarantee.</p>
             <div className="flex gap-4 shrink-0">
               <Link href="/pricing" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">Software pricing</Link>
               <Link href="/dss" className="min-h-[48px] inline-flex items-center text-sm font-semibold text-mk-accent">DSS January cohort</Link>

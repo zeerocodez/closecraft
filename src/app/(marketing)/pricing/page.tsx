@@ -2,7 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { HomepagePricingSection } from '@/components/landing/HomepagePricingSection';
-import { BundlePricingSection } from '@/components/landing/BundlePricingSection';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
@@ -12,7 +11,7 @@ export const metadata = {
     canonical: 'https://www.closecrafthq.com/pricing',
   },
   description:
-    'CloseCraft HQ bundle pricing — software workspace plus done-for-you service in one fixed price: Launch ₦60,000 / $249, Growth Sprint ₦120,000 / $499, Scale ₦150,000 / $599 monthly. Nigeria naira or international USD by invoice via Grey Business. Software-only: Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo; international $29/$59/$119 monthly.',
+    'CloseCraft HQ software pricing in naira and USD: Starter ₦15,000 / $19 monthly, Growth ₦35,000 / $49 monthly, Scale ₦75,000 / $99 monthly, Enterprise custom. 7-day free trial, no credit card. Done-for-you bundle pricing is on the homepage.',
   openGraph: {
     title: 'CloseCraft HQ Pricing | Workspace Subscriptions, Growth Services & Lead Recovery',
     url: 'https://www.closecrafthq.com/pricing',
@@ -28,13 +27,26 @@ export default function PricingPage() {
       <MarketingHeader />
 
       <main className="pt-20">
-        <section className="bg-mkt-canvas px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <BundlePricingSection />
+        <HomepagePricingSection />
+
+        <section className="bg-mkt-canvas px-4 pb-16 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl rounded-2xl border border-mk-accent/40 bg-mk-accent-soft p-6 space-y-2">
+            <h2 className="text-base font-bold text-mk-ink">
+              Buying a done-for-you bundle? Every bundle needs a closer on your side.
+            </h2>
+            <p className="text-sm leading-relaxed text-mk-muted">
+              We qualify, book, remind and brief — the owner or a named member of your team
+              takes the booked calls and closes the sale. We do not supply appointment setters
+              or closers in any bundle. No setter or closer yet? DSS trains your in-house team
+              first, and the Growth guarantee does not start until closer capacity is in place.
+              Graduate placement is future and conditional on certified DSS graduates.{' '}
+              <Link href="/#bundle-pricing" className="font-bold text-mk-accent underline">
+                See bundle pricing on the homepage
+              </Link>
+              .
+            </p>
           </div>
         </section>
-
-        <HomepagePricingSection />
 
         {/* Phase 3: services pricing lives one click deeper, on its own page */}
         <section className="border-t border-mkt-section-line bg-mkt-canvas px-4 py-16 sm:px-6 lg:px-8">

@@ -195,7 +195,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
 
     const faqs = readRel('src/lib/data/homepage-faqs.ts');
     const faqMatches = faqs.match(/\bq:\s*'/g) || [];
-    assert.strictEqual(faqMatches.length, 15, `Expected 15 DFY FAQ items, found ${faqMatches.length}`); // +coverage/founder FAQs 30 Dec 2026
+    assert.strictEqual(faqMatches.length, 17, `Expected 17 DFY FAQ items, found ${faqMatches.length}`); // +coverage/founder FAQs, +closer-requirement FAQs 30 Dec 2026
 
     const pixel = readRel('src/components/analytics/AnalyticsScripts.tsx');
     assert.match(pixel, /NEXT_PUBLIC_META_PIXEL_ID/);
