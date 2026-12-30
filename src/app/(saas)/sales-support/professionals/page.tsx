@@ -115,7 +115,7 @@ export default async function AssignedProfessionalsPage() {
           <div className="space-y-1">
             <h3 className="font-serif font-bold text-base text-white">No Active Service Engagements</h3>
             <p className="text-xs text-gray-400 max-w-md mx-auto">
-              Your workspace has no active engagement. Request a Lead Leak Audit, Follow-Up Setup, a pilot, or a DSS Team Sprint assessment for your in-house team.
+              Your workspace has no active engagement. Request the free Lead Leak Teardown, Follow-Up Setup, a pilot, or a DSS Team Sprint assessment for your in-house team.
             </p>
           </div>
           <Link

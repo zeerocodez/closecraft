@@ -104,7 +104,7 @@ export default function ContactClient() {
                 Get In Touch With The CloseCraft Team
               </h1>
               <p className="text-xs sm:text-sm text-[#8A9CAE] leading-relaxed">
-                Whether you want a Lead Leak Audit, Follow-Up Setup, a campaign pilot, DSS Team Sprint training for your in-house team, or our software—we are here to help. We do not currently supply closers or appointment setters.
+                Whether you want a free Lead Leak Teardown, Follow-Up Setup, a campaign pilot, DSS Team Sprint training for your in-house team, or our software—we are here to help. We do not currently supply closers or appointment setters.
               </p>
             </div>
 

@@ -25,7 +25,7 @@ const RECOVERY_TIERS_PUBLIC = [
 
 /**
  * ServicesPricingSection — Lead Recovery tiers and the upgraded offer
- * ladder (Audit / Setup / Pilot / Kit / Team Sprint / conditional
+ * ladder (Teardown / Setup / Pilot / Kit / Team Sprint / conditional
  * placement). Platform Upgrade Phase 3
  * moved them out of HomepagePricingSection onto their own page
  * (/pricing/services) so the workspace plans stand alone on /pricing and
@@ -44,7 +44,7 @@ export function ServicesPricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           size="display"
           eyebrow="Pricing"
           title="Services Pricing"
-          description="Fixed packages, published prices, written terms — Nigeria ₦ / International $. Free Teardown, Audit, 30-Day Sprint, Ads-Only, setter and closer training, and Lead Recovery."
+          description="Fixed packages, published prices, written terms — Nigeria ₦ / International $. Free Teardown, 30-Day Sprint, Ads-Only, setter and closer training, and Lead Recovery."
         />
 
         {/* Regional Currency Control — mirrors the workspace plans page */}

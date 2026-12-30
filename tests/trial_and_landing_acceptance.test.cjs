@@ -256,7 +256,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
     assert.ok(landingWrapperContent.includes('Your enquiries should become booked calls. We build the system that gets them there.'));
     assert.ok(!landingWrapperContent.includes('Done-for-you client acquisition')); // hero eyebrow removed 30 Dec 2026
     assert.ok(landingWrapperContent.includes('Get My Free Lead Leak Teardown'));
-    assert.ok(landingWrapperContent.includes('Or request the ₦50,000 Audit'));
+    assert.ok(!landingWrapperContent.includes('Or request the ₦50,000 Audit'), 'paid Audit removed 30 Dec 2026');
     assert.ok(landingWrapperContent.includes('20 qualified booked calls in 30 days from ads-live'));
     assert.ok(landingWrapperContent.includes('wa.me/2349026365853'));
   });
@@ -295,7 +295,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // RE-PINNED 15 Dec 2026: managed-sales-with-supplied-closers copy
   // replaced by audit/pilot/Team Sprint truth.
   it('verifies approved Managed Sales copy & button in LandingClientWrapper', () => {
-    assert.ok(landingWrapperContent.includes('Request an Audit, Pilot or Team Sprint Assessment'));
+    assert.ok(landingWrapperContent.includes('Request a Pilot or Team Sprint Assessment'));
     assert.ok(landingWrapperContent.includes('We do not currently supply closers or setters'));
     assert.ok(landingWrapperContent.includes("modalFormType === 'SERVICE_ENQUIRY'"));
   });

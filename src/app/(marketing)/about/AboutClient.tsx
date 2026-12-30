@@ -236,7 +236,7 @@ export default function AboutClient() {
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-white">Start With the Free Lead Leak Teardown</h2>
           <p className="text-xs sm:text-sm text-[#A7B7C7]">
-            See exactly where your enquiries leak, free — no call needed to start. Businesses that pass the fit check then move to the Lead Leak Audit (₦50,000 in Nigeria / $149 international), credited in full toward the Sprint.
+            See exactly where your enquiries leak, free — no call needed to start. Businesses that pass the fit check then move straight to the Sprint — there is no paid audit step.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a

@@ -10,7 +10,6 @@ test('productized packages: fixed scope, dual currency, setters/closers provisio
   const pkg = read('src/components/landing/ProductPackages.tsx');
   for (const name of [
     'Free Lead Leak Teardown',
-    'Lead Leak Audit',
     '30-Day Qualified Pipeline Sprint',
     'Continuation',
     'Ads-Only',
@@ -20,7 +19,7 @@ test('productized packages: fixed scope, dual currency, setters/closers provisio
     'DSS Graduate Placement',
   ]) assert.ok(pkg.includes(name), `missing package ${name}`);
   // current governing prices, Nigeria + international
-  for (const price of ['₦50,000', '$149', '₦150,000', '$599', '₦200,000/mo', '$799/mo', '$349'])
+  for (const price of ['₦150,000', '$599', '₦200,000/mo', '$799/mo', '$349'])
     assert.ok(pkg.includes(price), `missing price ${price}`);
   assert.ok(pkg.includes('20 qualified booked calls'));
   assert.ok(pkg.includes('Grey Business'));
@@ -29,6 +28,7 @@ test('productized packages: fixed scope, dual currency, setters/closers provisio
   assert.ok(pkg.includes('do not currently supply closers'));
   assert.ok(pkg.includes('future and conditional'));
   assert.ok(!pkg.includes('₦250,000'), 'stale pilot price must not return');
+  assert.ok(!pkg.includes('Lead Leak Audit'), 'paid Audit removed 30 Dec 2026');
 });
 
 test('packages wired into pricing and setter/closer pages', () => {

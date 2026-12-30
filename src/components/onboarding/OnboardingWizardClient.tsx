@@ -1328,7 +1328,7 @@ export default function OnboardingWizardClient({
                 Ready to accelerate your revenue pipeline?
               </h4>
               <p className="text-xs text-on-surface-variant max-w-xl mt-1 leading-relaxed">
-                Browse packages for the Lead Leak Audit, Follow-Up Setup, the Ads + Follow-Up Pilot, First Campaign Kit, Lead Recovery, or DSS Team Sprint training for your in-house team.
+                Browse packages for the free Lead Leak Teardown, Follow-Up Setup, the Ads + Follow-Up Pilot, First Campaign Kit, Lead Recovery, or DSS Team Sprint training for your in-house team.
               </p>
             </div>
             <button

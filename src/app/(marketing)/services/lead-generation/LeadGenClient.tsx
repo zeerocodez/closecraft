@@ -55,7 +55,7 @@ export default function LeadGenClient() {
   const faqs = [
     {
       q: 'Do you guarantee leads or sales?',
-      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is narrower and conditional: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦150,000+, margin and close-rate maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. Closing and revenue stay with you.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is narrower and conditional: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦150,000+, margin and close-rate maths checked in the free teardown), or we work free for up to 30 more days, then pro-rata fee credit. Closing and revenue stay with you.',
     },
     {
       q: 'Is ad spend included in your fee?',
@@ -67,7 +67,7 @@ export default function LeadGenClient() {
     },
     {
       q: 'What if I already have leads and just need help following up?',
-      a: 'You can start with CloseCraft software to organise your existing enquiries, a Lead Leak Audit (₦50,000, credited within 30 days), Follow-Up Setup, or DSS Team Sprint training for your in-house team. You do not need our lead generation service.',
+      a: 'You can start with CloseCraft software to organise your existing enquiries, the free Lead Leak Teardown, Follow-Up Setup, or DSS Team Sprint training for your in-house team. You do not need our lead generation service.',
     },
     {
       q: 'Who handles the enquiries when they come in?',
@@ -288,7 +288,7 @@ export default function LeadGenClient() {
                 <li>Recommended ad spend from ₦150,000 / $500 per month, paid by you directly to Meta</li>
                 <li>Not included: WhatsApp answering, qualification, booking, reminders or any lead/booked-call guarantee</li>
               </ul>
-              <p className="text-[11px] text-[#8A9CAE]">14-day Ads Test, only where the Sprint is not a fit or you already have a landing page and setter: ₦90,000 / $349 management + at least ₦75,000 / $250 ad spend direct to Meta, with the Audit credited toward a Sprint within 30 days.</p>
+              <p className="text-[11px] text-[#8A9CAE]">14-day Ads Test, only where the Sprint is not a fit or you already have a landing page and setter: ₦90,000 / $349 management + at least ₦75,000 / $250 ad spend direct to Meta.</p>
             </div>
 
             <div className="rounded-3xl bg-[#090D12] border border-amber-500/40 p-6 space-y-4 shadow-xl">
@@ -299,13 +299,13 @@ export default function LeadGenClient() {
                 <li>Page, Instagram and ad account created in your name if needed, landing page, Meta ads</li>
                 <li>WhatsApp acknowledged instantly; named human reply within 15 minutes in coverage — AI drafts, the human sends, qualifies and books when a prospect qualifies</li>
                 <li>20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit</li>
-                <li>Conditions: proven offer, ticket ₦150,000+ / $750+, margin/close-rate maths checked in the Audit, at least ₦150,000 / $500 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours. USD by invoice via Grey Business</li>
+                <li>Conditions: proven offer, ticket ₦150,000+ / $750+, margin/close-rate maths checked in the free teardown, at least ₦150,000 / $500 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours. USD by invoice via Grey Business</li>
               </ul>
             </div>
           </div>
 
           <p className="text-xs text-[#8A9CAE] text-center">
-            Add-ons: creative pack from ₦60,000 · landing page from ₦150,000 · asset creation/remediation ₦100,000. Sprint-fit businesses start with the free Lead Leak Teardown or the Audit (₦50,000 / $149), credited toward the Sprint.
+            Add-ons: creative pack from ₦60,000 · landing page from ₦150,000 · asset creation/remediation ₦100,000. Sprint-fit businesses start with the free Lead Leak Teardown, then move straight to the Sprint.
           </p>
         </section>
 

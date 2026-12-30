@@ -138,9 +138,7 @@ test('placement is future and conditional only', () => {
 test('upgraded ladder prices published exactly as approved', () => {
   const pricing = read('src/components/landing/ServicesPricingSection.tsx') + read('src/components/landing/ProductPackages.tsx');
   for (const needle of [
-    'Lead Leak Audit',
-    '₦50,000',
-    'Credited in full toward the Sprint',
+    'Free Lead Leak Teardown',
     '30-Day Qualified Pipeline Sprint',
     '₦150,000',
     '$599',

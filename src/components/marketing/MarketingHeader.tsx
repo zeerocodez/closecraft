@@ -87,7 +87,6 @@ export default function MarketingHeader({ onServiceEnquiry, onOpenAudit }: Marke
                 </Link>
                 {renderEnquiryItem('Team training', 'DSS Team Sprint', 'Train your in-house setters and closers')}
                 {renderEnquiryItem('Ads + follow-up pilot', 'Ads + Follow-Up Pilot', 'From ₦250,000 + ad spend; we coach your closers')}
-                {renderEnquiryItem('Lead Leak Audit', 'Lead Leak Audit', '₦50,000, credited within 30 days')}
               </div>
             </div>
 

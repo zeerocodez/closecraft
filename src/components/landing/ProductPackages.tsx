@@ -53,21 +53,6 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
     href: '/audit',
   },
   {
-    id: 'audit',
-    name: 'Lead Leak Audit',
-    ngn: '₦50,000',
-    usd: '$149',
-    timeline: '48-hour clock starts when your records are complete',
-    deliverables: [
-      'Measured funnel with denominators — unmeasured stages named, never guessed',
-      'Eight-zone leak scorecard with evidence and a written fix plan',
-      'Sprint eligibility decision against the maths gate',
-    ],
-    terms: 'Credited in full toward the Sprint when you proceed within 30 days.',
-    cta: 'Start with the Audit',
-    href: '/audit',
-  },
-  {
     id: 'sprint',
     name: '30-Day Qualified Pipeline Sprint',
     ngn: '₦150,000',

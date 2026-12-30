@@ -62,7 +62,7 @@ export default function SalesOutsourcingPage() {
     },
     {
       question: 'How do we start?',
-      answer: 'Start with the Lead Leak Audit (NGN 50,000, credited within 30 days) or request a Team Sprint assessment. Team Sprint is priced per team after assessment.',
+      answer: 'Start with the free Lead Leak Teardown or request a Team Sprint assessment. Team Sprint is priced per team after assessment.',
     },
     {
       question: 'What tools and CRM do you operate on?',

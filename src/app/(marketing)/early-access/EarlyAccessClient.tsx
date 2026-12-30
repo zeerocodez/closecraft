@@ -156,11 +156,11 @@ export default function EarlyAccessClient() {
   const faqs = [
     {
       q: 'What is the CloseCraft Early Access Programme?',
-      a: 'CloseCraft Early Access is the onboarding track every client follows: free Lead Leak Teardown, ₦50,000 Audit credited toward the Sprint, the 30-Day Qualified Pipeline Sprint, premium Ads-Only management where the Sprint is not a fit, and DSS Team Sprint training for in-house teams.',
+      a: 'CloseCraft Early Access is the onboarding track every client follows: free Lead Leak Teardown, then the 30-Day Qualified Pipeline Sprint, premium Ads-Only management where the Sprint is not a fit, and DSS Team Sprint training for in-house teams.',
     },
     {
       q: 'Do you guarantee sales revenue or lead numbers?',
-      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is conditional and specific: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦150,000+, maths checked in the Audit), or we work free for up to 30 more days, then pro-rata fee credit. We do not supply a bench of closers or setters, and closing stays with you.',
+      a: 'Ads-Only carries no lead, booked-call, revenue or ROAS guarantee. The Sprint guarantee is conditional and specific: 20 qualified booked calls in 30 days from ads-live for eligible businesses (ticket ₦150,000+, maths checked in the free teardown), or we work free for up to 30 more days, then pro-rata fee credit. We do not supply a bench of closers or setters, and closing stays with you.',
     },
     {
       q: 'How does CloseCraft integrate with our existing team?',
@@ -168,7 +168,7 @@ export default function EarlyAccessClient() {
     },
     {
       q: 'How do we start?',
-      a: 'Start with the Lead Leak Audit (₦50,000, credited within 30 days) for the diagnosis, fix order and eligibility verdict, or request a Team Sprint assessment for your in-house team.',
+      a: 'Start with the free Lead Leak Teardown for the diagnosis, fix order and eligibility verdict, or request a Team Sprint assessment for your in-house team.',
     },
     {
       q: 'Are there long-term locked contracts?',

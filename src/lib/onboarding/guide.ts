@@ -318,7 +318,7 @@ export const HELP_LINKS = [
   },
   {
     label: 'Growth Services catalogue',
-    detail: 'DFY Sprint, Lead Leak Audit, DSS Team Sprint and more.',
+    detail: 'DFY Sprint, free Lead Leak Teardown, DSS Team Sprint and more.',
     href: '/services',
     external: false,
   },

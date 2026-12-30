@@ -5,7 +5,6 @@
  * Client always pays Meta directly in their own currency. */
 export const GLOBAL_PRICING = {
   teardown: { NGN: 0, USD: 0 },
-  audit: { NGN: 50000, USD: 149 },
   sprint: { NGN: 150000, USD: 599 },
   continuationMonthly: { NGN: 200000, USD: 799 },
   adsOnlySetup: { NGN: 75000, USD: 199 },
@@ -63,7 +62,7 @@ export const BUNDLE_PLANS = [
       'WhatsApp qualification and booking; reminders inside the 24-hour window, template reminders outside it once Meta approves the template on your number',
       'Guarantee caps: 1 offer, 1 location, 150 leads; calendar capacity and 48-hour approvals; clock pauses as agreed in writing',
       'Named human responder in agreed coverage; AI drafts, humans send',
-      'Audit fee credited toward this bundle',
+      'Free Lead Leak Teardown and fit check before the Sprint starts',
     ],
     excluded: [],
   },

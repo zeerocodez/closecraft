@@ -63,7 +63,7 @@ export default function SalesClosingClient() {
     },
     {
       q: 'How does the commercial model work?',
-      a: 'Start with a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment — Team Sprint is priced per team after assessment, with no published per-seat rate. The 30-Day Qualified Pipeline Sprint is ₦150,000 in Nigeria / $599 internationally, plus ad spend (at least ₦150,000 / $500) paid by you directly to Meta.',
+      a: 'Start with the free Lead Leak Teardown or request a Team Sprint assessment — Team Sprint is priced per team after assessment, with no published per-seat rate. The 30-Day Qualified Pipeline Sprint is ₦150,000 in Nigeria / $599 internationally, plus ad spend (at least ₦150,000 / $500) paid by you directly to Meta.',
     },
   ];
 
@@ -165,7 +165,7 @@ export default function SalesClosingClient() {
             <p className="text-2xl font-bold text-white">Fixed scope. Published price. Written terms.</p>
             <p className="text-sm text-slate-400 mt-2">Nigeria ₦ shown — international USD pricing on the services pricing page.</p>
           </div>
-          <ProductPackages only={['closer-coaching', 'sprint', 'audit', 'placement']} />
+          <ProductPackages only={['closer-coaching', 'sprint', 'teardown', 'placement']} />
         </div>
       </section>
 

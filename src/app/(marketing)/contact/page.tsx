@@ -5,13 +5,13 @@ import { getOrganizationJsonLd, getBreadcrumbJsonLd } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
   title: 'Contact CloseCraft HQ — Sales & Support',
-  description: 'Reach the Closecraft sales and solutions engineering team. Inquire about the Lead Leak Audit, Follow-Up Setup, campaign pilots, DSS Team Sprint training for your in-house team, or revenue software.',
+  description: 'Reach the Closecraft sales and solutions engineering team. Inquire about the free Lead Leak Teardown, Follow-Up Setup, campaign pilots, DSS Team Sprint training for your in-house team, or revenue software.',
   alternates: {
     canonical: 'https://www.closecrafthq.com/contact',
   },
   openGraph: {
     title: 'Contact CloseCraft HQ — Sales & Support',
-    description: 'Reach the Closecraft sales and solutions engineering team. Inquire about the Lead Leak Audit, Follow-Up Setup, campaign pilots, DSS Team Sprint training for your in-house team, or revenue software.',
+    description: 'Reach the Closecraft sales and solutions engineering team. Inquire about the free Lead Leak Teardown, Follow-Up Setup, campaign pilots, DSS Team Sprint training for your in-house team, or revenue software.',
     url: 'https://www.closecrafthq.com/contact',
     siteName: 'Closecraft',
     locale: 'en_US',

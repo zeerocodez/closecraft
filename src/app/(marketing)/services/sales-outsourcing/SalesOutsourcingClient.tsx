@@ -56,7 +56,7 @@ export default function SalesOutsourcingClient() {
     {
       step: '01',
       title: 'Offer Diagnostic & Economics Mapping',
-      desc: 'The Lead Leak Audit (₦50,000, credited within 30 days) analyses enquiry-to-close leakage, unit economics and fit — including a \u201cdo not proceed\u201d verdict where that is the honest answer.',
+      desc: 'The free Lead Leak Teardown analyses enquiry-to-close leakage, unit economics and fit — including a \u201cdo not proceed\u201d verdict where that is the honest answer.',
     },
     {
       step: '02',
@@ -82,7 +82,7 @@ export default function SalesOutsourcingClient() {
     },
     {
       q: 'How do we start?',
-      a: 'Start with the Lead Leak Audit (₦50,000, credited within 30 days) for the diagnosis and fix order, or request a Team Sprint assessment. Team Sprint is priced per team after assessment — no published per-seat rate.',
+      a: 'Start with the free Lead Leak Teardown for the diagnosis and fix order, or request a Team Sprint assessment. Team Sprint is priced per team after assessment — no published per-seat rate.',
     },
     {
       q: 'What about hiring DSS graduates later?',
@@ -144,7 +144,7 @@ export default function SalesOutsourcingClient() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-10 border-t border-white/10 text-left">
             <div>
               <p className="text-2xl font-bold text-white">₦50k</p>
-              <p className="text-xs text-[#8A9CAE] mt-0.5">Lead Leak Audit, credited within 30 days</p>
+              <p className="text-xs text-[#8A9CAE] mt-0.5">Free Lead Leak Teardown, no obligation</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-[#45bfae]">12/16</p>
@@ -321,7 +321,7 @@ export default function SalesOutsourcingClient() {
             Stop Losing High-Value Enquiries to Slow Follow-Up
           </h2>
           <p className="text-xs sm:text-sm text-[#A7B7C7] max-w-xl mx-auto">
-            Book a Lead Leak Audit (₦50,000, credited within 30 days) or request a Team Sprint assessment for your in-house team.
+            Book the free Lead Leak Teardown or request a Team Sprint assessment for your in-house team.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

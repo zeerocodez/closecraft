@@ -178,9 +178,8 @@ export function BundlePricingSection({
       </div>
 
       <p className="mt-6 text-sm leading-relaxed text-mk-muted">
-        Same pathway in every market — free Lead Leak Teardown first, then the Audit
-        (₦50,000 / $149, credited toward the Growth bundle) checks your ticket, margin and
-        close-rate maths before any bundle starts. {USD_PAYMENT_NOTE} You own your Page,
+        Same pathway in every market — free Lead Leak Teardown first: it checks your
+        ticket, margin, close-rate maths and offer grade before any bundle starts. {USD_PAYMENT_NOTE} You own your Page,
         Instagram, ad account, WhatsApp number and data throughout.
       </p>
       <p className="mt-4 rounded-2xl border border-mk-accent/40 bg-mk-accent-soft px-5 py-4 text-sm leading-relaxed text-mk-muted">

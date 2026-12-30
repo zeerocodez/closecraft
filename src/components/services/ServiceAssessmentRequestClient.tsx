@@ -161,7 +161,7 @@ export default function ServiceAssessmentRequestClient({
           Service Assessment & Scoping Journey
         </h1>
         <p className="text-sm text-on-surface-variant mt-1">
-          Evaluate fit for the Lead Leak Audit, Follow-Up Setup, the 30-Day Ads + Follow-Up Pilot, First Campaign Kit, or DSS Team Sprint training for your in-house team. We do not currently supply closers or appointment setters.
+          Evaluate fit for the free Lead Leak Teardown, Follow-Up Setup, the 30-Day Ads + Follow-Up Pilot, First Campaign Kit, or DSS Team Sprint training for your in-house team. We do not currently supply closers or appointment setters.
         </p>
       </div>
 
@@ -216,7 +216,7 @@ export default function ServiceAssessmentRequestClient({
         <p className="text-xs text-on-surface-variant leading-relaxed">
           <strong>Raw Enquiry:</strong> Any incoming phone, email, or chat interaction before qualification.<br />
           <strong>Qualified Conversation:</strong> A prospect who meets your ICP, has budget/need, and engaged in discovery.<br />
-          <strong>Fit guideline:</strong> Pilots require a named in-house closer, calendar capacity, a stable offer, minimum ad spend and approvals within 48 hours. Where fit is not there, the audit verdict can be \u201cdo not proceed\u201d.
+          <strong>Fit guideline:</strong> Pilots require a named in-house closer, calendar capacity, a stable offer, minimum ad spend and approvals within 48 hours. Where fit is not there, the teardown verdict can be \u201cdo not proceed\u201d.
         </p>
       </div>
 

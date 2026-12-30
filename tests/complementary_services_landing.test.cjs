@@ -32,7 +32,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
 
     // The single primary CTA, repeated only as the closing CTA
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
-    assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
+    assert.ok(!landingContent.includes('Or request the ₦50,000 Audit'), 'paid Audit removed 30 Dec 2026');
     assert.ok(landingContent.includes('30-Day Qualified Pipeline Sprint: ₦150,000'));
     assert.ok(landingContent.includes('wa.me/2349026365853'));
 
@@ -99,7 +99,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // training, pilot and audit are the dropdown offers.
     assert.ok(landingContent.includes('DSS Team Sprint'));
     assert.ok(landingContent.includes('Ads + Follow-Up Pilot'));
-    assert.ok(landingContent.includes('Lead Leak Audit'));
+    assert.ok(!landingContent.includes('Lead Leak Audit'), 'paid Audit removed 30 Dec 2026');
     assert.ok(!landingContent.includes('External Sales Professionals'));
 
     // Primary action remains unchanged
@@ -119,7 +119,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // Canonical DFY pricing, plus the secondary software trial terms
     assert.ok(faqData.includes('₦150,000 in Nigeria / $599 international — one defined pathway tailored to your offer'));
     assert.ok(!faqData.includes('founding'), 'no founding Sprint pricing');
-    assert.ok(faqData.includes('Audit (₦50,000 / $149) is credited toward the Sprint'));
+    assert.ok(faqData.includes('no paid audit step'));
     assert.ok(faqData.includes('starts at ₦25,000/month'));
     assert.ok(faqData.includes('7-day free trial'));
   });
@@ -134,7 +134,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     // Service interests supported — RE-PINNED 15 Dec 2026: upgraded
     // ladder options replace external setter/closer options.
     assert.ok(landingContent.includes('Team training'));
-    assert.ok(landingContent.includes('Lead Leak Audit'));
+    assert.ok(!landingContent.includes('Lead Leak Audit'), 'paid Audit removed 30 Dec 2026');
     assert.ok(landingContent.includes('Follow-up setup'));
     assert.ok(landingContent.includes('Ads + follow-up pilot'));
     assert.ok(landingContent.includes('Placement interest list'));

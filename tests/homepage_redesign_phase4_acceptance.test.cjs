@@ -55,7 +55,7 @@ test('CloseCraft HQ Phase 4: Complete Landing Page Redesign Acceptance Tests', a
     );
     // Primary and secondary CTAs (DFY teardown + Audit)
     assert.ok(landingContent.includes('Get My Free Lead Leak Teardown'));
-    assert.ok(landingContent.includes('Or request the ₦50,000 Audit'));
+    assert.ok(!landingContent.includes('Or request the ₦50,000 Audit'), 'paid Audit removed 30 Dec 2026');
 
     // Hero Contrast Visual: Without System vs With CloseCraft
     assert.ok(heroVisualContent.includes('Without a System'));

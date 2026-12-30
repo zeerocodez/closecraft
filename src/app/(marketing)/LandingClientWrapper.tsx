@@ -7,7 +7,6 @@ import {
   ArrowRight,
   X,
   CheckCircle2,
-  ChevronRight,
   MessageCircle,
   Check
 } from 'lucide-react';
@@ -151,9 +150,9 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         modalFormType === 'TEARDOWN'
           ? 'Your free Lead Leak Teardown is booked in. We will review your Page, site and ads publicly, then WhatsApp you to arrange a 15-minute call with your 3 biggest leaks. Prefer to start now? Use the WhatsApp button below.'
           : modalFormType === 'AUDIT'
-          ? 'Your ₦50,000 Lead Leak Audit request is in. We will WhatsApp/email you the payment and intake-records step; the 48-hour clock starts when your records are complete. The fee is credited toward the Sprint within 30 days of delivery.'
+          ? 'Your free Lead Leak Teardown is booked in. We will review your Page, site and ads publicly, then WhatsApp you to arrange a 15-minute call with your 3 biggest leaks.'
           : modalFormType === 'MANAGED_SALES'
-          ? 'Your request has been received. Our team will contact you to review your volume and recommend the right next step — audit, setup, pilot or Team Sprint.'
+          ? 'Your request has been received. Our team will contact you to review your volume and recommend the right next step — teardown, setup, pilot or Team Sprint.'
           : 'Your request has been received. We will contact you using the details you provided to discuss your current follow-up process.'
       );
     } catch (error) {
@@ -170,7 +169,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
     setAuditSuccess(null);
 
     const isTeamTraining = serviceFormData.serviceInterest === 'Team training';
-    const isExecutionService = ['Ads + follow-up pilot', 'Follow-up setup', 'Lead Leak Audit'].includes(serviceFormData.serviceInterest);
+    const isExecutionService = ['Ads + follow-up pilot', 'Follow-up setup'].includes(serviceFormData.serviceInterest);
 
     const payload = {
       name: serviceFormData.name.trim(),
@@ -214,7 +213,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
   return (
     <div className="bg-mk-canvas text-mk-ink min-h-screen pb-24 lg:pb-0 selection:bg-mk-accent selection:text-mk-on-accent font-sans antialiased">
       {/* NAVIGATION (shared) */}
-      <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('AUDIT')} />
+      <MarketingHeader onServiceEnquiry={openServiceEnquiry} onOpenAudit={() => openAudit('TEARDOWN')} />
 
       <main className="pt-20">
         {/* HERO — scroll-stopping: outcome + guarantee + price + CTA + image above the fold */}
@@ -234,20 +233,17 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('hero'); openAudit('TEARDOWN'); }} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-mk-accent px-8 py-4 text-center text-base font-bold text-mk-on-accent shadow-xl shadow-mk-accent/25 transition-all hover:bg-mk-accent-strong active:scale-[0.98] sm:w-auto sm:text-lg">
                     <MessageCircle size={20} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
                   </a>
-                  <button type="button" onClick={() => openAudit('AUDIT')} className="inline-flex min-h-[48px] items-center justify-center gap-1.5 px-3 py-3 text-sm font-semibold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong">
-                    <span>Or request the ₦50,000 Audit</span><ChevronRight size={15} />
-                  </button>
                 </div>
                 <div className="grid gap-px overflow-hidden rounded-2xl border border-mk-line bg-mk-line sm:grid-cols-2">
                   <div className="bg-mk-surface p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-mk-accent">The guarantee</p>
                     <p className="mt-2 text-base font-bold leading-snug text-mk-ink">20 qualified booked calls in 30 days from ads-live — or we work free for up to 30 more days until delivered.</p>
-                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦150,000+ / $750+, margin and close-rate maths checked in the Audit, you fund at least ₦150,000 / $500 ad spend paid directly to Meta. Then pro-rata fee credit. Caps: 1 offer, 1 location, 150 leads; calendar capacity and 48-hour approvals required; clock pauses as agreed in writing. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally — USD by invoice, route confirmed on your invoice.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-mk-muted">Conditions: proven offer, ticket ₦150,000+ / $750+, margin and close-rate maths checked in the free teardown, you fund at least ₦150,000 / $500 ad spend paid directly to Meta. Then pro-rata fee credit. Caps: 1 offer, 1 location, 150 leads; calendar capacity and 48-hour approvals required; clock pauses as agreed in writing. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally — USD by invoice, route confirmed on your invoice.</p>
                   </div>
                   <div className="bg-mk-ink p-5 text-mk-canvas">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">30-Day Sprint</p>
                     <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight">₦150,000 / $599 <span className="font-sans text-sm font-bold text-mk-accent">Nigeria / international</span></p>
-                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦150,000 Nigeria / $599 international</strong> · tailored to your offer, criteria, catalogue and tone · Audit ₦50,000 / $149 credited toward it.</p>
+                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦150,000 Nigeria / $599 international</strong> · tailored to your offer, criteria, catalogue and tone · starts with the free Lead Leak Teardown.</p>
                   </div>
                 </div>
                 <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">Not a regular ads agency: we answer, qualify and book — not just run ads. You own the assets · Ad money goes direct to Meta · Daily scoreboard · No case-study theatre — proof is built in the open. Built in Nigeria, working with WhatsApp-first businesses in Nigeria and internationally, in agreed coverage hours (Africa/Lagos, UTC+1) stated in your timezone before you pay.</p>
@@ -439,7 +435,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <ol aria-label="CloseCraft setup path" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ['1', 'Free teardown', 'We find the three biggest leaks in your current path.'],
-                ['2', 'Audit and sign-off', 'Maths, criteria, catalogue, tone and guardrails agreed in writing.'],
+                ['2', 'Fit check and sign-off', 'Maths, criteria, catalogue, tone and guardrails agreed in writing.'],
                 ['3', 'Build and ads-live', 'Assets, funnel, ads, inbox and booking go live in your name.'],
                 ['4', 'Scoreboard and improve', 'Daily proof, weekly decisions, creative killed or scaled on booked-call cost.'],
               ].map(([n, t, d]) => (
@@ -472,9 +468,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">30-Day Qualified Pipeline Sprint</p>
               <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦150,000 / $599 <span className="text-base text-mk-muted font-sans">Nigeria / international, same pathway</span></p>
               <ul className="space-y-2 text-sm text-mk-muted">
-                <li>One defined pathway, tailored to your business: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
+                <li>One defined pathway, tailored to your business: Teardown → Sprint · 50% to start, 50% at ads-live</li>
                 <li>Free Lead Leak Teardown first — no pitch if we cannot help</li>
-                <li>Or start with the Audit (₦50,000 / $149), credited toward the Sprint</li>
                 <li>Continuation ₦200,000/month Nigeria / $799/month international after proof</li>
                 <li>Ad spend is yours, paid directly to Meta — we never hold it</li>
               </ul>
@@ -503,7 +498,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 free for up to 30 more days until delivered, then credit the fee pro-rata.
                 &ldquo;Qualified&rdquo; means criteria we agree and sign before launch — not raw leads.
               </p>
-              <p className="text-sm font-semibold text-mk-ink">Built to work from a ₦150,000 / $750 ticket: ₦150,000 fee + ₦150,000 ads in Nigeria ($599 + $500 international), against 20 guaranteed qualified booked calls. The Audit checks your margin and close rate first — if the maths does not work for your business, we will tell you so before you spend.</p>
+              <p className="text-sm font-semibold text-mk-ink">Built to work from a ₦150,000 / $750 ticket: ₦150,000 fee + ₦150,000 ads in Nigeria ($599 + $500 international), against 20 guaranteed qualified booked calls. The free teardown checks your margin and close rate first — if the maths does not work for your business, we will tell you so before you spend.</p>
             </div>
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-mk-ink">Who this is for — and the timeline.</h2>
@@ -533,7 +528,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <div className="rounded-3xl bg-mk-surface border border-mk-line p-7 sm:p-8 space-y-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">The Click-to-Call System</p>
               {[
-                ['Creative testing system','Launch creative set agreed in the Audit — up to 6 creatives from your supplied raw media (new shoots excluded) — killed or scaled on cost per qualified booked call, not vanity metrics.'],
+                ['Creative testing system','Launch creative set agreed at sign-off — up to 6 creatives from your supplied raw media (new shoots excluded) — killed or scaled on cost per qualified booked call, not vanity metrics.'],
                 ['Radical transparency','Daily dashboard and weekly scorecard with denominators: enquiries, qualified, booked, showed; ad spend reconciled from Ads Manager, shown as not yet measured until reconciled.'],
                 ['Selectivity','One defined pathway tailored to your offer, criteria, catalogue and tone — one price for every client. Eligibility checked before money changes hands.'],
               ].map(([t,d]) => (
@@ -670,7 +665,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               {[
                 ['Contract before payment','Written scope, invoice, caps, ownership, qualification criteria, guarantee and clock-pause rules are agreed before the first Sprint payment: 50% to start, 50% at ads-live.'],
                 ['If we miss','We work free for up to 30 more days until 20 qualified booked calls are delivered, then credit the Sprint fee pro-rata for the shortfall. Ad spend is paid by you directly to Meta and is not held or refunded by CloseCraft.'],
-                ['Setup timeline','Teardown first; the Audit clock starts when records are complete. Starting from zero assets typically adds 3–5 build days, approvals are needed within 48 hours, and the 30-day clock starts at ads-live.'],
+                ['Setup timeline','Teardown first; fit, maths and offer grade are checked there before any Sprint is quoted. Starting from zero assets typically adds 3–5 build days, approvals are needed within 48 hours, and the 30-day clock starts at ads-live.'],
                 ['Qualified, defined','Only prospects meeting criteria you approve and sign before launch count — for example need, budget, timeline and decision-maker where relevant. Unknown is not qualified; a click or chat alone never counts. One named assigned responder owns each conversation and is the only person who sends.'],
               ].map(([t,d]) => (
                 <article key={t} className="bg-mk-surface p-6 space-y-2">
@@ -772,16 +767,16 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                       {modalFormType === 'TEARDOWN'
                         ? 'Get your free Lead Leak Teardown'
                         : modalFormType === 'AUDIT'
-                        ? 'Request the ₦50,000 Lead Leak Audit (credited)'
+                        ? 'Get your free Lead Leak Teardown'
                         : modalFormType === 'MANAGED_SALES'
-                        ? 'Request an Audit, Pilot or Team Sprint Assessment'
+                        ? 'Request a Pilot or Team Sprint Assessment'
                         : 'Show us where follow-up gets difficult.'}
                     </h3>
                     <p className="text-xs text-mk-muted mt-0.5">
                       {modalFormType === 'TEARDOWN'
                         ? 'Free. We review your public Page, site and ads, then a 15-minute call: your 3 biggest leaks and the next step. No pitch if we cannot help.'
                         : modalFormType === 'AUDIT'
-                        ? 'Deep review of ads, funnel, WhatsApp and numbers. Written scorecard + 45-minute call. ₦50,000 credited toward the Sprint within 30 days.'
+                        ? 'Free. We review your public Page, site and ads, then a 15-minute call: your 3 biggest leaks and the next step.'
                         : modalFormType === 'MANAGED_SALES'
                         ? 'We do not currently supply closers or setters — we train your in-house team and install the follow-up system.'
                         : 'We will review your enquiry volume and recommend the right setup.'}
@@ -853,7 +848,6 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     className={inputClass}
                   >
                     <option value="Team training">DSS Team Sprint — train our in-house team</option>
-                    <option value="Lead Leak Audit">Lead Leak Audit (₦50,000, credited)</option>
                     <option value="Follow-up setup">Follow-Up Setup (from ₦150,000)</option>
                     <option value="Ads + follow-up pilot">30-Day Ads + Follow-Up Pilot (from ₦250,000 + ad spend)</option>
                     <option value="First Campaign Kit">First Campaign Kit (from ₦100,000)</option>
@@ -1182,7 +1176,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     disabled={auditBusy}
                     className="min-h-[48px] px-6 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-sm font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-mk-accent/25"
                   >
-                    {auditBusy ? 'Submitting...' : modalFormType === 'TEARDOWN' ? 'Book My Free Teardown' : modalFormType === 'AUDIT' ? 'Request My ₦50,000 Audit' : 'Request My Revenue Audit'}
+                    {auditBusy ? 'Submitting...' : modalFormType === 'TEARDOWN' ? 'Book My Free Teardown' : modalFormType === 'AUDIT' ? 'Book My Free Teardown' : 'Request My Revenue Audit'}
                   </button>
                 </div>
               </form>
