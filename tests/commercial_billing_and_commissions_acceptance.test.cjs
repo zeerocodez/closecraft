@@ -139,7 +139,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
     assert.ok(!adminPage.includes('Math.round(gmv * 0.42)'), 'Must not contain fake 42%/28%/19%/11% multipliers');
   });
 
-  test('10. CloseCraft HQ Homepage, Demo Case Studies Disclaimer, Market Focus, 11 DFY FAQs & Meta Pixel are in place', () => {
+  test('10. CloseCraft HQ Homepage, Demo Case Studies Disclaimer, Market Focus, 12 DFY FAQs & Meta Pixel are in place', () => {
     const page = readRel('src/app/(marketing)/page.tsx');
     assert.match(page, /Done-For-You Qualified Booked Calls \| CloseCraft HQ/);
 
@@ -195,7 +195,7 @@ describe('CloseCraft HQ Commercial Architecture, Monetisation & Homepage Accepta
 
     const faqs = readRel('src/lib/data/homepage-faqs.ts');
     const faqMatches = faqs.match(/\bq:\s*'/g) || [];
-    assert.strictEqual(faqMatches.length, 11, `Expected 11 DFY FAQ items, found ${faqMatches.length}`); // +coverage/founder FAQs 30 Dec 2026
+    assert.strictEqual(faqMatches.length, 12, `Expected 12 DFY FAQ items, found ${faqMatches.length}`); // +coverage/founder/agency-difference FAQs 30 Dec 2026
 
     const pixel = readRel('src/components/analytics/AnalyticsScripts.tsx');
     assert.match(pixel, /NEXT_PUBLIC_META_PIXEL_ID/);

@@ -255,7 +255,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦120,000 Nigeria / $499 international</strong> · tailored to your offer, criteria, catalogue and tone · Audit ₦50,000 / $149 credited toward it.</p>
                   </div>
                 </div>
-                <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — proof is built in the open, on your daily scoreboard.</p>
+                <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">Not a regular ads agency: we answer, qualify and book — not just run ads. You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — proof is built in the open, on your daily scoreboard. Built in Nigeria, serving businesses worldwide.</p>
               </div>
               <figure className="relative mx-auto w-full max-w-[26rem] lg:col-span-5 lg:max-w-none motion-safe:animate-[fadeInUp_.9s_cubic-bezier(.2,.8,.2,1)_.12s_both]">
                 <div aria-hidden="true" className="absolute -left-4 top-8 hidden h-full w-full rounded-t-[12rem] border border-mk-accent/30 sm:block" />
@@ -444,21 +444,25 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         <section className="py-16 sm:py-28 bg-mk-surface border-y border-mk-line">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
             <div className="max-w-2xl space-y-4 mb-10">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">Why CloseCraft</p>
-              <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">Not another agency. Not another tool you must run.</h2>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">The CloseCraft difference</p>
+              <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">A regular ads agency stops at the click. We stop at the booked call.</h2>
+              <p className="text-base sm:text-lg text-mk-muted leading-relaxed">An ads agency sells you reach, clicks and raw leads — then the enquiries land on your phone and the follow-up is your problem. CloseCraft takes over everything after the click as well: the reply, the qualification, the booking, the reminders and the daily proof. One accountable team, measured on qualified booked calls — not impressions.</p>
             </div>
             <div className="overflow-hidden rounded-[1.75rem] border border-mk-line bg-mk-canvas">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead><tr className="border-b border-mk-line text-mk-ink">
-                  <th className="px-3 py-4 sm:px-5 font-bold"> </th><th className="px-3 py-4 sm:px-5 font-bold">Typical agency</th><th className="px-3 py-4 sm:px-5 font-bold">Automation tool</th><th className="px-3 py-4 sm:px-5 font-bold text-mk-accent">CloseCraft Sprint</th>
+                  <th className="px-3 py-4 sm:px-5 font-bold"> </th><th className="px-3 py-4 sm:px-5 font-bold">Regular ads agency</th><th className="px-3 py-4 sm:px-5 font-bold">Automation tool</th><th className="px-3 py-4 sm:px-5 font-bold text-mk-accent">CloseCraft</th>
                 </tr></thead>
                 <tbody className="text-mk-muted">
                   {[
-                    ['Builds Page, funnel and ads','Sometimes','No','Yes — in your name'],
-                    ['Answers and qualifies on WhatsApp','Rarely','Automated replies','Human-sent, under a minute in coverage'],
-                    ['Books and reminds','No','No','Yes, to signed criteria'],
-                    ['You own assets and ad money','Often unclear','Yes','Always — revocable access only'],
-                    ['Guarantee','Reports and reach','None','20 qualified booked calls, or we work free'],
+                    ['What you are buying','Reach, clicks, raw leads','Software you must run','Qualified booked calls'],
+                    ['Builds Page, funnel and ads','Sometimes','No','Yes — in your name, owned by you'],
+                    ['Answers enquiries on WhatsApp','Your problem','Automated replies','Named human, under a minute in coverage'],
+                    ['Qualifies before your calendar','Rarely','Basic flows','Yes — criteria you sign off, tailored to your offer'],
+                    ['Books, reminds, chases no-shows','No','No','Yes — booking, reminders, follow-up included'],
+                    ['Your ad money','Often bundled, unclear','Yours','Paid by you direct to Meta — we never hold it'],
+                    ['If it underdelivers','A report','Nothing','We work free up to 30 more days, then pro-rata credit'],
+                    ['Proof you can check','Monthly screenshots','Your own digging','Daily dashboard, weekly scorecard with denominators'],
                   ].map((r) => (
                     <tr key={r[0]} className="border-b border-mk-line last:border-0">
                       <td className="px-3 py-4 sm:px-5 font-semibold text-mk-ink">{r[0]}</td><td className="px-3 py-4 sm:px-5">{r[1]}</td><td className="px-3 py-4 sm:px-5">{r[2]}</td><td className="px-3 py-4 sm:px-5 font-semibold text-mk-ink">{r[3]}</td>
@@ -466,6 +470,26 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   ))}
                 </tbody>
               </table>
+            </div>
+            {/* Benefits of working with CloseCraft — outcomes, not features */}
+            <div className="mt-10">
+              <h3 className="font-serif-display text-2xl sm:text-3xl font-semibold tracking-tight text-mk-ink">What working with us gets you</h3>
+              <div className="mt-6 grid gap-px overflow-hidden rounded-[1.75rem] border border-mk-line bg-mk-line sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  ['More booked calls from the same ad spend','The leak after the click is where most budgets die. Fast replies, real qualification and booking turn enquiries you already paid for into calls on your calendar.'],
+                  ['No enquiry waits in silence','Every WhatsApp enquiry gets a named owner and a reply clock — answered in under a minute in coverage, escalated to backup at 5 minutes, to a manager at 15.'],
+                  ['Only qualified people reach your calendar','Criteria you approve before launch, tailored to your offer, catalogue and tone. AI drafts, a named human sends — no autonomous bot talking to your customers.'],
+                  ['You own everything, always','Page, Instagram, ad account, pixel, funnel, WhatsApp number and data are in your name. Our access is revocable partner access, and your ad money goes direct to Meta.'],
+                  ['One accountable team, end to end','Foundation, ads, WhatsApp follow-up, booking and reporting under one roof — no agency blaming the tool, no tool blaming your team. Founder-led, worldwide.'],
+                  ['Proof daily, guarantee in writing','Spend, enquiries, reply time, qualified, booked, showed — on your dashboard every day. Miss 20 qualified booked calls in 30 days and we work free.'],
+                ].map(([t,d]) => (
+                  <div key={t} className="space-y-2 bg-mk-canvas p-6">
+                    <p className="flex gap-2.5 font-serif-display text-lg font-semibold leading-snug text-mk-ink"><Check size={18} className="mt-1 shrink-0 text-mk-accent" /><span>{t}</span></p>
+                    <p className="text-sm leading-relaxed text-mk-muted">{d}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-5 text-sm text-mk-muted">Built in Nigeria, serving businesses worldwide — WhatsApp-first, because that is where your customers already are. You close the sale; we make sure qualified people actually reach the call.</p>
             </div>
             {/* Dashboard visual — labelled demo */}
             <div className="mt-10 rounded-3xl bg-mk-canvas border border-mk-line shadow-xl overflow-hidden">
