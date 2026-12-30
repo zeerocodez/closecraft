@@ -249,7 +249,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
         buyingIntent: 50,
         currency: 'NGN',
         nextAction: isOptOut ? 'Opted out - no further outreach' : 'First touch via WhatsApp',
-        nextActionDueAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hour SLA
+        nextActionDueAt: new Date(Date.now() + 60 * 1000), // under-a-minute first-response SLA in coverage
       },
     });
     if (isOptOut) {
@@ -339,6 +339,59 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
     await RevenueEngine.processNewLead(lead.id);
   } catch (err: any) {
     console.error(`[WhatsApp Webhook] RevenueEngine evaluation error for lead ${lead.id}:`, err.message);
+  }
+
+  // 6b. Under-a-minute loop: alert the operator immediately and leave
+  // an AI draft in the thread as an internal note, so the named human
+  // only reviews/edits/sends. The draft is NEVER dispatched — sender
+  // type INTERNAL_NOTE is team-only in the inbox and sendWhatsAppMessage
+  // is not called here. Failure-isolated: alert/draft problems must
+  // not lose the enquiry (already persisted above).
+  try {
+    const { dispatchNotificationAlert } = await import('@/lib/notifications/router');
+    await dispatchNotificationAlert({
+      category: 'SALES',
+      subject: `WhatsApp enquiry — reply within 1 minute: ${contactName} (${org.name})`,
+      text: `New WhatsApp enquiry in ${org.name} from ${contactName} (${fromPhone}):\n"${content.slice(0, 300)}"\n\nOpen the team inbox now — an AI draft is waiting for human review/send: https://www.closecrafthq.com/inbox`,
+      html: `<p>New WhatsApp enquiry in <strong>${org.name}</strong> from ${contactName} (${fromPhone}).</p><p>"${content.slice(0, 300)}"</p><p><a href="https://www.closecrafthq.com/inbox">Open team inbox — AI draft waiting for human review/send</a></p>`,
+    });
+  } catch (err) {
+    console.error('[WhatsApp Webhook] Operator alert failed:', err);
+  }
+  try {
+    const { draftReply } = await import('@/lib/ai/draftReply');
+    const freshLead = await db.lead.findUnique({
+      where: { id: lead.id },
+      select: { name: true, source: true, aiAssessment: true, nextStepsRecommendation: true, nextAction: true },
+    });
+    const thread = await db.message.findMany({
+      where: { conversationId: conversation.id, senderType: { in: ['PROSPECT', 'HUMAN', 'AI'] } },
+      orderBy: { createdAt: 'asc' },
+      take: 20,
+      select: { senderType: true, content: true },
+    });
+    const draft = await draftReply({
+      businessName: org.name,
+      leadName: freshLead?.name || contactName,
+      leadSource: freshLead?.source,
+      aiAssessment: freshLead?.aiAssessment,
+      nextStepsRecommendation: freshLead?.nextStepsRecommendation,
+      nextAction: freshLead?.nextAction,
+      purpose: 'REPLY',
+      messages: thread,
+    });
+    if (draft.draft?.trim()) {
+      await db.message.create({
+        data: {
+          conversationId: conversation.id,
+          content: `AI DRAFT (${draft.source === 'AI' ? 'AI' : 'fallback'}) — review, edit, then send as yourself:\n${draft.draft.trim()}`,
+          senderType: 'INTERNAL_NOTE',
+          status: 'DELIVERED',
+        },
+      });
+    }
+  } catch (err) {
+    console.error('[WhatsApp Webhook] Auto-draft failed (human can still draft in inbox):', err);
   }
 
   // 7. Lead Recovery Agent (AG-1) hand-off: a follow-up message from an

@@ -98,7 +98,27 @@ export default async function SettingsPage() {
   });
   const metaConnected = metaIntegration?.status === 'CONNECTED';
   const whatsappConnected = Boolean(org.whatsappPhoneNumberId && org.whatsappAccessToken);
-  const allChannelsReady = metaConnected && whatsappConnected;
+  const liveDispatchEnabled = process.env.WHATSAPP_LIVE_DISPATCH_ENABLED === 'true';
+  let approvedTemplateCount: number | null = null;
+  try {
+    approvedTemplateCount = await (db as any).whatsAppTemplate.count({
+      where: { organizationId, status: 'APPROVED' },
+    });
+  } catch { approvedTemplateCount = null; }
+  const { funnelReadiness, webhookConfiguredFromEnv } = await import('@/lib/funnel/readiness');
+  const readiness = funnelReadiness({
+    metaConnected,
+    whatsappConnected,
+    liveDispatchEnabled,
+    approvedTemplateCount,
+    wabaSubscribed: null, // live check in WhatsApp card; unknown never counts as pass
+    webhookConfigured: webhookConfiguredFromEnv(process.env),
+  });
+  // Honest gate: stored connections alone never claim operational —
+  // dry-run dispatch or no approved template blocks it, and the WABA
+  // subscription must be live-checked in the WhatsApp card.
+  const allChannelsReady = metaConnected && whatsappConnected && liveDispatchEnabled
+    && (approvedTemplateCount ?? 0) > 0 && webhookConfiguredFromEnv(process.env);
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto font-sans pb-16">
@@ -313,7 +333,7 @@ export default async function SettingsPage() {
               <span className="text-xs font-semibold text-white">Ingestion Channel Health Monitor</span>
               {allChannelsReady ? (
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
-                  ALL SYSTEMS OPERATIONAL
+                  CHANNELS READY — LIVE-CHECK WABA SUBSCRIPTION IN WHATSAPP CARD
                 </span>
               ) : (
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold">
@@ -342,6 +362,15 @@ export default async function SettingsPage() {
 
               <div className="p-3 rounded-xl bg-[#13171a] border border-white/5 space-y-1">
                 <div className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${liveDispatchEnabled ? 'bg-emerald-400' : 'bg-rose-400'}`}></span>
+                  <span className="text-xs font-bold text-white">Live dispatch</span>
+                </div>
+                <p className="text-[11px] text-gray-400 font-mono truncate">WHATSAPP_LIVE_DISPATCH_ENABLED</p>
+                <span className={`text-[10px] block font-medium ${liveDispatchEnabled ? 'text-emerald-400' : 'text-rose-400'}`}>{liveDispatchEnabled ? 'Live — sends deliver' : 'DRY-RUN — sends are logged, NOT delivered'}</span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#13171a] border border-white/5 space-y-1">
+                <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${whatsappConnected ? 'bg-emerald-400' : 'bg-amber-400'}`}></span>
                   <span className="text-xs font-bold text-white">WhatsApp</span>
                 </div>
@@ -349,6 +378,13 @@ export default async function SettingsPage() {
                 <span className={`text-[10px] block font-medium ${whatsappConnected ? 'text-emerald-400' : 'text-amber-400'}`}>{whatsappConnected ? 'Connected — own number' : 'Not connected — see WhatsApp Connection in the Workspace tab'}</span>
               </div>
             </div>
+            {readiness.blockers.length > 0 && (
+              <ul className="space-y-1 pt-1">
+                {readiness.blockers.map((b) => (
+                  <li key={b} className="text-[11px] text-amber-300/90">• {b}</li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </section>

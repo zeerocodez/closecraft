@@ -18,7 +18,7 @@
 
 export const WHATSAPP_TEMPLATE_CATEGORIES = ['MARKETING', 'UTILITY', 'AUTHENTICATION'] as const;
 export const WHATSAPP_TEMPLATE_STATUSES = ['APPROVED', 'PENDING', 'REJECTED'] as const;
-export const WHATSAPP_TEMPLATE_PURPOSES = ['LEAD_RECOVERY', 'GENERAL'] as const;
+export const WHATSAPP_TEMPLATE_PURPOSES = ['LEAD_RECOVERY', 'APPOINTMENT_REMINDER', 'GENERAL'] as const;
 
 /**
  * Body-parameter keys the Lead Recovery Agent knows how to fill from

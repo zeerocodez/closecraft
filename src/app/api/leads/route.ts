@@ -21,6 +21,12 @@ const leadFormSchema = z.object({
   trainingObjective: z.string().max(300).optional().nullable(),
   whatYouSell: z.string().max(300).optional().nullable(),
   workloadVolume: z.string().max(100).optional().nullable(),
+  ticketNgn: z.coerce.number().int().min(0).max(100000000).optional().nullable(),
+  adSpendNgn: z.coerce.number().int().min(0).max(100000000).optional().nullable(),
+  utmSource: z.string().max(120).optional().nullable(),
+  utmMedium: z.string().max(120).optional().nullable(),
+  utmCampaign: z.string().max(160).optional().nullable(),
+  ref: z.string().max(80).optional().nullable(),
 }).superRefine((data, ctx) => {
   if (data.formType === 'SERVICE_ENQUIRY') {
     if (!data.serviceInterest || data.serviceInterest.trim().length === 0) {
@@ -37,22 +43,17 @@ const leadFormSchema = z.object({
         message: 'Please provide a brief description of your need',
       });
     }
-  } else {
+  } else if (data.formType === 'AUDIT' || data.formType === 'MANAGED_SALES' || !data.formType) {
     if (!data.monthlyLeadVolume || data.monthlyLeadVolume.trim().length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['monthlyLeadVolume'],
-        message: 'Lead volume is required',
-      });
-    }
-    if (!data.biggestSalesBottleneck || data.biggestSalesBottleneck.trim().length === 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['biggestSalesBottleneck'],
-        message: 'Bottleneck is required',
+        message: 'Please select your monthly enquiry volume',
       });
     }
   }
+  // TEARDOWN / GENERAL_INQUIRY: name + business + contact is enough to
+  // start; qualification happens on the call, not by blocking the form.
 });
 
 export async function POST(request: Request) {
@@ -77,12 +78,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, message: 'Enquiry received successfully.' }, { status: 201 });
     }
 
+    // Normalise field aliases: every public caller (homepage modal,
+    // /audit diagnostic, contact page) historically used different
+    // names (company/leadVolume/primaryBottleneck) than this schema,
+    // which made every Audit request fail validation. Accept them all.
+    body.business = body.business ?? body.company;
+    body.monthlyLeadVolume = body.monthlyLeadVolume ?? body.leadVolume;
+    body.biggestSalesBottleneck =
+      body.biggestSalesBottleneck ?? body.primaryBottleneck ?? body.bottleneck ?? body.message;
+    if (body.ticketNgn === '' || body.ticketNgn === undefined) delete body.ticketNgn;
+    if (body.adSpendNgn === '' || body.adSpendNgn === undefined) delete body.adSpendNgn;
+
     // Validate with Zod
     const result = leadFormSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json(
         {
-          error: 'Validation failed',
+          error: result.error.issues[0]?.message || 'Please check the form and try again.',
           details: result.error.issues,
         },
         { status: 400 }
@@ -104,6 +116,12 @@ export async function POST(request: Request) {
       trainingObjective,
       whatYouSell,
       workloadVolume,
+      ticketNgn,
+      adSpendNgn,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      ref,
     } = result.data;
 
     // Server-bound tenant isolation: authenticate caller or resolve explicit workspace slug
@@ -157,14 +175,18 @@ export async function POST(request: Request) {
       }${
         workloadVolume ? `\nEstimated Workload: ${workloadVolume}` : ''
       }`;
+    } else if (formType === 'TEARDOWN') {
+      submissionType = 'LEAD_LEAK_TEARDOWN';
+      leadSource = 'Website Free Lead Leak Teardown';
+      leadMessage = `Free Lead Leak Teardown request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Bottleneck: ${biggestSalesBottleneck || 'N/A'}${website ? `. Website/Page: ${website}` : ''}${ticketNgn ? `. Ticket: NGN ${ticketNgn.toLocaleString('en-NG')}` : ''}`;
     } else if (formType === 'MANAGED_SALES') {
       submissionType = 'MANAGED_SALES_PROPOSAL';
       leadSource = 'Managed Sales Proposal Request';
       leadMessage = `Managed Sales Proposal Request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Follow-up problem: ${biggestSalesBottleneck || 'N/A'}`;
     } else {
-      submissionType = 'REVENUE_AUDIT';
-      leadSource = 'Website Revenue Audit Form';
-      leadMessage = `Revenue Audit Request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Follow-up problem: ${biggestSalesBottleneck || 'N/A'}`;
+      submissionType = 'LEAD_LEAK_AUDIT';
+      leadSource = 'Website Lead Leak Audit (NGN 50,000)';
+      leadMessage = `Lead Leak Audit request from ${business.trim()}. Volume: ${monthlyLeadVolume || 'N/A'}. Bottleneck: ${biggestSalesBottleneck || 'N/A'}${website ? `. Website/Page: ${website}` : ''}${ticketNgn ? `. Ticket: NGN ${ticketNgn.toLocaleString('en-NG')}` : ''}${adSpendNgn ? `. Ad spend: NGN ${adSpendNgn.toLocaleString('en-NG')}` : ''}`;
     }
 
     const customData = JSON.stringify({
@@ -181,6 +203,9 @@ export async function POST(request: Request) {
       workloadVolume: workloadVolume || null,
       monthlyLeadVolume: monthlyLeadVolume || null,
       biggestSalesBottleneck: biggestSalesBottleneck || null,
+      ticketNgn: ticketNgn ?? null,
+      adSpendNgn: adSpendNgn ?? null,
+      utm: { source: utmSource || null, medium: utmMedium || null, campaign: utmCampaign || null, ref: ref || null },
     });
 
     // Directly persist lead to the database (Single Source of Truth)
@@ -195,6 +220,35 @@ export async function POST(request: Request) {
         organizationId: targetOrgId,
       },
     });
+
+    // Pathway link: a Teardown/Audit request immediately becomes a
+    // scored-workspace record in Admin -> Teardown & Lead Leak Audits,
+    // prefilled — no retyping, no lost request. Fail-soft until the
+    // LeadLeakAudit migration has been run (lead is already saved).
+    let auditId: string | null = null;
+    if (formType === 'TEARDOWN' || formType === 'AUDIT' || !formType) {
+      try {
+        const audit = await (db as any).leadLeakAudit.create({
+          data: {
+            mode: formType === 'TEARDOWN' ? 'TEARDOWN' : 'AUDIT',
+            status: 'DRAFT',
+            business: business.trim(),
+            contact: `${name.trim()} · ${email.toLowerCase().trim()}${phone ? ` · ${phone.trim()}` : ''}`,
+            windowLabel: `Intake ${new Date().toISOString().slice(0, 10)} · volume ${monthlyLeadVolume || 'n/a'}${website ? ` · ${website}` : ''}`,
+            ticketNgn: ticketNgn ?? null,
+            adSpendNgn: adSpendNgn ?? null,
+            nextStep: formType === 'TEARDOWN'
+              ? 'Review public Page/site/ads, deliver 3 leaks on a 15-min call, decide Audit/Sprint fit.'
+              : 'Confirm NGN 50,000 cleared, send intake records list, start 48h clock when records complete.',
+            createdById: 'public-intake',
+            leadId: lead.id,
+          },
+        });
+        auditId = audit.id;
+      } catch (auditErr) {
+        console.warn('[Leads API] LeadLeakAudit intake record not created (migration pending?):', auditErr);
+      }
+    }
 
     // Directly evaluate via RevenueEngine for immediate intelligence
     try {
@@ -274,7 +328,7 @@ export async function POST(request: Request) {
       await dispatchNotificationAlert({
         category: 'SALES',
         subject: `🔔 New Lead / Audit Request: ${name} (${business})`,
-        text: `New Lead Submitted!\n\nName: ${name}\nBusiness: ${business}\nEmail: ${email}\nPhone: ${phone || 'None'}\nDetails: ${leadNotes}\n\nView in Closecraft: https://www.closecrafthq.com/leads`,
+        text: `New Lead Submitted!\n\nName: ${name}\nBusiness: ${business}\nEmail: ${email}\nPhone: ${phone || 'None'}\nDetails: ${leadNotes}\n\nView in Closecraft: https://www.closecrafthq.com/${auditId ? 'admin/audits' : 'leads'}`,
         html: `<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #248277;">🔔 New Lead / Revenue Audit Enquiry</h2>
           <div style="background: #f4f6f8; border-left: 4px solid #248277; padding: 12px 16px; margin: 16px 0;">
@@ -290,7 +344,7 @@ export async function POST(request: Request) {
       console.warn('[Leads API] Email dispatch failed:', emailErr);
     }
 
-    return NextResponse.json({ success: true, lead: { id: lead.id, name: lead.name } }, { status: 201 });
+    return NextResponse.json({ success: true, lead: { id: lead.id, name: lead.name }, auditId }, { status: 201 });
   } catch (error) {
     console.error('Failed to create lead:', error);
     return NextResponse.json({ error: 'Failed to create lead' }, { status: 500 });

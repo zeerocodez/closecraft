@@ -7,6 +7,7 @@ import {
   fetchWhatsAppPhoneNumberInfo,
   isWabaSubscribedToApp,
 } from '@/lib/integrations/whatsapp/config';
+import { funnelReadiness, webhookConfiguredFromEnv } from '@/lib/funnel/readiness';
 
 /**
  * Returns the workspace's WhatsApp connection state. Never exposes the token.
@@ -57,7 +58,33 @@ export async function GET(req: Request) {
       }
     }
 
-    return NextResponse.json({ connection, live });
+    // Funnel readiness: connected is not working. Dry-run dispatch,
+    // missing approved template, unsubscribed WABA or missing webhook
+    // config each block the under-a-minute promise — name them here.
+    let approvedTemplateCount: number | null = null;
+    try {
+      approvedTemplateCount = await (db as any).whatsAppTemplate.count({
+        where: { organizationId, status: 'APPROVED' },
+      });
+    } catch { approvedTemplateCount = null; }
+    const metaIntegration = await db.metaIntegration.findUnique({
+      where: { organizationId }, select: { status: true },
+    }).catch(() => null);
+    const readiness = funnelReadiness({
+      metaConnected: metaIntegration?.status === 'CONNECTED',
+      whatsappConnected: connection.connected,
+      liveDispatchEnabled: process.env.WHATSAPP_LIVE_DISPATCH_ENABLED === 'true',
+      approvedTemplateCount,
+      wabaSubscribed: live?.subscribed ?? null,
+      webhookConfigured: webhookConfiguredFromEnv(process.env),
+    });
+    return NextResponse.json({
+      connection,
+      live,
+      liveDispatchEnabled: process.env.WHATSAPP_LIVE_DISPATCH_ENABLED === 'true',
+      approvedTemplateCount,
+      readiness,
+    });
   } catch (err: any) {
     console.error('[WhatsApp Status] Error:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });

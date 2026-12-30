@@ -402,6 +402,7 @@ export function WhatsAppTemplateRegistryCard() {
                 onChange={(e) => setForm({ ...form, purpose: e.target.value })}
               >
                 <option value="LEAD_RECOVERY">Lead Recovery (agent follow-ups)</option>
+                <option value="APPOINTMENT_REMINDER">Appointment Reminder (outside 24h)</option>
                 <option value="GENERAL">General (not used by the agent)</option>
               </select>
             </div>
@@ -474,7 +475,7 @@ export function WhatsAppTemplateRegistryCard() {
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white break-all">{t.name}</p>
                   <p className="text-[11px] text-gray-400">
-                    {t.language} · {t.category} · {t.purpose === 'LEAD_RECOVERY' ? 'Lead Recovery' : 'General'} ·
+                    {t.language} · {t.category} · {t.purpose === 'LEAD_RECOVERY' ? 'Lead Recovery' : t.purpose === 'APPOINTMENT_REMINDER' ? 'Appointment Reminder' : 'General'} ·
                     WABA {t.wabaId} · {t.syncSource === 'META' ? 'Synced from Meta' : 'Manual'}
                     {t.lastSyncedAt ? ` · ${new Date(t.lastSyncedAt).toLocaleString()}` : ''}
                   </p>

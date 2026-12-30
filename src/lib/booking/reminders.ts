@@ -171,13 +171,70 @@ async function dispatchOne(
     }
   }
 
-  const result = await sendWhatsAppMessage({
+  let result = await sendWhatsAppMessage({
     organizationId: task.organizationId,
     leadId: task.leadId,
     recipientPhone: task.lead.phone,
     text: payload.message,
     senderType: 'AI',
   });
+
+  // Outside the 24h service window free-form text cannot deliver —
+  // exactly when a 24h-before reminder fires. Fall back to an APPROVED
+  // APPOINTMENT_REMINDER template on the connected WABA (registry is
+  // re-checked inside sendWhatsAppMessage). No approved template =
+  // honest FAILED, visible in the thread, never a claimed send.
+  if (!result.success && /24-hour|service window/i.test(result.error || '')) {
+    try {
+      const org = await db.organization.findUnique({
+        where: { id: task.organizationId },
+        select: { name: true, whatsappBusinessAccountId: true },
+      });
+      const template = org?.whatsappBusinessAccountId
+        ? await (db as any).whatsAppTemplate.findFirst({
+            where: {
+              organizationId: task.organizationId,
+              wabaId: org.whatsappBusinessAccountId,
+              status: 'APPROVED',
+              purpose: 'APPOINTMENT_REMINDER',
+            },
+            orderBy: { createdAt: 'asc' },
+          }).catch(() => null)
+        : null;
+      if (template) {
+        const leadRow = await db.lead.findUnique({
+          where: { id: task.leadId }, select: { name: true },
+        }).catch(() => null);
+        const when = appointment.scheduledAt.toLocaleString('en-NG', {
+          timeZone: 'Africa/Lagos', weekday: 'short', day: 'numeric', month: 'short',
+          hour: 'numeric', minute: '2-digit',
+        });
+        const values: Record<string, string> = {
+          lead_first_name: (leadRow?.name || 'there').split(/\s+/)[0],
+          lead_name: leadRow?.name || 'there',
+          business_name: org?.name || '',
+          appointment_time: when,
+        };
+        const params = Array.isArray(template.bodyParams) ? template.bodyParams : [];
+        const components = params.length
+          ? [{ type: 'body', parameters: params.map((bp: any) => ({ type: 'text', text: values[String(bp?.key || '')] || when })) }]
+          : [];
+        result = await sendWhatsAppMessage({
+          organizationId: task.organizationId,
+          leadId: task.leadId,
+          recipientPhone: task.lead.phone,
+          messageType: 'template',
+          templateName: template.name,
+          templateLanguage: template.language,
+          templateComponents: components,
+          text: payload.message,
+          senderType: 'AI',
+        });
+      }
+    } catch (err) {
+      console.error('[booking-reminders] template fallback failed:', err);
+    }
+  }
 
   if (result.success || result.deliveryStatus === 'DRY_RUN_LOGGED') {
     // DRY_RUN_LOGGED = pilot mode recorded it without external send;

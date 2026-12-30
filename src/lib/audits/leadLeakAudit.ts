@@ -103,6 +103,7 @@ export const FIT_GATE: string[] = [
   'Approvals within 48 hours',
   'Decision-maker on the call',
   'Documents + authorised admin + client payment method',
+  'Client funds ads at agreed daily rate during any free extension',
 ];
 
 export const FUNNEL_STAGES = [
@@ -256,7 +257,7 @@ export function fitGateOpenCount(fitGate: FitGateMap): number {
 
 export type VerdictKind = 'UNSCORED' | 'SPRINT_ELIGIBLE' | 'TICKET_TOO_LOW' | 'NOT_SPRINT_READY';
 
-export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'ticketNgn'>): {
+export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'ticketNgn' | 'adSpendNgn'>): {
   kind: VerdictKind;
   text: string;
   band: string;
@@ -271,17 +272,25 @@ export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'tick
       : overall >= 45
         ? 'Real leaks, fixable — Audit to Sprint/Pilot if the fit gate passes.'
         : 'Foundation missing — fix order first (assets/offer/tracking); Sprint only if fit gate + build scope agreed.';
-  if (fitGatePassed(payload.fitGate)) {
+  // Numeric veto first: checkboxes never override the maths.
+  if (payload.ticketNgn != null && payload.ticketNgn < TICKET_FLOOR_NGN) {
     return {
-      kind: 'SPRINT_ELIGIBLE',
-      text: `SPRINT ELIGIBLE — fit gate fully passed. Quote ₦${SPRINT_PRICE_NGN.toLocaleString('en-NG')} (50% start / 50% ads-live) with guarantee conditions in writing: 5 qualified booked calls in 14 days from ads-live or free work up to +30 days, then pro-rata fee credit.`,
+      kind: 'TICKET_TOO_LOW',
+      text: 'TICKET UNDER ₦500,000 — Sprint guarantee does not fit: 5 booked calls cannot cover ₦295,000 fee + ₦250,000 ads (₦545,000). Bundle into a ₦500k+ package / first-year value, or foundation/Ads-Only without a booked-call guarantee where the maths still works. Do not quote the guarantee.',
       band,
     };
   }
-  if (payload.ticketNgn !== null && payload.ticketNgn < TICKET_FLOOR_NGN) {
+  if (payload.adSpendNgn != null && payload.adSpendNgn < AD_SPEND_FLOOR_NGN) {
     return {
-      kind: 'TICKET_TOO_LOW',
-      text: 'TICKET UNDER ₦500,000 — Sprint guarantee does not fit: 5 booked calls cannot cover ₦295,000 fee + ₦250,000 ads. Bundle into a ₦500k+ package / first-year value, or foundation/Ads-Only without a booked-call guarantee where the maths still works. Do not quote the guarantee.',
+      kind: 'NOT_SPRINT_READY',
+      text: `AD SPEND UNDER ₦${AD_SPEND_FLOOR_NGN.toLocaleString('en-NG')} — below the Sprint ad floor. Raise the ad budget paid direct to Meta, or sell without the guarantee. Do not quote the guarantee.`,
+      band,
+    };
+  }
+  if (fitGatePassed(payload.fitGate) && payload.ticketNgn != null && payload.adSpendNgn != null) {
+    return {
+      kind: 'SPRINT_ELIGIBLE',
+      text: `SPRINT ELIGIBLE — fit gate fully passed. Quote ₦${SPRINT_PRICE_NGN.toLocaleString('en-NG')} (50% start / 50% ads-live) with guarantee conditions in writing: 5 qualified booked calls in 14 days from ads-live or free work up to +30 days, then pro-rata fee credit.`,
       band,
     };
   }

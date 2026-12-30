@@ -38,7 +38,7 @@ const STATUS_LABEL: Record<string, string> = {
 const VERDICT_LABEL: Record<string, string> = {
   UNSCORED: 'Unscored',
   SPRINT_ELIGIBLE: 'Sprint eligible',
-  TICKET_TOO_LOW: 'Ticket under ₦100k',
+  TICKET_TOO_LOW: 'Ticket under ₦500k',
   NOT_SPRINT_READY: 'Not Sprint-ready',
 };
 

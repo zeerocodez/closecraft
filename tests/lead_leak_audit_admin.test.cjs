@@ -32,7 +32,7 @@ describe('lead leak audit — zones and scoring', () => {
     assert.equal(audit.AUDIT_ZONES.length, 8);
     assert.equal(audit.AUDIT_ZONES.reduce((a, z) => a + z.weight, 0), 100);
     assert.equal(audit.TOTAL_ITEMS, 32);
-    assert.equal(audit.FIT_GATE.length, 8);
+    assert.equal(audit.FIT_GATE.length, 9);
   });
 
   it('overall is weighted /100 and N/A is excluded, unscored is null', () => {
@@ -59,7 +59,8 @@ describe('lead leak audit — zones and scoring', () => {
 
 describe('lead leak audit — verdict and fit gate', () => {
   it('guarantee is quoted only when every fit-gate item passes', () => {
-    const base = { scores: fullScores(1), ticketNgn: 650000 };
+    const base = { scores: fullScores(1), ticketNgn: 650000,
+      adSpendNgn: 250000, adSpendNgn: 250000 };
     const eligible = audit.verdict({ ...base, fitGate: fullFit() });
     assert.equal(eligible.kind, 'SPRINT_ELIGIBLE');
     assert.match(eligible.text, /₦295,000/);
@@ -76,6 +77,10 @@ describe('lead leak audit — verdict and fit gate', () => {
     const v = audit.verdict({ scores: fullScores(1), fitGate: {}, ticketNgn: 60000 });
     assert.equal(v.kind, 'TICKET_TOO_LOW');
     assert.match(v.text, /Bundle into a ₦500k\+ package/);
+    // Numeric veto beats ticked checkboxes; missing numbers block too.
+    assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 100000, adSpendNgn: 250000 }).kind, 'TICKET_TOO_LOW');
+    assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 750000, adSpendNgn: 100000 }).kind, 'NOT_SPRINT_READY');
+    assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: null, adSpendNgn: null }).kind, 'NOT_SPRINT_READY');
   });
 
   it('unscored audits get no verdict and bands are honest', () => {
@@ -99,6 +104,7 @@ describe('lead leak audit — report, funnel, credit', () => {
       contact: 'Dr A',
       windowLabel: 'Last 30 days · 112 leads',
       ticketNgn: 650000,
+      adSpendNgn: 250000,
       scores: { ...fullScores(1), '4-0': 0 },
       evidence: { '4-0': 'Median first reply 3h 10m from WhatsApp export' },
       fitGate: fullFit(),

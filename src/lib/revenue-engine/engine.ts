@@ -37,15 +37,28 @@ export const RevenueEngine = {
       lead.organizationId,
       (lead.organization as { aiSettings?: unknown } | null)?.aiSettings
     );
+    // Qualify on the conversation, not only the first enquiry:
+    // follow-up answers (budget, location, timeline) are where
+    // qualification actually happens. Latest prospect messages win.
+    const recentProspect = await db.message.findMany({
+      where: { conversation: { leadId: lead.id, organizationId: lead.organizationId }, senderType: 'PROSPECT' },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+      select: { content: true },
+    }).catch(() => [] as { content: string }[]);
+    const qualificationText = [
+      lead.message || '',
+      ...recentProspect.map((m) => m.content).reverse(),
+    ].filter(Boolean).join('\n');
     const aiData = gate.run
       ? await extractLeadQualificationData(
-          lead.message || '',
+          qualificationText,
           lead.qualificationData?.customData,
           lead.buyingIntent ?? undefined,
           lead.organization?.qualificationPolicy
         )
       : deterministicAnalyze(
-          lead.message || '',
+          qualificationText,
           lead.qualificationData?.customData,
           lead.buyingIntent ?? undefined,
           lead.organization?.qualificationPolicy
@@ -174,7 +187,14 @@ export const RevenueEngine = {
       where: { id: lead.id },
       data: {
         buyingIntent: aiData.intentScore,
-        status: lead.status === 'NEW' ? updatedStatus : lead.status,
+        // Monotonic: NEW -> ENGAGED -> OPPORTUNITY as intent rises;
+        // never downgrade, never touch terminal/human-set states.
+        status: (() => {
+          const rank: Record<string, number> = { NEW: 0, ENGAGED: 1, OPPORTUNITY: 2 };
+          const cur = rank[lead.status];
+          if (cur === undefined) return lead.status;
+          return rank[updatedStatus] > cur ? updatedStatus : lead.status;
+        })(),
         aiAssessment: aiData.aiAssessment,
         nextStepsRecommendation: aiData.nextStepsRecommendation,
         assignedRole,

@@ -54,7 +54,7 @@ test('CloseCraft Growth Enhancements Phase 2 & 3: Day-0 Activation & Channel Hea
 
   await t.test('5. Ingestion Channel Health Monitor in Settings', () => {
     assert.ok(settingsContent.includes('Ingestion Channel Health Monitor'));
-    assert.ok(settingsContent.includes('ALL SYSTEMS OPERATIONAL'));
+    assert.ok(settingsContent.includes('CHANNELS READY — LIVE-CHECK WABA SUBSCRIPTION IN WHATSAPP CARD'));
     assert.ok(settingsContent.includes('Website Widget'));
     assert.ok(settingsContent.includes('Meta Lead Ads'));
     assert.ok(settingsContent.includes('WhatsApp Outreach'));

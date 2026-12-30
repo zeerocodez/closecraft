@@ -32,7 +32,7 @@ test('metadata and FAQs match DFY offer', () => {
 
 test('teardown CTAs instrumented for iteration', () => {
   for (const loc of ['hero', 'pricing', 'final', 'sticky']) {
-    assert.ok(wrapper.includes(`teardownHref('${loc}')`), loc);
+    assert.ok(wrapper.includes(`openAudit('TEARDOWN')`), loc);
     assert.ok(wrapper.includes(`trackTeardown('${loc}')`), loc);
   }
   assert.ok(wrapper.includes('generate_lead'));

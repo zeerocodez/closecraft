@@ -180,7 +180,7 @@ model WhatsAppTemplate {
   language        String    // Meta language code, e.g. en, en_US
   category        String    // MARKETING, UTILITY, AUTHENTICATION
   status          String    @default("PENDING") // APPROVED, PENDING, REJECTED (only APPROVED may send)
-  purpose         String    @default("GENERAL") // LEAD_RECOVERY, GENERAL
+  purpose         String    @default("GENERAL") // LEAD_RECOVERY, APPOINTMENT_REMINDER, GENERAL
   bodyText        String?   // Approved body with {{1}} placeholders, as Meta holds it
   bodyParams      Json?     // Ordered [{ key }] filling {{1}}..{{n}}; agent keys: lead_first_name, lead_name, business_name
   metaTemplateId  String?   // Meta's template id, when synced
@@ -4017,6 +4017,7 @@ model LeadLeakAudit {
   report          String? // generated report snapshot at delivery
   nextStep        String    @default("")
   createdById     String
+  leadId          String? // public-intake Lead this audit came from (no FK: internal record)
   deliveredAt     DateTime? // starts the 30-day ₦50,000 credit window (AUDIT mode)
   creditAppliedAt DateTime? // credit applied once on conversion; never stacks
   convertedTo     String? // SPRINT, PILOT, SETUP

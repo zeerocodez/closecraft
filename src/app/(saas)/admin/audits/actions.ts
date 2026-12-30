@@ -125,9 +125,12 @@ export async function saveAuditAction(id: string, input: unknown) {
   try {
     const existing = await audits().findUnique({
       where: { id },
-      select: { status: true, deliveredAt: true },
+      select: { status: true, deliveredAt: true, mode: true },
     });
     if (!existing) return { ok: false as const, error: 'Audit not found.' };
+    // Mode is frozen once delivered: a free TEARDOWN must never be
+    // flipped to a paid AUDIT to gain a credit window.
+    if (existing.deliveredAt) payload.mode = existing.mode;
     const status =
       existing.status === 'DRAFT' && Object.keys(payload.scores).length > 0
         ? 'IN_PROGRESS'
@@ -162,9 +165,13 @@ export async function deliverAuditAction(id: string, input: unknown) {
   try {
     const existing = await audits().findUnique({
       where: { id },
-      select: { deliveredAt: true, status: true },
+      select: { deliveredAt: true, status: true, mode: true, overallScore: true },
     });
     if (!existing) return { ok: false as const, error: 'Audit not found.' };
+    if (existing.deliveredAt) payload.mode = existing.mode;
+    if (overallScore(payload.scores) === null) {
+      return { ok: false as const, error: 'Score the zones before delivering — an unscored audit cannot start the credit window.' };
+    }
     const deliveredAt = existing.deliveredAt ?? new Date();
     const updated = await audits().update({
       where: { id },
@@ -207,11 +214,17 @@ export async function convertAuditAction(id: string, convertedTo: string) {
   try {
     const existing = await audits().findUnique({
       where: { id },
-      select: { mode: true, deliveredAt: true, creditAppliedAt: true, status: true },
+      select: { mode: true, deliveredAt: true, creditAppliedAt: true, status: true, verdictKind: true },
     });
     if (!existing) return { ok: false as const, error: 'Audit not found.' };
     if (existing.status === 'CONVERTED') {
       return { ok: false as const, error: 'Already converted — the credit cannot be applied twice.' };
+    }
+    if (existing.status !== 'DELIVERED') {
+      return { ok: false as const, error: 'Deliver the audit first — conversion and credit only follow a delivered, scored audit.' };
+    }
+    if (target === 'SPRINT' && existing.verdictKind !== 'SPRINT_ELIGIBLE') {
+      return { ok: false as const, error: 'Verdict is not SPRINT_ELIGIBLE — the guarantee maths do not pass. Convert to Pilot/Setup without the guarantee, or close as no-fit.' };
     }
     const credit = creditState({
       mode: existing.mode,

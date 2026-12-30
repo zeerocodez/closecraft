@@ -72,7 +72,7 @@ const teardownHref = (location: string) =>
 
 export default function LandingClientWrapper({ eco, flags }: LandingClientWrapperProps) {
   const [showAuditModal, setShowAuditModal] = useState(false);
-  const [modalFormType, setModalFormType] = useState<'AUDIT' | 'MANAGED_SALES' | 'SERVICE_ENQUIRY'>('AUDIT');
+  const [modalFormType, setModalFormType] = useState<'AUDIT' | 'TEARDOWN' | 'MANAGED_SALES' | 'SERVICE_ENQUIRY'>('AUDIT');
   const [calculatorData, setCalculatorData] = useState<{ leadVolume: string; monthlyLeak: string; responseTime: string } | null>(null);
   const [auditBusy, setAuditBusy] = useState(false);
   const [auditSuccess, setAuditSuccess] = useState<string | null>(null);
@@ -93,7 +93,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
   });
 
   const openAudit = (
-    type: 'AUDIT' | 'MANAGED_SALES' = 'AUDIT',
+    type: 'AUDIT' | 'TEARDOWN' | 'MANAGED_SALES' = 'AUDIT',
     calcData?: { leadVolume: string; monthlyLeak: string; responseTime: string }
   ) => {
     setModalFormType(type);
@@ -116,7 +116,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
     setShowAuditModal(true);
   };
 
-  async function handleAuditSubmit(event: FormEvent<HTMLFormElement>, overrideFormType?: 'AUDIT' | 'MANAGED_SALES') {
+  async function handleAuditSubmit(event: FormEvent<HTMLFormElement>, overrideFormType?: 'AUDIT' | 'TEARDOWN' | 'MANAGED_SALES') {
     event.preventDefault();
     setAuditBusy(true);
     setAuditError(null);
@@ -133,6 +133,10 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
         body: JSON.stringify({
           ...data,
           formType: overrideFormType || modalFormType,
+          utmSource: new URLSearchParams(window.location.search).get('utm_source') || undefined,
+          utmMedium: new URLSearchParams(window.location.search).get('utm_medium') || undefined,
+          utmCampaign: new URLSearchParams(window.location.search).get('utm_campaign') || undefined,
+          ref: new URLSearchParams(window.location.search).get('ref') || undefined,
         }),
       });
 
@@ -143,7 +147,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
       }
 
       setAuditSuccess(
-        modalFormType === 'MANAGED_SALES'
+        modalFormType === 'TEARDOWN'
+          ? 'Your free Lead Leak Teardown is booked in. We will review your Page, site and ads publicly, then WhatsApp you to arrange a 15-minute call with your 3 biggest leaks. Prefer to start now? Use the WhatsApp button below.'
+          : modalFormType === 'AUDIT'
+          ? 'Your ₦50,000 Lead Leak Audit request is in. We will WhatsApp/email you the payment and intake-records step; the 48-hour clock starts when your records are complete. The fee is credited toward the Sprint within 30 days of delivery.'
+          : modalFormType === 'MANAGED_SALES'
           ? 'Your request has been received. Our team will contact you to review your volume and recommend the right next step — audit, setup, pilot or Team Sprint.'
           : 'Your request has been received. We will contact you using the details you provided to discuss your current follow-up process.'
       );
@@ -228,7 +236,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   minute in coverage, every enquiry qualified and booked — we turn paid enquiries into qualified booked calls, visibly and fast. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <a href={teardownHref('hero')} onClick={() => trackTeardown('hero')} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-mk-accent px-8 py-4 text-center text-base font-bold text-mk-on-accent shadow-xl shadow-mk-accent/25 transition-all hover:bg-mk-accent-strong active:scale-[0.98] sm:w-auto sm:text-lg">
+                  <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('hero'); openAudit('TEARDOWN'); }} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-mk-accent px-8 py-4 text-center text-base font-bold text-mk-on-accent shadow-xl shadow-mk-accent/25 transition-all hover:bg-mk-accent-strong active:scale-[0.98] sm:w-auto sm:text-lg">
                     <MessageCircle size={20} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
                   </a>
                   <button type="button" onClick={() => openAudit('AUDIT')} className="inline-flex min-h-[48px] items-center justify-center gap-1.5 px-3 py-3 text-sm font-semibold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong">
@@ -364,7 +372,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <li>Continuation ₦600,000/month after proof</li>
                 <li>Ad spend is yours, paid directly to Meta — we never hold it</li>
               </ul>
-              <a href={teardownHref('pricing')} onClick={() => trackTeardown('pricing')} data-cta-location="pricing" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
+              <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('pricing'); openAudit('TEARDOWN'); }} data-cta-location="pricing" target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base transition-all active:scale-95">
                 <MessageCircle size={18} /><span>Start With the Free Teardown</span>
               </a>
             </div>
@@ -504,7 +512,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               We test your ad-to-WhatsApp path and show you the reply-time and follow-up gaps
               with screenshots. If the Sprint cannot work for your offer, we will say so.
             </p>
-            <a href={teardownHref('final')} onClick={() => trackTeardown('final')} data-cta-location="final" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95">
+            <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('final'); openAudit('TEARDOWN'); }} data-cta-location="final" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-h-[52px] px-8 py-4 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base inline-flex items-center justify-center gap-2 shadow-xl shadow-mk-accent/20 transition-all active:scale-95">
               <MessageCircle size={18} /><span>Get My Free Lead Leak Teardown</span><ArrowRight size={18} />
             </a>
           </div>
@@ -523,7 +531,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               Sprint ₦295,000
             </p>
             <a
-              href={teardownHref('sticky')} onClick={() => trackTeardown('sticky')} data-cta-location="sticky"
+              href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('sticky'); openAudit('TEARDOWN'); }} data-cta-location="sticky"
               target="_blank" rel="noopener noreferrer"
               className="flex-1 min-h-[52px] whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
             >
@@ -556,12 +564,20 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 ) : (
                   <>
                     <h3 className="text-lg font-bold text-mk-ink">
-                      {modalFormType === 'MANAGED_SALES'
+                      {modalFormType === 'TEARDOWN'
+                        ? 'Get your free Lead Leak Teardown'
+                        : modalFormType === 'AUDIT'
+                        ? 'Request the ₦50,000 Lead Leak Audit (credited)'
+                        : modalFormType === 'MANAGED_SALES'
                         ? 'Request an Audit, Pilot or Team Sprint Assessment'
                         : 'Show us where follow-up gets difficult.'}
                     </h3>
                     <p className="text-xs text-mk-muted mt-0.5">
-                      {modalFormType === 'MANAGED_SALES'
+                      {modalFormType === 'TEARDOWN'
+                        ? 'Free. We review your public Page, site and ads, then a 15-minute call: your 3 biggest leaks and the next step. No pitch if we cannot help.'
+                        : modalFormType === 'AUDIT'
+                        ? 'Deep review of ads, funnel, WhatsApp and numbers. Written scorecard + 45-minute call. ₦50,000 credited toward the Sprint within 30 days.'
+                        : modalFormType === 'MANAGED_SALES'
                         ? 'We do not currently supply closers or setters — we train your in-house team and install the follow-up system.'
                         : 'We will review your enquiry volume and recommend the right setup.'}
                     </p>
@@ -586,6 +602,15 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </div>
                 <p>{auditSuccess}</p>
                 <div className="flex flex-col sm:flex-row items-center gap-2 pt-2">
+                  {(modalFormType === 'TEARDOWN' || modalFormType === 'AUDIT') && (
+                    <a
+                      href={teardownHref(modalFormType === 'TEARDOWN' ? 'teardown-form' : 'audit-form')}
+                      target="_blank" rel="noopener noreferrer"
+                      className="w-full sm:w-auto min-h-[48px] px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5"
+                    >
+                      <MessageCircle size={13} /><span>Continue on WhatsApp</span>
+                    </a>
+                  )}
                   <Link
                     href={`/audit/results?${new URLSearchParams({
                       volume: calculatorData?.leadVolume || '100',
@@ -796,7 +821,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                       >
                         <input
                           type="radio"
-                          name="leadVolume"
+                          name="monthlyLeadVolume"
                           value={vol}
                           defaultChecked={vol === '50–199'}
                           className="sr-only"
@@ -811,7 +836,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <label className={labelClass}>Business Name *</label>
                   <input
                     type="text"
-                    name="company"
+                    name="business"
                     required
                     placeholder="e.g. Apex Logistics Ltd"
                     className={inputClass}
@@ -842,6 +867,36 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </div>
 
                 <div className="space-y-1">
+                  <label className={labelClass}>Website or Facebook/Instagram Page</label>
+                  <input type="text" name="website" placeholder="https://… or @yourpage" className={inputClass} />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className={labelClass}>What do you sell, and typical ticket (₦)?</label>
+                    <select name="ticketNgn" className={inputClass} defaultValue="">
+                      <option value="">Select ticket range</option>
+                      <option value="50000">Under ₦100,000</option>
+                      <option value="250000">₦100,000 – ₦499,999</option>
+                      <option value="500000">₦500,000 – ₦999,999</option>
+                      <option value="1000000">₦1,000,000+</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className={labelClass}>Biggest leak right now</label>
+                    <select name="biggestSalesBottleneck" className={inputClass} defaultValue="">
+                      <option value="">Select one</option>
+                      <option>Ads bring enquiries, replies are slow</option>
+                      <option>Enquiries never become booked calls</option>
+                      <option>No Page / Instagram / ad account yet</option>
+                      <option>No landing page or tracking</option>
+                      <option>Booked calls do not show up</option>
+                      <option>Not sure — that is why I am here</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
                   <label className={labelClass}>WhatsApp / Phone *</label>
                   <input
                     type="tel"
@@ -865,7 +920,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                     disabled={auditBusy}
                     className="min-h-[48px] px-6 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent text-sm font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-mk-accent/25"
                   >
-                    {auditBusy ? 'Submitting...' : 'Request My Revenue Audit'}
+                    {auditBusy ? 'Submitting...' : modalFormType === 'TEARDOWN' ? 'Book My Free Teardown' : modalFormType === 'AUDIT' ? 'Request My ₦50,000 Audit' : 'Request My Revenue Audit'}
                   </button>
                 </div>
               </form>
