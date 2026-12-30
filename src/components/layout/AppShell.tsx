@@ -15,6 +15,7 @@ export interface AppShellProps {
 
 export default function AppShell({ children, user }: AppShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname() || '';
 
@@ -27,6 +28,8 @@ export default function AppShell({ children, user }: AppShellProps) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [isSidebarOpen]);
+
+  useEffect(() => { setPendingHref(null); }, [pathname]);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -77,7 +80,7 @@ export default function AppShell({ children, user }: AppShellProps) {
         Skip to main content
       </a>
       {/* Ambient brand glow behind the app chrome */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 hidden md:block">
         <div className="absolute -top-40 left-1/3 h-96 w-[42rem] rounded-full bg-emerald-500/[0.07] blur-3xl" />
         <div className="absolute bottom-0 right-0 h-80 w-[30rem] rounded-full bg-teal-500/[0.05] blur-3xl" />
       </div>
@@ -111,22 +114,24 @@ export default function AppShell({ children, user }: AppShellProps) {
         {/* Mobile Bottom Navigation Bar (Visible only on mobile devices < 768px) */}
         <nav
           aria-label="Mobile Navigation Bar"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/30 px-2 py-2 flex items-center justify-around shadow-2xl pb-safe"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest border-t border-outline-variant/30 px-2 py-2 flex items-center justify-around shadow-2xl pb-safe"
         >
           {bottomNavItems.map((item) => {
             const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+            const isPending = pendingHref === item.href && !isActive;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setPendingHref(item.href)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all min-w-[56px] min-h-[48px] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                  isActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
+                className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-colors duration-75 touch-manipulation active:bg-surface-container-high min-w-[56px] min-h-[48px] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isActive || isPending ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 <div
-                  className={`p-1 rounded-lg transition-transform ${
-                    isActive ? 'bg-primary/15 scale-110' : ''
+                  className={`p-1 rounded-lg ${
+                    isActive || isPending ? 'bg-primary/15' : ''
                   }`}
                 >
                   <Icon

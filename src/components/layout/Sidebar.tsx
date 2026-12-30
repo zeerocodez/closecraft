@@ -23,6 +23,10 @@ export interface SidebarProps {
 export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarProps) {
   const pathname = usePathname() || '';
   const [isExpanded, setIsExpanded] = useState(true);
+  // Optimistic nav feedback: highlight the tapped destination instantly;
+  // the server page may take a moment, the tap must not look ignored.
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  useEffect(() => { setPendingHref(null); }, [pathname]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -130,15 +134,16 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
           <nav aria-label="Partner" className="flex-1 px-3 py-4 space-y-1">
             {proNavItems.map((item) => {
               const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+              const isPending = pendingHref === item.href && !isActive;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => isMobile && setIsOpen(false)}
+                  onClick={() => { setPendingHref(item.href); if (isMobile) setIsOpen(false); }}
                   aria-current={isActive ? 'page' : undefined}
                   title={!isExpanded && !isMobile ? item.label : undefined}
-                  className={`flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-xl transition-colors group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    isActive
+                  className={`flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-xl transition-colors duration-75 touch-manipulation active:bg-surface-container-high group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    isActive || isPending
                       ? 'bg-primary/15 text-primary-fixed font-bold border border-primary/30 shadow-sm shadow-primary/10'
                       : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
                   }`}
@@ -292,22 +297,26 @@ export default function Sidebar({ user, isOpen, setIsOpen, isMobile }: SidebarPr
 
                 {visibleItems.map((item) => {
                   const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+                  const isPending = pendingHref === item.href && !isActive;
                   const count = item.countKey && navCounts ? navCounts[item.countKey] : undefined;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => isMobile && setIsOpen(false)}
+                      onClick={() => { setPendingHref(item.href); if (isMobile) setIsOpen(false); }}
                       aria-current={isActive ? 'page' : undefined}
                       title={!isExpanded && !isMobile ? item.label : undefined}
-                      className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-all group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                        isActive
+                      className={`flex items-center gap-3 px-3 py-2 min-h-[48px] rounded-xl transition-colors duration-75 touch-manipulation active:bg-surface-container-high group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive || isPending
                           ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/35 shadow-sm shadow-emerald-500/10'
                           : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
                       }`}
                     >
-                      {isActive && (
+                      {(isActive || isPending) && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-full bg-emerald-400" aria-hidden="true" />
+                      )}
+                      {isPending && (
+                        <span className="absolute right-2 top-2 h-2 w-2 animate-pulse rounded-full bg-emerald-400" aria-hidden="true" />
                       )}
                       <Icon
                         name={item.icon}

@@ -2490,3 +2490,20 @@ html[data-mkt-theme="dark"] .mkt-logo-for-light {
     grid-column: span 1;
   }
 }
+
+/* Sitewide instant press feedback (30 Dec 2026, Emmanuel: buttons slow
+   sitewide). Every tap answers immediately: no double-tap-zoom delay, no
+   grey tap flash, and a visible pressed state even while the server or
+   an API call is still working. Brightness only — never transform — so
+   absolutely-positioned / translated buttons cannot jump. */
+button,
+a,
+[role="button"],
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:not(:disabled):active,
+[role="button"]:active {
+  filter: brightness(1.15);
+}
