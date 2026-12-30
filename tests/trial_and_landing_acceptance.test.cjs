@@ -359,6 +359,6 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
 
   it('verifies CloseCraft HQ SEO title and description in Marketing page metadata', () => {
     assert.ok(marketingPageContent.includes('Done-For-You Qualified Booked Calls | CloseCraft HQ'));
-    assert.ok(marketingPageContent.includes('20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.'));
+    assert.ok(marketingPageContent.includes('20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.'));
   });
 });

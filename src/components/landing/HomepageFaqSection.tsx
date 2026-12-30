@@ -29,12 +29,10 @@ export default function HomepageFaqSection() {
     <section id="faq" className="py-14 sm:py-24 bg-mk-canvas border-t border-mk-line scroll-mt-24">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center space-y-3 mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">
-            Frequently Asked Questions
-          </p>
           <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold text-mk-ink tracking-tight">
-            Questions, answered plainly.
+            Frequently asked questions
           </h2>
+          <p className="text-sm text-mk-muted">Answered plainly, before you spend anything.</p>
         </div>
 
         <div className="space-y-3">

@@ -87,7 +87,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     );
     // And the honesty boundary is stated where buyers ask it
     assert.ok(faqData.includes('What is the free Lead Leak Teardown?'));
-    assert.ok(faqData.includes('the teardown is the honest first step, not a pitch in disguise'));
+    assert.ok(faqData.includes('3 biggest leaks with screenshots as evidence'));
   });
 
   await t.test('4. Discoverability & Navigation Menu', () => {
@@ -120,7 +120,7 @@ test('Closecraft Complementary Services Landing Page Acceptance Tests', async (t
     assert.ok(faqData.includes('Will AI message my customers on its own?'));
     assert.ok(faqData.includes('Can I just use the software instead?'));
     // Canonical DFY pricing, plus the secondary software trial terms
-    assert.ok(faqData.includes('₦120,000 — the same price and the same pathway for every client'));
+    assert.ok(faqData.includes('₦120,000 — the same price for every client, on one proven pathway tailored to your offer'));
     assert.ok(!faqData.includes('founding'), 'no founding Sprint pricing');
     assert.ok(faqData.includes('₦50,000 Audit is credited toward the Sprint'));
     assert.ok(faqData.includes('starts at ₦15,000/month'));

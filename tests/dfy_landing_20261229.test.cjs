@@ -10,7 +10,7 @@ const faqs = fs.readFileSync(path.join(root, 'src/lib/data/homepage-faqs.ts'), '
 test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', () => {
   for (const s of [
     'Your enquiries should become booked calls.', 'We build the system that gets them there.',
-    'Same pathway for every client',
+    'One proven pathway, tailored to your business',
     '20 qualified booked calls in 30 days from ads-live',
     '₦120,000',
     'Get My Free Lead Leak Teardown',

@@ -19,7 +19,8 @@ export function getOrganizationJsonLd() {
     address: {
       '@type': 'PostalAddress',
       addressCountry: 'NG',
-      addressLocality: 'Lagos',
+      addressLocality: 'Uyo',
+      addressRegion: 'Akwa Ibom',
     },
     sameAs: [
       'https://twitter.com/closecrafthq',

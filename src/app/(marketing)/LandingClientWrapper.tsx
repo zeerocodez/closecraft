@@ -226,7 +226,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-mk-accent/30 bg-mk-accent-soft px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-mk-accent">
                   <span>Done-for-you client acquisition</span>
                   <span aria-hidden="true" className="h-1 w-1 rounded-full bg-mk-accent" />
-                  <span>Same pathway for every client</span>
+                  <span>One proven pathway, tailored to your business</span>
                 </p>
                 <h1 className="max-w-3xl font-serif-display text-[2.9rem] font-semibold leading-[0.95] tracking-[-0.035em] text-mk-ink sm:text-7xl lg:text-[5rem]">
                   20 qualified <span className="italic text-mk-accent">booked calls</span> in 30 days — or we work free.
@@ -252,7 +252,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <div className="bg-mk-ink p-5 text-mk-canvas">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70">30-Day Sprint</p>
                     <p className="mt-2 font-serif-display text-4xl font-semibold tracking-tight">₦120,000 <span className="font-sans text-sm font-bold text-mk-accent">one price, everyone</span></p>
-                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦120,000</strong> · same pathway for every client · Audit ₦50,000 credited toward it.</p>
+                    <p className="mt-2 text-xs leading-relaxed opacity-80"><strong>30-Day Qualified Pipeline Sprint: ₦120,000</strong> · tailored to your offer, criteria, catalogue and tone · Audit ₦50,000 credited toward it.</p>
                   </div>
                 </div>
                 <p className="max-w-2xl text-xs leading-relaxed text-mk-muted sm:text-sm">You own the assets · Ad money goes direct to Meta · Daily dashboard · No case-study theatre — proof is built in the open, on your daily scoreboard.</p>
@@ -315,6 +315,15 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 </div>
               ))}
             </div>
+            <div className="mt-10 rounded-3xl border border-mk-accent/30 bg-mk-accent-soft p-6 sm:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Coverage, defined</p>
+              <h3 className="mt-2 font-serif-display text-2xl font-semibold text-mk-ink">What &ldquo;under a minute in coverage&rdquo; means</h3>
+              <div className="mt-4 grid gap-4 text-sm leading-relaxed text-mk-muted sm:grid-cols-3 sm:text-base">
+                <p><strong className="text-mk-ink">Agreed hours, in writing.</strong> Coverage hours are agreed with you before launch and staffed by a named responder with a backup — never a vague promise.</p>
+                <p><strong className="text-mk-ink">Measured honestly.</strong> The clock runs from your customer&apos;s WhatsApp enquiry arriving to the first human-sent reply. If a reply waits, it escalates to backup at 5 minutes and to a manager at 15.</p>
+                <p><strong className="text-mk-ink">Outside coverage.</strong> Enquiries are captured, assigned and queued — first human reply at the start of the next coverage window. Reply times show on your daily dashboard.</p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -366,7 +375,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">30-Day Qualified Pipeline Sprint</p>
               <p className="font-serif-display text-4xl font-semibold text-mk-ink">₦120,000 <span className="text-base text-mk-muted font-sans">one price for every client</span></p>
               <ul className="space-y-2 text-sm text-mk-muted">
-                <li>Same pathway for everyone: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
+                <li>One proven pathway, tailored to your business: Teardown → Audit → Sprint · 50% to start, 50% at ads-live</li>
                 <li>Free Lead Leak Teardown first — no pitch if we cannot help</li>
                 <li>Or start with the ₦50,000 Audit, credited toward the Sprint</li>
                 <li>Continuation ₦150,000/month after proof</li>
@@ -420,7 +429,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               {[
                 ['Creative testing system','3 angles × 2 formats at launch, refreshed on Day 7, killed or scaled on cost per qualified booked call — not vanity metrics.'],
                 ['Radical transparency','Daily dashboard and weekly scorecard with denominators: spend, enquiries, qualified, booked, showed.'],
-                ['Selectivity','One pathway, one price for every client. Eligibility checked before money changes hands.'],
+                ['Selectivity','One proven pathway tailored to your offer, criteria, catalogue and tone — one price for every client. Eligibility checked before money changes hands.'],
               ].map(([t,d]) => (
                 <div key={t} className="space-y-1">
                   <h3 className="font-serif-display text-xl font-semibold text-mk-ink">{t}</h3>
@@ -477,12 +486,45 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
           </div>
         </section>
 
+        {/* FOUNDER + SAMPLE TEARDOWN — human proof, no invented results */}
+        <section className="py-16 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">
+            <div className="flex flex-col gap-6 rounded-3xl border border-mk-line bg-mk-surface p-7 sm:flex-row sm:p-8">
+              <Image src="/images/emmanuel-effiong-founder.webp" alt="Emmanuel Effiong, founder of CloseCraft HQ" width={574} height={1000} sizes="(max-width: 640px) 160px, 200px" className="h-56 w-40 shrink-0 rounded-2xl object-cover object-top sm:h-64 sm:w-44" />
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Who you will deal with</p>
+                <h2 className="font-serif-display text-3xl font-semibold tracking-tight text-mk-ink">Emmanuel Effiong</h2>
+                <p className="text-sm font-semibold text-mk-ink">Founder and operator, CloseCraft HQ</p>
+                <p className="text-sm leading-relaxed text-mk-muted">CloseCraft is built and run by Zeerocodes Automation Limited (RC 8181339), Uyo, Akwa Ibom, Nigeria. Founder-led means exactly that: <strong className="text-mk-ink">you will speak with me before you pay</strong> — and I will tell you plainly if the Sprint maths does not work for your business.</p>
+                <a href={teardownHref('founder')} target="_blank" rel="noopener noreferrer" onClick={() => trackTeardown('founder')} data-cta-location="founder" className="inline-flex min-h-[48px] items-center gap-2 text-sm font-bold text-mk-accent underline decoration-mk-accent/40 underline-offset-8 hover:text-mk-accent-strong"><MessageCircle size={16} /><span>WhatsApp me directly: +234 902 636 5853</span></a>
+              </div>
+            </div>
+            <div className="rounded-3xl border border-mk-line bg-mk-canvas p-7 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">What the free teardown looks like</p>
+                <span className="rounded-full bg-mk-accent-soft px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-mk-accent">Sample format — not a client result</span>
+              </div>
+              <ol className="mt-5 space-y-3 text-sm leading-relaxed text-mk-muted sm:text-base">
+                <li><strong className="text-mk-ink">1. You send</strong> your Page, Instagram or website, and the WhatsApp number enquiries land on. No call needed to start.</li>
+                <li><strong className="text-mk-ink">2. We review</strong> the public path a customer actually takes: ad or post, landing page, WhatsApp reply, qualification, booking.</li>
+                <li><strong className="text-mk-ink">3. You receive</strong> your 3 biggest leaks with screenshots as evidence, the fix order, and a plain fit verdict — walked through on a 15-minute call or by voice notes.</li>
+              </ol>
+              <div className="mt-5 space-y-2 border-t border-mk-line pt-5 text-sm">
+                {[['Leak 1 — Reply gap','Evidence: how long a test enquiry waited. Fix: named responder, coverage hours, reply clock.'],['Leak 2 — No qualification','Evidence: questions asked (or not asked) before price. Fix: signed criteria, tailored to your offer.'],['Leak 3 — No booking path','Evidence: where the conversation stalls. Fix: calendar booking, reminders, no-show follow-up.']].map(([t,d]) => (
+                  <p key={t} className="text-mk-muted"><strong className="text-mk-ink">{t}.</strong> {d}</p>
+                ))}
+              </div>
+              <p className="mt-5 text-sm text-mk-muted">No obligation afterwards. If your ticket, margin or ad budget cannot support the guarantee, the verdict will say so.</p>
+            </div>
+          </div>
+        </section>
+
         {/* TRUST WITHOUT FAKE PROOF */}
         <section className="py-16 sm:py-24">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
             <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold tracking-tight text-mk-ink text-center">Burned by an agency before? Read this first.</h2>
             <div className="space-y-4 text-sm sm:text-base text-mk-muted leading-relaxed">
-              <p><strong className="text-mk-ink">No invented results.</strong> Every client pays the same ₦120,000 Sprint price and follows the same pathway, because our proof is built in the open — daily dashboard, weekly scorecard, real denominators.</p>
+              <p><strong className="text-mk-ink">No invented results.</strong> Every client pays the same ₦120,000 Sprint price; the pathway is tailored to your offer, criteria, catalogue and tone, because our proof is built in the open — daily dashboard, weekly scorecard, real denominators.</p>
               <p><strong className="text-mk-ink">You can fire us and keep everything.</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Our access is revocable partner access, never sole admin.</p>
               <p><strong className="text-mk-ink">We will tell you not to buy.</strong> If your offer, ticket or ad budget cannot support the guarantee, the free teardown will say so before you spend a naira with us.</p>
             </div>
@@ -535,7 +577,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               target="_blank" rel="noopener noreferrer"
               className="flex-1 min-h-[52px] whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-mk-accent hover:bg-mk-accent-strong text-mk-on-accent font-bold text-base shadow-lg shadow-mk-accent/20 transition-all active:scale-95"
             >
-              <span>Get free teardown</span>
+              <span>Get My Free Teardown</span>
               <ArrowRight size={18} />
             </a>
           </div>

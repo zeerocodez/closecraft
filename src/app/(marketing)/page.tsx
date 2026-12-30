@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import LandingClientWrapper from "./LandingClientWrapper";
 import JsonLd from "@/components/seo/JsonLd";
-import { getSoftwareApplicationJsonLd, getFaqJsonLd } from "@/lib/seo/schema";
+import { getOrganizationJsonLd, getServiceJsonLd, getSoftwareApplicationJsonLd, getFaqJsonLd } from "@/lib/seo/schema";
 import { HOMEPAGE_FAQS } from "@/lib/data/homepage-faqs";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: "Done-For-You Qualified Booked Calls | CloseCraft HQ" },
-  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.",
+  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.",
   keywords: [
     "CloseCraft HQ",
     "AI revenue operations platform",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.",
     url: "https://www.closecrafthq.com",
     siteName: "CloseCraft HQ",
     locale: "en_US",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Ticket ₦100,000+.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",
   },
@@ -49,7 +49,32 @@ export const metadata: Metadata = {
 
 export default async function MarketingPage() {
   const jsonLdData = [
-    getSoftwareApplicationJsonLd(),
+    getOrganizationJsonLd(),
+    // Primary offer on this page: the done-for-you Sprint at ₦120,000.
+    // The self-serve software (₦15,000/month) is named separately so
+    // search and social previews never confuse the two prices.
+    getServiceJsonLd({
+      name: "CloseCraft 30-Day Qualified Pipeline Sprint",
+      description:
+        "Done-for-you client acquisition: Page, Instagram and ad account in your name, landing page, Meta ads, WhatsApp qualification and booking. 20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit. Conditions: proven offer, ticket ₦100,000+, at least ₦150,000 ad spend paid directly to Meta.",
+      url: "/",
+      serviceType: "Done-for-you client acquisition",
+      areaServed: "Nigeria",
+      offers: { price: "120000.00", priceCurrency: "NGN" },
+    }),
+    getSoftwareApplicationJsonLd({
+      name: "CloseCraft Software (self-serve)",
+      description:
+        "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦15,000/month with a 7-day free trial. Separate from the ₦120,000 done-for-you Sprint.",
+    }),
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: "Emmanuel Effiong",
+      jobTitle: "Founder and operator, CloseCraft HQ",
+      image: "https://www.closecrafthq.com/images/emmanuel-effiong-founder.webp",
+      worksFor: { "@id": "https://www.closecrafthq.com/#organization" },
+    },
     getFaqJsonLd(HOMEPAGE_FAQS.map((faq) => ({ question: faq.q, answer: faq.a }))),
   ];
 

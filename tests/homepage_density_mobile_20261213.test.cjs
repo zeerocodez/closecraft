@@ -15,7 +15,7 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
   // hero section itself (before the pain section) — DFY rework.
   const hero = landing.slice(landing.indexOf('id="hero"'), landing.indexOf('{/* PAIN */}'));
   assert.match(hero, /Done-for-you client acquisition/);
-  assert.match(hero, /Same pathway for every client/);
+  assert.match(hero, /One proven pathway, tailored to your business/);
   assert.ok(!hero.includes('Clinics &amp; education first'), 'hero meta label removed 30 Dec');
   assert.ok(!hero.includes('01 / Booked calls'), 'hero meta label removed 30 Dec');
   assert.match(hero, /30-Day Qualified Pipeline Sprint: ₦120,000/);
@@ -51,7 +51,7 @@ test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
 test('homepage density pass: sticky mobile CTA, no newsletter, single FAQ', () => {
   assert.match(landing, /fixed inset-x-0 bottom-0 z-40 lg:hidden/);
   assert.match(landing, /env\(safe-area-inset-bottom\)/);
-  assert.match(landing, /flex-1 min-h-\[52px\][\s\S]{0,400}Get free teardown/);
+  assert.match(landing, /flex-1 min-h-\[52px\][\s\S]{0,400}Get My Free Teardown/);
   assert.ok(!landing.includes('BrevoNewsletterSection'), 'newsletter interrupt removed from homepage');
   assert.strictEqual((landing.match(/<HomepageFaqSection \/>/g) || []).length, 1, 'exactly one FAQ section');
   assert.match(faqSection, /useState<number \| null>\(null\)/, 'FAQ accordion collapsed by default');
