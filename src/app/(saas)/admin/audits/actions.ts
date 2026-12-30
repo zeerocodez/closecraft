@@ -66,6 +66,7 @@ function toRow(payload: AuditPayload) {
     evidence: payload.evidence,
     fitGate: payload.fitGate,
     funnel: payload.funnel,
+    offerGrade: payload.offer,
     nextStep: payload.nextStep,
     ...derived(payload),
   };

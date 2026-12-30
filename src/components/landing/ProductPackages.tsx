@@ -45,6 +45,7 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
     deliverables: [
       'Review of your Page, Instagram or website and WhatsApp intake path',
       'Your 3 biggest enquiry-to-booking leaks, with evidence',
+      'Your offer graded A–D on 8 criteria — with a redone offer statement if it needs work before ads',
       'Fix order and an honest fit verdict — including “do not proceed”',
     ],
     terms: 'No obligation. If the Sprint maths fails for your business, we say so.',

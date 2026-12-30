@@ -24,6 +24,9 @@
  *   Every rate carries its denominator.
  */
 
+import { sanitizeOffer, offerGrade, offerReportLines, EMPTY_OFFER, type OfferInput } from './offerGrading';
+export type { OfferInput };
+
 export const AUDIT_FEE_NGN = 50000;
 export const SPRINT_PRICE_NGN = 150000;
 export const TICKET_FLOOR_NGN = 150000;
@@ -139,6 +142,7 @@ export interface AuditPayload {
   fitGate: FitGateMap;
   funnel: FunnelMap;
   nextStep: string;
+  offer: OfferInput;
 }
 
 export const TOTAL_ITEMS = AUDIT_ZONES.reduce((a, z) => a + z.items.length, 0);
@@ -214,6 +218,7 @@ export function sanitizeAuditPayload(input: unknown): AuditPayload {
     fitGate,
     funnel,
     nextStep: cleanText(raw.nextStep, 500),
+    offer: sanitizeOffer(raw.offer ?? raw.offerGrade ?? EMPTY_OFFER),
   };
 }
 
@@ -268,7 +273,7 @@ export function fitGateOpenCount(fitGate: FitGateMap): number {
 
 export type VerdictKind = 'UNSCORED' | 'SPRINT_ELIGIBLE' | 'TICKET_TOO_LOW' | 'NOT_SPRINT_READY';
 
-export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'ticketNgn' | 'adSpendNgn'> & { currency?: AuditCurrency }): {
+export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'ticketNgn' | 'adSpendNgn'> & Partial<Pick<AuditPayload, 'offer'>> & { currency?: AuditCurrency }): {
   kind: VerdictKind;
   text: string;
   band: string;
@@ -301,6 +306,14 @@ export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'tick
     return {
       kind: 'NOT_SPRINT_READY',
       text: `AD SPEND UNDER ${fmt(adFloor)} — below the Sprint ad floor. Raise the ad budget paid direct to Meta, or sell without the guarantee. Do not quote the guarantee.`,
+      band,
+    };
+  }
+  const og = payload.offer ? offerGrade(payload.offer) : null;
+  if (og && (og.grade === 'C' || og.grade === 'D')) {
+    return {
+      kind: 'NOT_SPRINT_READY',
+      text: `OFFER GRADE ${og.grade} (${og.score}/100) — redo the offer before ads. Ads cannot fix a weak offer. Work the offer fix order in this report, re-grade to B or better, then quote the Sprint. Do not quote the guarantee yet.`,
       band,
     };
   }
@@ -377,6 +390,7 @@ export function buildReport(payload: AuditPayload): string {
       });
     });
   }
+  lines.push(...offerReportLines(payload.offer ?? EMPTY_OFFER, payload.business));
   lines.push('');
   lines.push('SPRINT FIT GATE');
   FIT_GATE.forEach((item, i) => {

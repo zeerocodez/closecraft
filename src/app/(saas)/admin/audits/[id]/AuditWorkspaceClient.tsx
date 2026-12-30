@@ -21,6 +21,7 @@ import {
   convertAuditAction,
   closeAuditNoFitAction,
 } from '../actions';
+import { OFFER_CRITERIA, offerGrade, redoOffer, offerEconomics } from '@/lib/audits/offerGrading';
 
 interface Props {
   id: string;
@@ -63,6 +64,11 @@ export default function AuditWorkspaceClient(props: Props) {
     creditAppliedAt,
   });
   const math = conversionMath(SPRINT_PRICE_NGN, credit.status);
+  const og = useMemo(() => offerGrade(payload.offer), [payload.offer]);
+  const redo = useMemo(() => redoOffer(payload.offer, payload.business), [payload.offer, payload.business]);
+  const econ = useMemo(() => offerEconomics(payload.offer), [payload.offer]);
+  const updateOffer = (patch: Partial<typeof payload.offer>) =>
+    update({ offer: { ...latest.current.offer, ...patch } });
 
   function scheduleSave(next: AuditPayload) {
     latest.current = next;
@@ -257,6 +263,77 @@ export default function AuditWorkspaceClient(props: Props) {
               />
             </div>
           ))}
+        </div>
+      </section>
+
+
+      <section className={cardCls}>
+        <p className="text-xs font-bold uppercase tracking-wider text-primary">Check the offer first — ads cannot fix a weak offer</p>
+        <h2 className="mt-1 text-xl font-extrabold text-on-surface">
+          Offer check — grade &amp; redo {og.score === null ? '' : `· Grade ${og.grade} (${og.score}/100)`}
+        </h2>
+        <p className="mt-1 text-sm text-on-surface-variant">{og.label} A C/D offer blocks the Sprint guarantee until re-graded B or better.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {([
+            ['buyer', 'One buyer (who, trigger)'], ['pain', 'Painful problem'],
+            ['outcome', 'Measurable outcome'], ['timeframe', 'Timeframe (e.g. 30 days)'],
+            ['proof', 'Real proof (paying customers / reviews)'], ['difference', 'Differentiation vs next option'],
+            ['riskReversal', 'Honest risk reversal'],
+          ] as const).map(([key, label]) => (
+            <div key={key}>
+              <label htmlFor={`offer-${key}`} className={labelCls}>{label}</label>
+              <input id={`offer-${key}`} className={inputCls} value={payload.offer[key]}
+                onChange={(e) => updateOffer({ [key]: e.target.value })} />
+            </div>
+          ))}
+          <div>
+            <label htmlFor="offer-price" className={labelCls}>Offer price ₦</label>
+            <input id="offer-price" className={inputCls} inputMode="numeric" value={payload.offer.priceNgn ?? ''}
+              onChange={(e) => updateOffer({ priceNgn: e.target.value ? Number(e.target.value.replace(/\D/g, '')) || null : null })} />
+          </div>
+          <div>
+            <label htmlFor="offer-margin" className={labelCls}>Margin %</label>
+            <input id="offer-margin" className={inputCls} inputMode="numeric" value={payload.offer.marginPct ?? ''}
+              onChange={(e) => updateOffer({ marginPct: e.target.value ? Number(e.target.value.replace(/\D/g, '')) || null : null })} />
+          </div>
+        </div>
+        {econ ? (
+          <p className="mt-3 rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-on-surface">
+            Offer maths: ₦{econ.contributionPerSale.toLocaleString('en-NG')} contribution/sale at {econ.marginPct}% margin · {econ.salesToRecover} sale(s) recover ₦300,000 Sprint cash ({econ.closeRateNeededPct}% close on 20 booked calls)
+            {econ.meetsTicketFloor ? ' · ticket floor met.' : ` · below ₦150,000 floor — bundle ${econ.bundleUnits} units to ₦${econ.bundledTicketNgn.toLocaleString('en-NG')}.`}
+          </p>
+        ) : null}
+        <div className="mt-5 space-y-5">
+          {OFFER_CRITERIA.map((c) => (
+            <div key={c.key}>
+              <p className="text-sm font-semibold text-on-surface">{c.name} <span className="text-on-surface-variant">(weight {c.weight} · strong = {c.strong})</span></p>
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`Offer score: ${c.name}`}>
+                {[0, 1, 2].map((val) => {
+                  const active = payload.offer.scores[c.key] === val;
+                  return (
+                    <button key={val} type="button" aria-pressed={active}
+                      onClick={() => updateOffer({ scores: { ...latest.current.offer.scores, [c.key]: val } })}
+                      className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-bold ${active ? 'border-primary bg-primary text-on-primary' : 'border-outline-variant/60 text-on-surface'}`}>
+                      {val} {val === 0 ? 'Absent' : val === 1 ? 'Partial' : 'Strong'}
+                    </button>
+                  );
+                })}
+              </div>
+              <input className={`${inputCls} mt-2`} placeholder="Evidence for this score"
+                aria-label={`Offer evidence: ${c.name}`} value={payload.offer.evidence[c.key] ?? ''}
+                onChange={(e) => updateOffer({ evidence: { ...latest.current.offer.evidence, [c.key]: e.target.value } })} />
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 rounded-2xl bg-surface p-4">
+          <p className="text-xs font-bold uppercase tracking-wider text-primary">Redone offer — from entered facts, gaps named, nothing invented</p>
+          <p className="mt-2 text-base font-semibold text-on-surface">{redo.statement}</p>
+          {redo.gaps.length ? <p className="mt-2 text-sm text-on-surface-variant">Gaps to fill before ads: {redo.gaps.join('; ')}.</p> : null}
+          {redo.fixes.length ? (
+            <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-on-surface">
+              {redo.fixes.map((f) => <li key={f.key}><strong>{f.name} ({f.score}/2):</strong> {f.fix}</li>)}
+            </ol>
+          ) : null}
         </div>
       </section>
 

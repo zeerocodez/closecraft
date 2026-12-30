@@ -4015,6 +4015,7 @@ model LeadLeakAudit {
   evidence        Json      @default("{}") // { "zone-item": "evidence text" }
   fitGate         Json      @default("{}") // { "0".."7": true }
   funnel          Json      @default("{}") // { Received: n|null, ... }
+  offerGrade      Json      @default("{}") // client offer check: facts + 8-criterion scores (offerGrading.ts)
   overallScore    Int? // recomputed server-side on every save, never trusted from client
   verdictKind     String? // UNSCORED, SPRINT_ELIGIBLE, TICKET_TOO_LOW, NOT_SPRINT_READY
   report          String? // generated report snapshot at delivery
