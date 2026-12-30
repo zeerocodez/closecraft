@@ -22,7 +22,7 @@ test('three bundle tiers bundle software + service at approved global prices', (
   assert.match(lib, /Starts after Sprint proof/);
 });
 
-test('bundle cards render on homepage only, USD default, both currencies visible', () => {
+test('bundle cards render on homepage and pricing page, USD default, both currencies visible', () => {
   const component = read('src/components/landing/BundlePricingSection.tsx');
   assert.match(component, /Bundle pricing — software \+ done-for-you service/);
   assert.match(component, /Nigeria ₦/);
@@ -36,9 +36,12 @@ test('bundle cards render on homepage only, USD default, both currencies visible
   assert.match(home, /<BundlePricingSection/);
   assert.match(home, /₦150,000 \/ \$599/);
   const pricing = read('src/app/(marketing)/pricing/page.tsx');
-  // Pricing page carries ONE pricing plan (software); bundles were removed
-  // from /pricing at Emmanuel's direction (30 Dec) and live on the homepage.
-  assert.doesNotMatch(pricing, /BundlePricingSection/);
+  // Emmanuel, 30 Dec (later): done-for-you bundle pricing also belongs on
+  // /pricing, clearly labelled and differentiated from software-only plans.
+  assert.match(pricing, /<BundlePricingSection \/>/);
   assert.match(pricing, /HomepagePricingSection/);
-  assert.match(pricing, /Starter ₦25,000 \/ \$29 monthly/);
+  assert.match(pricing, /Plan type 1 · Done-for-you/);
+  assert.match(pricing, /Plan type 2 · Software only/);
+  assert.match(pricing, /Done-for-you vs software-only/);
+  assert.match(pricing, /Starter ₦25,000\/mo/);
 });

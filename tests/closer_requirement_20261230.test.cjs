@@ -24,10 +24,11 @@ test('bundle pricing states every bundle needs a client-side closer', () => {
   assert.match(bundle, /DSS trains your\s+in-house team first/);
   assert.match(bundle, /guarantee does not start until closer capacity is\s+in place/);
   assert.match(bundle, /Graduate placement is future and conditional/);
-  // Bundles render on the homepage; /pricing carries the same closer note.
+  // Bundles render on the homepage and /pricing (labelled done-for-you);
+  // the closer note travels with the bundle section and the pricing table.
   const pricing = read('src/app/(marketing)/pricing/page.tsx');
-  assert.match(pricing, /Every bundle needs a closer on your side\./);
-  assert.doesNotMatch(pricing, /BundlePricingSection/);
+  assert.match(pricing, /every bundle needs a closer on your side/);
+  assert.match(pricing, /<BundlePricingSection \/>/);
 });
 
 test('FAQ answers no-setter/no-closer and massive-leads honestly', () => {
