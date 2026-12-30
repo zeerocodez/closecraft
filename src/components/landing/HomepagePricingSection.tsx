@@ -4,17 +4,20 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { GLOBAL_PRICING } from '@/lib/pricing-global';
 import {
+  MARKET_META,
+  PricingControls,
+  type BillingInterval,
+  type MarketCode,
+} from './PricingControls';
+import {
   CheckCircle2,
   ArrowRight,
-  Globe,
   Sparkles,
   ChevronDown,
   ChevronUp,
   ShieldCheck,
 } from 'lucide-react';
 
-type MarketCode = 'NG' | 'US' | 'GB' | 'CA';
-type BillingInterval = 'MONTHLY' | 'ANNUAL';
 
 interface PlanView {
   code: 'STARTER' | 'GROWTH' | 'SCALE' | 'ENTERPRISE';
@@ -33,12 +36,6 @@ interface PlanView {
   features: string[];
 }
 
-const MARKET_META: Record<MarketCode, { label: string; symbol: string; currency: string }> = {
-  NG: { label: 'Nigeria (NGN)', symbol: '₦', currency: 'NGN' },
-  US: { label: 'United States (USD)', symbol: '$', currency: 'USD' },
-  GB: { label: 'United Kingdom (GBP)', symbol: '£', currency: 'GBP' },
-  CA: { label: 'Canada (CAD)', symbol: 'CA$', currency: 'CAD' },
-};
 
 const SAAS_PLANS: PlanView[] = [
   {
@@ -187,53 +184,15 @@ export function HomepagePricingSection({ onOpenEnterpriseModal }: { onOpenEnterp
           </p>
         </div>
 
-        {/* Regional Currency & Billing Interval Controls */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-mkt-bar border border-mkt-bar-line">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-mk-muted font-semibold inline-flex items-center gap-1.5 mr-1">
-              <Globe size={14} className="text-mk-accent-strong" />
-              Market:
-            </span>
-            {(Object.keys(MARKET_META) as MarketCode[]).map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setMarket(code)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  market === code
-                    ? 'bg-accent-lime text-deep-ink'
-                    : 'bg-mkt-chip text-mk-muted hover:bg-mkt-chip-hover'
-                }`}
-              >
-                {MARKET_META[code].label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2 bg-mkt-chip p-1 rounded-xl border border-mkt-interval-line">
-            <button
-              type="button"
-              onClick={() => setInterval('MONTHLY')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                interval === 'MONTHLY' ? 'bg-mk-ink text-mk-canvas' : 'text-mk-muted hover:text-mk-ink'
-              }`}
-            >
-              Monthly Billing
-            </button>
-            <button
-              type="button"
-              onClick={() => setInterval('ANNUAL')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                interval === 'ANNUAL' ? 'bg-accent-lime text-deep-ink' : 'text-mk-muted hover:text-mk-ink'
-              }`}
-            >
-              <span>Annual Billing</span>
-              <span className="px-1.5 py-0.5 rounded bg-deep-ink/15 text-[10px] font-extrabold">
-                ~2 Months Free
-              </span>
-            </button>
-          </div>
-        </div>
+        {/* Regional Currency & Billing Interval Controls — shared with
+            the done-for-you bundles for one uniform pricing design */}
+        <PricingControls
+          market={market}
+          onMarketChange={setMarket}
+          interval={interval}
+          onIntervalChange={setInterval}
+          ariaLabel="Software-only pricing market and billing interval"
+        />
 
         {/* 4 Subscription Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">

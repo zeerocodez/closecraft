@@ -87,6 +87,29 @@ export const BUNDLE_PLANS = [
     excluded: ['Starts after Sprint proof, eligibility and capacity check'],
   },
 ] as const;
+/** Bundle prices in every market the software plans offer (30 Dec 2026,
+ * uniform pricing design). NG/US are the anchors above; GB/CA follow
+ * the same ratio as the software catalog (£23/CA$39 per $29). Scale is
+ * monthly (annual = 10 months, ~2 months free); Launch and Growth are
+ * fixed-term one-time prices — the annual toggle never invents an
+ * annual version of them. */
+export const BUNDLE_MARKET_PRICES = {
+  LAUNCH: {
+    price: { NG: 90000, US: 349, GB: 279, CA: 469 },
+    softwareRenewal: { NG: 25000, US: 29, GB: 23, CA: 39 },
+    adSpendFloor: { NG: 75000, US: 250, GB: 199, CA: 335 },
+  },
+  GROWTH: {
+    price: { NG: 150000, US: 599, GB: 479, CA: 799 },
+    softwareRenewal: { NG: 50000, US: 59, GB: 47, CA: 79 },
+    adSpendFloor: { NG: 150000, US: 500, GB: 399, CA: 669 },
+  },
+  SCALE: {
+    price: { NG: 200000, US: 799, GB: 639, CA: 1069 },
+    softwareRenewal: { NG: 100000, US: 119, GB: 95, CA: 159 },
+    adSpendFloor: { NG: 150000, US: 500, GB: 399, CA: 669 },
+  },
+} as const;
 export const USD_PAYMENT_NOTE =
   'International clients pay in USD by invoice to our Grey Business USD account; Nigerian clients pay in naira. Ad spend is always paid by you directly to Meta in your own currency — we never hold ad money.';
 export const GLOBAL_TAGLINE = 'Built in Nigeria. Working with WhatsApp-first businesses in Nigeria and internationally.';

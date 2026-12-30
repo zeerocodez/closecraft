@@ -25,11 +25,19 @@ test('three bundle tiers bundle software + service at approved global prices', (
 test('bundle cards render on homepage and pricing page, USD default, both currencies visible', () => {
   const component = read('src/components/landing/BundlePricingSection.tsx');
   assert.match(component, /Bundle pricing — software \+ done-for-you service/);
-  assert.match(component, /Nigeria ₦/);
-  assert.match(component, /International \$/);
+  // Uniform design (30 Dec, later): same market selector + monthly/annual
+  // toggle as the software plans, via the shared PricingControls.
+  assert.match(component, /PricingControls/);
+  const controls = read('src/components/landing/PricingControls.tsx');
+  assert.match(controls, /Nigeria \(NGN\)/);
+  assert.match(controls, /United States \(USD\)/);
+  assert.match(controls, /United Kingdom \(GBP\)/);
+  assert.match(controls, /Canada \(CAD\)/);
+  assert.match(controls, /Monthly Billing/);
+  assert.match(controls, /Annual Billing/);
   assert.match(component, /Flagship/);
   assert.doesNotMatch(component, /Most popular/);
-  assert.match(component, /useState<PricingCurrency>\('USD'\)/);
+  assert.match(component, /useState<MarketCode>\('US'\)/);
   assert.match(component, /paid by you directly to Meta/);
   assert.match(component, /USD_PAYMENT_NOTE/);
   const home = read('src/app/(marketing)/LandingClientWrapper.tsx');
