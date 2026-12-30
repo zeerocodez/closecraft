@@ -305,7 +305,7 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
   // prices). The trial line stays on the homepage; the canonical tiers
   // are asserted in the visible FAQ data and on the pricing page.
   it('verifies approved Pricing tiers for the homepage surfaces', () => {
-    assert.ok(landingWrapperContent.includes('CloseCraft software from ₦15,000/month, 7-day free trial'));
+    assert.ok(landingWrapperContent.includes('CloseCraft software from ₦15,000/month in Nigeria / $29/month international, 7-day free trial'));
     assert.ok(landingWrapperContent.includes('₦120,000'));
     const faqDataContent = fs.readFileSync(path.join(__dirname, '../src/lib/data/homepage-faqs.ts'), 'utf8');
     assert.ok(faqDataContent.includes('₦15,000'));
@@ -359,6 +359,6 @@ describe('5. Verbatim Copy & Banned Phrase Auditing', () => {
 
   it('verifies CloseCraft HQ SEO title and description in Marketing page metadata', () => {
     assert.ok(marketingPageContent.includes('Done-For-You Qualified Booked Calls | CloseCraft HQ'));
-    assert.ok(marketingPageContent.includes('20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.'));
+    assert.ok(marketingPageContent.includes('20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+.'));
   });
 });

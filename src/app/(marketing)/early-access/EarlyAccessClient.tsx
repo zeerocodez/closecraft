@@ -63,7 +63,7 @@ export default function EarlyAccessClient() {
       return {
         title: 'Meta Ads Management — Ads Only',
         slug: 'ads-only-management',
-        price: '₦50,000 setup + ₦100,000/month',
+        price: '₦50,000 + ₦100,000/month Nigeria · $149 + $399/month international',
         description: 'Premium ads management for a proven offer: setup, copy variants, monitoring, optimisation and a weekly scorecard. You pay Meta directly — we never hold ad money. Ads-Only does not include WhatsApp answering, qualification or booking.',
         sla: 'Weekly scorecard; no lead or booked-call guarantee',
         highlights: [
@@ -79,7 +79,7 @@ export default function EarlyAccessClient() {
       return {
         title: '30-Day Qualified Pipeline Sprint',
         slug: 'qualified-pipeline-sprint',
-        price: '₦120,000 + at least ₦150,000 ad spend direct to Meta',
+        price: '₦120,000 / $499 + at least ₦150,000 / $500 ad spend direct to Meta',
         description: 'Done for you, same pathway for every client: foundation assets in your name, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
         sla: '20 qualified booked calls in 30 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
         highlights: [
@@ -182,7 +182,7 @@ export default function EarlyAccessClient() {
       <div className="bg-emerald-950/60 border-b border-emerald-800/40 px-4 py-2 text-center text-xs text-emerald-300 font-medium">
         <span className="inline-flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          30-Day Sprint: ₦120,000, the same price and pathway for every client — eligibility checked before any spend.
+          30-Day Sprint: ₦120,000 Nigeria / $499 international, the same pathway for every client — eligibility checked before any spend.
         </span>
       </div>
 

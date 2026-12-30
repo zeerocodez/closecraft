@@ -61,7 +61,7 @@ export default function AboutClient() {
     {
       year: 'Today',
       headline: 'Premium, Honest, Accountable',
-      text: 'Every CloseCraft Sprint client follows the same pathway at the same ₦120,000 price, with the guarantee conditions printed beside the promise. Slow, honest work: proof first, then scale.',
+      text: 'Every CloseCraft Sprint client follows the same pathway at the published market price — ₦120,000 in Nigeria, $499 international (USD by invoice via our Grey Business account) — with the guarantee conditions printed beside the promise. Slow, honest work: proof first, then scale.',
     },
   ];
 

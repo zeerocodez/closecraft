@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: 'https://www.closecrafthq.com/pricing/services',
   },
   description:
-    'CloseCraft HQ services pricing: Lead Leak Audit ₦50,000 credited, Follow-Up Setup from ₦150,000, 30-Day Ads + Follow-Up Pilot from ₦250,000 plus ad spend, First Campaign Kit from ₦100,000, Lead Recovery, and DSS Team Sprint training for your in-house sales team.',
+    'CloseCraft HQ services pricing: Free Teardown, Audit ₦50,000 / $149 credited, 30-Day Sprint ₦120,000 / $499, continuation ₦150,000 / $599 monthly, Ads-Only and Ads Test in naira or USD (Grey Business invoice). Ad spend paid directly to Meta.',
   openGraph: {
     title: 'CloseCraft HQ Services Pricing | Audit, Setup, Pilot & Team Sprint',
     url: 'https://www.closecrafthq.com/pricing/services',

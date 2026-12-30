@@ -11,7 +11,7 @@ export const metadata = {
     canonical: 'https://www.closecrafthq.com/pricing',
   },
   description:
-    'CloseCraft HQ pricing: Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo, Enterprise custom. Start a 7-day free trial — no credit card required.',
+    'CloseCraft HQ pricing: Nigeria: Starter ₦15,000/mo, Growth ₦35,000/mo, Scale ₦75,000/mo. International: $29/$59/$119 per month, USD by invoice via Grey Business. Enterprise custom. Start a 7-day free trial — no credit card required.',
   openGraph: {
     title: 'CloseCraft HQ Pricing | Workspace Subscriptions, Growth Services & Lead Recovery',
     url: 'https://www.closecrafthq.com/pricing',

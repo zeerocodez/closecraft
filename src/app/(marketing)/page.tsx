@@ -8,7 +8,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: "Done-For-You Qualified Booked Calls | CloseCraft HQ" },
-  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.",
+  description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+. Built in Nigeria, serving businesses worldwide.",
   keywords: [
     "CloseCraft HQ",
     "AI revenue operations platform",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+. Built in Nigeria, serving businesses worldwide.",
     url: "https://www.closecrafthq.com",
     siteName: "CloseCraft HQ",
     locale: "en_US",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Done-For-You Qualified Booked Calls | CloseCraft HQ",
-    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000; ticket ₦100,000+.",
+    description: "We build your Page, Instagram, ad account, funnel and Meta ads, qualify WhatsApp enquiries and book calls. 20 qualified booked calls in 30 days from ads-live, or we work free. Sprint ₦120,000 in Nigeria / $499 international; ticket ₦100,000+ / $500+. Built in Nigeria, serving businesses worldwide.",
     images: ["/images/closecraft-og.png"],
     creator: "@closecrafthq",
   },
@@ -56,7 +56,7 @@ export default async function MarketingPage() {
     getServiceJsonLd({
       name: "CloseCraft 30-Day Qualified Pipeline Sprint",
       description:
-        "Done-for-you client acquisition: Page, Instagram and ad account in your name, landing page, Meta ads, WhatsApp qualification and booking. 20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit. Conditions: proven offer, ticket ₦100,000+, at least ₦150,000 ad spend paid directly to Meta.",
+        "Done-for-you client acquisition: Page, Instagram and ad account in your name, landing page, Meta ads, WhatsApp qualification and booking. 20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit. Conditions: proven offer, ticket ₦100,000+ (Nigeria) / $500+ (international), at least ₦150,000 / $500 ad spend paid directly to Meta. USD by invoice via Grey Business.",
       url: "/",
       serviceType: "Done-for-you client acquisition",
       areaServed: "Nigeria",
@@ -65,7 +65,7 @@ export default async function MarketingPage() {
     getSoftwareApplicationJsonLd({
       name: "CloseCraft Software (self-serve)",
       description:
-        "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦15,000/month with a 7-day free trial. Separate from the ₦120,000 done-for-you Sprint.",
+        "Self-serve CloseCraft software for teams that run their own follow-up: team WhatsApp inbox, qualification, booking and scoreboard. From ₦15,000/month in Nigeria / $29/month international, 7-day free trial. Separate from the done-for-you Sprint (₦120,000 / $499).",
     }),
     {
       "@context": "https://schema.org",

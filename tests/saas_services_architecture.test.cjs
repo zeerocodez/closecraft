@@ -428,7 +428,7 @@ describe('SaaS Services Architecture, Boundaries & Acceptance Tests', () => {
         'Hero guarantee terms must be preserved verbatim'
       );
       assert.ok(
-        content.includes('CloseCraft software from ₦15,000/month, 7-day free trial'),
+        content.includes('CloseCraft software from ₦15,000/month in Nigeria / $29/month international, 7-day free trial'),
         'Secondary software trial line must be preserved'
       );
     });

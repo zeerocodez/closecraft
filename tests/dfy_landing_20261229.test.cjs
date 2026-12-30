@@ -19,7 +19,7 @@ test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', ()
 });
 
 test('guarantee conditions and truth guardrails present', () => {
-  for (const s of ['₦150,000 ad spend (₦5,000/day) paid directly to Meta', 'ticket ₦100,000+', 'You own every asset', 'do not supply closers, promise revenue, or run autonomous AI'])
+  for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦100,000+ / $500+', 'You own every asset', 'do not supply closers, promise revenue, or run autonomous AI'])
     assert.ok(wrapper.includes(s), s);
   assert.ok(!/guarantee.*revenue|guaranteed sales/i.test(wrapper.replace('do not supply closers, promise revenue', '')));
 });

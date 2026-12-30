@@ -76,7 +76,7 @@ describe('lead leak audit — verdict and fit gate', () => {
   it('ticket under ₦100,000 routes away from the guarantee', () => {
     const v = audit.verdict({ scores: fullScores(1), fitGate: {}, ticketNgn: 60000 });
     assert.equal(v.kind, 'TICKET_TOO_LOW');
-    assert.match(v.text, /Bundle into a ₦100k\+ package/);
+    assert.match(v.text, /Bundle into a ₦100,000\+ package/);
     // Numeric veto beats ticked checkboxes; missing numbers block too.
     assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 60000, adSpendNgn: 150000 }).kind, 'TICKET_TOO_LOW');
     assert.equal(audit.verdict({ scores: fullScores(1), fitGate: fullFit(), ticketNgn: 100000, adSpendNgn: 100000 }).kind, 'NOT_SPRINT_READY');

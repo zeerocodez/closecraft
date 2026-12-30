@@ -21,7 +21,7 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
   assert.match(hero, /30-Day Qualified Pipeline Sprint: ₦120,000/);
   assert.match(hero, /20 qualified booked calls in 30 days from ads-live/);
   assert.match(hero, /ticket ₦100,000\+/);
-  assert.match(hero, /₦150,000 ad spend \(₦5,000\/day\) paid directly to Meta/);
+  assert.ok(hero.includes('₦150,000 / $500 ad spend paid directly to Meta'));
   assert.match(hero, /You own every asset/);
   assert.match(hero, /openAudit\('TEARDOWN'\)/); // form first: record created, WhatsApp after submit
   assert.match(hero, /min-h-\[52px\][^"]*Get My Free Lead Leak Teardown|Get My Free Lead Leak Teardown/);

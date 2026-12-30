@@ -31,6 +31,12 @@ export const AD_SPEND_FLOOR_NGN = 150000;
 export const GUARANTEED_BOOKED_CALLS = 20;
 export const SPRINT_DAYS = 30;
 export const CREDIT_WINDOW_DAYS = 30;
+/** International (USD via Grey Business invoice) equivalents. */
+export const AUDIT_FEE_USD = 149;
+export const SPRINT_PRICE_USD = 499;
+export const TICKET_FLOOR_USD = 500;
+export const AD_SPEND_FLOOR_USD = 500;
+export type AuditCurrency = 'NGN' | 'USD';
 
 export type AuditMode = 'TEARDOWN' | 'AUDIT';
 export type AuditStatus =
@@ -262,7 +268,7 @@ export function fitGateOpenCount(fitGate: FitGateMap): number {
 
 export type VerdictKind = 'UNSCORED' | 'SPRINT_ELIGIBLE' | 'TICKET_TOO_LOW' | 'NOT_SPRINT_READY';
 
-export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'ticketNgn' | 'adSpendNgn'>): {
+export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'ticketNgn' | 'adSpendNgn'> & { currency?: AuditCurrency }): {
   kind: VerdictKind;
   text: string;
   band: string;
@@ -277,25 +283,31 @@ export function verdict(payload: Pick<AuditPayload, 'scores' | 'fitGate' | 'tick
       : overall >= 45
         ? 'Real leaks, fixable — Audit to Sprint/Pilot if the fit gate passes.'
         : 'Foundation missing — fix order first (assets/offer/tracking); Sprint only if fit gate + build scope agreed.';
+  const usd = payload.currency === 'USD';
+  const sym = usd ? '$' : '₦';
+  const ticketFloor = usd ? TICKET_FLOOR_USD : TICKET_FLOOR_NGN;
+  const adFloor = usd ? AD_SPEND_FLOOR_USD : AD_SPEND_FLOOR_NGN;
+  const sprintPrice = usd ? SPRINT_PRICE_USD : SPRINT_PRICE_NGN;
+  const fmt = (n: number) => `${sym}${n.toLocaleString(usd ? 'en-US' : 'en-NG')}`;
   // Numeric veto first: checkboxes never override the maths.
-  if (payload.ticketNgn != null && payload.ticketNgn < TICKET_FLOOR_NGN) {
+  if (payload.ticketNgn != null && payload.ticketNgn < ticketFloor) {
     return {
       kind: 'TICKET_TOO_LOW',
-      text: 'TICKET UNDER ₦100,000 — Sprint guarantee does not fit: at that ticket even 20 booked calls cannot reliably cover ₦120,000 fee + ₦150,000 ads. Bundle into a ₦100k+ package / first-year value, or foundation/Ads-Only without a booked-call guarantee where the maths still works. Do not quote the guarantee.',
+      text: `TICKET UNDER ${fmt(ticketFloor)} — Sprint guarantee does not fit: at that ticket even 20 booked calls cannot reliably cover ${fmt(sprintPrice)} fee + ${fmt(adFloor)} ads. Bundle into a ${fmt(ticketFloor)}+ package / first-year value, or foundation/Ads-Only without a booked-call guarantee where the maths still works. Do not quote the guarantee.`,
       band,
     };
   }
-  if (payload.adSpendNgn != null && payload.adSpendNgn < AD_SPEND_FLOOR_NGN) {
+  if (payload.adSpendNgn != null && payload.adSpendNgn < adFloor) {
     return {
       kind: 'NOT_SPRINT_READY',
-      text: `AD SPEND UNDER ₦${AD_SPEND_FLOOR_NGN.toLocaleString('en-NG')} — below the Sprint ad floor. Raise the ad budget paid direct to Meta, or sell without the guarantee. Do not quote the guarantee.`,
+      text: `AD SPEND UNDER ${fmt(adFloor)} — below the Sprint ad floor. Raise the ad budget paid direct to Meta, or sell without the guarantee. Do not quote the guarantee.`,
       band,
     };
   }
   if (fitGatePassed(payload.fitGate) && payload.ticketNgn != null && payload.adSpendNgn != null) {
     return {
       kind: 'SPRINT_ELIGIBLE',
-      text: `SPRINT ELIGIBLE — fit gate fully passed. Quote ₦${SPRINT_PRICE_NGN.toLocaleString('en-NG')} (50% start / 50% ads-live) with guarantee conditions in writing: 20 qualified booked calls in 30 days from ads-live or free work up to +30 days (client keeps funding ads at the agreed rate), then pro-rata fee credit. Ads at least ₦150,000 direct to Meta.`,
+      text: `SPRINT ELIGIBLE — fit gate fully passed. Quote ${fmt(sprintPrice)} (50% start / 50% ads-live${usd ? ', USD by invoice via Grey Business' : ''}) with guarantee conditions in writing: 20 qualified booked calls in 30 days from ads-live or free work up to +30 days (client keeps funding ads at the agreed rate), then pro-rata fee credit. Ads at least ${fmt(adFloor)} direct to Meta.`,
       band,
     };
   }
