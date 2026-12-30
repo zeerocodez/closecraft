@@ -32,7 +32,7 @@ import {
 const audits = () => (db as any).leadLeakAudit;
 
 const MIGRATION_HINT =
-  'Audit table not found yet. Run prisma/migrations/20261230_lead_leak_audits/migration.sql in the CloseCraft Supabase SQL editor, then retry. Nothing was saved.';
+  'Audit table not found yet. Run prisma/migrations/20261230_lead_leak_audits/migration.sql and prisma/migrations/20261230_lead_leak_audit_offer_grade/migration.sql in the CloseCraft Supabase SQL editor, then retry. Nothing was saved.';
 
 async function assertAuditOperator() {
   const session = await auth();
