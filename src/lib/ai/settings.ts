@@ -26,6 +26,11 @@
  *                   fallback. Human-typed replies still send — pausing
  *                   automation must never stop the client answering
  *                   their own customers.
+ *   instantAck — ONE pre-approved acknowledgement sent instantly on
+ *                   a new WhatsApp enquiry episode (sender AI_ACK;
+ *                   never clears the human SLA clock). DEFAULT ON:
+ *                   it is the published promise. Off = customers
+ *                   wait in silence until the human reply.
  *   firstResponseSlaMinutes — respond-SLA target for the first
  *                   outbound response to a new lead (default 15,
  *                   clamped 5–1440). Measurement only; see
@@ -45,6 +50,7 @@ export interface AiSettings {
   leadBriefs: boolean;
   leadRecoveryAgent: boolean;
   automationPaused: boolean;
+  instantAck: boolean;
   firstResponseSlaMinutes: number;
 }
 
@@ -72,6 +78,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   leadRecoveryAgent: false,
   // Kill switch default OFF (automation runs); SLA target default 15m.
   automationPaused: false,
+  instantAck: true,
   firstResponseSlaMinutes: DEFAULT_FIRST_RESPONSE_SLA_MINUTES,
 };
 
@@ -81,6 +88,7 @@ const BOOLEAN_KEYS = [
   'leadBriefs',
   'leadRecoveryAgent',
   'automationPaused',
+  'instantAck',
 ] as const satisfies readonly (keyof AiSettings)[];
 
 /** Merge a stored/unknown value over the defaults; booleans only for toggles. */

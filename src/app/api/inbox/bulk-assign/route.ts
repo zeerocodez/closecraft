@@ -75,9 +75,9 @@ export async function POST(request: Request) {
       const { sendInboxEmail, escapeHtml } = await import('@/lib/notifications/responder');
       return sendInboxEmail(db as any, {
         to,
-        subject: `${count} enquir${count === 1 ? 'y is' : 'ies are'} yours — reply within 1 minute`,
-        text: `Hi ${name}, ${count} inbox enquir${count === 1 ? 'y was' : 'ies were'} just assigned to you. You are the only responder on each, so replies never contradict. Open the inbox and reply within 1 minute: https://www.closecrafthq.com/inbox`,
-        html: `<p>Hi ${escapeHtml(name)}, <strong>${count}</strong> inbox enquir${count === 1 ? 'y was' : 'ies were'} just assigned to you. You are the only responder on each, so replies never contradict.</p><p><a href="https://www.closecrafthq.com/inbox">Open the inbox — reply within 1 minute</a></p>`,
+        subject: `${count} enquir${count === 1 ? 'y is' : 'ies are'} yours — human reply within 15 minutes`,
+        text: `Hi ${name}, ${count} inbox enquir${count === 1 ? 'y was' : 'ies were'} just assigned to you. You are the only responder on each, so replies never contradict. Open the inbox and human reply within 15 minutes: https://www.closecrafthq.com/inbox`,
+        html: `<p>Hi ${escapeHtml(name)}, <strong>${count}</strong> inbox enquir${count === 1 ? 'y was' : 'ies were'} just assigned to you. You are the only responder on each, so replies never contradict.</p><p><a href="https://www.closecrafthq.com/inbox">Open the inbox — human reply within 15 minutes</a></p>`,
       });
     },
   });

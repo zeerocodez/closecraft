@@ -240,7 +240,7 @@ export async function bulkAssignInbox(db: Db, params: {
     }
   }
 
-  // Notify each assignee once: "N enquiries are yours, reply within 1 minute."
+  // Notify each assignee once: "N enquiries are yours, human reply within 15 minutes."
   const byUser = new Map<string, number>();
   for (const a of done) byUser.set(a.userId, (byUser.get(a.userId) ?? 0) + 1);
   const notified: string[] = [];

@@ -4,12 +4,15 @@
  * World-standard pattern (Respond.io assignment/escalation, Gallabox
  * "reply in seconds, qualify in minutes", Podium AI-answers/books):
  * the promise is only real if the team can SEE the clock. CloseCraft
- * promises a first reply in under a minute in coverage, so every
- * conversation waiting on us carries a live waiting clock:
- *   <1m  ok       — inside the promise
- *   1–5m due      — promise missed, reply now
- *   5–15m overdue — escalate to backup
- *   >15m escalate — manager takes over
+ * promises an instant acknowledgement plus a named human reply
+ * within 15 minutes in coverage (a human under a minute is not
+ * feasible — Emmanuel, 30 Dec 2026). The acknowledgement (sender
+ * AI_ACK) never clears this clock; only a substantive HUMAN/AI
+ * reply does. Every conversation waiting on a human carries a
+ * live waiting clock:
+ *   <10m  ok       — inside the 15-minute human SLA
+ *   10–15m due     — backup alerted, reply now
+ *   >=15m escalate — manager takes over
  * Pure functions, shared by list cards, header and tests. Derived only
  * from real message timestamps — never guessed.
  */
@@ -74,9 +77,8 @@ export function responseSla(lead: SlaLead, now: Date = new Date()): SlaState {
 
   const minutes = Math.max(0, (now.getTime() - prospectAt) / 60000);
   const waited = formatWaiting(minutes);
-  if (minutes < 1) return { waiting: true, minutes, level: 'ok', label: 'Reply within 1 min' };
-  if (minutes < 5) return { waiting: true, minutes, level: 'due', label: `Waiting ${waited} — reply now` };
-  if (minutes < 15) return { waiting: true, minutes, level: 'overdue', label: `Waiting ${waited} — escalate to backup` };
+  if (minutes < 10) return { waiting: true, minutes, level: 'ok', label: `Waiting ${waited} — human reply within 15 min` };
+  if (minutes < 15) return { waiting: true, minutes, level: 'due', label: `Waiting ${waited} — backup alerted, reply now` };
   return { waiting: true, minutes, level: 'escalate', label: `Waiting ${waited} — manager take over` };
 }
 

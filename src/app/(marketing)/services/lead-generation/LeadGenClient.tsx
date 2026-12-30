@@ -297,7 +297,7 @@ export default function LeadGenClient() {
               <p className="text-3xl font-extrabold text-white">₦120,000 / $499 <span className="text-sm text-[#8A9CAE] font-semibold">Nigeria / international, same pathway</span></p>
               <ul className="text-xs text-[#A7B7C7] space-y-2">
                 <li>Page, Instagram and ad account created in your name if needed, landing page, Meta ads</li>
-                <li>WhatsApp answered in under a minute in coverage; AI drafts, a named human sends, qualifies and books</li>
+                <li>WhatsApp acknowledged instantly; named human reply within 15 minutes in coverage — AI drafts, the human sends, qualifies and books</li>
                 <li>20 qualified booked calls in 30 days from ads-live, or we work free for up to 30 more days, then pro-rata fee credit</li>
                 <li>Conditions: proven offer, ticket ₦100,000+ / $500+, margin/close-rate maths checked in the Audit, at least ₦150,000 / $500 ad spend paid directly to Meta, calendar capacity, approvals within 48 hours. USD by invoice via Grey Business</li>
               </ul>

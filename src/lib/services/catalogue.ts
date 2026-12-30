@@ -351,7 +351,7 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     category: 'LEAD_GENERATION',
     packageType: 'MANAGED_LEAD_GENERATION',
     title: '30-Day Qualified Pipeline Sprint (Done For You)',
-    description: 'Flagship DFY Sprint, same pathway for every client: Page/Instagram/ad account created in the client name if needed, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. 20 qualified booked calls in 30 days from ads-live or we work free for up to 30 more days, then pro-rata fee credit — conditions apply.',
+    description: 'Flagship DFY Sprint, same pathway for every client: Page/Instagram/ad account created in the client name if needed, landing page, Meta ads, WhatsApp acknowledged instantly, named human reply within 15 minutes in coverage, human qualification and booking. 20 qualified booked calls in 30 days from ads-live or we work free for up to 30 more days, then pro-rata fee credit — conditions apply.',
     suitableCustomerSummary: 'Proven offer, ticket ₦100,000+ (or first-year client value), margin/close-rate maths checked in the Audit, calendar capacity, approvals within 48 hours, at least ₦150,000 ad spend (₦5,000/day × 30) paid directly to Meta. ₦120,000 for every client, same pathway; 50% to start, 50% at ads-live.',
     defaultBasePrice: 120000.0,
     currency: 'NGN',
@@ -359,7 +359,7 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     slaDays: 30,
     highlightFeature: 'Qualified booked calls, not cheap chats · client owns every asset',
     coverageHours: 'Agreed coverage hours, stated in writing before launch',
-    responseExpectations: 'WhatsApp first response under a minute in coverage; daily dashboard',
+    responseExpectations: 'Instant acknowledgement; human first reply within 15 minutes in coverage; daily dashboard',
     defaultCapacity: 1.0,
     capacityBasis: 'CAMPAIGNS',
     activitiesIncluded: [
@@ -371,7 +371,7 @@ export const STANDARD_PACKAGES: StandardPackageDefinition[] = [
     activitiesExcluded: [
       'Ad spend — paid by the client directly to Meta, never bundled or held',
       'Closing the sale — the client closes',
-      'Supplied closers/setters bench or autonomous AI messaging',
+      'Supplied closers/setters bench or autonomous AI messaging beyond the pre-approved instant acknowledgement',
       'Revenue or ROAS guarantee'
     ]
   },

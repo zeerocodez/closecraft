@@ -233,8 +233,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   20 qualified <span className="italic text-mk-accent">booked calls</span> in 30 days — or we work free.
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-mk-muted sm:text-xl">
-                  Your enquiries should become booked calls. We build the system that gets them there. No Page, Instagram or ad account? We create them, build your landing page and launch Meta ads; WhatsApp answered in under a
-                  minute in coverage, every enquiry qualified and booked — we turn paid enquiries into qualified booked calls, visibly and fast. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
+                  Your enquiries should become booked calls. We build the system that gets them there. No Page, Instagram or ad account? We create them, build your landing page and launch Meta ads; WhatsApp enquiries acknowledged instantly, a named human replying within 15
+                  minutes in coverage, every enquiry qualified and booked — we turn paid enquiries into qualified booked calls, visibly and fast. <strong className="font-semibold text-mk-ink">You own every asset — and you close the sale.</strong>
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a href="#teardown" onClick={(e) => { e.preventDefault(); trackTeardown('hero'); openAudit('TEARDOWN'); }} data-cta-location="hero" target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-mk-accent px-8 py-4 text-center text-base font-bold text-mk-on-accent shadow-xl shadow-mk-accent/25 transition-all hover:bg-mk-accent-strong active:scale-[0.98] sm:w-auto sm:text-lg">
@@ -270,7 +270,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               </figure>
             </div>
             <ol aria-label="Click to call path" className="mt-12 grid grid-cols-2 border-t border-mk-line sm:grid-cols-3 lg:grid-cols-5">
-              {[['01','Capture'],['02','Respond < 1 min'],['03','Qualify'],['04','Book'],['05','Scoreboard']].map(([n,t]) => (
+              {[['01','Capture'],['02','Respond in minutes'],['03','Qualify'],['04','Book'],['05','Scoreboard']].map(([n,t]) => (
                 <li key={n} className="relative border-b border-r border-mk-line px-4 py-5 last:border-r-0 sm:px-6 lg:border-b-0">
                   <span aria-hidden="true" className="absolute -top-[5px] left-4 h-2.5 w-2.5 rounded-full bg-mk-accent ring-4 ring-mk-canvas sm:left-6" />
                   <span className="font-mono text-xs font-bold text-mk-accent">{n}</span>
@@ -319,7 +319,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               {[
                 { n: '01', t: 'We build the foundation', d: 'Facebook Page, Instagram, ad account, pixel, landing page and funnel — created in your name, owned by you. CloseCraft gets revocable partner access only.' },
                 { n: '02', t: 'We launch and manage ads', d: 'Meta campaign, creative and copy built for one offer and one audience, with tracking, daily optimisation and kill/scale rules agreed before spend.' },
-                { n: '03', t: 'We qualify and book', d: 'WhatsApp enquiries answered in under a minute in coverage. AI drafts, a named human sends. We qualify against criteria you sign off, book, remind, and report daily.' },
+                { n: '03', t: 'We qualify and book', d: 'Every WhatsApp enquiry gets an instant acknowledgement, then a named human reply within 15 minutes in coverage. AI drafts; the human sends. We qualify against criteria you sign off, book, remind, and report daily.' },
               ].map((s) => (
                 <div key={s.n} className="space-y-4 border-b border-mk-line py-8 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0 md:last:pr-0">
                   <p className="font-serif-display text-6xl font-semibold leading-none text-mk-accent/25">{s.n}</p>
@@ -330,11 +330,11 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             </div>
             <div className="mt-10 rounded-3xl border border-mk-accent/30 bg-mk-accent-soft p-6 sm:p-8">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-accent">Coverage, defined</p>
-              <h3 className="mt-2 font-serif-display text-2xl font-semibold text-mk-ink">What &ldquo;under a minute in coverage&rdquo; means</h3>
+              <h3 className="mt-2 font-serif-display text-2xl font-semibold text-mk-ink">Instant acknowledgement. Human reply within 15 minutes.</h3>
               <div className="mt-4 grid gap-4 text-sm leading-relaxed text-mk-muted sm:grid-cols-3 sm:text-base">
                 <p><strong className="text-mk-ink">Agreed hours, in writing.</strong> Coverage hours are agreed with you before launch and staffed by a named responder with a backup — never a vague promise.</p>
-                <p><strong className="text-mk-ink">Measured honestly.</strong> The clock runs from your customer&apos;s WhatsApp enquiry arriving to the first human-sent reply. If a reply waits, it escalates to backup at 5 minutes and to a manager at 15.</p>
-                <p><strong className="text-mk-ink">Outside coverage.</strong> Enquiries are captured, assigned and queued — first human reply at the start of the next coverage window. Reply times show on your daily dashboard.</p>
+                <p><strong className="text-mk-ink">Two clocks, measured honestly.</strong> A pre-approved acknowledgement goes out instantly so nobody waits in silence. The human clock then runs to the first human-sent reply — target within 15 minutes in coverage, escalating to backup at 10 minutes and a manager at 15.</p>
+                <p><strong className="text-mk-ink">Outside coverage.</strong> The instant acknowledgement still lands, sets expectations, and the enquiry is captured and assigned — first human reply at the start of the next coverage window. Reply times show on your daily dashboard.</p>
               </div>
             </div>
           </div>
@@ -349,7 +349,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <p className="text-base leading-relaxed opacity-75 sm:text-lg">Every enquiry lands in one place with an owner, a reply clock and a next step. AI drafts; a named human reviews, sends and books. You see the same scoreboard we do.</p>
               <ul className="space-y-3 text-sm sm:text-base">
                 <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Client ownership:</strong> Page, Instagram, ad account, pixel, funnel and data are yours. Revocable partner access only.</span></li>
-                <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Guardrails:</strong> signed qualification criteria, STOP honoured, no cold WhatsApp blasts, no autonomous AI sends.</span></li>
+                <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Guardrails:</strong> signed qualification criteria, STOP honoured, no cold WhatsApp blasts, only the pre-approved instant acknowledgement sends automatically — every substantive reply is human-sent.</span></li>
                 <li className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-mk-accent" /><span><strong>Proof, daily:</strong> spend, enquiries, reply time, qualified, booked, showed — with denominators.</span></li>
               </ul>
             </div>
@@ -359,7 +359,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-mk-faint">Team inbox</p>
                   <span className="rounded-full bg-mk-accent-soft px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-mk-accent">Demo data</span>
                 </div>
-                {[['New enquiry','Capture · owner assigned','0:42'],['First reply sent','Respond · human-approved','< 1 min'],['Criteria checked','Qualify · signed rules','Qualified'],['Appointment set','Book · reminder queued','Booked'],['Daily scoreboard','Proof · denominators shown','Live']].map(([a,b,c]) => (
+                {[['New enquiry','Capture · owner assigned','0:42'],['Acknowledged instantly','Respond · human follows within 15 min','Instant'],['Criteria checked','Qualify · signed rules','Qualified'],['Appointment set','Book · reminder queued','Booked'],['Daily scoreboard','Proof · denominators shown','Live']].map(([a,b,c]) => (
                   <div key={a} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-mk-line px-5 py-4 last:border-b-0 sm:grid-cols-[1.2fr_1fr_auto]">
                     <p className="font-serif-display text-lg font-semibold">{a}</p>
                     <p className="hidden text-sm text-mk-muted sm:block">{b}</p>
@@ -386,7 +386,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
             <ol aria-label="From enquiry to proved booked call" className="grid gap-px overflow-hidden rounded-3xl border border-mk-line bg-mk-line sm:grid-cols-2 lg:grid-cols-5">
               {[
                 ['01', 'Capture', 'Ad, landing page and WhatsApp enquiry arrive with source attribution — not screenshots and guesswork.'],
-                ['02', 'Respond', 'One assigned responder owns the thread. AI prepares a tailored draft; the human reviews and sends in coverage.'],
+                ['02', 'Respond', 'Instant acknowledgement first, so nobody waits in silence. One assigned responder owns the thread; AI prepares a tailored draft and the human reviews and sends within 15 minutes in coverage.'],
                 ['03', 'Qualify', 'Signed questions check need, budget, timeline and decision-maker. Your catalogue, photos and videos answer with real prices.'],
                 ['04', 'Book', 'Qualified prospects get a real slot, confirmation and reminders. No-shows enter a bounded follow-up path.'],
                 ['05', 'Prove', 'Daily scoreboard shows spend, enquiries, reply time, qualified, booked and showed — with denominators.'],
@@ -469,7 +469,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   <li key={item} className="flex gap-2.5"><Check size={18} className="text-mk-accent shrink-0 mt-0.5" /><span>{item}</span></li>
                 ))}
               </ul>
-              <p className="text-sm text-mk-muted">You close the sale. We do not supply closers, promise revenue, or run autonomous AI on your customers.</p>
+              <p className="text-sm text-mk-muted">You close the sale. We do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement.</p>
             </div>
             <div className="rounded-3xl bg-mk-canvas border border-mk-line p-7 sm:p-8 space-y-4 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-mk-faint">30-Day Qualified Pipeline Sprint</p>
@@ -565,7 +565,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                   {[
                     ['What you are buying','Reach, clicks, raw leads','Software you must run','Qualified booked calls'],
                     ['Builds Page, funnel and ads','Sometimes','No — you build and configure it','Yes — done for you, in your name, owned by you'],
-                    ['Answers enquiries on WhatsApp','Your problem','Automated or AI replies you supervise','Tailored draft, named human sends in coverage'],
+                    ['Answers enquiries on WhatsApp','Your problem','Automated or AI replies you supervise','Instant acknowledgement, then tailored draft — named human sends within 15 minutes in coverage'],
                     ['Qualifies before your calendar','Rarely','Yes — flows or AI, if configured','Yes — criteria you sign off, tailored to your offer'],
                     ['Books, reminds, chases no-shows','No','Often — if you configure and maintain it','Yes — booking, reminders, follow-up and escalation'],
                     ['Catalogue, media and tone','Rarely maintained','Templates and flows you set up','Built around your offer, prices and guardrails'],
@@ -586,8 +586,8 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               <div className="mt-6 grid gap-px overflow-hidden rounded-[1.75rem] border border-mk-line bg-mk-line sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   ['More booked calls from the same ad spend','The leak after the click is where most budgets die. Fast replies, real qualification and booking turn enquiries you already paid for into calls on your calendar.'],
-                  ['No enquiry waits in silence','Every WhatsApp enquiry gets a named owner and a reply clock — answered in under a minute in coverage, escalated to backup at 5 minutes, to a manager at 15.'],
-                  ['Only qualified people reach your calendar','Criteria you approve before launch, tailored to your offer, catalogue and tone. AI drafts, a named human sends — no autonomous bot talking to your customers.'],
+                  ['No enquiry waits in silence','Every WhatsApp enquiry gets a named owner and a reply clock — acknowledged instantly, human reply within 15 minutes in coverage, escalated to backup at 10 minutes, to a manager at 15.'],
+                  ['Only qualified people reach your calendar','Criteria you approve before launch, tailored to your offer, catalogue and tone. AI drafts, a named human sends every substantive reply — the only automatic message is the pre-approved instant acknowledgement.'],
                   ['You own everything, always','Page, Instagram, ad account, pixel, funnel, WhatsApp number and data are in your name. Our access is revocable partner access, and your ad money goes direct to Meta.'],
                   ['One accountable team, end to end','Foundation, ads, WhatsApp follow-up, booking and reporting under one roof — no agency blaming the tool, no tool blaming your team. One company, one contract, serving businesses worldwide.'],
                   ['Proof daily, guarantee in writing','Spend, enquiries, reply time, qualified, booked, showed — on your dashboard every day. Miss 20 qualified booked calls in 30 days and we work free.'],
@@ -607,7 +607,7 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-mk-accent-soft text-mk-accent">Demo data</span>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4">
-                {[['Enquiries','—'],['Qualified','—'],['Booked calls','20 guaranteed'],['First reply','< 1 min in coverage']].map(([k,v]) => (
+                {[['Enquiries','—'],['Qualified','—'],['Booked calls','20 guaranteed'],['Human reply','≤ 15 min in coverage']].map(([k,v]) => (
                   <div key={k} className="space-y-1 border-b border-r border-mk-line px-5 py-6 even:border-r-0 lg:border-b-0 lg:even:border-r lg:last:border-r-0">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-mk-faint">{k}</p>
                     <p className="font-serif-display text-xl sm:text-2xl font-semibold text-mk-ink">{v}</p>

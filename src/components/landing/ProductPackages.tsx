@@ -74,7 +74,7 @@ export const PRODUCT_PACKAGES: ProductPackage[] = [
     timeline: '30 days from ads-live · 50% to start, 50% at ads-live',
     deliverables: [
       'Foundation built or fixed: Page, Instagram, ad account, landing/funnel — you own every asset',
-      'Meta ads created and run to your WhatsApp; enquiries answered under a minute in agreed coverage',
+      'Meta ads created and run to your WhatsApp; enquiries acknowledged instantly, named human reply within 15 minutes in agreed coverage',
       'Qualification against criteria you approve, booked into your calendar, reminders sent',
       'Weekly scoreboard: enquiries → qualified → booked → showed, with denominators',
     ],

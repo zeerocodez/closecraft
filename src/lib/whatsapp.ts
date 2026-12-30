@@ -119,7 +119,7 @@ export interface SendWhatsAppMessageParams {
   /** Who authored the message. Defaults to 'AI' for automated dispatch
    *  (follow-up cron, recovery campaigns); the inbox passes 'HUMAN' so
    *  replies typed by a person are attributed truthfully. */
-  senderType?: 'AI' | 'HUMAN';
+  senderType?: 'AI' | 'HUMAN' | 'AI_ACK';
 }
 
 export interface SendWhatsAppMessageResult {
@@ -258,7 +258,7 @@ export async function sendWhatsAppMessage(
   // send: pausing automation must never stop the client answering
   // their own customers. The blocked attempt is persisted as
   // CANCELLED so it stays visible in the thread, never silently lost.
-  if (senderType === 'AI') {
+  if (senderType === 'AI' || senderType === 'AI_ACK') {
     const orgSettings = await db.organization
       .findUnique({ where: { id: organizationId }, select: { aiSettings: true } })
       .catch(() => null);

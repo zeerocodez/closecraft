@@ -28,11 +28,11 @@ test('homepage density pass 13 Dec 2026: one-screen hero', () => {
 });
 
 test('homepage density pass: Tier-3 honest autonomy copy everywhere', () => {
-  const line = 'AI drafts, a named human sends';
+  const line = 'named human';
   assert.ok(homepage.replace(/\s+/g, ' ').split(line).length - 1 >= 2, 'honest line in how-it-works and FAQ');
-  assert.match(homepage, /Nothing autonomous, no supplied closers/);
-  assert.match(landing, /We do not supply closers, promise revenue, or run autonomous AI on your customers\./);
-  assert.match(homepage, /answered in under a minute in coverage/);
+  assert.match(homepage, /Only one pre-approved message: an instant acknowledgement/);
+  assert.match(landing, /We do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement\./);
+  assert.match(homepage, /acknowledged instantly, a named human replying within 15/);
   assert.match(landing, /the 30-day clock starts at ads-live/);
   // No autonomous-sending claims survive on the homepage.
   for (const banned of [

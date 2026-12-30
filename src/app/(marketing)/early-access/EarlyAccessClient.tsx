@@ -80,7 +80,7 @@ export default function EarlyAccessClient() {
         title: '30-Day Qualified Pipeline Sprint',
         slug: 'qualified-pipeline-sprint',
         price: '₦120,000 / $499 + at least ₦150,000 / $500 ad spend direct to Meta',
-        description: 'Done for you, same pathway for every client: foundation assets in your name, landing page, Meta ads, WhatsApp answered in under a minute in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
+        description: 'Done for you, same pathway for every client: foundation assets in your name, landing page, Meta ads, WhatsApp acknowledged instantly with a named human reply within 15 minutes in coverage, human qualification and booking. You close the sale. We do not supply a bench of closers or setters.',
         sla: '20 qualified booked calls in 30 days from ads-live or we work free — conditions apply; no revenue/ROAS guarantee',
         highlights: [
           'Page, Instagram and ad account created in your name if needed',
@@ -204,7 +204,7 @@ export default function EarlyAccessClient() {
             </span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-            Most businesses do not have a lead problem; they have a response and qualification problem. We build the foundation, run the ads, answer WhatsApp in under a minute in coverage, qualify and book — you own every asset and you close the sale.
+            Most businesses do not have a lead problem; they have a response and qualification problem. We build the foundation, run the ads, acknowledge WhatsApp enquiries instantly, reply as a named human within 15 minutes in coverage, qualify and book — you own every asset and you close the sale.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

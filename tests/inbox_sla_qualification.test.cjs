@@ -15,11 +15,11 @@ const msg = (senderType, minutesAgo) => ({
 });
 const lead = (messages, over = {}) => ({ status: 'ENGAGED', conversations: [{ messages }], ...over });
 
-describe('Response SLA: under-a-minute promise, visible escalation', () => {
+describe('Response SLA: instant ack + 15-minute human promise, visible escalation', () => {
   test('inside promise, due, overdue, escalate', () => {
     assert.equal(responseSla(lead([msg('PROSPECT', 0.5)]), NOW).level, 'ok');
-    assert.match(responseSla(lead([msg('PROSPECT', 3)]), NOW).label, /Waiting 3m — reply now/);
-    assert.match(responseSla(lead([msg('PROSPECT', 9)]), NOW).label, /escalate to backup/);
+    assert.match(responseSla(lead([msg('PROSPECT', 3)]), NOW).label, /human reply within 15 min/);
+    assert.match(responseSla(lead([msg('PROSPECT', 12)]), NOW).label, /backup alerted, reply now/);
     assert.match(responseSla(lead([msg('PROSPECT', 40)]), NOW).label, /manager take over/);
   });
   test('answered, closed and opted-out are not waiting', () => {
@@ -30,6 +30,11 @@ describe('Response SLA: under-a-minute promise, visible escalation', () => {
   });
   test('AI draft note does not count as a reply — human must send', () => {
     assert.equal(responseSla(lead([msg('PROSPECT', 30), msg('INTERNAL_NOTE', 29)]), NOW).waiting, true);
+  });
+  test('instant acknowledgement does not clear the human SLA clock', () => {
+    const s = responseSla(lead([msg('PROSPECT', 20), msg('AI_ACK', 19.9)]), NOW);
+    assert.equal(s.waiting, true);
+    assert.match(s.label, /manager take over/);
   });
   test('priority: longest waiting first', () => {
     const a = { ...lead([msg('PROSPECT', 2)]), id: 'a' };

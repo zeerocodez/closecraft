@@ -19,7 +19,7 @@ test('hero passes 10-second test: what, who, benefit, price, guarantee, CTA', ()
 });
 
 test('guarantee conditions and truth guardrails present', () => {
-  for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦100,000+ / $500+', 'You own every asset', 'do not supply closers, promise revenue, or run autonomous AI'])
+  for (const s of ['₦150,000 / $500 ad spend paid directly to Meta', 'ticket ₦100,000+ / $500+', 'You own every asset', 'do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement'])
     assert.ok(wrapper.includes(s), s);
   assert.ok(!/guarantee.*revenue|guaranteed sales/i.test(wrapper.replace('do not supply closers, promise revenue', '')));
 });
@@ -50,7 +50,7 @@ test('premium editorial hero image and signature mechanism, no fake proof', () =
 });
 
 test('rebuild promise, mechanism, inbox, ownership, guardrails, DSS strip', () => {
-  for (const s of ['turn paid enquiries into qualified booked calls','Capture','Respond < 1 min','Qualify','Book','Scoreboard','Team inbox','Client ownership','Guardrails','January cohort','No job guarantee'])
+  for (const s of ['turn paid enquiries into qualified booked calls','Capture','Respond in minutes','Qualify','Book','Scoreboard','Team inbox','Client ownership','Guardrails','January cohort','No job guarantee'])
     assert.ok(wrapper.includes(s), s);
 });
 

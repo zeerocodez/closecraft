@@ -1140,7 +1140,7 @@ export default function InboxClient({
                 ) : (
                   messages.map((msg: any) => {
                     const isProspect = msg.senderType === 'PROSPECT';
-                    const isAi = msg.senderType === 'AI';
+                    const isAi = msg.senderType === 'AI' || msg.senderType === 'AI_ACK';
                     const isNote = msg.senderType === 'INTERNAL_NOTE';
 
                     return (
@@ -1157,7 +1157,7 @@ export default function InboxClient({
                           <span className={`text-[11px] uppercase font-bold tracking-wider ${
                             isProspect ? 'text-gray-400' : isAi ? 'text-emerald-400' : 'text-emerald-300'
                           }`}>
-                            {isProspect ? (activeLead.name?.split(' ')[0] || 'Prospect') : isNote ? 'Internal note — team only' : isAi ? 'AI draft' : 'Your team'}
+                            {isProspect ? (activeLead.name?.split(' ')[0] || 'Prospect') : isNote ? 'Internal note — team only' : msg.senderType === 'AI_ACK' ? 'Instant acknowledgement' : isAi ? 'AI draft' : 'Your team'}
                           </span>
                         </div>
 

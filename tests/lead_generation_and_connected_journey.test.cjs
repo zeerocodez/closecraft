@@ -64,9 +64,9 @@ test('Closecraft Managed Lead Generation & Connected Offering Acceptance Tests',
     // Assets are built in the client's name; access is revocable
     assert.ok(landingContent.includes('created in your name, owned by you. CloseCraft gets revocable partner access only.'));
     // Fast first response in coverage, human-sent (DFY truth guardrail)
-    assert.ok(landingContent.includes('WhatsApp enquiries answered in under a minute in coverage.'));
-    assert.ok(landingContent.includes('AI drafts, a named human sends.'));
-    assert.ok(landingContent.includes('We do not supply closers, promise revenue, or run autonomous AI on your customers.'));
+    assert.ok(landingContent.includes('instant acknowledgement, then a named human reply within 15 minutes in coverage'));
+    assert.ok(landingContent.includes('AI drafts; the human sends.'));
+    assert.ok(landingContent.includes('We do not supply closers or promise revenue, and no AI talks to your customers beyond the pre-approved instant acknowledgement.'));
     // Qualified against signed criteria, booked, reminded, reported
     assert.ok(landingContent.includes('We qualify against criteria you sign off, book, remind, and report daily.'));
     assert.ok(landingContent.includes('WhatsApp qualification and appointment booking'));

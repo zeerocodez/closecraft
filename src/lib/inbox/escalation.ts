@@ -1,17 +1,19 @@
 /**
  * Active SLA escalation (30 Dec 2026).
  *
- * The inbox clock was visual only: at 5 minutes "escalate to backup"
+ * The inbox clock was visual only: at 10 minutes "backup alerted"
  * and at 15 "manager take over" showed on screen, but nobody was
  * told. Generic trigger pattern (event -> condition -> action, as in
  * open shared-inbox tools; implemented clean-room here): a sweep
  * finds conversations still waiting on us and notifies the next
  * tier, once per tier per waiting episode — never a spam loop.
  *
- *   waiting >= 1m and unassigned -> manager (nobody owns it)
- *   waiting >= 5m                -> backup responders + managers
+ *   waiting >= 2m and unassigned -> manager (nobody owns it)
+ *   waiting >= 10m               -> backup responders + managers
  *   waiting >= 15m               -> owner/admin/manager take over
- * The assigned responder was already alerted on arrival.
+ * The assigned responder was already alerted on arrival, and the
+ * customer already received the instant acknowledgement — this
+ * sweep protects the 15-minute human-reply SLA.
  */
 import { responseSla } from './sla';
 import { notifyTenantInbox, escapeHtml, type InboxEmailSender } from '@/lib/notifications/responder';
@@ -66,8 +68,8 @@ export function planEscalations(
     if (!sla.waiting) continue;
     const tier: EscalationTier | null =
       sla.minutes >= 15 ? 'manager'
-      : sla.minutes >= 5 ? 'backup'
-      : !lead.assignedUserId && sla.minutes >= 1 ? 'unassigned'
+      : sla.minutes >= 10 ? 'backup'
+      : !lead.assignedUserId && sla.minutes >= 2 ? 'unassigned'
       : null;
     if (!tier) continue;
     const key = `${lead.id}:${tier}:${waitingSince(lead)}`;

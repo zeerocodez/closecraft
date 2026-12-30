@@ -194,6 +194,7 @@ export async function GET() {
     return NextResponse.json({
       settings: {
         automationPaused: settings.automationPaused,
+        instantAck: settings.instantAck,
         firstResponseSlaMinutes: settings.firstResponseSlaMinutes,
         leadRecoveryAgent: settings.leadRecoveryAgent,
       },
@@ -203,7 +204,7 @@ export async function GET() {
         windowDays: SLA_WINDOW_DAYS,
         sampled: slaLeads.length >= SLA_LEAD_CAP,
         definition:
-          'Clock starts when the lead was recorded in CloseCraft. A response counts only when a message actually left the platform (SENT/DELIVERED) — dry-run logs and failed attempts do not count. Opted-out (STOP) leads are excluded.',
+          'Clock starts when the lead was recorded in CloseCraft. The instant acknowledgement does not count as the response — a substantive human/AI reply must actually leave the platform (SENT/DELIVERED); dry-run logs and failed attempts do not count. Opted-out (STOP) leads are excluded.',
       },
       aiMeter,
       auditEntries,
@@ -226,12 +227,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
 
-  const patch: { automationPaused?: boolean; firstResponseSlaMinutes?: number } = {};
+  const patch: { automationPaused?: boolean; instantAck?: boolean; firstResponseSlaMinutes?: number } = {};
   if ('automationPaused' in body) {
     if (typeof body.automationPaused !== 'boolean') {
       return NextResponse.json({ error: 'automationPaused must be true or false' }, { status: 400 });
     }
     patch.automationPaused = body.automationPaused;
+  }
+  if ('instantAck' in body) {
+    if (typeof body.instantAck !== 'boolean') {
+      return NextResponse.json({ error: 'instantAck must be true or false' }, { status: 400 });
+    }
+    patch.instantAck = body.instantAck;
   }
   if ('firstResponseSlaMinutes' in body) {
     if (typeof body.firstResponseSlaMinutes !== 'number' || !Number.isFinite(body.firstResponseSlaMinutes)) {

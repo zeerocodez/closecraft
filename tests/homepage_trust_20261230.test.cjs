@@ -44,9 +44,9 @@ test('corporate brand homepage, founder proof on About Us', () => {
 
 test('coverage defined: agreed hours, clock, escalation, outside coverage', () => {
   for (const s of ['Coverage, defined', 'agreed with you before launch', 'named responder with a backup',
-    'escalates to backup at 5 minutes and to a manager at 15', 'Outside coverage', 'next coverage window'])
+    'escalating to backup at 10 minutes and a manager at 15', 'Outside coverage', 'next coverage window'])
     assert.ok(landing.includes(s), s);
-  assert.ok(faqs.includes('What does under a minute in coverage mean?'));
+  assert.ok(faqs.includes('How fast will my customers get a reply?'));
 });
 
 test('sample teardown labelled illustrative, deliverable specified', () => {

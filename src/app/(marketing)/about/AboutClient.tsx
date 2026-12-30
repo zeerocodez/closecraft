@@ -146,7 +146,7 @@ export default function AboutClient() {
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 size={16} className="text-[#45bfae] shrink-0 mt-0.5" />
-                <span><strong>Human Qualification:</strong> AI drafts, a named human sends, qualifies against signed criteria and books. No autonomous AI on your customers.</span>
+                <span><strong>Human Qualification:</strong> AI drafts, a named human sends, qualifies against signed criteria and books. The only automatic message is a pre-approved instant acknowledgement; every substantive reply is human-sent.</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 size={16} className="text-[#45bfae] shrink-0 mt-0.5" />

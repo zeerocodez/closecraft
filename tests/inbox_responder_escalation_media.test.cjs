@@ -73,13 +73,13 @@ const waitingLead = (minutesAgo, overrides = {}) => ({
   ...overrides,
 });
 
-test('escalation tiers: unassigned 1m manager, 5m backup, 15m manager, deduped per episode', () => {
+test('escalation tiers: unassigned 2m manager, 10m backup, 15m manager, deduped per episode', () => {
   const now = new Date();
   assert.equal(escalation.planEscalations([waitingLead(2, { assignedUserId: null })], new Set(), now)[0].tier, 'unassigned');
-  assert.equal(escalation.planEscalations([waitingLead(6)], new Set(), now)[0].tier, 'backup');
+  assert.equal(escalation.planEscalations([waitingLead(11)], new Set(), now)[0].tier, 'backup');
   assert.equal(escalation.planEscalations([waitingLead(20)], new Set(), now)[0].tier, 'manager');
   assert.equal(escalation.planEscalations([waitingLead(2)], new Set(), now).length, 0, 'assigned responder already alerted on arrival');
-  const lead6 = waitingLead(6);
+  const lead6 = waitingLead(11);
   const first = escalation.planEscalations([lead6], new Set(), now);
   const second = escalation.planEscalations([lead6], new Set([first[0].key]), now);
   assert.equal(second.length, 0, 'same tier+episode never re-notifies');

@@ -31,6 +31,7 @@ interface OwnershipItem {
 interface GuardrailsData {
   settings: {
     automationPaused: boolean;
+    instantAck: boolean;
     firstResponseSlaMinutes: number;
     leadRecoveryAgent: boolean;
   };
@@ -182,6 +183,33 @@ export function GuardrailsCard() {
             : settings.automationPaused
               ? 'Resume automation'
               : 'Pause all automation'}
+        </button>
+      </div>
+
+      {/* Instant acknowledgement — the feasible first-touch promise */}
+      <div className="p-4 rounded-2xl border border-white/5 bg-[#0a0d12] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="space-y-1 max-w-xl">
+          <p className="text-xs font-bold text-white">
+            Instant acknowledgement — {settings.instantAck ? 'ON' : 'OFF'}
+          </p>
+          <p className="text-[11px] text-gray-400 leading-relaxed">
+            A new WhatsApp enquiry instantly receives one pre-approved message confirming
+            receipt and setting expectations — no prices, no promises. A named human then
+            replies within 15 minutes in coverage; the acknowledgement never counts as that
+            human reply. Turning this off means customers wait in silence until your team replies.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={saving !== null}
+          onClick={() => patch({ instantAck: !settings.instantAck }, 'instant-ack')}
+          className="shrink-0 px-4 py-2 rounded-xl font-bold text-xs transition-colors disabled:opacity-60 bg-white/5 text-white border border-white/10 hover:bg-white/10"
+        >
+          {saving === 'instant-ack'
+            ? 'Saving…'
+            : settings.instantAck
+              ? 'Turn acknowledgement off'
+              : 'Turn acknowledgement on'}
         </button>
       </div>
 

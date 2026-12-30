@@ -255,7 +255,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
         buyingIntent: 50,
         currency: 'NGN',
         nextAction: isOptOut ? 'Opted out - no further outreach' : 'First touch via WhatsApp',
-        nextActionDueAt: new Date(Date.now() + 60 * 1000), // under-a-minute first-response SLA in coverage
+        nextActionDueAt: new Date(Date.now() + 15 * 60 * 1000), // 15-minute human-reply SLA in coverage (instant ack goes out immediately)
       },
     });
     if (isOptOut) {
@@ -358,6 +358,49 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
 
   console.log(`[WhatsApp Webhook] Ingested message from ${contactName} (${fromPhone}) into org "${org.name}" (Lead ID: ${lead.id})`);
 
+  // 5b. Instant acknowledgement: one pre-approved message per enquiry
+  // episode so the customer never waits in silence, then a named
+  // human replies within 15 minutes in coverage. Sender AI_ACK never
+  // clears the human SLA clock/escalation. Dispatch enforces STOP,
+  // kill switch, 24h window and dry-run. Failure-isolated.
+  try {
+    const prior = await db.message.findMany({
+      where: { conversationId: conversation.id, id: { not: createdMessage.id } },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: { senderType: true, createdAt: true },
+    });
+    const priorOutboundCount = prior.filter(
+      (m) => m.senderType === 'HUMAN' || m.senderType === 'AI' || m.senderType === 'AI_ACK'
+    ).length;
+    const prevProspect = prior.find((m) => m.senderType === 'PROSPECT');
+    const { getAiSettings } = await import('@/lib/ai/settings');
+    const { shouldSendInstantAck, instantAckText } = await import('@/lib/whatsapp/instantAck');
+    const settings = await getAiSettings(org.id);
+    if (
+      shouldSendInstantAck({
+        optedOut: false, // opt-outs returned above; sender re-checks
+        enabled: settings.instantAck && !settings.automationPaused,
+        priorOutboundCount,
+        minutesSincePreviousProspectMessage: prevProspect
+          ? (Date.now() - new Date(prevProspect.createdAt).getTime()) / 60000
+          : null,
+      })
+    ) {
+      const { sendWhatsAppMessage } = await import('@/lib/whatsapp');
+      await sendWhatsAppMessage({
+        organizationId: org.id,
+        leadId: lead.id,
+        recipientPhone: fromPhone,
+        text: instantAckText(org.name),
+        conversationId: conversation.id,
+        senderType: 'AI_ACK',
+      });
+    }
+  } catch (err) {
+    console.error('[WhatsApp Webhook] Instant acknowledgement failed (human reply still owed):', err);
+  }
+
   // 6. Canonical Revenue Engine Evaluation
   // Evaluates intent, fit, urgency, value, assigns sales reps and sets Next Best Action
   try {
@@ -366,7 +409,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
     console.error(`[WhatsApp Webhook] RevenueEngine evaluation error for lead ${lead.id}:`, err.message);
   }
 
-  // 6b. Under-a-minute loop: alert the assigned responder immediately and leave
+  // 6b. Human-cover loop: alert the assigned responder immediately and leave
   // an AI draft in the thread as an internal note, so the named human
   // only reviews/edits/sends. The draft is NEVER dispatched — sender
   // type INTERNAL_NOTE is team-only in the inbox and sendWhatsAppMessage
@@ -374,14 +417,14 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
   // not lose the enquiry (already persisted above).
   try {
     // Alert the tenant's assigned responder — the person who must
-    // reply within a minute — not CloseCraft's operator inboxes.
+    // reply within 15 minutes in coverage — not CloseCraft's operator inboxes.
     // Operator fallback only if the tenant has nobody reachable.
     const { notifyTenantInbox, escapeHtml } = await import('@/lib/notifications/responder');
     await notifyTenantInbox(db as any, {
       organizationId: org.id,
       leadId: lead.id,
       kind: 'inbound',
-      subject: `WhatsApp enquiry — reply within 1 minute: ${contactName} (${org.name})`,
+      subject: `WhatsApp enquiry — human reply within 15 minutes: ${contactName} (${org.name})`,
       text: `New WhatsApp enquiry in ${org.name} from ${contactName} (${fromPhone}):\n"${content.slice(0, 300)}"\n\nYou are the responder on this conversation. Open the team inbox now — an AI draft is waiting for your review/send: https://www.closecrafthq.com/inbox?leadId=${lead.id}`,
       html: `<p>New WhatsApp enquiry in <strong>${escapeHtml(org.name)}</strong> from ${escapeHtml(contactName)} (${escapeHtml(fromPhone)}).</p><p>"${escapeHtml(content.slice(0, 300))}"</p><p>You are the responder on this conversation.</p><p><a href="https://www.closecrafthq.com/inbox?leadId=${lead.id}">Open team inbox — AI draft waiting for your review/send</a></p>`,
     });
