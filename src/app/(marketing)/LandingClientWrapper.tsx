@@ -291,6 +291,18 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
               nobody books, nobody follows up. You paid for attention — then watched it go cold.
               We take over the whole path from ad click to booked call.
             </p>
+            <div className="grid gap-px overflow-hidden rounded-3xl border border-mk-line bg-mk-line md:grid-cols-3">
+              {[
+                ['The phone is busy', 'A paid enquiry waits behind personal chats, meetings and closing time. By the time someone replies, the buyer has messaged a competitor.'],
+                ['Every reply starts again', 'No signed criteria, catalogue or context. Your team asks the same questions, guesses at price, and cannot tell a serious buyer from a curious chat.'],
+                ['Nobody owns the next step', 'No assigned responder, booking link, reminder or follow-up clock. The lead is not rejected — it simply disappears in silence.'],
+              ].map(([t, d]) => (
+                <article key={t} className="bg-mk-canvas p-6 space-y-2">
+                  <h3 className="font-serif-display text-xl font-semibold text-mk-ink">{t}</h3>
+                  <p className="text-sm leading-relaxed text-mk-muted">{d}</p>
+                </article>
+              ))}
+            </div>
             </div>
           </div>
         </section>
@@ -355,6 +367,93 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* TAILORED JOURNEY — competitor journey/use-case structure, honest DFY proof */}
+        <section className="py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 space-y-10">
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="space-y-4 lg:col-span-8">
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-mk-accent">Tailored to your business</p>
+                <h2 className="font-serif-display text-3xl sm:text-5xl font-semibold tracking-tight text-mk-ink leading-tight">Not a generic bot. Your offer, criteria, catalogue and tone.</h2>
+                <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-mk-muted">Different tenants sell different things, so every response is built around your business: what you sell, what it costs, who qualifies, what must never be promised, and how your customers should be spoken to. AI drafts from those signed facts; a named human sends.</p>
+              </div>
+              <p className="rounded-2xl border border-mk-accent/30 bg-mk-accent-soft p-5 text-sm leading-relaxed text-mk-ink lg:col-span-4"><strong>Illustrative setups below.</strong> They show how the system is configured — they are not client results or sector guarantees.</p>
+            </div>
+
+            <ol aria-label="From enquiry to proved booked call" className="grid gap-px overflow-hidden rounded-3xl border border-mk-line bg-mk-line sm:grid-cols-2 lg:grid-cols-5">
+              {[
+                ['01', 'Capture', 'Ad, landing page and WhatsApp enquiry arrive with source attribution — not screenshots and guesswork.'],
+                ['02', 'Respond', 'One assigned responder owns the thread. AI prepares a tailored draft; the human reviews and sends in coverage.'],
+                ['03', 'Qualify', 'Signed questions check need, budget, timeline and decision-maker. Your catalogue, photos and videos answer with real prices.'],
+                ['04', 'Book', 'Qualified prospects get a real slot, confirmation and reminders. No-shows enter a bounded follow-up path.'],
+                ['05', 'Prove', 'Daily scoreboard shows spend, enquiries, reply time, qualified, booked and showed — with denominators.'],
+              ].map(([n, t, d]) => (
+                <li key={n} className="bg-mk-surface p-6 space-y-3">
+                  <p className="font-mono text-xs font-bold text-mk-accent">{n}</p>
+                  <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">{t}</h3>
+                  <p className="text-sm leading-relaxed text-mk-muted">{d}</p>
+                </li>
+              ))}
+            </ol>
+
+            <div className="grid gap-5 lg:grid-cols-3">
+              {[
+                {
+                  title: 'Clinic or specialist practice',
+                  asks: 'Treatment need, location, budget range and preferred time.',
+                  sends: 'Treatment catalogue, price guidance you approved, preparation media and consultation slots.',
+                  books: 'A qualified consultation — without diagnosing or promising an outcome.',
+                },
+                {
+                  title: 'Education or training provider',
+                  asks: 'Programme, start date, budget and who decides.',
+                  sends: 'Course catalogue, fees, timetable and a short explainer video.',
+                  books: 'An admissions call — without guaranteeing admission, a visa or a pass.',
+                },
+                {
+                  title: 'Property or professional service',
+                  asks: 'Location or service needed, budget, timeline and authority to proceed.',
+                  sends: 'Listing or service pack, approved fees, photos and documents the prospect requested.',
+                  books: 'A viewing or consultation with the right person, reminded before the slot.',
+                },
+              ].map((item) => (
+                <article key={item.title} className="rounded-3xl border border-mk-line bg-mk-surface p-6 sm:p-7 space-y-4">
+                  <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">{item.title}</h3>
+                  <dl className="space-y-3 text-sm leading-relaxed">
+                    <div><dt className="font-bold text-mk-ink">We ask</dt><dd className="text-mk-muted">{item.asks}</dd></div>
+                    <div><dt className="font-bold text-mk-ink">We send</dt><dd className="text-mk-muted">{item.sends}</dd></div>
+                    <div><dt className="font-bold text-mk-ink">We book</dt><dd className="text-mk-muted">{item.books}</dd></div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+
+            <div className="grid gap-px overflow-hidden rounded-3xl border border-mk-line bg-mk-line md:grid-cols-2">
+              <div className="bg-mk-ink p-6 sm:p-8 text-mk-canvas space-y-3">
+                <h3 className="font-serif-display text-2xl font-semibold">Built for you if</h3>
+                <p className="text-sm sm:text-base leading-relaxed opacity-80">Your offer is proven, your ticket is ₦100,000 / $500 or more, you can fund ads directly to Meta, and your calendar can take the calls. You want the system built and run — not another dashboard to operate.</p>
+              </div>
+              <div className="bg-mk-surface p-6 sm:p-8 space-y-3">
+                <h3 className="font-serif-display text-2xl font-semibold text-mk-ink">Not for you if</h3>
+                <p className="text-sm sm:text-base leading-relaxed text-mk-muted">You sell low-ticket impulse products, have no capacity to take calls, want cold WhatsApp blasts, or expect autonomous AI and sales promises. We will say so in the free teardown.</p>
+              </div>
+            </div>
+
+            <ol aria-label="CloseCraft setup path" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ['1', 'Free teardown', 'We find the three biggest leaks in your current path.'],
+                ['2', 'Audit and sign-off', 'Maths, criteria, catalogue, tone and guardrails agreed in writing.'],
+                ['3', 'Build and ads-live', 'Assets, funnel, ads, inbox and booking go live in your name.'],
+                ['4', 'Scoreboard and improve', 'Daily proof, weekly decisions, creative killed or scaled on booked-call cost.'],
+              ].map(([n, t, d]) => (
+                <li key={n} className="flex gap-4 rounded-2xl border border-mk-line bg-mk-canvas p-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mk-accent font-bold text-mk-on-accent">{n}</span>
+                  <span><strong className="block text-mk-ink">{t}</strong><span className="mt-1 block text-sm leading-relaxed text-mk-muted">{d}</span></span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -456,12 +555,13 @@ export default function LandingClientWrapper({ eco, flags }: LandingClientWrappe
                 <tbody className="text-mk-muted">
                   {[
                     ['What you are buying','Reach, clicks, raw leads','Software you must run','Qualified booked calls'],
-                    ['Builds Page, funnel and ads','Sometimes','No','Yes — in your name, owned by you'],
-                    ['Answers enquiries on WhatsApp','Your problem','Automated replies','Named human, under a minute in coverage'],
-                    ['Qualifies before your calendar','Rarely','Basic flows','Yes — criteria you sign off, tailored to your offer'],
-                    ['Books, reminds, chases no-shows','No','No','Yes — booking, reminders, follow-up included'],
+                    ['Builds Page, funnel and ads','Sometimes','No — you build and configure it','Yes — done for you, in your name, owned by you'],
+                    ['Answers enquiries on WhatsApp','Your problem','Automated or AI replies you supervise','Tailored draft, named human sends in coverage'],
+                    ['Qualifies before your calendar','Rarely','Yes — flows or AI, if configured','Yes — criteria you sign off, tailored to your offer'],
+                    ['Books, reminds, chases no-shows','No','Often — if you configure and maintain it','Yes — booking, reminders, follow-up and escalation'],
+                    ['Catalogue, media and tone','Rarely maintained','Templates and flows you set up','Built around your offer, prices and guardrails'],
                     ['Your ad money','Often bundled, unclear','Yours','Paid by you direct to Meta — we never hold it'],
-                    ['If it underdelivers','A report','Nothing','We work free up to 30 more days, then pro-rata credit'],
+                    ['If it underdelivers','A report','None — software only','We work free up to 30 more days, then pro-rata credit'],
                     ['Proof you can check','Monthly screenshots','Your own digging','Daily dashboard, weekly scorecard with denominators'],
                   ].map((r) => (
                     <tr key={r[0]} className="border-b border-mk-line last:border-0">
