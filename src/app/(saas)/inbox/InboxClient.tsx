@@ -1228,7 +1228,15 @@ export default function InboxClient({
               </div>
 
               {/* View in Deal Pipeline Link */}
-              <div className="pt-2">
+              <div className="pt-2 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => router.push(`/appointments?leadId=${activeLead.id}&book=1`)}
+                  className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <span>Book call with {activeLead.name?.split(' ')[0] || 'this lead'}</span>
+                  <ArrowRight size={13} />
+                </button>
                 <button
                   type="button"
                   onClick={() => router.push(`/pipeline`)}

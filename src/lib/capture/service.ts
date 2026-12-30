@@ -207,7 +207,10 @@ export async function getScoreboard(
       conversations: {
         select: {
           messages: {
-            where: { senderType: 'PROSPECT' },
+            where: {
+              senderType: 'PROSPECT',
+              NOT: [{ providerMessageId: { startsWith: 'enquiry-seed:' } }],
+            },
             select: { id: true },
             take: 1,
           },

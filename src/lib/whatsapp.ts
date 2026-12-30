@@ -276,6 +276,7 @@ export async function sendWhatsAppMessage(
       where: {
         conversationId: convId,
         senderType: 'PROSPECT',
+        NOT: [{ providerMessageId: { startsWith: 'enquiry-seed:' } }],
       },
       orderBy: { createdAt: 'desc' },
     });

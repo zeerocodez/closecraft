@@ -250,6 +250,25 @@ export async function POST(request: Request) {
       }
     }
 
+    // Scoreboard + inbox: capture attribution/qualification and make
+    // the enquiry visible as a thread (previously /api/leads leads
+    // never appeared in either).
+    try {
+      const { recordCaptureSafe } = await import('@/lib/capture/service');
+      await recordCaptureSafe(db as any, lead.id, {
+        source: leadSource || 'PUBLIC_WEBSITE',
+        utmSource, utmMedium, utmCampaign, referralCode: ref,
+      });
+      const { ensureEnquiryThread } = await import('@/lib/inbox/enquiryThread');
+      await ensureEnquiryThread({
+        organizationId: targetOrgId, leadId: lead.id,
+        phone: phone || null, enquiryText: leadMessage,
+        fallbackText: 'Website enquiry',
+      });
+    } catch (captureErr) {
+      console.warn('[Leads API] capture/thread notice:', captureErr);
+    }
+
     // Directly evaluate via RevenueEngine for immediate intelligence
     try {
       const { RevenueEngine } = await import('@/lib/revenue-engine/engine');

@@ -69,6 +69,8 @@ interface AppointmentsClientProps {
   currentUser: { id: string; name?: string | null; email: string };
   bookingSettings: BookingSettings;
   canEditBookingSettings: boolean;
+  initialLeadId?: string;
+  autoOpenBooking?: boolean;
 }
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -90,17 +92,19 @@ export default function AppointmentsClient({
   currentUser,
   bookingSettings,
   canEditBookingSettings,
+  initialLeadId,
+  autoOpenBooking,
 }: AppointmentsClientProps) {
   const timezone = bookingSettings.timezone;
   const [activeView, setActiveView] = useState<'AGENDA' | 'CALENDAR' | 'SYNC'>('AGENDA');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showScheduleModal, setShowScheduleModal] = useState(Boolean(autoOpenBooking));
   const [editingAppointment, setEditingAppointment] = useState<AppointmentRecord | null>(null);
   const [isPending, startTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Booking form state
-  const [selectedLeadId, setSelectedLeadId] = useState(leads[0]?.id || '');
+  const [selectedLeadId, setSelectedLeadId] = useState(initialLeadId || leads[0]?.id || '');
   const [apptTitle, setApptTitle] = useState('');
   const [bookingDate, setBookingDate] = useState(() => zonedDateString(new Date(), timezone));
   const [slots, setSlots] = useState<BookingSlot[]>([]);

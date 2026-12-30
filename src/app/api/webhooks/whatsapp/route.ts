@@ -214,8 +214,13 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
   }).catch(() => null);
 
   // 3. Find or create Lead strictly scoped to the resolved organization (matching phone variants)
+  const national = cleanPhone && cleanPhone.startsWith('234') && cleanPhone.length === 13
+    ? cleanPhone.slice(3) : null;
   const phoneCandidates = Array.from(
-    new Set([fromPhone, cleanPhone, cleanPhone ? `+${cleanPhone}` : null].filter(Boolean) as string[])
+    new Set([
+      fromPhone, cleanPhone, cleanPhone ? `+${cleanPhone}` : null,
+      national ? `0${national}` : null, national,
+    ].filter(Boolean) as string[])
   );
 
   let lead = await db.lead.findFirst({

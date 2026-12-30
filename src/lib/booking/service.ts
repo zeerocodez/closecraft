@@ -237,6 +237,33 @@ async function scheduleReminderTasks(
     now: Date;
   },
 ) {
+  {
+    const payload: BookingTaskPayload = {
+      v: 1,
+      kind: 'REMINDER',
+      appointmentId: params.appointmentId,
+      scheduledAtIso: params.start.toISOString(),
+      offsetMinutes: Math.max(0, Math.round((params.start.getTime() - params.now.getTime()) / 60_000)),
+      message: reminderMessage({
+        leadName: params.leadName,
+        title: params.title,
+        start: params.start,
+        timezone: params.settings.timezone,
+        meetingUrl: params.meetingUrl,
+        offsetMinutes: 0,
+      }).replace('a reminder about your appointment', 'your appointment is booked for'),
+    };
+    await tx.followUpTask.create({
+      data: {
+        actionType: REMINDER_TASK_TYPE,
+        scheduledFor: new Date(params.now.getTime() + 60_000),
+        status: 'PENDING',
+        reason: encodeBookingTaskPayload(payload),
+        organizationId: params.organizationId,
+        leadId: params.leadId,
+      },
+    });
+  }
   for (const offsetMinutes of params.settings.reminderOffsetsMinutes) {
     const scheduledFor = new Date(params.start.getTime() - offsetMinutes * 60_000);
     // A reminder whose moment has already passed is not queued late;

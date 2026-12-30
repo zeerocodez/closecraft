@@ -10,7 +10,12 @@ export const metadata = {
   description: 'Native CloseCraft booking: availability windows, no double-booking, WhatsApp reminders, your own meeting links. Google Calendar sync is not available yet.',
 };
 
-export default async function AppointmentsPage() {
+export default async function AppointmentsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ leadId?: string; book?: string }>;
+}) {
+  const params = (await searchParams) || {};
   const session = await auth();
   if (!session?.user) {
     redirect('/login');
@@ -97,6 +102,8 @@ export default async function AppointmentsPage() {
           email: session.user.email || '',
         }}
         bookingSettings={bookingSettings}
+        initialLeadId={leads.some((l) => l.id === params.leadId) ? params.leadId : undefined}
+        autoOpenBooking={params.book === '1' && leads.some((l) => l.id === params.leadId)}
         canEditBookingSettings={member.role === 'OWNER' || member.role === 'ADMIN'}
       />
     </div>

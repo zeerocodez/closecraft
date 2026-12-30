@@ -146,13 +146,13 @@ export const RevenueEngine = {
     let assignedRole = lead.assignedRole || aiData.targetRole;
     let claimedAt = lead.claimedAt;
 
-    if (!assignedUserId && routingMode === 'ROUND_ROBIN') {
+    if (!assignedUserId) {
       // Auto-push qualified lead to next available team member
       const availableMembers = await db.organizationMember.findMany({
         where: {
           organizationId: lead.organizationId,
           isAvailable: true,
-          role: { in: ['CLOSER', 'SETTER', 'ADMIN'] }
+          role: { in: ['OWNER', 'ADMIN', 'MANAGER', 'CLOSER', 'SETTER'] }
         },
         include: {
           user: {
@@ -168,7 +168,9 @@ export const RevenueEngine = {
       });
 
       if (availableMembers.length > 0) {
-        const matched = availableMembers.filter(m => m.role === aiData.targetRole);
+        const matched = routingMode === 'ROUND_ROBIN'
+          ? availableMembers.filter(m => m.role === aiData.targetRole)
+          : availableMembers.filter(m => ['OWNER', 'ADMIN', 'MANAGER'].includes(m.role));
         const pool = matched.length > 0 ? matched : availableMembers;
         // Fair sequential round-robin: assign to the member who has waited the longest since last lead
         const sorted = [...pool].sort((a, b) => {
@@ -230,7 +232,8 @@ export const RevenueEngine = {
     await db.revenueAction.updateMany({
       where: {
         leadId: lead.id,
-        status: 'PENDING'
+        status: 'PENDING',
+        NOT: [{ source: 'LEAD_RECOVERY_AGENT' }],
       },
       data: {
         status: 'CANCELLED',
@@ -249,6 +252,7 @@ export const RevenueEngine = {
         recommendedActor: aiData.recommendedActor,
         status: 'PENDING',
         source: 'REVENUE_ENGINE',
+        assignedUserId: assignedUserId || null,
       }
     });
 
@@ -281,6 +285,7 @@ export const RevenueEngine = {
         data: {
           conversationId: conv.id,
           senderType: 'PROSPECT',
+          providerMessageId: `enquiry-seed:${lead.id}`,
           content: lead.message || 'Inbound inquiry from prospect. Ready to discuss requirements.',
         }
       });

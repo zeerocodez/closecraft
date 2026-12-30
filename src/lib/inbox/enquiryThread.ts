@@ -40,6 +40,10 @@ export async function ensureEnquiryThread(params: {
       conversationId: conversation.id,
       content,
       senderType: 'PROSPECT',
+      // Seed marker: this is the enquiry record, not a WhatsApp
+      // message the prospect sent. It must never open the 24h
+      // customer-service window or count as a conversation.
+      providerMessageId: `enquiry-seed:${params.leadId}`,
       status: 'DELIVERED',
       deliveredAt: new Date(),
     },
