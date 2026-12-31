@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
@@ -96,9 +97,9 @@ export async function GET(req: NextRequest) {
         : null,
     });
   } catch (err: any) {
-    console.error('[Growth Consultation GET Error]', err);
+    logApiError('[Growth Consultation GET Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to retrieve consultation details.' },
+      { error: safePublicError(err, 'Failed to retrieve consultation details.', 500) },
       { status: 500 }
     );
   }
@@ -213,9 +214,9 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err: any) {
-    console.error('[Growth Consultation POST Error]', err);
+    logApiError('[Growth Consultation POST Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to update consultation.' },
+      { error: safePublicError(err, 'Failed to update consultation.', 500) },
       { status: 500 }
     );
   }

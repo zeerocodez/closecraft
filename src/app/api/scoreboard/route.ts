@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireWorkspaceMember } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getScoreboard, type CaptureDb } from '@/lib/capture/service';
@@ -17,6 +18,11 @@ export async function GET(req: Request) {
   if (!organizationId) {
     return NextResponse.json({ error: 'Missing organization context' }, { status: 400 });
   }
+  // Membership re-read (security phase 2): the JWT organisation claim
+  // alone must not authorise access — a removed/demoted member loses
+  // access immediately, not at token expiry.
+  const guard = await requireWorkspaceMember(db, session);
+  if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
   const daysParam = Number(new URL(req.url).searchParams.get('days'));
   const rangeDays = [7, 30, 90].includes(daysParam) ? daysParam : 30;

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { acceptWorkspaceInvite, findInviteByPresentedToken } from '@/lib/auth/accessService';
 import bcrypt from 'bcryptjs';
@@ -101,7 +102,7 @@ export async function POST(req: Request) {
       email: invite.email,
     });
   } catch (error: any) {
-    console.error('[Accept Invite Error]:', error);
+    logApiError('[Accept Invite Error]:', error);
     return NextResponse.json({ error: 'Failed to accept invitation.' }, { status: 500 });
   }
 }

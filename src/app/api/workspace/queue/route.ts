@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
 import {
@@ -24,15 +25,15 @@ async function requireSession() {
 }
 
 function errorResponse(err: any) {
-  const message = err?.message || 'Queue request failed';
-  const status = /not a member|Access Denied/i.test(message)
+  const rawMessage = typeof err?.message === 'string' ? err.message : '';
+  const status = /not a member|Access Denied/i.test(rawMessage)
     ? 403
-    : /handover note|too long/i.test(message)
+    : /handover note|too long/i.test(rawMessage)
       ? 400
       : 500;
-  if (status === 500) console.error('[Workspace Queue Error]:', err);
+  if (status === 500) logApiError('[Workspace Queue Error]:', err);
   return NextResponse.json(
-    { error: status === 500 ? 'Queue request failed' : message },
+    { error: safePublicError(err, 'Queue request failed', status) },
     { status }
   );
 }

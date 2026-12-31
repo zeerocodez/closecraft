@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -116,9 +117,9 @@ export async function POST(req: NextRequest) {
       message: 'Payout request received. Bank transfers are cleared within 24 to 48 business hours.',
     });
   } catch (error: any) {
-    console.error('[Affiliate Payout Error]', error);
+    logApiError('[Affiliate Payout Error]', error);
     return NextResponse.json(
-      { error: error.message || 'An error occurred while submitting your payout request.' },
+      { error: safePublicError(error, 'An error occurred while submitting your payout request.', 500) },
       { status: 500 }
     );
   }

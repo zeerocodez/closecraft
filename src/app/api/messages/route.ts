@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
@@ -236,7 +237,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, message }, { status: 201 });
   } catch (error) {
-    console.error('Failed to send message:', error);
+    logApiError('Failed to send message:', error);
     return NextResponse.json({ error: 'Failed to send message' }, { status: 500 });
   }
 }

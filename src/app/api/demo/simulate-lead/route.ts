@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { RevenueEngine } from '@/lib/revenue-engine/engine';
@@ -118,7 +119,7 @@ export async function POST(req: Request) {
       assignedRep: processedLead?.assignedUser || null,
     });
   } catch (error: any) {
-    console.error('[Simulate Lead Error]', error);
+    logApiError('[Simulate Lead Error]', error);
     return NextResponse.json({ error: 'Simulation failed' }, { status: 500 });
   }
 }

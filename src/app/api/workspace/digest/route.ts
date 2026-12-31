@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
 import { getClientDigest } from '@/lib/tenancy/digestService';
@@ -31,9 +32,9 @@ export async function GET(req: Request) {
     });
     return NextResponse.json({ success: true, digest });
   } catch (err: any) {
-    const message = err?.message || 'Digest failed';
-    const status = /not a member|Access Denied/i.test(message) ? 403 : 500;
-    if (status === 500) console.error('[Workspace Digest Error]:', err);
-    return NextResponse.json({ error: status === 403 ? message : 'Digest failed' }, { status });
+    const rawMessage = typeof err?.message === 'string' ? err.message : '';
+    const status = /not a member|Access Denied/i.test(rawMessage) ? 403 : 500;
+    if (status === 500) logApiError('[Workspace Digest Error]:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Digest failed', status) }, { status });
   }
 }

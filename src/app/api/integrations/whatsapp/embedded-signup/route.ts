@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import crypto from 'crypto';
 import { db } from '@/lib/db';
 import { encryptToken } from '@/lib/integrations/meta/crypto';
@@ -196,9 +197,9 @@ export async function POST(req: Request) {
       pinToSave,
     });
   } catch (err: any) {
-    console.error('[WhatsApp Embedded Signup] Error:', err);
+    logApiError('[WhatsApp Embedded Signup] Error:', err);
     return NextResponse.json(
-      { error: err.message || 'Could not complete the Facebook connection. Connect again and finish every step.' },
+      { error: safePublicError(err, 'Could not complete the Facebook connection. Connect again and finish every step.', 400) },
       { status: 400 },
     );
   }

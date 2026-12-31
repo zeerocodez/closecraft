@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireWorkspaceMember, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 
@@ -18,6 +19,11 @@ export async function POST(request: Request) {
     if (!session?.user?.id || !session.organizationId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const body = await request.json().catch(() => null);
     const conversationId = body?.conversationId;
@@ -41,7 +47,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, updated: result.count });
   } catch (error) {
-    console.error('Failed to mark messages read:', error);
+    logApiError('Failed to mark messages read:', error);
     return NextResponse.json({ error: 'Failed to mark messages read' }, { status: 500 });
   }
 }

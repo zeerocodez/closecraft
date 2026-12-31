@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
@@ -193,7 +194,7 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err: any) {
-    console.error('[Growth Project Request Error]', err);
+    logApiError('[Growth Project Request Error]', err);
     return NextResponse.json(
       { error: 'An unexpected error occurred while processing your request. Please try again.' },
       { status: 500 }
@@ -263,7 +264,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, requests });
   } catch (err: any) {
-    console.error('[Growth Project Request GET Error]', err);
+    logApiError('[Growth Project Request GET Error]', err);
     return NextResponse.json({ error: 'Failed to retrieve project requests.' }, { status: 500 });
   }
 }

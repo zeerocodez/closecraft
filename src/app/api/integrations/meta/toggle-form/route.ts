@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
 import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, form: updated, auditLogged });
   } catch (err: any) {
-    console.error('[Meta Lead Form Toggle] Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    logApiError('[Meta Lead Form Toggle] Error:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Internal Server Error', 500) }, { status: 500 });
   }
 }

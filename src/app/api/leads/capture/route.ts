@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { checkDuplicateLead } from '@/lib/dal/lead';
 import { normalizeWhatsAppNumber } from '@/lib/whatsapp';
@@ -185,7 +186,7 @@ export async function POST(req: NextRequest) {
       message: 'Enquiry received successfully.',
     });
   } catch (error: any) {
-    console.error('[Public Lead Capture Error]', error);
+    logApiError('[Public Lead Capture Error]', error);
     return NextResponse.json(
       { error: 'An unexpected error occurred while submitting your enquiry.' },
       { status: 500 }

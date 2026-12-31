@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
-import { secureOtp } from '@/lib/apiGuard';
-import { timingSafeEqualString } from '@/lib/apiSecurity';
+import { secureOtp, hashOtp, verifyOtp, logApiError } from '@/lib/apiGuard';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 
 export async function GET(req: Request) {
@@ -51,7 +50,7 @@ export async function GET(req: Request) {
       verified: !!user.emailVerified,
     });
   } catch (err: any) {
-    console.error('[Verify Email GET Error]:', err);
+    logApiError('[Verify Email GET Error]:', err);
     return NextResponse.json({ error: 'Failed to inspect verification status' }, { status: 500 });
   }
 }
@@ -116,7 +115,7 @@ export async function POST(req: Request) {
       await db.user.update({
         where: { id: user.id },
         data: {
-          emailVerificationCode: newCode,
+          emailVerificationCode: hashOtp(newCode, user.email), // hash at rest (phase 2)
           emailVerificationExpiresAt: expiresAt,
         },
       });
@@ -140,7 +139,7 @@ export async function POST(req: Request) {
           },
         });
       } catch (err) {
-        console.error('[Verify Email Resend] Failed to dispatch CC-01 email:', err);
+        logApiError('[Verify Email Resend] Failed to dispatch CC-01 email:', err);
       }
 
       return NextResponse.json({
@@ -176,7 +175,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Verification code has expired. Please request a new one.' }, { status: 400 });
     }
 
-    if (!user.emailVerificationCode || !timingSafeEqualString(user.emailVerificationCode, cleanCode)) {
+    if (!verifyOtp(user.emailVerificationCode, cleanCode, user.email)) {
       return NextResponse.json({ error: 'Incorrect verification code. Please check and try again.' }, { status: 400 });
     }
 
@@ -208,7 +207,7 @@ export async function POST(req: Request) {
           trialEndsAt: new Date(verifiedAt.getTime() + TRIAL_DURATION_MS),
           expiredAt: null,
         },
-      }).catch((err: any) => console.error('[Verify Email] Trial start reset failed:', err));
+      }).catch((err: any) => logApiError('[Verify Email] Trial start reset failed:', err));
     }
 
     // Dispatch CC-02 "workspace ready" now that the workspace is usable.
@@ -225,7 +224,7 @@ export async function POST(req: Request) {
           name: user.name,
         });
       } catch (emailErr) {
-        console.error('[Verify Email] Failed to dispatch CC-02 workspace-ready email:', emailErr);
+        logApiError('[Verify Email] Failed to dispatch CC-02 workspace-ready email:', emailErr);
       }
     }
 
@@ -234,7 +233,7 @@ export async function POST(req: Request) {
       message: 'Email verified successfully.',
     });
   } catch (error: any) {
-    console.error('[Verify Email API Error]:', error);
+    logApiError('[Verify Email API Error]:', error);
     return NextResponse.json({ error: 'An unexpected error occurred during verification.' }, { status: 500 });
   }
 }

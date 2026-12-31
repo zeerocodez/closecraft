@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -71,9 +72,9 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error: any) {
-    console.error('[API Blog GET] Error:', error);
+    logApiError('[API Blog GET] Error:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch articles' },
+      { error: safePublicError(error, 'Failed to fetch articles', 500) },
       { status: 500 }
     );
   }

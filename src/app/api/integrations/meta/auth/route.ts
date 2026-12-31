@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getMetaAuthUrl, getMetaConfig, isMetaAppConfigured } from '@/lib/integrations/meta/client';
@@ -24,7 +25,15 @@ export async function GET(req: Request) {
       },
     });
 
-    const isAuthorized = member && ['OWNER', 'ADMIN', 'MANAGER'].includes(member.role) || (session.user as any)?.role === 'SUPER_ADMIN';
+    // Super-admin fallback re-read from DB (security phase 2), never
+    // the JWT role claim.
+    const dbUser = member ? null : await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true },
+    });
+    const isAuthorized =
+      (member && ['OWNER', 'ADMIN', 'MANAGER'].includes(member.role)) ||
+      dbUser?.role === 'SUPER_ADMIN';
     if (!isAuthorized) {
       return NextResponse.redirect(new URL('/settings?error=ForbiddenMetaIntegration', req.url));
     }
@@ -59,7 +68,7 @@ export async function GET(req: Request) {
 
     return NextResponse.redirect(metaDialogUrl);
   } catch (error: any) {
-    console.error('[MetaAuth] Initiation error:', error);
+    logApiError('[MetaAuth] Initiation error:', error);
     return NextResponse.redirect(new URL('/settings?error=MetaAuthInitFailed', req.url));
   }
 }

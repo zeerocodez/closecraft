@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import {
@@ -34,7 +35,7 @@ export async function GET(req: Request) {
       },
     });
   } catch (err) {
-    console.error('[admin money export] source unreadable, refusing partial CSV:', err);
+    logApiError('[admin money export] source unreadable, refusing partial CSV:', err);
     return NextResponse.json(
       { error: 'Payment records could not be read just now. No partial export was produced.' },
       { status: 500 },

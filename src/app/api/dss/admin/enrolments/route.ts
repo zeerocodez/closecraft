@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import { grantCompEnrolment, CompEnrolmentError } from '@/lib/dss/comp-enrolment';
@@ -77,11 +78,11 @@ export async function POST(req: Request) {
   } catch (error) {
     if (error instanceof CompEnrolmentError) {
       return NextResponse.json(
-        { error: error.message, code: error.code },
+        { error: safePublicError(error, 'Something went wrong. Please try again.', STATUS_BY_CODE[error.code] ?? 400), code: error.code },
         { status: STATUS_BY_CODE[error.code] ?? 400 },
       );
     }
-    console.error('Comp enrolment failed:', error);
+    logApiError('Comp enrolment failed:', error);
     return NextResponse.json({ error: 'Comp enrolment failed.' }, { status: 500 });
   }
 }

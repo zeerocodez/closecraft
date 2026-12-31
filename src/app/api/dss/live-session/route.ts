@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
   } catch (err) {
-    console.error('[DSS live-session]', err);
+    logApiError('[DSS live-session]', err);
     return NextResponse.json({ error: 'That did not save. Please try again in a minute.' }, { status: 500 });
   }
 }

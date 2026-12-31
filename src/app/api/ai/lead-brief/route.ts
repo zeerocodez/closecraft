@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { generateLeadBrief } from '@/lib/ai/leadBrief';
@@ -21,6 +22,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const organizationId = session.organizationId;
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const limiter = await rateLimit(`ai-brief:${session.user.id}`, 30, 5 * 60 * 1000);
     if (!limiter.allowed) {
@@ -34,7 +40,7 @@ export async function POST(request: Request) {
       await assertEntitlementLimit(organizationId, 'AI_REQUESTS');
     } catch (err: any) {
       return NextResponse.json(
-        { error: err?.message || 'AI briefs are not available on your current plan.' },
+        { error: safePublicError(err, 'AI briefs are not available on your current plan.', 403) },
         { status: 403 }
       );
     }
@@ -114,7 +120,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(brief);
   } catch (error) {
-    console.error('[API /ai/lead-brief Error]:', error);
+    logApiError('[API /ai/lead-brief Error]:', error);
     return NextResponse.json({ error: 'Failed to generate a brief' }, { status: 500 });
   }
 }

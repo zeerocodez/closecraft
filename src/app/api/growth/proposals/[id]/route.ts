@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
@@ -63,9 +64,9 @@ export async function GET(
 
     return NextResponse.json({ proposal });
   } catch (err: any) {
-    console.error('[Growth Proposal Detail GET Error]', err);
+    logApiError('[Growth Proposal Detail GET Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to retrieve proposal.' },
+      { error: safePublicError(err, 'Failed to retrieve proposal.', 500) },
       { status: 500 }
     );
   }
@@ -112,9 +113,9 @@ export async function PATCH(
 
     return NextResponse.json(result);
   } catch (err: any) {
-    console.error('[Growth Proposal Response Error]', err);
+    logApiError('[Growth Proposal Response Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to process proposal response.' },
+      { error: safePublicError(err, 'Failed to process proposal response.', 500) },
       { status: 500 }
     );
   }

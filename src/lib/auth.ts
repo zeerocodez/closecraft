@@ -37,11 +37,11 @@ authProviders.push(
     async authorize(credentials, req) {
       if (!credentials?.email || !credentials?.password) return null;
 
-      let email = (credentials.email as string).trim().toLowerCase();
-      // Transparently alias placeholder or operator emails to the seeded demo owner account
-      if (email === 'operator@company.com' || email === 'demo@closecrafthq.com') {
-        email = 'demo.owner@apexconsulting.ng';
-      }
+      const email = (credentials.email as string).trim().toLowerCase();
+      // Security phase 2: the placeholder demo-email alias
+      // (operator@/demo@ -> seeded demo owner) is removed. Sign-in is
+      // only ever against the account named by the submitted email.
+      // The /demo page itself is untouched (Emmanuel's decision).
 
       // Application brute-force safeguard: limit FAILED attempts per
       // account and IP (security review, 31 Dec 2026). Peek first,
@@ -65,12 +65,12 @@ authProviders.push(
       {
         const accountLimit = await rateLimitPeek(`auth-login-account:${email}`, 10);
         if (!accountLimit.allowed) {
-          console.warn(`[auth] Account brute-force limit exceeded for: ${email}`);
+          console.warn('[auth] Account brute-force limit exceeded');
           return null;
         }
         const ipLimit = await rateLimitPeek(`auth-login-ip:${loginIp}`, 30);
         if (!ipLimit.allowed) {
-          console.warn(`[auth] IP brute-force limit exceeded for: ${loginIp}`);
+          console.warn('[auth] IP brute-force limit exceeded');
           return null;
         }
       }

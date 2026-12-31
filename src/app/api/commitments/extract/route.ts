@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+import { requireWorkspaceMember, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { extractCommitmentsWithSource } from '@/lib/commitments/commitmentService';
 import { rateLimit } from '@/lib/rateLimit';
@@ -10,6 +12,11 @@ export async function POST(req: Request) {
     if (!session?.user?.id || !organizationId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const limiter = await rateLimit(`commitments-extract:${session.user.id}`, 20, 5 * 60 * 1000);
     if (!limiter.allowed) {
@@ -56,7 +63,7 @@ export async function POST(req: Request) {
         : { notice: 'Monthly AI allowance exhausted — suggestions were produced with the rules-based extractor. No AI spend was incurred.' }),
     });
   } catch (err: any) {
-    console.error('[API /commitments/extract Error]:', err);
+    logApiError('[API /commitments/extract Error]:', err);
     return NextResponse.json({ error: 'Failed to extract commitments' }, { status: 500 });
   }
 }

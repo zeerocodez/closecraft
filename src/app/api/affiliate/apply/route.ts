@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 import { auth } from '@/lib/auth';
@@ -167,9 +168,9 @@ export async function POST(req: NextRequest) {
       redirectUrl: verificationRequired ? '/verify-email' : '/affiliate/dashboard',
     }, { status: 201 });
   } catch (error: any) {
-    console.error('[Affiliate Apply Error]', error);
+    logApiError('[Affiliate Apply Error]', error);
     return NextResponse.json(
-      { error: error.message || 'An error occurred while creating your affiliate profile.' },
+      { error: safePublicError(error, 'An error occurred while creating your affiliate profile.', 500) },
       { status: 500 }
     );
   }

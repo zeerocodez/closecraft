@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { z } from 'zod';
@@ -31,13 +32,18 @@ export async function POST(req: Request) {
     if (!session?.user?.id || !organizationId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const { assertWorkspaceOperational } = await import('@/lib/payments/subscription');
     try {
       await assertWorkspaceOperational(organizationId);
     } catch (expErr: any) {
       return NextResponse.json(
-        { error: expErr.message || 'Trial expired. Please choose a paid plan in Billing to import leads.' },
+        { error: safePublicError(expErr, 'Trial expired. Please choose a paid plan in Billing to import leads.', 402) },
         { status: 402 }
       );
     }
@@ -144,7 +150,7 @@ export async function POST(req: Request) {
       leads: createdLeads.map(l => ({ id: l.id, name: l.name, email: l.email }))
     });
   } catch (error) {
-    console.error('CSV Import error:', error);
+    logApiError('CSV Import error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

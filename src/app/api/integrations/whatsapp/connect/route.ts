@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { encryptToken } from '@/lib/integrations/meta/crypto';
 import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
@@ -153,7 +154,7 @@ export async function POST(req: Request) {
       qualityRating: info.qualityRating,
     });
   } catch (err: any) {
-    console.error('[WhatsApp Connect] Error:', err);
-    return NextResponse.json({ error: err.message || 'Could not connect WhatsApp. Check the IDs and token and try again.' }, { status: 400 });
+    logApiError('[WhatsApp Connect] Error:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Could not connect WhatsApp. Check the IDs and token and try again.', 400) }, { status: 400 });
   }
 }

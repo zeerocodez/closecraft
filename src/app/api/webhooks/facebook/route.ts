@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { RevenueEngine } from '@/lib/revenue-engine/engine';
 import { inngest } from '@/lib/inngest/client';
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
         try {
           pageAccessToken = decryptCredential(connectedPage.pageAccessToken);
         } catch (decryptErr) {
-          console.warn(`[Facebook Webhook] Could not decrypt token for page ${pageId}:`, decryptErr);
+          logApiError(`[Facebook Webhook] Could not decrypt token for page ${pageId}:`, decryptErr);
         }
       }
 
@@ -351,14 +352,14 @@ export async function POST(req: Request) {
             console.warn('[Facebook Webhook Alert Notice]', notifErr);
           }
 
-          console.log(`[Facebook Webhook] Ingested lead ${lead.id} (${lead.name}) for organization ${org.name}`);
+          console.log(`[Facebook Webhook] Ingested lead ${lead.id} for organization ${org.id}`);
         }
       }
     }
 
     return new NextResponse('EVENT_RECEIVED', { status: 200 });
   } catch (error: any) {
-    console.error('[Facebook Webhook] Error:', error);
+    logApiError('[Facebook Webhook] Error:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
   }
 }

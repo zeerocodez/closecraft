@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
@@ -116,9 +117,9 @@ export async function GET(
       receipt,
     });
   } catch (err: any) {
-    console.error('[Growth Invoice GET Error]', err);
+    logApiError('[Growth Invoice GET Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to retrieve invoice details.' },
+      { error: safePublicError(err, 'Failed to retrieve invoice details.', 500) },
       { status: 500 }
     );
   }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { verifyCronAuth } from '@/lib/apiSecurity';
 import { runDssReminders } from '@/lib/dss/reminders';
@@ -22,12 +23,12 @@ export async function GET(request: Request) {
   try {
     const orgId = await resolveDssOrganizationId(db as any, null);
     if (orgId) admissions = await sweepWaitingApplicants(db as any, orgId);
-  } catch (err) { console.error('[dss-auto-admissions sweep]', err); }
+  } catch (err) { logApiError('[dss-auto-admissions sweep]', err); }
   let automation: Record<string, number> = {};
   try {
     automation = { ...(await runDssAutomation(db as any)) };
   } catch (err) {
-    console.error('[DSS automation cron]', err);
+    logApiError('[DSS automation cron]', err);
     automation = { automationError: 1 };
     await dispatchNotificationAlert({
       category: 'DSS',

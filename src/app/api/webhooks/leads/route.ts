@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { inngest } from '@/lib/inngest/client';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -103,7 +104,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, leadId: lead.id }, { status: 201 });
   } catch (error) {
-    console.error('Error ingesting lead:', error);
+    logApiError('Error ingesting lead:', error);
     return NextResponse.json({ error: 'Failed to ingest lead' }, { status: 500 });
   }
 }

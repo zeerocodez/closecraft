@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import {
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
     try {
       const orgId = (await resolveDssOrganizationId(db as any, admin.organizationId)) || admin.organizationId;
       sweep = await sweepWaitingApplicants(db as any, orgId);
-    } catch (err) { console.error('[dss-auto-admissions] enable sweep failed:', err); }
+    } catch (err) { logApiError('[dss-auto-admissions] enable sweep failed:', err); }
   }
   return NextResponse.json({
     success: true,

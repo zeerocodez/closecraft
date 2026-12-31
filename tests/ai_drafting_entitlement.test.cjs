@@ -74,6 +74,11 @@ const stubs = {
   },
   '@/lib/db': {
     db: {
+      // Security phase 2: route re-reads membership; stub user is a member.
+      organizationMember: {
+        findFirst: async ({ where }) =>
+          where.userId === 'user-1' && where.organizationId === ORG ? { role: 'MEMBER' } : null,
+      },
       lead: {
         findFirst: async ({ where }) =>
           where.id === LEAD.id && where.organizationId === ORG ? LEAD : null,
@@ -93,6 +98,23 @@ const stubs = {
   },
   '@/lib/auth': {
     auth: async () => ({ user: { id: 'user-1' }, organizationId: ORG }),
+  },
+  // Security phase 2: shared guard stub with the real semantics this
+  // suite depends on (membership re-read, generic 5xx, 4xx passthrough).
+  '@/lib/apiGuard': {
+    MUTATING_MEMBER_ROLES: ['OWNER', 'ADMIN', 'MANAGER', 'CLOSER', 'SETTER', 'MEMBER', 'EXTERNAL_PROFESSIONAL'],
+    requireWorkspaceMember: async (db, session, roles) => {
+      if (!session?.user?.id || !session.organizationId) return { ok: false, status: 401, error: 'Unauthorized' };
+      const member = await db.organizationMember.findFirst({
+        where: { userId: session.user.id, organizationId: session.organizationId },
+      });
+      if (!member) return { ok: false, status: 403, error: 'Not a member of this workspace' };
+      if (roles && !roles.includes(member.role)) return { ok: false, status: 403, error: 'Your workspace role cannot do this' };
+      return { ok: true, caller: { userId: session.user.id, organizationId: session.organizationId }, role: member.role };
+    },
+    safePublicError: (err, fallback, status = 500) =>
+      status >= 500 ? fallback : (err?.message || fallback),
+    logApiError: () => {},
   },
   '@/lib/ai/settings': {
     getAiSettings: async () => ({ draftReplies: settingsDraftEnabled }),

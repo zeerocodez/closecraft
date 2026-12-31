@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { isMetaAppConfigured } from '@/lib/integrations/meta/client';
@@ -222,7 +223,7 @@ export async function GET() {
       campaigns: campaignAttribution,
     });
   } catch (error: any) {
-    console.error('[MetaStatus] Error retrieving integration status:', error);
-    return NextResponse.json({ error: error.message || 'Failed to fetch status' }, { status: 500 });
+    logApiError('[MetaStatus] Error retrieving integration status:', error);
+    return NextResponse.json({ error: safePublicError(error, 'Failed to fetch status', 500) }, { status: 500 });
   }
 }

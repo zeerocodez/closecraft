@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
 import {
@@ -95,7 +96,7 @@ export async function GET() {
       },
     });
   } catch (err: any) {
-    console.error('[WhatsApp Templates] GET error:', err);
+    logApiError('[WhatsApp Templates] GET error:', err);
     return NextResponse.json({ error: 'Could not load the template registry.' }, { status: 500 });
   }
 }
@@ -137,7 +138,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ template: serialize(created) }, { status: 201 });
   } catch (err: any) {
     if (isRegistryTableMissing(err)) return setupResponse();
-    console.error('[WhatsApp Templates] POST error:', err);
+    logApiError('[WhatsApp Templates] POST error:', err);
     return NextResponse.json({ error: 'Could not register the template.' }, { status: 500 });
   }
 }
@@ -191,7 +192,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ template: serialize(updated) });
   } catch (err: any) {
     if (isRegistryTableMissing(err)) return setupResponse();
-    console.error('[WhatsApp Templates] PATCH error:', err);
+    logApiError('[WhatsApp Templates] PATCH error:', err);
     return NextResponse.json({ error: 'Could not update the template.' }, { status: 500 });
   }
 }
@@ -214,7 +215,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ deleted: true });
   } catch (err: any) {
     if (isRegistryTableMissing(err)) return setupResponse();
-    console.error('[WhatsApp Templates] DELETE error:', err);
+    logApiError('[WhatsApp Templates] DELETE error:', err);
     return NextResponse.json({ error: 'Could not delete the template.' }, { status: 500 });
   }
 }

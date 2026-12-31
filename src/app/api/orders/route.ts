@@ -2,14 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { createCustomerOrder, recordOrderPayment } from '@/lib/commitments/orderService';
-import {
-  requireWorkspaceMember,
-  boundedString,
-  moneyAmount,
-  currencyCode,
-  validDate,
-  MUTATING_MEMBER_ROLES,
-} from '@/lib/apiGuard';
+import { requireWorkspaceMember, boundedString, moneyAmount, currencyCode, validDate, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { rateLimit } from '@/lib/rateLimit';
 
 /**
@@ -50,7 +43,7 @@ export async function GET() {
     });
     return NextResponse.json({ success: true, orders });
   } catch (err) {
-    console.error('[API /orders GET Error]:', err);
+    logApiError('[API /orders GET Error]:', err);
     return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
   }
 }
@@ -129,7 +122,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ success: true, order });
   } catch (err) {
-    console.error('[API /orders POST Error]:', err);
+    logApiError('[API /orders POST Error]:', err);
     return NextResponse.json({ error: 'Failed to create order' }, { status: 500 });
   }
 }
@@ -164,7 +157,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Order not found in this workspace.' }, { status: 404 });
     }
   } catch (err) {
-    console.error('[API /orders PATCH Error]:', err);
+    logApiError('[API /orders PATCH Error]:', err);
     return NextResponse.json({ error: 'Failed to update order payment' }, { status: 500 });
   }
 }

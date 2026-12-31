@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import {
   getAffiliateDashboardData,
@@ -15,15 +16,22 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Unauthorized: Sign in required to access affiliate data.' }, { status: 401 });
     }
 
-    const isOperator = (session.user as any)?.role === 'OPERATOR' || (session.user as any)?.role === 'SUPER_ADMIN';
+    // Platform role re-read from DB (security phase 2): a demoted
+    // operator's JWT must not keep cross-student affiliate access.
+    const { db } = await import('@/lib/db');
+    const dbUser = await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true },
+    });
+    const isOperator = dbUser?.role === 'OPERATOR' || dbUser?.role === 'SUPER_ADMIN';
     const email = isOperator ? (url.searchParams.get('email') || session.user.email) : session.user.email;
     const code = isOperator ? url.searchParams.get('code') : undefined;
 
     const data = await getAffiliateDashboardData(code || email || undefined);
     return NextResponse.json(data);
   } catch (error: any) {
-    console.error('DSS affiliate GET API error:', error);
-    return NextResponse.json({ error: error?.message || 'Failed to fetch affiliate data' }, { status: 500 });
+    logApiError('DSS affiliate GET API error:', error);
+    return NextResponse.json({ error: safePublicError(error, 'Failed to fetch affiliate data', 500) }, { status: 500 });
   }
 }
 
@@ -71,7 +79,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, affiliate });
   } catch (error: any) {
-    console.error('DSS affiliate registration error:', error);
-    return NextResponse.json({ error: error?.message || 'Failed to register affiliate' }, { status: 500 });
+    logApiError('DSS affiliate registration error:', error);
+    return NextResponse.json({ error: safePublicError(error, 'Failed to register affiliate', 500) }, { status: 500 });
   }
 }

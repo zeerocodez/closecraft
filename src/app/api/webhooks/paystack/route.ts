@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import crypto from 'crypto';
 import { timingSafeEqualString } from '@/lib/apiSecurity';
@@ -39,7 +40,7 @@ async function recordTaggedPaystackEvent(event: any): Promise<void> {
   } catch (err: any) {
     // Unique eventId = webhook retry already recorded; anything else is logged.
     if (!String(err?.message || '').toLowerCase().includes('unique')) {
-      console.error('[Paystack Webhook] Tagged payment record failed:', err);
+      logApiError('[Paystack Webhook] Tagged payment record failed:', err);
     }
   }
 }
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
       const reference = event.data.reference;
       const metadata = event.data.metadata || {};
 
-      console.log(`[Paystack Webhook] Successful charge of ₦${amount} for ${email} (${reference})`);
+      console.log(`[Paystack Webhook] Successful charge of ₦${amount} (${reference})`);
 
       // A: DSS Programme Payment
       if (metadata.orderReference || metadata.productSlug) {
@@ -204,7 +205,7 @@ export async function POST(request: Request) {
             sourceEvent: 'PAYSTACK_CHARGE_SUCCESS',
           });
         } catch (emailErr) {
-          console.error('[DSS-03 Send Failed]', emailErr);
+          logApiError('[DSS-03 Send Failed]', emailErr);
         }
 
         // Send DSS-04: Enrolment Confirmed and Dashboard Ready
@@ -223,7 +224,7 @@ export async function POST(request: Request) {
             sourceEvent: 'PAYSTACK_ENROLMENT_READY',
           });
         } catch (emailErr) {
-          console.error('[DSS-04 Send Failed]', emailErr);
+          logApiError('[DSS-04 Send Failed]', emailErr);
         }
 
         return NextResponse.json({ received: true, dss: true });
@@ -279,7 +280,7 @@ export async function POST(request: Request) {
             organizationId: org.id,
           });
         } catch (emailErr) {
-          console.error('[CC-05 Send Failed]', emailErr);
+          logApiError('[CC-05 Send Failed]', emailErr);
         }
       }
     }
@@ -291,7 +292,7 @@ export async function POST(request: Request) {
       const reference = event.data.reference;
       const metadata = event.data.metadata || {};
 
-      console.warn(`[Paystack Webhook] Charge failed of ₦${amount} for ${email} (${reference})`);
+      console.warn(`[Paystack Webhook] Charge failed of ₦${amount} (${reference})`);
 
       // Release any starter credit reserved against the failed order.
       if (metadata.orderReference) {
@@ -326,7 +327,7 @@ export async function POST(request: Request) {
             sourceEvent: 'PAYSTACK_CHARGE_FAILED',
           });
         } catch (emailErr) {
-          console.error('[DSS-10 Send Failed]', emailErr);
+          logApiError('[DSS-10 Send Failed]', emailErr);
         }
       } else {
         // Send CC-06: Closecraft Payment Not Completed
@@ -357,7 +358,7 @@ export async function POST(request: Request) {
             organizationId: org?.id,
           });
         } catch (emailErr) {
-          console.error('[CC-06 Send Failed]', emailErr);
+          logApiError('[CC-06 Send Failed]', emailErr);
         }
       }
     }
@@ -389,14 +390,14 @@ export async function POST(request: Request) {
             sourceEvent: 'PAYSTACK_REFUND_PROCESSED',
           });
         } catch (emailErr) {
-          console.error('[DSS-11 Send Failed]', emailErr);
+          logApiError('[DSS-11 Send Failed]', emailErr);
         }
       }
     }
 
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error('Paystack webhook error:', error);
+    logApiError('Paystack webhook error:', error);
     return NextResponse.json({ error: 'Webhook handler failed' }, { status: 500 });
   }
 }

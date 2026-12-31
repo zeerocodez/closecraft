@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
@@ -102,7 +103,7 @@ export async function GET(
     }, { status: 200 });
 
   } catch (error: any) {
-    console.error('[API invoice status] Error fetching status:', error);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
+    logApiError('[API invoice status] Error fetching status:', error);
+    return NextResponse.json({ error: safePublicError(error, 'Internal server error', 500) }, { status: 500 });
   }
 }

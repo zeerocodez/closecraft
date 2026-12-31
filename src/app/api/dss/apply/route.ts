@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { recordEnquiry } from '@/lib/dss/affiliate-store';
 import { resolveDssOrganizationId } from '@/lib/dss/home-org';
@@ -165,7 +166,7 @@ export async function POST(req: Request) {
         referral: referral || undefined,
       });
     } catch (err) {
-      console.warn('Affiliate store record notice:', err);
+      logApiError('Affiliate store record notice:', err);
     }
 
     // Automatic admissions: no readiness on this path yet, so the
@@ -179,7 +180,7 @@ export async function POST(req: Request) {
           programme: 'SPRINT',
           readinessResult: null,
         });
-      } catch (err) { console.warn('[DSS auto-admissions invite]', err); }
+      } catch (err) { logApiError('[DSS auto-admissions invite]', err); }
     }
 
     // Trigger DSS-01 Application Received transactional email (non-blocking)
@@ -203,7 +204,7 @@ export async function POST(req: Request) {
         organizationId: org?.id,
       });
     } catch (emailErr) {
-      console.warn('[DSS-01 Send Notice]', emailErr);
+      logApiError('[DSS-01 Send Notice]', emailErr);
     }
 
     // Dispatch alert to DSS team (dss@closecrafthq.com, info@closecrafthq.com)
@@ -234,8 +235,8 @@ export async function POST(req: Request) {
       message: 'Your application has been received. We will contact you using the details provided with programme information and the next step.',
     });
   } catch (error: unknown) {
-    console.error('DSS sprint application error:', error);
-    const message = error instanceof Error ? error.message : 'Failed to submit application';
+    logApiError('DSS sprint application error:', error);
+    const message = safePublicError(error, 'Failed to submit application', 500);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
 import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
@@ -31,7 +32,7 @@ export async function POST() {
 
     return NextResponse.json({ success: true, auditLogged, message: 'WhatsApp disconnected. Inbound messages to that number will no longer be routed to this workspace.' });
   } catch (err: any) {
-    console.error('[WhatsApp Disconnect] Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    logApiError('[WhatsApp Disconnect] Error:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Internal Server Error', 500) }, { status: 500 });
   }
 }

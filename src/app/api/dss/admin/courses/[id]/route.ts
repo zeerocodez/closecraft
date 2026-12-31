@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import {
@@ -33,9 +34,9 @@ async function guard() {
 function failure(error: unknown) {
   if (error instanceof CourseBuilderError) {
     const status = error.code === 'NOT_FOUND' ? 404 : 400;
-    return NextResponse.json({ error: error.message, code: error.code }, { status });
+    return NextResponse.json({ error: safePublicError(error, 'Something went wrong. Please try again.', status), code: error.code }, { status });
   }
-  console.error('DSS course builder failed:', error);
+  logApiError('DSS course builder failed:', error);
   return NextResponse.json(
     { error: 'The course builder could not finish that. Please try again.' },
     { status: 500 },

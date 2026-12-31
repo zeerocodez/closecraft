@@ -2,12 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { completeCommitment } from '@/lib/commitments/commitmentService';
-import {
-  requireWorkspaceMember,
-  validateCommitmentUpdate,
-  boundedString,
-  MUTATING_MEMBER_ROLES,
-} from '@/lib/apiGuard';
+import { requireWorkspaceMember, validateCommitmentUpdate, boundedString, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { rateLimit } from '@/lib/rateLimit';
 
 /**
@@ -105,7 +100,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, commitment: updated });
   } catch (err) {
-    console.error('[API /commitments/[id] PATCH Error]:', err);
+    logApiError('[API /commitments/[id] PATCH Error]:', err);
     return NextResponse.json({ error: 'Failed to update commitment' }, { status: 500 });
   }
 }

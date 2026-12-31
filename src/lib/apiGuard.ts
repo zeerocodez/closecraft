@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { timingSafeEqualString } from './security';
+import { normalizeTenantRole } from './tenancy/roles';
 
 /**
  * Shared endpoint guard / validation / webhook module
@@ -78,16 +79,27 @@ export async function requireWorkspaceMember(
     return { ok: false, status: 403, error: 'Not a member of this workspace' };
   }
   if (!member) return { ok: false, status: 403, error: 'Not a member of this workspace' };
-  if (allowedRoles && !allowedRoles.includes(member.role)) {
-    return { ok: false, status: 403, error: 'Your workspace role cannot do this' };
+  // Canonicalise legacy role strings (SALES_MANAGER -> MANAGER,
+  // INTERNAL_MEMBER -> MEMBER, READ_ONLY_REVIEWER -> VIEWER) so a
+  // demotion to a read-only alias loses mutating access immediately.
+  // Unknown roles fail closed when a role gate is present.
+  const role = normalizeTenantRole(member.role);
+  if (allowedRoles) {
+    const allowed = allowedRoles.map((r) => normalizeTenantRole(r) ?? r);
+    if (!role || !allowed.includes(role)) {
+      return { ok: false, status: 403, error: 'Your workspace role cannot do this' };
+    }
   }
-  return { ok: true, caller, role: member.role };
+  return { ok: true, caller, role: role ?? member.role };
 }
 
 /** Roles that may mutate workspace data (viewers are read-only). */
 export const MUTATING_MEMBER_ROLES = [
-  'OWNER', 'ADMIN', 'MANAGER', 'SALES_MANAGER', 'CLOSER', 'SETTER', 'MEMBER',
+  'OWNER', 'ADMIN', 'MANAGER', 'CLOSER', 'SETTER', 'MEMBER', 'EXTERNAL_PROFESSIONAL',
 ] as const;
+
+/** Roles that may run workspace-wide operations (campaigns, imports). */
+export const MANAGER_MEMBER_ROLES = ['OWNER', 'ADMIN', 'MANAGER'] as const;
 
 /* ------------------------------------------------------------------ */
 /* Input validation                                                    */
@@ -368,4 +380,110 @@ export function secureOtp(): string {
 /** Unguessable temporary password for admin-created accounts. */
 export function secureTempPassword(): string {
   return crypto.randomBytes(32).toString('base64url');
+}
+
+/* ------------------------------------------------------------------ */
+/* Generic public errors + redacted server logging                     */
+/* (security phase 2, 31 Dec 2026)                                     */
+/*                                                                     */
+/* Raw err.message returns leak Prisma/provider detail (schema,        */
+/* infra, sometimes PII) to whoever triggered the error. Rule:         */
+/*  - 5xx responses are ALWAYS the caller's generic fallback, except   */
+/*    a narrow allowlist of operator guidance a human must act on      */
+/*    (approval / opt-out / membership / access-denied).               */
+/*  - 4xx responses may carry the deliberate business message, but     */
+/*    only after deny-pattern + PII + length screening.                */
+/*  - Server logs keep the detail, redacted: no emails, phone          */
+/*    numbers, tokens, passwords or long digit runs.                   */
+/* ------------------------------------------------------------------ */
+
+const ERROR_DENY_PATTERNS: RegExp[] = [
+  /prisma/i,
+  /\b(sql|database|postgres|mysql|sqlite|mongodb)\b/i,
+  /\b(econnrefused|econnreset|etimedout|enotfound|fetch failed|network)\b/i,
+  /unique constraint|foreign key|relation .* does not exist|column .* does not exist/i,
+  /\b(token|secret|password|api[_-]?key|authorization|bearer)\b/i,
+  /https?:\/\//i,
+  /`[^`]+`/, // Prisma invocation quoting / identifiers
+  /\bat\s+[\w$.]+\s+\(/, // stack-frame fragments
+  /\binternal server error\b/i,
+];
+
+const ERROR_ALLOW_5XX =
+  /approval|opted out|not a member|access denied|workspace role cannot|not found/i;
+
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const PHONE_RE = /\+?\d[\d\s()-]{8,}\d/g;
+const LONG_DIGITS_RE = /\b\d{9,}\b/g;
+const SECRET_VALUE_RE =
+  /\b(sk|pk|rk|whsec|ghp|gho|xox[baprs])[-_][A-Za-z0-9_-]{8,}\b|\b[A-Za-z0-9_-]{40,}\b/g;
+
+/** Redact PII / secret-shaped values from a string headed for logs. */
+export function redactForLog(value: unknown): string {
+  const text = value instanceof Error ? `${value.name}: ${value.message}` : String(value ?? '');
+  return text
+    .replace(EMAIL_RE, '[email]')
+    .replace(SECRET_VALUE_RE, '[redacted]')
+    .replace(PHONE_RE, '[phone]')
+    .replace(LONG_DIGITS_RE, '[number]')
+    .slice(0, 500);
+}
+
+/** Log an error server-side with detail, minus PII/secrets. */
+export function logApiError(scope: string, err: unknown): void {
+  console.error(`${scope} ${redactForLog(err)}`);
+}
+
+function rawErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message || '';
+  if (err && typeof err === 'object' && 'message' in err) {
+    const m = (err as { message?: unknown }).message;
+    return typeof m === 'string' ? m : '';
+  }
+  return '';
+}
+
+/**
+ * The only error text a route may return for a caught error.
+ * `status` is the HTTP status being returned; 5xx is generic.
+ */
+export function safePublicError(err: unknown, fallback: string, status = 500): string {
+  const message = rawErrorMessage(err).trim();
+  if (!message) return fallback;
+  if (status >= 500 && !ERROR_ALLOW_5XX.test(message)) return fallback;
+  if (message.length > 240 || /[\r\n]/.test(message)) return fallback;
+  if (ERROR_DENY_PATTERNS.some((re) => re.test(message))) return fallback;
+  // Never echo PII back, even inside an otherwise-safe message.
+  if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(message) || /\b\d{9,}\b/.test(message)) {
+    return fallback;
+  }
+  return message;
+}
+
+/* ------------------------------------------------------------------ */
+/* OTP hash-at-rest                                                    */
+/*                                                                     */
+/* emailVerificationCode is a plain String column, so the hash fits    */
+/* the existing schema — no migration. Stored form:                    */
+/* `sha256:<hex>` of a domain-separated, email-bound digest, so a      */
+/* database read does not hand out live codes and a code issued to     */
+/* one address cannot verify another. Legacy plaintext rows (issued    */
+/* before this change, max 24h old) still verify once, then clear.     */
+/* ------------------------------------------------------------------ */
+
+export function hashOtp(code: string, email: string): string {
+  const digest = crypto
+    .createHash('sha256')
+    .update(`closecraft-email-otp:${email.trim().toLowerCase()}:${code.trim()}`)
+    .digest('hex');
+  return `sha256:${digest}`;
+}
+
+export function verifyOtp(stored: string | null | undefined, code: string, email: string): boolean {
+  if (!stored || !code) return false;
+  if (stored.startsWith('sha256:')) {
+    return timingSafeEqualString(stored, hashOtp(code, email));
+  }
+  // Legacy plaintext issued before hash-at-rest; expires within 24h.
+  return timingSafeEqualString(stored, code.trim());
 }

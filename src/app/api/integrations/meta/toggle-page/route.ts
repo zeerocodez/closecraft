@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
 import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
     const { pageAccessToken: _omittedToken, ...safePage } = updated;
     return NextResponse.json({ success: true, page: safePage, auditLogged });
   } catch (err: any) {
-    console.error('[Meta Page Toggle] Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    logApiError('[Meta Page Toggle] Error:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Internal Server Error', 500) }, { status: 500 });
   }
 }

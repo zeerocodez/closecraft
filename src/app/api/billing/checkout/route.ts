@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { assertWorkspacePermission } from '@/lib/permissions/matrix';
@@ -444,7 +445,7 @@ export async function POST(req: Request) {
       status: result.status,
     }, { status: 200 });
   } catch (error: any) {
-    console.error('[API /api/billing/checkout] Error creating checkout:', error);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
+    logApiError('[API /api/billing/checkout] Error creating checkout:', error);
+    return NextResponse.json({ error: safePublicError(error, 'Internal server error', 500) }, { status: 500 });
   }
 }

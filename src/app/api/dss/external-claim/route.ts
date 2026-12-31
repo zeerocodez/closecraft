@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import { submitExternalClaim, providerLabel } from '@/lib/dss/external-claim';
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
     orderReference: typeof body.orderReference === 'string' ? body.orderReference : '',
     programmeSlug: typeof body.programmeSlug === 'string' ? body.programmeSlug : '',
   }).catch((err) => {
-    console.error('[DSS external claim submit failed]', err);
+    logApiError('[DSS external claim submit failed]', err);
     return {
       ok: false as const,
       reason: 'UNAVAILABLE' as const,

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { sendTransactionalEmail } from '@/lib/email';
 import { dispatchNotificationAlert } from '@/lib/notifications/router';
@@ -384,12 +385,12 @@ export async function POST(request: Request) {
         </div>`,
       });
     } catch (emailErr) {
-      console.warn('[Leads API] Email dispatch failed:', emailErr);
+      logApiError('[Leads API] Email dispatch failed:', emailErr);
     }
 
     return NextResponse.json({ success: true, lead: { id: lead.id, name: lead.name }, auditId }, { status: 201 });
   } catch (error) {
-    console.error('Failed to create lead:', error);
+    logApiError('Failed to create lead:', error);
     return NextResponse.json({ error: 'Failed to create lead' }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { inngest } from '@/lib/inngest/client';
 import {
   enrolConfirmedSubscriber,
@@ -125,7 +126,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ received: true, unhandledEvent: event });
   } catch (error: any) {
-    console.error('[Brevo Webhook Error]:', error);
+    logApiError('[Brevo Webhook Error]:', error);
     return NextResponse.json(
       { error: 'Internal server error processing Brevo webhook' },
       { status: 500 }

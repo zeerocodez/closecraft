@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { recordEnquiry } from '@/lib/dss/affiliate-store';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
     try {
       const { sendEnquiryConfirmation } = await import('@/lib/dss/followup-sequence');
       await sendEnquiryConfirmation({ email, name, route, leadId: (enquiry as any).leadId });
-    } catch (e) { console.warn('[DSS enquiry confirmation]', e); }
+    } catch (e) { logApiError('[DSS enquiry confirmation]', e); }
 
     // Dispatch alert to DSS team (dss@closecrafthq.com, info@closecrafthq.com)
     try {
@@ -66,8 +67,8 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, enquiry });
   } catch (error: unknown) {
-    console.error('DSS enquiry submission error:', error);
-    const message = error instanceof Error ? error.message : 'Failed to submit enquiry';
+    logApiError('DSS enquiry submission error:', error);
+    const message = safePublicError(error, 'Failed to submit enquiry', 500);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

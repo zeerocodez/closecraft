@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { verifyCronAuth } from '@/lib/apiSecurity';
 import { scanAndEscalateOverdueCommitments } from '@/lib/commitments/commitmentService';
 
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
     
     return NextResponse.json({ success: true, ...result });
   } catch (err: any) {
-    console.error('[Commitments Cron Error]:', err);
+    logApiError('[Commitments Cron Error]:', err);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

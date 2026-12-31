@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -151,9 +152,9 @@ export async function POST(req: Request) {
     });
   } catch (err: any) {
     if (err instanceof TuitionPlanError) {
-      return NextResponse.json({ error: err.message }, { status: 409 });
+      return NextResponse.json({ error: safePublicError(err, 'Something went wrong. Please try again.', 409) }, { status: 409 });
     }
-    console.error('[DSS Tuition Pay Balance API Error]', err);
+    logApiError('[DSS Tuition Pay Balance API Error]', err);
     return NextResponse.json({ error: 'Failed to initialize balance payment' }, { status: 500 });
   }
 }

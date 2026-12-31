@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
 import { decryptToken } from '@/lib/integrations/meta/crypto';
@@ -33,12 +34,12 @@ export async function GET(req: Request) {
     });
   } catch (err) {
     if (err instanceof AdsActionFailure) {
-      return NextResponse.json({ error: err.message, setupRequired: err.setupRequired }, { status: err.status });
+      return NextResponse.json({ error: safePublicError(err, 'Something went wrong. Please try again.', err.status), setupRequired: err.setupRequired }, { status: err.status });
     }
     if (err instanceof MetaAdsError) {
-      return NextResponse.json({ error: err.message }, { status: 502 });
+      return NextResponse.json({ error: safePublicError(err, 'Something went wrong. Please try again.', 502) }, { status: 502 });
     }
-    console.error('[AdsManager] campaigns failed:', err);
+    logApiError('[AdsManager] campaigns failed:', err);
     return NextResponse.json({ error: 'Campaigns could not be loaded. Try again.' }, { status: 500 });
   }
 }

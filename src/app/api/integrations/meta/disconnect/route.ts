@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { unsubscribePageFromLeadgenWebhook } from '@/lib/integrations/meta/client';
@@ -110,7 +111,7 @@ export async function POST() {
       auditLogged,
     });
   } catch (err: any) {
-    console.error('[Meta Disconnect] Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    logApiError('[Meta Disconnect] Error:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Internal Server Error', 500) }, { status: 500 });
   }
 }

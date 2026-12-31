@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import { adminModerate, type HelpRoomDb } from '@/lib/dss/help-room';
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('[admin help-room]', err);
+    logApiError('[admin help-room]', err);
     return NextResponse.json({ error: 'Moderation failed. Please try again.' }, { status: 500 });
   }
 }

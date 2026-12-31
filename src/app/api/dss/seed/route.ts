@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { timingSafeEqualString } from '@/lib/apiSecurity';
 
@@ -78,6 +79,6 @@ export async function GET(request: Request) {
 
  return NextResponse.json({ success: true, m1, m2, scenario });
  } catch (error: any) {
- return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+ return NextResponse.json({ success: false, error: safePublicError(error, 'Seed failed', 500) }, { status: 500 });
  }
 }

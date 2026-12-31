@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+import { safePublicError, requireWorkspaceMember, MUTATING_MEMBER_ROLES } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { createCadenceDrafts } from '@/lib/close-retain/service';
 
@@ -12,6 +14,11 @@ export async function POST(req: Request) {
     if (!session?.user?.id || !organizationId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
     const body = await req.json().catch(() => null);
     const leadId = body?.leadId;
     if (!leadId || typeof leadId !== 'string') {
@@ -29,7 +36,7 @@ export async function POST(req: Request) {
       note: 'Drafts only — each step needs human approval before sending.',
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to create cadence drafts';
+    const message = safePublicError(err, 'Failed to create cadence drafts', 500);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

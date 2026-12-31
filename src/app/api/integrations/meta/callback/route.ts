@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { 
   exchangeCodeForTokens, 
@@ -57,7 +58,7 @@ export async function GET(req: Request) {
     organizationId = stateData.organizationId;
     userId = stateData.userId;
   } catch (err: any) {
-    console.error('[MetaCallback] State verification error:', err.message);
+    logApiError('[MetaCallback] State verification error:', err);
     baseSettingsUrl.searchParams.set('meta_error', 'InvalidStateVerification');
     return NextResponse.redirect(baseSettingsUrl);
   }
@@ -243,8 +244,8 @@ export async function GET(req: Request) {
     baseSettingsUrl.searchParams.set('meta_forms', String(discoveredFormCount));
     return NextResponse.redirect(baseSettingsUrl);
   } catch (error: any) {
-    console.error('[MetaCallback] Integration processing error:', error);
-    baseSettingsUrl.searchParams.set('meta_error', encodeURIComponent(error.message || 'OAuthProcessingFailed'));
+    logApiError('[MetaCallback] Integration processing error:', error);
+    baseSettingsUrl.searchParams.set('meta_error', encodeURIComponent(safePublicError(error, 'OAuthProcessingFailed', 500)));
     return NextResponse.redirect(baseSettingsUrl);
   }
 }

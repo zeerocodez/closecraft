@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { requireSuperAdmin } from '@/lib/apiSecurity';
 import { auth } from '@/lib/auth';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -101,7 +102,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(result);
   } catch (err: any) {
-    console.error('[Admin Email Test Error]', err);
-    return NextResponse.json({ error: err.message || 'Failed to dispatch test email' }, { status: 500 });
+    logApiError('[Admin Email Test Error]', err);
+    return NextResponse.json({ error: safePublicError(err, 'Failed to dispatch test email', 500) }, { status: 500 });
   }
 }

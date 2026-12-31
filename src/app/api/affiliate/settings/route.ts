@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -174,9 +175,9 @@ export async function PATCH(req: NextRequest) {
       },
     });
   } catch (error: any) {
-    console.error('[Affiliate Settings Error]', error);
+    logApiError('[Affiliate Settings Error]', error);
     return NextResponse.json(
-      { error: error.message || 'An error occurred while updating settings.' },
+      { error: safePublicError(error, 'An error occurred while updating settings.', 500) },
       { status: 500 }
     );
   }

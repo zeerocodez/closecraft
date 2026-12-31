@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { createCommitment } from '@/lib/commitments/commitmentService';
@@ -10,6 +11,11 @@ export async function GET(req: Request) {
     if (!session?.user?.id || !organizationId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status');
@@ -29,7 +35,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ success: true, commitments });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Failed to fetch commitments' }, { status: 500 });
+    return NextResponse.json({ error: safePublicError(err, 'Failed to fetch commitments', 500) }, { status: 500 });
   }
 }
 
@@ -40,6 +46,11 @@ export async function POST(req: Request) {
     if (!session?.user?.id || !organizationId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const body = await req.json().catch(() => null);
     if (!body || !body.title || !body.dueDate) {
@@ -62,7 +73,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, commitment });
   } catch (err: any) {
-    console.error('[API /commitments POST Error]:', err);
-    return NextResponse.json({ error: err.message || 'Failed to create commitment' }, { status: 500 });
+    logApiError('[API /commitments POST Error]:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Failed to create commitment', 500) }, { status: 500 });
   }
 }

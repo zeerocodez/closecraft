@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+import { safePublicError, requireWorkspaceMember } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { getLeadCallBrief } from '@/lib/close-retain/service';
 
@@ -9,6 +11,11 @@ export async function GET(req: Request) {
     if (!session?.user?.id || !organizationId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
     const leadId = new URL(req.url).searchParams.get('leadId');
     if (!leadId) {
       return NextResponse.json({ error: 'leadId is required' }, { status: 400 });
@@ -20,7 +27,7 @@ export async function GET(req: Request) {
     }
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to build call brief';
+    const message = safePublicError(err, 'Failed to build call brief', 500);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

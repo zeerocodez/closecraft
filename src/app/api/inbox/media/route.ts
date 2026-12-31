@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
-import { requireWorkspaceMember, mediaBytesMatchMime, MUTATING_MEMBER_ROLES } from '@/lib/apiGuard';
+import { requireWorkspaceMember, mediaBytesMatchMime, MUTATING_MEMBER_ROLES, safePublicError } from '@/lib/apiGuard';
 import { sendWhatsAppMessage } from '@/lib/whatsapp';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { canSendToLead, claimLeadForTeam, auditTeamAction } from '@/lib/whatsapp/teamAccess';
@@ -227,7 +227,7 @@ export async function POST(request: Request) {
   const uploadData: any = uploadRes ? await uploadRes.json().catch(() => ({})) : {};
   if (!uploadRes?.ok || !uploadData.id) {
     return NextResponse.json(
-      { error: plainWhatsAppMediaError(uploadData?.error?.message || 'Meta could not accept that upload.') },
+      { error: plainWhatsAppMediaError(safePublicError(uploadData?.error, 'Meta could not accept that upload.', 400)) },
       { status: 400 }
     );
   }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { verifyCronAuth } from '@/lib/apiSecurity';
 import { sendWhatsAppMessage } from '@/lib/whatsapp';
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
         const { processDueBookingTasks } = await import('@/lib/booking/reminders');
         bookingReminders = await processDueBookingTasks();
       } catch (err) {
-        console.error('[Follow-Up Engine] Booking reminder dispatch failed:', err);
+        logApiError('[Follow-Up Engine] Booking reminder dispatch failed:', err);
       }
     }
 
@@ -169,7 +170,7 @@ export async function GET(request: Request) {
         data: { updatedAt: new Date() }
       });
 
-      console.log(`[Follow-Up Engine] Evaluated follow-up for ${lead.phone}: DeliveryStatus = ${dispatchResult.deliveryStatus}`);
+      console.log(`[Follow-Up Engine] Evaluated follow-up for lead ${lead.id}: DeliveryStatus = ${dispatchResult.deliveryStatus}`);
       processedCount++;
     }
 
@@ -182,7 +183,7 @@ export async function GET(request: Request) {
     }, { status: 200 });
 
   } catch (error) {
-    console.error('[Follow-Up Engine] Error:', error);
+    logApiError('[Follow-Up Engine] Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

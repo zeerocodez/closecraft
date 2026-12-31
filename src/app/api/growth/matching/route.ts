@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { rankEligiblePartnersForProject } from '@/lib/growth/matching';
@@ -39,9 +40,9 @@ export async function GET(req: NextRequest) {
       matches: rankedMatches,
     });
   } catch (err: any) {
-    console.error('[Growth Partner Matching Error]', err);
+    logApiError('[Growth Partner Matching Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to match partners for project request.' },
+      { error: safePublicError(err, 'Failed to match partners for project request.', 500) },
       { status: 500 }
     );
   }

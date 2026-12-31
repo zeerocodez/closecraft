@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { ensureCommercialCatalogInitialized } from '@/lib/billing/catalog';
@@ -65,7 +66,7 @@ export async function GET() {
   } catch (err: any) {
     if (err.message === 'UNAUTHORIZED') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     if (err.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden: Superadmin access required' }, { status: 403 });
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+    return NextResponse.json({ error: safePublicError(err, 'Server error', 500) }, { status: 500 });
   }
 }
 
@@ -228,6 +229,6 @@ export async function POST(req: Request) {
   } catch (err: any) {
     if (err.message === 'UNAUTHORIZED') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     if (err.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden: Superadmin access required' }, { status: 403 });
-    return NextResponse.json({ error: err.message || 'Operation failed' }, { status: 400 });
+    return NextResponse.json({ error: safePublicError(err, 'Operation failed', 400) }, { status: 400 });
   }
 }

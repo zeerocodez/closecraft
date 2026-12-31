@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+import { safePublicError, requireWorkspaceMember, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { reviewMilestoneDeliverable } from '@/lib/growth/milestones';
 
@@ -22,6 +24,11 @@ export async function PATCH(
       );
     }
 
+    // Membership re-read (security phase 2): JWT claim alone is not
+    // enough — a removed member cannot review/approve deliverables.
+    const guard = await requireWorkspaceMember(db, session);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
+
     const body = await req.json().catch(() => ({}));
     const { action, feedback, rating, reviewComment } = body;
 
@@ -44,9 +51,9 @@ export async function PATCH(
 
     return NextResponse.json(result);
   } catch (err: any) {
-    console.error('[Growth Milestone Review Error]', err);
+    logApiError('[Growth Milestone Review Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to review milestone deliverable.' },
+      { error: safePublicError(err, 'Failed to review milestone deliverable.', 500) },
       { status: 500 }
     );
   }

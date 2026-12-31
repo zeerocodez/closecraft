@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { dispatchReactivationCampaign } from '@/lib/recovery/campaignService';
-import { requireWorkspaceMember } from '@/lib/apiGuard';
+import { requireWorkspaceMember, safePublicError, logApiError } from '@/lib/apiGuard';
 import { rateLimit } from '@/lib/rateLimit';
 
 /**
@@ -38,12 +38,10 @@ export async function POST(
     const result = await dispatchReactivationCampaign(campaignId, organizationId, userId);
     return NextResponse.json(result);
   } catch (err: any) {
-    console.error('[API /recovery/campaigns/dispatch Error]:', err);
+    logApiError('[API /recovery/campaigns/dispatch Error]:', err);
     // Service messages here are deliberate operator guidance
     // (approval/opt-out gates); anything else stays generic.
-    const safe = typeof err?.message === 'string' && /approval|opted out|not found/i.test(err.message)
-      ? err.message
-      : 'Failed to dispatch campaign';
+    const safe = safePublicError(err, 'Failed to dispatch campaign', 500);
     return NextResponse.json({ error: safe }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
 import { getAiSettings, updateAiSettings, type AiSettings } from '@/lib/ai/settings';
 import { writeSensitiveAuditLog } from '@/lib/guardrails/audit';
@@ -81,7 +82,7 @@ export async function PATCH(request: Request) {
     }
     return NextResponse.json({ settings, auditLogged });
   } catch (err) {
-    console.error('[settings/ai] update failed', err);
+    logApiError('[settings/ai] update failed', err);
     return NextResponse.json(
       { error: 'Saving AI settings failed. If this persists, the aiSettings database migration may not have been applied yet.' },
       { status: 500 }

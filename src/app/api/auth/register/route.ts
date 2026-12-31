@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
-import { secureOtp } from "@/lib/apiGuard";
+import { secureOtp, hashOtp, logApiError } from '@/lib/apiGuard';
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { sendTransactionalEmailEvent } from "@/lib/email/service";
 import {
@@ -124,7 +124,7 @@ export async function POST(req: Request) {
           name: cleanName,
           passwordHash,
           emailVerified: null, // Required email verification
-          emailVerificationCode: verificationCode,
+          emailVerificationCode: hashOtp(verificationCode, cleanEmail), // hash at rest (phase 2); plaintext only in the email
           emailVerificationExpiresAt: verificationExpiresAt,
         }
       });
@@ -166,7 +166,7 @@ export async function POST(req: Request) {
           },
         });
       } catch (emailErr) {
-        console.error('[Register] Failed to dispatch CC-01 verification email:', emailErr);
+        logApiError('[Register] Failed to dispatch CC-01 verification email:', emailErr);
       }
 
       return NextResponse.json(
@@ -263,7 +263,7 @@ export async function POST(req: Request) {
           name: cleanName,
           passwordHash,
           emailVerified: null, // Required email verification
-          emailVerificationCode: verificationCode,
+          emailVerificationCode: hashOtp(verificationCode, cleanEmail), // hash at rest (phase 2); plaintext only in the email
           emailVerificationExpiresAt: verificationExpiresAt,
           memberships: {
             create: {
@@ -347,7 +347,7 @@ export async function POST(req: Request) {
         },
       });
     } catch (emailErr) {
-      console.error('[Register] Failed to dispatch CC-01 verification email:', emailErr);
+      logApiError('[Register] Failed to dispatch CC-01 verification email:', emailErr);
     }
 
     // Record software conversion to exit generic marketing welcome sequences
@@ -369,7 +369,7 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error: any) {
-    console.error("[Register Error]:", error);
+    logApiError("[Register Error]:", error);
     return NextResponse.json(
       { error: "An unexpected error occurred while creating your workspace. Please try again." },
       { status: 500 }

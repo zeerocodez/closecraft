@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import {
@@ -25,6 +26,11 @@ export async function GET(req: Request) {
     if (!organizationId) {
       return NextResponse.json({ error: 'Missing organization context' }, { status: 400 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const org = await db.organization.findUnique({
       where: { id: organizationId },
@@ -55,7 +61,7 @@ export async function GET(req: Request) {
           live.subscribed = await isWabaSubscribedToApp(connection.businessAccountId, token!);
         }
       } catch (err: any) {
-        live = { ok: false, error: err.message || 'Stored credentials were rejected by Meta' };
+        live = { ok: false, error: safePublicError(err, 'Stored credentials were rejected by Meta', 500) };
       }
     }
 
@@ -91,7 +97,7 @@ export async function GET(req: Request) {
       embeddedSignup: getEmbeddedSignupPublicConfig(),
     });
   } catch (err: any) {
-    console.error('[WhatsApp Status] Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    logApiError('[WhatsApp Status] Error:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Internal Server Error', 500) }, { status: 500 });
   }
 }

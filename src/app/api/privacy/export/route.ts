@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
@@ -194,7 +195,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ success: true, ...payload });
   } catch (err) {
-    console.error('[Privacy Export Error]:', err);
+    logApiError('[Privacy Export Error]:', err);
     return NextResponse.json({ error: 'Export failed' }, { status: 500 });
   }
 }

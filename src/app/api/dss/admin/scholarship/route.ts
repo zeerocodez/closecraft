@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import {
@@ -103,7 +104,7 @@ export async function POST(req: Request) {
           sourceEvent: 'DSS_SCHOLARSHIP_AWARDED',
         });
       } catch (err) {
-        console.error('[Scholarship award email failed]', err);
+        logApiError('[Scholarship award email failed]', err);
       }
     }
     return NextResponse.json({

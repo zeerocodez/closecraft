@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { sendTransactionalEmail } from '@/lib/email';
 import { verifyCronAuth } from '@/lib/apiSecurity';
@@ -93,12 +94,12 @@ export async function GET(request: Request) {
  });
  }
  } catch (error) {
- console.error(`[RevenueEngine Cron] Failed to execute action ${action.id}:`, error);
+ logApiError(`[RevenueEngine Cron] Failed to execute action ${action.id}:`, error);
  await db.revenueAction.update({
  where: { id: action.id },
  data: { 
  status: 'FAILED',
- result: error instanceof Error ? error.message : 'Unknown error'
+ result: safePublicError(error, 'Unknown error', 500)
  }
  });
  }
@@ -106,7 +107,7 @@ export async function GET(request: Request) {
 
  return NextResponse.json({ success: true, processed: pendingActions.length, leadRecovery });
  } catch (error) {
- console.error('[RevenueEngine Cron] Tick failed:', error);
+ logApiError('[RevenueEngine Cron] Tick failed:', error);
  return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
  }
 }

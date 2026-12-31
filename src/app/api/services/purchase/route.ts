@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getServiceCatalogue } from '@/lib/services/catalogue';
@@ -11,7 +12,7 @@ export async function GET() {
     const packages = await getServiceCatalogue();
     return NextResponse.json({ success: true, packages });
   } catch (error: any) {
-    console.error('[Service Catalogue GET] Error:', error);
+    logApiError('[Service Catalogue GET] Error:', error);
     return NextResponse.json({ error: 'Failed to retrieve service catalogue' }, { status: 500 });
   }
 }
@@ -148,7 +149,7 @@ export async function POST(req: Request) {
       invoiceId: checkout.invoiceId,
     }, { status: 201 });
   } catch (error: any) {
-    console.error('[Service Purchase POST] Error:', error);
-    return NextResponse.json({ error: error?.message || 'Failed to initialize service purchase' }, { status: 500 });
+    logApiError('[Service Purchase POST] Error:', error);
+    return NextResponse.json({ error: safePublicError(error, 'Failed to initialize service purchase', 500) }, { status: 500 });
   }
 }

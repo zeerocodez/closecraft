@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
       message: `Lead ${leadId} and associated personal data erased in compliance with NDPA and GDPR.`
     });
   } catch (err: any) {
-    console.error('[Privacy Delete Error]:', err);
-    return NextResponse.json({ error: err.message || 'Erasure failed' }, { status: 500 });
+    logApiError('[Privacy Delete Error]:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Erasure failed', 500) }, { status: 500 });
   }
 }

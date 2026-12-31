@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import {
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
               placementId: placement.id,
             });
           }
-        } catch (err) { console.error('[DSS placement email/funnel]', err); }
+        } catch (err) { logApiError('[DSS placement email/funnel]', err); }
         return NextResponse.json({ success: true, placement });
       }
       case 'update-placement-status': {
@@ -111,9 +112,9 @@ export async function POST(request: Request) {
     }
   } catch (err) {
     if (err instanceof PlacementError) {
-      return NextResponse.json({ error: err.message, code: err.code }, { status: 400 });
+      return NextResponse.json({ error: safePublicError(err, 'Something went wrong. Please try again.', 400), code: err.code }, { status: 400 });
     }
-    console.error('DSS placement action failed', err);
+    logApiError('DSS placement action failed', err);
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
   }
 }

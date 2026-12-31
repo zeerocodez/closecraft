@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { assertWorkspacePermission } from '@/lib/permissions/matrix';
@@ -15,6 +16,11 @@ export async function GET() {
     if (!organizationId) {
       return NextResponse.json({ error: 'Missing organization context' }, { status: 400 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const [subscription, events, invoices, credits] = await Promise.all([
       getOrCreateWorkspaceSubscription(organizationId),
@@ -41,7 +47,7 @@ export async function GET() {
       credits,
     });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to load subscription' }, { status: 500 });
+    return NextResponse.json({ error: safePublicError(error, 'Failed to load subscription', 500) }, { status: 500 });
   }
 }
 
@@ -91,7 +97,7 @@ export async function POST(req: Request) {
           },
         });
       } catch (emailErr) {
-        console.error('[Subscription] CC-07 dispatch failed:', emailErr);
+        logApiError('[Subscription] CC-07 dispatch failed:', emailErr);
       }
       return NextResponse.json({ success: true, subscription: updated });
     }
@@ -106,6 +112,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ error: 'Unsupported subscription action' }, { status: 400 });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Subscription update failed' }, { status: 400 });
+    return NextResponse.json({ error: safePublicError(error, 'Subscription update failed', 400) }, { status: 400 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { monitorProjectRequestSlas } from '@/lib/growth/matching';
@@ -27,9 +28,9 @@ export async function GET(req: NextRequest) {
       report,
     });
   } catch (err: any) {
-    console.error('[Growth SLA Monitor Error]', err);
+    logApiError('[Growth SLA Monitor Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to generate SLA monitor report.' },
+      { error: safePublicError(err, 'Failed to generate SLA monitor report.', 500) },
       { status: 500 }
     );
   }

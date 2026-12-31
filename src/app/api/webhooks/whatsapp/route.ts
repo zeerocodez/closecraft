@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { RevenueEngine } from '@/lib/revenue-engine/engine';
 import { timingSafeEqualString } from '@/lib/apiSecurity';
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
 
     return new NextResponse('OK', { status: 200 });
   } catch (error) {
-    console.error('[WhatsApp Webhook Error]:', error);
+    logApiError('[WhatsApp Webhook Error]:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
   }
 }
@@ -261,7 +262,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
     if (isOptOut) {
       // A first-ever message that opts out must not start a
       // conversation, qualification, or any follow-up sequence.
-      console.log(`[WhatsApp Webhook] New prospect ${fromPhone} in org ${org.slug} opted out on first contact; no follow-up started.`);
+      console.log(`[WhatsApp Webhook] New prospect in org ${org.slug} opted out on first contact; no follow-up started.`);
       return;
     }
   } else if (isOptOut) {
@@ -281,9 +282,9 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       const { cancelLeadRecoveryChain } = await import('@/lib/agents/lead-recovery/service');
       await cancelLeadRecoveryChain(db as any, { leadId: lead.id, stopCode: 'OPTED_OUT' });
     } catch (err) {
-      console.error('[WhatsApp Webhook] Lead Recovery Agent opt-out cancel failed:', err);
+      logApiError('[WhatsApp Webhook] Lead Recovery Agent opt-out cancel failed:', err);
     }
-    console.log(`[WhatsApp Webhook] Prospect ${fromPhone} in org ${org.slug} marked as opted-out.`);
+    console.log(`[WhatsApp Webhook] Prospect in org ${org.slug} marked as opted-out.`);
     return;
   }
 
@@ -352,11 +353,11 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
         fileName: inboundMedia.fileName,
       },
     }).catch((err: any) => {
-      console.warn('[WhatsApp Webhook] Inbound media row not stored (migration pending?):', err?.message);
+      logApiError('[WhatsApp Webhook] Inbound media row not stored (migration pending?):', err);
     });
   }
 
-  console.log(`[WhatsApp Webhook] Ingested message from ${contactName} (${fromPhone}) into org "${org.name}" (Lead ID: ${lead.id})`);
+  console.log(`[WhatsApp Webhook] Ingested message into org ${org.id} (Lead ID: ${lead.id})`);
 
   // 5b. Instant acknowledgement: one pre-approved message per enquiry
   // episode so the customer never waits in silence, then a named
@@ -398,7 +399,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       });
     }
   } catch (err) {
-    console.error('[WhatsApp Webhook] Instant acknowledgement failed (human reply still owed):', err);
+    logApiError('[WhatsApp Webhook] Instant acknowledgement failed (human reply still owed):', err);
   }
 
   // 6. Canonical Revenue Engine Evaluation
@@ -406,7 +407,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
   try {
     await RevenueEngine.processNewLead(lead.id);
   } catch (err: any) {
-    console.error(`[WhatsApp Webhook] RevenueEngine evaluation error for lead ${lead.id}:`, err.message);
+    logApiError(`[WhatsApp Webhook] RevenueEngine evaluation error for lead ${lead.id}:`, err);
   }
 
   // 6b. Human-cover loop: alert the assigned responder immediately and leave
@@ -429,7 +430,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       html: `<p>New WhatsApp enquiry in <strong>${escapeHtml(org.name)}</strong> from ${escapeHtml(contactName)} (${escapeHtml(fromPhone)}).</p><p>"${escapeHtml(content.slice(0, 300))}"</p><p>You are the responder on this conversation.</p><p><a href="https://www.closecrafthq.com/inbox?leadId=${lead.id}">Open team inbox — AI draft waiting for your review/send</a></p>`,
     });
   } catch (err) {
-    console.error('[WhatsApp Webhook] Responder alert failed:', err);
+    logApiError('[WhatsApp Webhook] Responder alert failed:', err);
   }
   try {
     const { draftReply } = await import('@/lib/ai/draftReply');
@@ -467,7 +468,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       });
     }
   } catch (err) {
-    console.error('[WhatsApp Webhook] Auto-draft failed (human can still draft in inbox):', err);
+    logApiError('[WhatsApp Webhook] Auto-draft failed (human can still draft in inbox):', err);
   }
 
   // 7. Lead Recovery Agent (AG-1) hand-off: a follow-up message from an
@@ -481,7 +482,7 @@ async function processWhatsAppMessage(message: any, contactName: string, phoneNu
       const { handleLeadRecoveryInboundReply } = await import('@/lib/agents/lead-recovery/runtime');
       await handleLeadRecoveryInboundReply(org.id, lead.id);
     } catch (err) {
-      console.error('[WhatsApp Webhook] Lead Recovery Agent hand-off failed:', err);
+      logApiError('[WhatsApp Webhook] Lead Recovery Agent hand-off failed:', err);
     }
   }
 }

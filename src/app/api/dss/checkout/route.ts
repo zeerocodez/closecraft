@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import {
@@ -471,7 +472,7 @@ export async function POST(req: Request) {
       },
     });
   } catch (err: any) {
-    console.error('[DSS Checkout API Error]', err);
+    logApiError('[DSS Checkout API Error]', err);
     return NextResponse.json({ error: 'Failed to initialize checkout session' }, { status: 500 });
   }
 }

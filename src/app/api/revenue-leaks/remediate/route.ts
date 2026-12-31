@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember, MUTATING_MEMBER_ROLES, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 
@@ -13,6 +14,11 @@ export async function POST(request: Request) {
     if (!organizationId) {
       return NextResponse.json({ error: 'Missing organization' }, { status: 400 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const body = await request.json();
     const { leakId, dealId, action } = body;
@@ -125,7 +131,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: 'Invalid action parameters' }, { status: 400 });
   } catch (error: any) {
-    console.error('[RevenueLeak Remediate API Error]:', error);
-    return NextResponse.json({ error: error.message || 'Failed to remediate revenue leak' }, { status: 500 });
+    logApiError('[RevenueLeak Remediate API Error]:', error);
+    return NextResponse.json({ error: safePublicError(error, 'Failed to remediate revenue leak', 500) }, { status: 500 });
   }
 }

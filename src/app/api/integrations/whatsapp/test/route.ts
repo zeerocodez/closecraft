@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { META_GRAPH_VERSION } from '@/lib/integrations/meta/client';
 import {
@@ -158,7 +159,7 @@ export async function POST(req: Request) {
           testSendResult = {
             attempted: true,
             delivered: false,
-            detail: sendJson?.error?.message || `Meta rejected test send (HTTP ${sendRes.status}).`,
+            detail: safePublicError(sendJson?.error, `Meta rejected test send (HTTP ${sendRes.status}).`, 400),
           };
         }
       }
@@ -177,9 +178,9 @@ export async function POST(req: Request) {
       testSendResult,
     });
   } catch (err: any) {
-    console.error('[WhatsAppTest] Error:', err);
+    logApiError('[WhatsAppTest] Error:', err);
     return NextResponse.json(
-      { error: err?.message || 'WhatsApp verification test failed' },
+      { error: safePublicError(err, 'WhatsApp verification test failed', 500) },
       { status: 500 }
     );
   }

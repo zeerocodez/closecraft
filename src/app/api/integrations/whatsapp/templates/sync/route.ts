@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import {
   requireIntegrationManager,
@@ -65,9 +66,9 @@ export async function POST() {
     }
     return NextResponse.json({ sync: result });
   } catch (err: any) {
-    console.error('[WhatsApp Templates Sync] error:', err);
+    logApiError('[WhatsApp Templates Sync] error:', err);
     return NextResponse.json(
-      { error: err?.message || 'Could not sync templates from Meta.' },
+      { error: safePublicError(err, 'Could not sync templates from Meta.', 502) },
       { status: 502 }
     );
   }

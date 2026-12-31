@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { recordVerifiedSaleCommission, transitionCommissionStatus } from '@/lib/sales/commissionEngine';
@@ -12,13 +13,20 @@ export async function GET() {
     const organizationId = (session as any).organizationId;
     const dbUser = await db.user.findUnique({ where: { id: session.user.id }, select: { role: true } });
     const isSuperAdmin = dbUser?.role === 'SUPER_ADMIN' || dbUser?.role === 'OPERATOR';
+    if (!isSuperAdmin && organizationId) {
+      // Membership re-read (security phase 2).
+      const guard = await requireWorkspaceMember(db, session);
+      if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
+    }
 
     const commissions = await db.salesCommissionRecord.findMany({
       where: isSuperAdmin
         ? {}
         : {
+            // Never let an undefined organisation claim widen the
+            // filter to every workspace (security phase 2).
             OR: [
-              { organizationId },
+              ...(organizationId ? [{ organizationId }] : []),
               { representativeUserId: session.user.id },
             ],
           },
@@ -31,7 +39,7 @@ export async function GET() {
 
     return NextResponse.json({ commissions });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to load commissions' }, { status: 500 });
+    return NextResponse.json({ error: safePublicError(error, 'Failed to load commissions', 500) }, { status: 500 });
   }
 }
 
@@ -52,6 +60,27 @@ export async function POST(req: Request) {
     if (body.action === 'TRANSITION') {
       if (!isSuperAdmin && body.nextStatus !== 'DISPUTED') {
         return NextResponse.json({ error: 'Forbidden: Superadmin required for commission approval or payout' }, { status: 403 });
+      }
+      if (!isSuperAdmin) {
+        // A dispute may only be raised by the representative on the
+        // record or a current member of its workspace (phase 2) —
+        // not by any signed-in user who learns a commission id.
+        const rec = await db.salesCommissionRecord.findUnique({
+          where: { id: body.commissionId },
+          select: { organizationId: true, representativeUserId: true },
+        });
+        if (!rec) {
+          return NextResponse.json({ error: 'Commission record not found.' }, { status: 404 });
+        }
+        if (rec.representativeUserId !== session.user.id) {
+          const member = await db.organizationMember.findFirst({
+            where: { userId: session.user.id, organizationId: rec.organizationId },
+            select: { role: true },
+          });
+          if (!member) {
+            return NextResponse.json({ error: 'Forbidden: Not a member of this workspace' }, { status: 403 });
+          }
+        }
       }
       const updated = await transitionCommissionStatus({
         commissionId: body.commissionId,
@@ -82,6 +111,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, commission: record }, { status: 201 });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Commission action failed' }, { status: 400 });
+    return NextResponse.json({ error: safePublicError(error, 'Commission action failed', 400) }, { status: 400 });
   }
 }

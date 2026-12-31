@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import {
@@ -129,9 +130,9 @@ export async function POST(req: Request) {
       pageChecks,
     });
   } catch (err: any) {
-    console.error('[MetaTest] Error:', err);
+    logApiError('[MetaTest] Error:', err);
     return NextResponse.json(
-      { error: err?.message || 'Meta integration self-test failed' },
+      { error: safePublicError(err, 'Meta integration self-test failed', 500) },
       { status: 500 }
     );
   }

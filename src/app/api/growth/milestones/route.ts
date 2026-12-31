@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { db } from '@/lib/db';
@@ -51,9 +52,9 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ milestones });
   } catch (err: any) {
-    console.error('[Growth Milestones GET Error]', err);
+    logApiError('[Growth Milestones GET Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to retrieve milestones.' },
+      { error: safePublicError(err, 'Failed to retrieve milestones.', 500) },
       { status: 500 }
     );
   }
@@ -96,9 +97,9 @@ export async function POST(req: NextRequest) {
       milestone: updated,
     });
   } catch (err: any) {
-    console.error('[Growth Milestone Deliverable Submission Error]', err);
+    logApiError('[Growth Milestone Deliverable Submission Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to submit milestone deliverable.' },
+      { error: safePublicError(err, 'Failed to submit milestone deliverable.', 500) },
       { status: 500 }
     );
   }

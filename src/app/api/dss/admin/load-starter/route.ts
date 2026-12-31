@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import { loadStarterCourse, getStarterLoadStatus } from '@/lib/dss/starter-loader';
@@ -48,9 +49,9 @@ export async function POST() {
   } catch (error) {
     if (error instanceof DssContentError) {
       const status = error.code === 'COURSE_SLUG_OTHER_ORG' ? 409 : 400;
-      return NextResponse.json({ error: error.message, code: error.code }, { status });
+      return NextResponse.json({ error: safePublicError(error, 'Something went wrong. Please try again.', status), code: error.code }, { status });
     }
-    console.error('Starter content load failed:', error);
+    logApiError('Starter content load failed:', error);
     return NextResponse.json({ error: 'Starter content load failed.' }, { status: 500 });
   }
 }

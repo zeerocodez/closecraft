@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, requireWorkspaceMember } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { buildFinancialDocumentDto } from '@/lib/billing/documents';
@@ -33,6 +34,12 @@ export async function GET(
 
     if (!isSuperAdmin && invoice.organizationId !== sessionOrgId) {
       return NextResponse.json({ error: 'Forbidden: Cross-tenant invoice access denied' }, { status: 403 });
+    }
+    if (!isSuperAdmin) {
+      // Membership re-read (security phase 2): a removed member's JWT
+      // must not keep reading workspace invoices until expiry.
+      const guard = await requireWorkspaceMember(db, session);
+      if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
     }
 
     const dto = buildFinancialDocumentDto(invoice, invoice.organization?.name);
@@ -118,6 +125,6 @@ export async function GET(
 
     return NextResponse.json(dto);
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to generate document' }, { status: 500 });
+    return NextResponse.json({ error: safePublicError(error, 'Failed to generate document', 500) }, { status: 500 });
   }
 }

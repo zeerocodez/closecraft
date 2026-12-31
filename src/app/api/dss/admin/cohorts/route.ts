@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import {
@@ -144,7 +145,7 @@ export async function GET() {
       },
     });
   } catch (err) {
-    console.error('[DSS cohorts GET]', err);
+    logApiError('[DSS cohorts GET]', err);
     return plain('Could not load cohorts. If this is the first run, apply the cohort migration SQL, then refresh.', 500);
   }
 }
@@ -243,7 +244,7 @@ export async function POST(req: Request) {
         return plain('Unknown action.');
     }
   } catch (err) {
-    console.error('[DSS cohorts POST]', err);
+    logApiError('[DSS cohorts POST]', err);
     return plain('That did not save. If this is the first run, apply the cohort migration SQL, then try again.', 500);
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { fetchHistoricalLeads, fetchAdAttribution } from '@/lib/integrations/meta/client';
@@ -175,8 +176,8 @@ export async function POST(req: Request) {
 
         importedCount++;
       } catch (leadErr: any) {
-        console.error(`[Historical Import] Failed lead:`, leadErr);
-        errors.push(leadErr.message || 'Unknown lead import failure');
+        logApiError(`[Historical Import] Failed lead:`, leadErr);
+        errors.push(safePublicError(leadErr, 'Unknown lead import failure', 500));
       }
     }
 
@@ -199,7 +200,7 @@ export async function POST(req: Request) {
       message: `Historical sync completed: ${importedCount} imported, ${skippedCount} duplicate/skipped.`,
     });
   } catch (err: any) {
-    console.error('[Meta Historical Import] Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    logApiError('[Meta Historical Import] Error:', err);
+    return NextResponse.json({ error: safePublicError(err, 'Internal Server Error', 500) }, { status: 500 });
   }
 }

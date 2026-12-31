@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { verifyBachsWebhookSignature, processBachsWebhookEvent } from '@/lib/payments/bachs';
 
 export async function GET() {
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
       result
     }, { status: 200 });
   } catch (error: any) {
-    console.error('[Bachs Webhook] Unexpected error handling event:', error);
+    logApiError('[Bachs Webhook] Unexpected error handling event:', error);
     return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { updateSubscriberPreference } from '@/lib/marketing/welcomeSequence';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -62,7 +63,7 @@ export async function GET(req: Request) {
       ],
     });
   } catch (error) {
-    console.error('[Marketing Preferences GET Error]:', error);
+    logApiError('[Marketing Preferences GET Error]:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -98,7 +99,7 @@ export async function POST(req: Request) {
       result,
     });
   } catch (error) {
-    console.error('[Marketing Preferences POST Error]:', error);
+    logApiError('[Marketing Preferences POST Error]:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

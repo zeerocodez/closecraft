@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireWorkspaceMember, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 
@@ -28,6 +29,11 @@ export async function GET() {
     if (!organizationId) {
       return NextResponse.json({ error: 'Missing organization context' }, { status: 400 });
     }
+    // Membership re-read (security phase 2): the JWT organisation claim
+    // alone must not authorise access — a removed/demoted member loses
+    // access immediately, not at token expiry.
+    const guard = await requireWorkspaceMember(db, session);
+    if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
     const now = new Date();
     const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
@@ -54,7 +60,7 @@ export async function GET() {
 
     return NextResponse.json({ newEnquiries, followUpsDue, unreadMessages });
   } catch (error) {
-    console.error('[Nav Counts] Failed to load counts:', error);
+    logApiError('[Nav Counts] Failed to load counts:', error);
     return NextResponse.json({ error: 'Failed to load counts' }, { status: 500 });
   }
 }

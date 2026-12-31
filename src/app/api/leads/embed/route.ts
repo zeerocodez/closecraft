@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
-import { readJsonBody } from '@/lib/apiGuard';
+import { readJsonBody, logApiError } from '@/lib/apiGuard';
 import { ensureEnquiryThread } from '@/lib/inbox/enquiryThread';
 import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
 
@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
       { status: 201, headers: corsHeaders }
     );
   } catch (err: any) {
-    console.error('Lead ingestion error:', err);
+    logApiError('Lead ingestion error:', err);
     return NextResponse.json(
       { error: 'Internal server error processing lead submission.' },
       { status: 500, headers: corsHeaders }

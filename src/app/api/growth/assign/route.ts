@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
 import { assignPartnerToProjectRequest } from '@/lib/growth/matching';
@@ -49,9 +50,9 @@ export async function POST(req: NextRequest) {
       ...result,
     });
   } catch (err: any) {
-    console.error('[Growth Partner Assignment Error]', err);
+    logApiError('[Growth Partner Assignment Error]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to assign partner to project request.' },
+      { error: safePublicError(err, 'Failed to assign partner to project request.', 500) },
       { status: 500 }
     );
   }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireDssAdmin, hasSession } from '@/lib/dss/admin-guard';
 import {
@@ -125,7 +126,7 @@ export async function POST(req: Request) {
             emailNote = ' A welcome email is on its way.';
           }
         } catch (err) {
-          console.error('[dss-admin-applications] welcome email failed:', err);
+          logApiError('[dss-admin-applications] welcome email failed:', err);
           emailNote = ' The welcome email could not be sent — please message them directly.';
         }
       }
@@ -158,7 +159,7 @@ export async function POST(req: Request) {
           where: { leadId: lead.id, type: 'REVIEW_DSS_APPLICATION', status: 'PENDING' },
           data: { status: 'COMPLETED', executedAt: new Date(), result: `Admin action: ${action}` },
         })
-        .catch((err) => console.error('[dss-admin-applications] review task close failed:', err));
+        .catch((err) => logApiError('[dss-admin-applications] review task close failed:', err));
     }
 
     return NextResponse.json({
@@ -167,7 +168,7 @@ export async function POST(req: Request) {
       message: APPLICATION_ACTION_MESSAGES[action as ApplicationAction],
     });
   } catch (err) {
-    console.error('[dss-admin-applications] action failed:', err);
+    logApiError('[dss-admin-applications] action failed:', err);
     return plain('That did not save. Please try again in a moment.', 500);
   }
 }

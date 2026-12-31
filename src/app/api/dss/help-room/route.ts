@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safePublicError, logApiError } from '@/lib/apiGuard';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import {
@@ -54,9 +55,9 @@ export async function POST(request: Request) {
     }
   } catch (err) {
     if (err instanceof HelpRoomError) {
-      return NextResponse.json({ error: err.message }, { status: 400 });
+      return NextResponse.json({ error: safePublicError(err, 'Something went wrong. Please try again.', 400) }, { status: 400 });
     }
-    console.error('[help-room]', err);
+    logApiError('[help-room]', err);
     return NextResponse.json({ error: 'Something went wrong. Your words are safe — please try again in a moment.' }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { requireIntegrationManager } from '@/lib/integrations/whatsapp/config';
 import {
@@ -175,7 +176,7 @@ export async function GET() {
         isOperational: info.isOperational,
       };
     } catch (err) {
-      console.error('[settings/guardrails] AI meter read failed:', err);
+      logApiError('[settings/guardrails] AI meter read failed:', err);
     }
 
     const ownership = buildOwnershipChecklist({
@@ -210,7 +211,7 @@ export async function GET() {
       auditEntries,
     });
   } catch (err) {
-    console.error('[settings/guardrails] GET failed:', err);
+    logApiError('[settings/guardrails] GET failed:', err);
     return NextResponse.json({ error: 'Could not load guardrails for this workspace.' }, { status: 500 });
   }
 }
@@ -303,7 +304,7 @@ export async function PATCH(request: Request) {
       auditLogged,
     });
   } catch (err) {
-    console.error('[settings/guardrails] PATCH failed:', err);
+    logApiError('[settings/guardrails] PATCH failed:', err);
     return NextResponse.json({ error: 'Saving guardrail settings failed.' }, { status: 500 });
   }
 }

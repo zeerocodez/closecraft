@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 
 /**
@@ -16,7 +17,7 @@ export async function GET() {
     dbLatencyMs = Date.now() - queryStart;
   } catch (err: any) {
     dbStatus = 'UNHEALTHY';
-    console.error('[Health Check DB Error]', err);
+    logApiError('[Health Check DB Error]', err);
   }
 
   // Check outbox backlog

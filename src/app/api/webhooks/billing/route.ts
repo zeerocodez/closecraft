@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { inngest } from '@/lib/inngest/client';
-import { verifyTimestampedHmac, moneyAmount, enumValue } from '@/lib/apiGuard';
+import { verifyTimestampedHmac, moneyAmount, enumValue, logApiError } from '@/lib/apiGuard';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import crypto from 'crypto';
 
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
 
     return new NextResponse('Webhook Received', { status: 200 });
   } catch (error) {
-    console.error('Billing webhook error:', error);
+    logApiError('Billing webhook error:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
   }
 }

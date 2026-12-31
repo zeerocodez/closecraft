@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { resolveCaller } from '@/lib/apiSecurity';
@@ -218,7 +219,7 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err: any) {
-    console.error('Error creating service request:', err);
+    logApiError('Error creating service request:', err);
     return NextResponse.json(
       { error: 'An unexpected error occurred while processing your service request.' },
       { status: 500 }
@@ -263,7 +264,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, serviceRequests: requests });
   } catch (err: any) {
-    console.error('Error fetching service requests:', err);
+    logApiError('Error fetching service requests:', err);
     return NextResponse.json(
       { error: 'Failed to retrieve service requests.' },
       { status: 500 }
@@ -332,7 +333,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ success: true, serviceRequest: updated });
   } catch (err: any) {
-    console.error('Error updating service request:', err);
+    logApiError('Error updating service request:', err);
     return NextResponse.json(
       { error: 'Failed to update service request.' },
       { status: 500 }

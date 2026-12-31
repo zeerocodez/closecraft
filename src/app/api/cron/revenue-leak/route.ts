@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiError } from '@/lib/apiGuard';
 import { db } from '@/lib/db';
 import { verifyCronAuth } from '@/lib/apiSecurity';
 
@@ -65,7 +66,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ success: true, newLeaksCreated: newLeaks });
   } catch (error) {
-    console.error('[RevenueLeak Cron] Tick failed:', error);
+    logApiError('[RevenueLeak Cron] Tick failed:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
