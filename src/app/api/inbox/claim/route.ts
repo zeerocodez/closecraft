@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { claimLeadForTeam, assignLeadForTeam } from '@/lib/whatsapp/teamAccess';
+import { rateLimit } from '@/lib/rateLimit';
 
 /**
  * Claim / assign / takeover / release a WhatsApp conversation.
@@ -25,6 +26,10 @@ export async function POST(request: Request) {
   });
   if (!member) {
     return NextResponse.json({ error: 'Not a member of this workspace' }, { status: 403 });
+  }
+  const limiter = await rateLimit(`inbox-claim:${session.user.id}`, 60, 60 * 1000);
+  if (!limiter.allowed) {
+    return NextResponse.json({ error: 'Too many actions. Wait a minute and retry.' }, { status: 429 });
   }
 
   const result = action === 'claim'

@@ -54,7 +54,10 @@ test('Security Hardening: Auth credentials callback enforces account and IP brut
   const authPath = path.join(__dirname, '..', 'src', 'lib', 'auth.ts');
   const content = fs.readFileSync(authPath, 'utf8');
 
-  assert.match(content, /rateLimit\(`auth-login-account:/, 'auth callback must rate limit by account');
-  assert.match(content, /rateLimit\(`auth-login-ip:/, 'auth callback must rate limit by client IP');
+  // 31 Dec 2026: peek + record-on-failure (successful sign-ins must
+  // not consume the budget or let an attacker lock the owner out).
+  assert.match(content, /rateLimitPeek\(`auth-login-account:/, 'auth callback must rate limit by account');
+  assert.match(content, /rateLimitPeek\(`auth-login-ip:/, 'auth callback must rate limit by client IP');
+  assert.match(content, /recordLoginFailure/, 'failures must be recorded against the limit');
 });
 

@@ -1,41 +1,23 @@
 import { NextResponse } from 'next/server';
 import { inngest } from '@/lib/inngest/client';
-import { timingSafeEqualString } from '@/lib/apiSecurity';
+import { verifyTimestampedHmac, moneyAmount, enumValue } from '@/lib/apiGuard';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import crypto from 'crypto';
 
-function verifyBillingSignature(rawBody: string, signatureHeader: string, secret: string): boolean {
-  if (!signatureHeader || !secret) return false;
-
-  // 1. Stripe signature format (t=...,v1=...)
-  if (signatureHeader.includes('t=') && signatureHeader.includes('v1=')) {
-    const parts = signatureHeader.split(',');
-    let timestamp = '';
-    const signatures: string[] = [];
-    for (const part of parts) {
-      const [k, v] = part.trim().split('=');
-      if (k === 't') timestamp = v;
-      if (k === 'v1') signatures.push(v);
-    }
-    if (!timestamp || signatures.length === 0) return false;
-    // Replay protection: reject signatures older than 5 minutes.
-    const ts = parseInt(timestamp, 10);
-    if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > 300) return false;
-    const payloadToSign = `${timestamp}.${rawBody}`;
-    const expected = crypto.createHmac('sha256', secret).update(payloadToSign).digest('hex');
-    return signatures.some(sig => timingSafeEqualString(sig, expected));
-  }
-
-  // 2. Generic HMAC SHA-256 header (sha256=<hex> or raw hex)
-  const cleanSig = signatureHeader.startsWith('sha256=') ? signatureHeader.slice(7) : signatureHeader;
-  const expectedHmac = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
-  if (timingSafeEqualString(cleanSig, expectedHmac)) return true;
-
-  // 3. Fallback: direct token match
-  if (timingSafeEqualString(signatureHeader, secret)) return true;
-
-  return false;
-}
+/**
+ * Legacy Stripe-style billing webhook (security review, 31 Dec 2026).
+ * Hardened: signature verification goes through the shared guard
+ * (Stripe t=/v1= with 5-minute replay tolerance, or plain HMAC) with
+ * NO "secret sent as the signature" fallback; the plan must be a
+ * known catalogue code and the amount a positive finite number
+ * before anything is queued; the Inngest event carries a stable
+ * idempotency id derived from the provider event so a redelivery
+ * cannot apply the entitlement twice. Fails closed (500) in
+ * production when no webhook secret is configured. Primary payment
+ * rails remain Bachs/Paystack — this endpoint must never become a
+ * softer side door around them.
+ */
+const BILLING_WEBHOOK_PLANS = ['STARTER', 'GROWTH', 'SCALE', 'ENTERPRISE'] as const;
 
 export async function POST(req: Request) {
   try {
@@ -46,12 +28,17 @@ export async function POST(req: Request) {
     }
 
     const rawBody = await req.text();
-    const signature = req.headers.get('stripe-signature') || req.headers.get('x-webhook-signature') || req.headers.get('x-signature');
+    if (rawBody.length > 256 * 1024) {
+      return new NextResponse('Payload too large', { status: 413 });
+    }
+    const signature =
+      req.headers.get('stripe-signature') ||
+      req.headers.get('x-webhook-signature') ||
+      req.headers.get('x-signature');
     const secret = process.env.STRIPE_WEBHOOK_SECRET || process.env.BILLING_WEBHOOK_SECRET;
 
-    // Enforce cryptographic signature check
     if (secret) {
-      if (!signature || !verifyBillingSignature(rawBody, signature, secret)) {
+      if (!verifyTimestampedHmac({ rawBody, signatureHeader: signature, secret })) {
         console.warn('[Billing Webhook] Rejected: Invalid signature');
         return new NextResponse('Unauthorized: Invalid webhook signature', { status: 401 });
       }
@@ -69,17 +56,38 @@ export async function POST(req: Request) {
 
     if (body.type === 'checkout.session.completed' || body.event === 'charge.success') {
       const session = body.data?.object || body.data;
+      const type = session?.metadata?.purchaseType || 'SAAS_SUBSCRIPTION';
+      const amount = moneyAmount(session?.amount_total ?? session?.amount, 'amount', { min: 0.01 });
+      if (!amount.ok) {
+        return NextResponse.json({ error: 'Invalid payment amount' }, { status: 400 });
+      }
+      if (type === 'SAAS_SUBSCRIPTION') {
+        const plan = enumValue(session?.metadata?.plan, 'plan', BILLING_WEBHOOK_PLANS);
+        if (!plan.ok || !session?.metadata?.organizationId) {
+          return NextResponse.json({ error: 'Invalid subscription metadata' }, { status: 400 });
+        }
+      }
+      if (type === 'DSS_COURSE' && (!session?.metadata?.courseId || !session?.metadata?.studentId)) {
+        return NextResponse.json({ error: 'Invalid course metadata' }, { status: 400 });
+      }
 
-      // Send event to our background worker (Idempotency and entitlement happens there)
+      // Stable idempotency id: provider event id when present, else a
+      // hash of the signed body — a redelivered webhook is one event.
+      const eventId =
+        typeof body.id === 'string' && body.id
+          ? `billing-webhook:${body.id}`
+          : `billing-webhook:${crypto.createHash('sha256').update(rawBody).digest('hex')}`;
+
       await inngest.send({
+        id: eventId,
         name: 'billing/payment.success',
         data: {
           organizationId: session?.metadata?.organizationId,
-          type: session?.metadata?.purchaseType || 'SAAS_SUBSCRIPTION',
+          type,
           plan: session?.metadata?.plan,
           courseId: session?.metadata?.courseId,
           studentId: session?.metadata?.studentId,
-          amount: session?.amount_total || session?.amount,
+          amount: amount.value,
         },
       });
     }

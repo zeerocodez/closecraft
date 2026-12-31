@@ -3,7 +3,7 @@ import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { db } from "./db";
-import { rateLimit } from "./rateLimit";
+import { rateLimitPeek, recordRateLimitHit, clientIp } from "./rateLimit";
 import bcrypt from "bcryptjs";
 
 function cleanEnv(val?: string): string | undefined {
@@ -43,21 +43,34 @@ authProviders.push(
         email = 'demo.owner@apexconsulting.ng';
       }
 
-      // Application brute-force safeguard: limit failed attempts per account and IP.
-      // Applies to ALL accounts, including demo accounts — no exceptions.
+      // Application brute-force safeguard: limit FAILED attempts per
+      // account and IP (security review, 31 Dec 2026). Peek first,
+      // record only on failure — counting every attempt let anyone
+      // lock a victim out by spamming their email, and consumed the
+      // budget on the owner's own successful sign-ins. IP comes from
+      // the platform-set headers via clientIp, never a client-supplied
+      // first X-Forwarded-For entry. Applies to ALL accounts,
+      // including demo accounts — no exceptions.
+      const loginIp = (() => {
+        try {
+          return clientIp(req as any);
+        } catch {
+          return "127.0.0.1";
+        }
+      })();
+      const recordLoginFailure = async () => {
+        await recordRateLimitHit(`auth-login-account:${email}`, 10, 15 * 60 * 1000);
+        await recordRateLimitHit(`auth-login-ip:${loginIp}`, 30, 15 * 60 * 1000);
+      };
       {
-        const accountLimit = await rateLimit(`auth-login-account:${email}`, 10, 15 * 60 * 1000);
+        const accountLimit = await rateLimitPeek(`auth-login-account:${email}`, 10);
         if (!accountLimit.allowed) {
           console.warn(`[auth] Account brute-force limit exceeded for: ${email}`);
           return null;
         }
-
-        const headers = (req as any)?.headers;
-        const forwarded = typeof headers?.get === "function" ? headers.get("x-forwarded-for") : (headers?.["x-forwarded-for"] as string | undefined);
-        const clientIp = forwarded ? forwarded.split(",")[0]?.trim() : "127.0.0.1";
-        const ipLimit = await rateLimit(`auth-login-ip:${clientIp}`, 30, 15 * 60 * 1000);
+        const ipLimit = await rateLimitPeek(`auth-login-ip:${loginIp}`, 30);
         if (!ipLimit.allowed) {
-          console.warn(`[auth] IP brute-force limit exceeded for: ${clientIp}`);
+          console.warn(`[auth] IP brute-force limit exceeded for: ${loginIp}`);
           return null;
         }
       }
@@ -71,7 +84,10 @@ authProviders.push(
         }
       });
 
-      if (!user || !user.passwordHash) return null;
+      if (!user || !user.passwordHash) {
+        await recordLoginFailure();
+        return null;
+      }
 
       // Passwords are verified ONLY against the stored bcrypt hash.
       // Demo accounts are no exception: the seeded demo password works because
@@ -81,7 +97,10 @@ authProviders.push(
         user.passwordHash
       );
 
-      if (!isPasswordValid) return null;
+      if (!isPasswordValid) {
+        await recordLoginFailure();
+        return null;
+      }
 
       const demoOrg = user.memberships.find(m => m.organization.slug === 'apex-demo')?.organization;
       const primaryOrg = demoOrg || user.memberships[0]?.organization;
@@ -229,8 +248,7 @@ export const {
           return true;
         } catch (error: any) {
           console.error("[auth][signIn][google] Database provisioning error:", error);
-          const errMsg = error?.message || 'Database error during Google sign in';
-          return `/login?error=DatabaseError&details=${encodeURIComponent(errMsg.slice(0, 100))}`;
+          return '/login?error=DatabaseError';
         }
       }
       return true;

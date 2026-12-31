@@ -1,12 +1,21 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { rateLimit } from '@/lib/rateLimit';
+import { rateLimit, clientIp } from '@/lib/rateLimit';
+import { secureOtp } from '@/lib/apiGuard';
 import { timingSafeEqualString } from '@/lib/apiSecurity';
 import { sendTransactionalEmailEvent } from '@/lib/email/service';
 
 export async function GET(req: Request) {
   try {
+    // Enumeration guard (security review, 31 Dec 2026): this status
+    // check is reachable signed-out by design (verify page), so it
+    // is rate limited per IP and never echoes the account email to
+    // an unauthenticated caller.
+    const ipLimiter = await rateLimit(`verify-email-status:${clientIp(req)}`, 30, 10 * 60 * 1000);
+    if (!ipLimiter.allowed) {
+      return NextResponse.json({ error: 'Too many requests. Please wait a few minutes.' }, { status: 429 });
+    }
     const session = await auth();
     const url = new URL(req.url);
     const queryEmail = url.searchParams.get('email')?.trim().toLowerCase();
@@ -37,8 +46,8 @@ export async function GET(req: Request) {
     }
 
     return NextResponse.json({
-      authenticated: true,
-      email: user.email,
+      authenticated: Boolean(session?.user?.id),
+      email: session?.user?.id ? user.email : undefined,
       verified: !!user.emailVerified,
     });
   } catch (err: any) {
@@ -101,7 +110,7 @@ export async function POST(req: Request) {
         );
       }
 
-      const newCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const newCode = secureOtp();
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       await db.user.update({

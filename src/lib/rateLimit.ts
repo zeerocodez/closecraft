@@ -156,3 +156,40 @@ export async function serverActionRateLimit(
     return true;
   }
 }
+
+/**
+ * Read-only limit check (security review, 31 Dec 2026): is this key
+ * already at/over its limit, WITHOUT counting the current attempt.
+ * Login uses peek + record-on-failure so successful sign-ins never
+ * consume the brute-force budget and an attacker cannot lock a
+ * victim out of their own account by spamming attempts — only
+ * failures count, and the legitimate owner's success is never
+ * blocked by their own earlier successes.
+ */
+export async function rateLimitPeek(
+  key: string,
+  limit: number
+): Promise<{ allowed: boolean; count: number }> {
+  const now = Date.now();
+  try {
+    if (db && db.rateLimit) {
+      const record = await db.rateLimit.findUnique({ where: { key } });
+      if (!record || record.resetAt.getTime() <= now) return { allowed: true, count: 0 };
+      return { allowed: record.count < limit, count: record.count };
+    }
+  } catch {
+    // fall through to memory
+  }
+  const memRecord = memoryStore.get(key);
+  if (!memRecord || memRecord.resetAt <= now) return { allowed: true, count: 0 };
+  return { allowed: memRecord.count < limit, count: memRecord.count };
+}
+
+/** Record one hit against a key (pair with rateLimitPeek). */
+export async function recordRateLimitHit(
+  key: string,
+  limit: number,
+  windowMs: number
+): Promise<void> {
+  await rateLimit(key, limit, windowMs).catch(() => null);
+}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
+import { readJsonBody } from '@/lib/apiGuard';
 import { ensureEnquiryThread } from '@/lib/inbox/enquiryThread';
 import { recordCaptureSafe, type CaptureDb } from '@/lib/capture/service';
 
@@ -26,8 +27,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
+    const parsedBody = await readJsonBody(req, 32 * 1024);
+    const body: any = parsedBody.ok ? parsedBody.value : null;
+    if (!body) {
       return NextResponse.json(
         { error: 'Invalid JSON request payload.' },
         { status: 400, headers: corsHeaders }
@@ -111,12 +113,12 @@ export async function POST(req: NextRequest) {
           { id: workspaceSlug.trim() },
         ]
       },
-      select: { id: true, name: true, slug: true }
+      select: { id: true, name: true, slug: true, status: true }
     });
 
-    if (!org) {
+    if (!org || org.status === 'SUSPENDED') {
       return NextResponse.json(
-        { error: `Workspace not found for identifier: ${workspaceSlug}` },
+        { error: 'Workspace not found for that identifier.' },
         { status: 404, headers: corsHeaders }
       );
     }
@@ -135,7 +137,8 @@ export async function POST(req: NextRequest) {
     const cleanEmail = email && typeof email === 'string' ? email.trim().toLowerCase() : null;
     const cleanPhone = phone && typeof phone === 'string' ? phone.trim() : null;
     const cleanMessage = message && typeof message === 'string' ? message.trim() : 'Inbound enquiry via website embed widget.';
-    const parsedValue = estimatedValue ? parseFloat(String(estimatedValue)) : null;
+    const rawValue = estimatedValue ? parseFloat(String(estimatedValue)) : null;
+    const parsedValue = rawValue !== null && Number.isFinite(rawValue) && rawValue >= 0 && rawValue <= 1_000_000_000 ? rawValue : null;
 
     // Create lead in Revenue Engine
     const lead = await db.lead.create({
@@ -190,7 +193,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error('Lead ingestion error:', err);
     return NextResponse.json(
-      { error: err.message || 'Internal server error processing lead submission.' },
+      { error: 'Internal server error processing lead submission.' },
       { status: 500, headers: corsHeaders }
     );
   }

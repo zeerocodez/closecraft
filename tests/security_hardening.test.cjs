@@ -198,7 +198,9 @@ test('webhook forgery: signatures are verified before processing, with replay wi
     bachs.indexOf('verifyBachsWebhookSignature') < bachs.indexOf('processBachsWebhookEvent(payload)'),
     'verification precedes processing'
   );
-  assert.ok(read('src/app/api/webhooks/billing/route.ts').includes('> 300'), 'Stripe-style replay window enforced');
+  // 31 Dec 2026: replay window now lives in the shared guard.
+  assert.ok(read('src/app/api/webhooks/billing/route.ts').includes('verifyTimestampedHmac'), 'billing webhook uses shared verifier');
+  assert.ok(read('src/lib/apiGuard.ts').includes('toleranceSeconds ?? 300'), 'Stripe-style replay window enforced');
   assert.ok(read('src/app/api/webhooks/brevo/route.ts').includes('timingSafeEqualString'), 'Brevo token compared in constant time');
   // A forged HMAC never equals the expected digest.
   const secret = 'whsec_test';

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
+import { secureOtp } from "@/lib/apiGuard";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { sendTransactionalEmailEvent } from "@/lib/email/service";
 import {
@@ -114,7 +115,7 @@ export async function POST(req: Request) {
     //   organisation's WhatsApp field, and this branch creates none.
     // ------------------------------------------------------------------
     if (isDssStudent) {
-      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const verificationCode = secureOtp();
       const verificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       const user = await db.user.create({
@@ -253,7 +254,7 @@ export async function POST(req: Request) {
       });
 
       // Generate 6-digit email verification code (expires in 24 hours)
-      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const verificationCode = secureOtp();
       const verificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       const user = await tx.user.create({

@@ -105,6 +105,11 @@ export async function recordOrderPayment(params: {
   userId?: string | null;
 }) {
   const { orderId, organizationId, paymentAmount, userId } = params;
+  // Defence in depth (security review, 31 Dec 2026): a negative or
+  // non-finite payment must never reduce amountPaid, whoever calls.
+  if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+    throw new Error('Payment amount must be greater than zero');
+  }
 
   const order = await db.customerOrder.findFirst({
     where: { id: orderId, organizationId }

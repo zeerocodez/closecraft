@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
+import { requireWorkspaceMember, mediaBytesMatchMime, MUTATING_MEMBER_ROLES } from '@/lib/apiGuard';
 import { sendWhatsAppMessage } from '@/lib/whatsapp';
 import { decryptCredential } from '@/lib/integrations/meta/crypto';
 import { canSendToLead, claimLeadForTeam, auditTeamAction } from '@/lib/whatsapp/teamAccess';
@@ -106,9 +107,13 @@ async function dispatchAndRecord(session: any, params: {
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id || !session.organizationId) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const session: any = await auth();
+  // Membership re-read from the DB before ANY upload/send (security
+  // review, 31 Dec 2026): the JWT org claim alone previously let a
+  // removed member keep uploading media through the tenant's number.
+  const guard = await requireWorkspaceMember(db, session, MUTATING_MEMBER_ROLES);
+  if (!guard.ok) {
+    return NextResponse.json({ error: guard.error }, { status: guard.status });
   }
   const limiter = await rateLimit(`media-send:${session.user.id}`, 30, 60 * 1000);
   if (!limiter.allowed) {
@@ -192,6 +197,14 @@ export async function POST(request: Request) {
   });
   if (!validation.ok) {
     return NextResponse.json({ error: validation.error }, { status: 400 });
+  }
+  // Declared MIME type is client input: verify the actual bytes.
+  const head = new Uint8Array(await file.slice(0, 512).arrayBuffer());
+  if (!mediaBytesMatchMime(head, file.type)) {
+    return NextResponse.json(
+      { error: 'That file does not look like the type it claims to be. Re-export it as a JPEG, PNG, MP4 or PDF and try again.' },
+      { status: 400 }
+    );
   }
 
   const { accessToken, phoneNumberId } = await tenantWhatsApp(session.organizationId);

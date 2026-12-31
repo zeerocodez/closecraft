@@ -10,6 +10,7 @@ import {
   tenantRoleHasPermission,
 } from "@/lib/tenancy/roles";
 import { normalizeInviteEmail } from "@/lib/tenancy/invites";
+import { secureTempPassword } from "@/lib/apiGuard";
 import {
   assertSeatAvailable,
   changeMemberRole,
@@ -101,7 +102,7 @@ export async function addTenantTeamMember(data: { name: string; email: string; r
 
   if (!user) {
     const bcrypt = await import('bcryptjs');
-    const tempHash = await bcrypt.default.hash(Math.random().toString(36), 10);
+    const tempHash = await bcrypt.default.hash(secureTempPassword(), 10);
     user = await db.user.create({
       data: {
         email: cleanEmail,

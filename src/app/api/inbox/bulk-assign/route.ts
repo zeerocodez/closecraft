@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { bulkAssignInbox, escalationQueue, BULK_ASSIGN_MAX } from '@/lib/inbox/bulkAssign';
 import { normalizeTeamRole } from '@/lib/whatsapp/teamAccess';
+import { rateLimit } from '@/lib/rateLimit';
 
 /**
  * Bulk assignment + SLA escalation queue.
@@ -59,6 +60,10 @@ export async function POST(request: Request) {
       { error: 'Only the workspace owner, admin or manager can bulk-assign enquiries.' },
       { status: 403 }
     );
+  }
+  const limiter = await rateLimit(`inbox-bulk-assign:${ctx.session.user.id}`, 10, 60 * 1000);
+  if (!limiter.allowed) {
+    return NextResponse.json({ error: 'Too many bulk assignments. Wait a minute and retry.' }, { status: 429 });
   }
   const body = await request.json().catch(() => ({}));
   const strategy = body?.strategy === 'round-robin' ? 'round-robin' : 'least-open';
