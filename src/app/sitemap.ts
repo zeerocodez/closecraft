@@ -27,6 +27,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: '/about', priority: 0.8, changeFrequency: 'monthly' },
     { url: '/contact', priority: 0.8, changeFrequency: 'monthly' },
     { url: '/affiliate', priority: 0.85, changeFrequency: 'weekly' },
+    { url: '/kit', priority: 0.85, changeFrequency: 'weekly' },
+    { url: '/toolkit', priority: 0.8, changeFrequency: 'weekly' },
+    { url: '/setter-pod', priority: 0.8, changeFrequency: 'weekly' },
     { url: '/blog', priority: 0.85, changeFrequency: 'daily' },
 
     // Professional Growth Services (Stage 1: Attract)
