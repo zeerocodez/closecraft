@@ -97,6 +97,8 @@ export async function GET(
       paidAt: invoice.paidAt,
       paidThroughDate: invoice.organization?.subscription?.paidThroughDate || null,
       subscriptionStatus: invoice.organization?.subscription?.status || null,
+      type: invoice.type,
+      productCode: (() => { try { return JSON.parse(invoice.metadata || '{}').productCode || null; } catch { return null; } })(),
       checkoutId: invoice.bachsCheckoutId,
       checkoutUrl: invoice.bachsCheckoutUrl,
       createdAt: invoice.createdAt,

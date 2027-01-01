@@ -16,6 +16,8 @@ interface InvoiceStatus {
   paidThroughDate?: string | null;
   subscriptionStatus?: string | null;
   checkoutId?: string | null;
+  type?: string | null;
+  productCode?: string | null;
 }
 
 export default function BillingReturnPage() {
@@ -105,7 +107,7 @@ export default function BillingReturnPage() {
                 Payment Confirmed
               </span>
               <h1 className="font-serif text-2xl font-bold text-white">
-                Workspace Entitlement Activated
+{invoiceStatus.type === 'DIGITAL_PRODUCT' ? 'Your download is ready' : 'Workspace Entitlement Activated'}
               </h1>
               <p className="text-sm text-gray-400 max-w-sm mx-auto leading-relaxed">
                 Official Bachs webhook confirmation received. Your workspace subscription has been updated.
@@ -139,12 +141,21 @@ export default function BillingReturnPage() {
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-3">
+{invoiceStatus.type === 'DIGITAL_PRODUCT' && invoiceStatus.productCode ? (
+                <a
+                  href={`/api/digital-products/${invoiceStatus.productCode}/download`}
+                  className="flex-1 py-3 px-4 rounded-xl text-xs font-bold bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] transition-all text-center shadow-lg"
+                >
+                  Download your purchase
+                </a>
+              ) : (
               <Link
                 href="/inbox"
                 className="flex-1 py-3 px-4 rounded-xl text-xs font-bold bg-[#45bfae] text-[#0f1214] hover:bg-[#5cd4c3] transition-all text-center shadow-lg"
               >
                 Go to Overview
               </Link>
+              )}
               <Link
                 href="/billing"
                 className="py-3 px-4 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-all text-center"

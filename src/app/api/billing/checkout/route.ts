@@ -9,6 +9,8 @@ import { resolveServerPlanPrice, USAGE_CREDIT_PACKS } from '@/lib/billing/catalo
 import { validatePromotionalCode } from '@/lib/billing/documents';
 import { paymentTagMetadata, classifyBachsInvoice } from '@/lib/payments/payment-tags';
 import { resolveBundleCheckoutQuote, evaluateBundleFit } from '@/lib/billing/bundle-checkout';
+import { resolveDigitalProduct } from '@/lib/billing/digital-products';
+import { greyTransferDetails } from '@/lib/payments/grey';
 
 export async function POST(req: Request) {
   try {
@@ -138,6 +140,106 @@ export async function POST(req: Request) {
           }),
         },
       });
+    } else if (body.productCode || body.product) {
+      // Digital products (Kit $79 / Toolkit $49, Emmanuel 1 Jan 2027):
+      // Bachs card checkout primary; Grey USD transfer secondary,
+      // details returned only here, to the authenticated buyer, after
+      // the invoice exists. Price is server-side only.
+      if (!body.consentConfirmed) {
+        return NextResponse.json({ error: 'Please confirm the digital product terms before checkout.' }, { status: 400 });
+      }
+      const product = resolveDigitalProduct(body.productCode || body.product);
+      if (!product) {
+        return NextResponse.json({ error: 'Unknown digital product selected' }, { status: 400 });
+      }
+      checkoutType = 'DIGITAL_PRODUCT';
+      marketRegion = 'US';
+      const paidInvoices = await db.bachsInvoice.findMany({
+        where: { organizationId, type: 'DIGITAL_PRODUCT', status: { in: ['PAID', 'CONFIRMED', 'FUNDS_AVAILABLE'] } },
+        orderBy: { createdAt: 'desc' }, take: 20,
+      });
+      const owned = paidInvoices.find((inv: any) => {
+        try {
+          const meta = JSON.parse(inv.metadata || '{}');
+          return meta.productCode === product.code || (product.code === 'toolkit' && meta.productCode === 'kit');
+        } catch { return false; }
+      });
+      if (owned) {
+        return NextResponse.json({
+          already_owned: true,
+          product: product.code,
+          invoice_id: owned.id,
+          invoice_number: owned.invoiceNumber,
+          download_url: `/api/digital-products/${product.code}/download`,
+        }, { status: 200 });
+      }
+      const openInvoices = await db.bachsInvoice.findMany({
+        where: {
+          organizationId, type: 'DIGITAL_PRODUCT', status: 'APPROVED',
+          amount: product.amount, currency: product.currency,
+          createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+        },
+        orderBy: { createdAt: 'desc' }, take: 10,
+      });
+      invoice = openInvoices.find((inv: any) => {
+        try { return JSON.parse(inv.metadata || '{}').productCode === product.code; } catch { return false; }
+      }) || null;
+      if (!invoice) {
+        const invoiceNumber = `CC-INV-DIG-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        invoice = await db.bachsInvoice.create({
+          data: {
+            organizationId,
+            invoiceNumber,
+            type: 'DIGITAL_PRODUCT',
+            subtotalAmount: product.amount,
+            amount: product.amount,
+            currency: product.currency,
+            status: 'APPROVED',
+            customerEmail: session.user.email || null,
+            customerName: session.user.name || null,
+            lineItemsJson: JSON.stringify([
+              { description: product.description, quantity: 1, unitPrice: product.amount, total: product.amount },
+            ]),
+            metadata: JSON.stringify({
+              ...paymentTagMetadata('CLOSECRAFT_SAAS', `CloseCraft ${product.name}`),
+              type: 'DIGITAL_PRODUCT',
+              description: product.description,
+              productCode: product.code,
+              productName: product.name,
+              attribution: body.attribution || undefined,
+            }),
+          },
+        });
+      }
+      if (body.paymentMethod === 'grey') {
+        const grey = greyTransferDetails();
+        if (!grey.configured) {
+          return NextResponse.json({
+            error: 'Grey USD transfer is not configured yet. Pay by card, or contact us and we will send transfer details.',
+            missing_env: grey.missing,
+            invoice_id: invoice.id,
+            invoice_number: invoice.invoiceNumber,
+            amount: invoice.amount,
+            currency: invoice.currency,
+          }, { status: 503 });
+        }
+        return NextResponse.json({
+          payment_method: 'grey',
+          product: product.code,
+          invoice_id: invoice.id,
+          invoice_number: invoice.invoiceNumber,
+          amount: invoice.amount,
+          currency: invoice.currency,
+          reference: invoice.invoiceNumber,
+          grey_transfer: {
+            accountName: grey.accountName,
+            accountNumber: grey.accountNumber,
+            routingNumber: grey.routingNumber,
+            bankName: grey.bankName,
+          },
+          note: 'Use the invoice number as your transfer reference. Delivery unlocks after we confirm receipt.',
+        }, { status: 200 });
+      }
     } else if (body.bundleCode) {
       // Done-for-you bundle checkout (Emmanuel, 30 Dec 2026): "Get
       // Offer" goes to checkout, not WhatsApp. Amount is resolved
@@ -405,8 +507,15 @@ export async function POST(req: Request) {
       origin = 'https://www.closecrafthq.com';
     }
 
-    const successUrl = `${origin}/billing/return`;
-    const cancelUrl = `${origin}/billing`;
+    const digitalProduct = checkoutType === 'DIGITAL_PRODUCT'
+      ? resolveDigitalProduct(body.productCode || body.product)
+      : null;
+    const successUrl = digitalProduct
+      ? `${origin}/billing/return?product=${digitalProduct.code}`
+      : `${origin}/billing/return`;
+    const cancelUrl = digitalProduct
+      ? `${origin}/checkout?product=${digitalProduct.code}`
+      : `${origin}/billing`;
 
     let parsedMeta: any = {};
     try {

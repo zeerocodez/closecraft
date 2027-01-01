@@ -47,6 +47,7 @@ export interface BachsCheckoutParams {
     | 'DSS_TUITION'
     | 'DFY_BUNDLE'
     | 'DFY_BUNDLE_BALANCE'
+    | 'DIGITAL_PRODUCT'
     | 'SERVICE_PURCHASE';
   plan?: 'STARTER' | 'GROWTH' | 'SCALE' | 'ENTERPRISE' | 'PRO';
   billingInterval?: 'MONTHLY' | 'ANNUAL';
@@ -1178,6 +1179,46 @@ export async function processBachsWebhookEvent(event: any): Promise<{
           resourceType: 'SERVICE',
           resourceId: clientServiceId || invoice.id,
           newState: JSON.stringify({ invoiceNumber: invoice.invoiceNumber, amount: invoice.amount, currency: invoice.currency }),
+        },
+      }).catch(() => {});
+    }
+
+    // 4.B4 Digital product (Kit/Toolkit, 1 Jan 2027): paid invoice is
+    // the entitlement; download route checks it. Record delivery once.
+    if (purchaseType === 'DIGITAL_PRODUCT' || invoice.type === 'DIGITAL_PRODUCT') {
+      let parsedMetadata: any = {};
+      try { parsedMetadata = typeof invoice.metadata === 'string' ? JSON.parse(invoice.metadata) : (invoice.metadata || {}); } catch (_) {}
+      const productCode = String(metadata.productCode || parsedMetadata.productCode || '').toLowerCase();
+      const productName = metadata.productName || parsedMetadata.productName || 'CloseCraft digital product';
+      const existing = await db.clientService.findMany({
+        where: { organizationId: targetOrgId, category: 'DIGITAL_PRODUCT' },
+        orderBy: { createdAt: 'desc' }, take: 20,
+      }).catch(() => []);
+      const already = existing.some((svc: any) => {
+        try { return JSON.parse(svc.metadata || '{}').invoiceId === invoice.id; } catch { return false; }
+      });
+      if (!already) {
+        await db.clientService.create({
+          data: {
+            organizationId: targetOrgId,
+            name: productName,
+            category: 'DIGITAL_PRODUCT',
+            description: `Delivered via paid invoice ${invoice.invoiceNumber}. Download from your workspace billing return page.`,
+            status: 'ACTIVE',
+            pricePaid: invoice.amount,
+            currency: invoice.currency,
+            billingFrequency: 'ONE_TIME',
+            progressPercent: 100,
+            metadata: JSON.stringify({ invoiceId: invoice.id, productCode }),
+          },
+        }).catch((err) => console.warn('[Bachs Webhook] Digital product delivery record failed:', err.message));
+      }
+      await db.auditLog.create({
+        data: {
+          organizationId: targetOrgId, actorType: 'INTEGRATION',
+          action: 'DIGITAL_PRODUCT_PAID', resourceType: 'BILLING',
+          resourceId: invoice.id,
+          newState: JSON.stringify({ productCode, invoiceNumber: invoice.invoiceNumber, amount: invoice.amount, currency: invoice.currency }),
         },
       }).catch(() => {});
     }

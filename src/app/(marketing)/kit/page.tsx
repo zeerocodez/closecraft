@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ProductLanding, { checkoutHref } from "@/components/marketing/ProductLanding";
+import ProductLanding from "@/components/marketing/ProductLanding";
 
 export const metadata: Metadata = {
   title: "WhatsApp Revenue Kit — $79 DIY | CloseCraft HQ",
@@ -16,7 +16,7 @@ export default function KitPage() {
       price="$79"
       priceNote="One-time. Yours to keep. No subscription."
       ctaLabel="Get the Kit — $79"
-      ctaHref={checkoutHref(process.env.NEXT_PUBLIC_GUMROAD_KIT_URL, "Hello CloseCraft, I want the WhatsApp Revenue Kit ($79). Please send checkout.")}
+      ctaHref="/checkout?product=kit"
       includes={[
         "First-reply scripts for price, location and “send details” enquiries",
         "7-day follow-up cadence that does not spam",

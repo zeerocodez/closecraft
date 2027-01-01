@@ -45,6 +45,7 @@ const PURPOSE_BY_INVOICE_TYPE: Record<string, string> = {
   GROWTH_SERVICE: 'CloseCraft growth service',
   SERVICE_PURCHASE: 'CloseCraft modular service',
   DFY_BUNDLE: 'CloseCraft done-for-you bundle',
+  DIGITAL_PRODUCT: 'CloseCraft digital product',
 };
 
 export function purposeForInvoiceType(type: string | null | undefined): string | null {

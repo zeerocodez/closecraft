@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ProductLanding, { checkoutHref } from "@/components/marketing/ProductLanding";
+import ProductLanding from "@/components/marketing/ProductLanding";
 
 export const metadata: Metadata = {
   title: "SMB Ops Toolkit — $49 DIY | CloseCraft HQ",
@@ -16,7 +16,7 @@ export default function ToolkitPage() {
       price="$49"
       priceNote="One-time. Yours to keep. Included free with the WhatsApp Revenue Kit."
       ctaLabel="Get the Toolkit — $49"
-      ctaHref={checkoutHref(process.env.NEXT_PUBLIC_GUMROAD_TOOLKIT_URL, "Hello CloseCraft, I want the SMB Ops Toolkit ($49). Please send checkout.")}
+      ctaHref="/checkout?product=toolkit"
       includes={[
         "Debt tracker + polite chase scripts",
         "Inventory sheet with low-stock alerts",
