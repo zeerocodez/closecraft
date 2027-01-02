@@ -54,6 +54,7 @@ export const DSS_CAREER_PILLARS = [
       'CV and LinkedIn review built around your proof pack, not empty claims',
       'A simple application system: target list, tracker and follow-up rhythm',
       'Weekly job-search clinic during your support window',
+      'The 30-Day Booked Calls Challenge inside your support window: daily application and outreach targets, portfolio review, live teardown practice and an honest scoreboard — no job or income guarantee',
       'Certified graduates join the talent pool for Stage 5 live practice matching',
     ],
   },
@@ -157,3 +158,66 @@ export const DSS_WEEKEND_MASTERCLASS = {
   ],
   note: 'Online, phone-friendly, audio-only joining welcome on weak data. Replay posted for enrolled students who cannot attend live.',
 } as const;
+
+/**
+ * Curriculum expansions (2 Jan 2027, Emmanuel: expand the existing
+ * curriculum — do not replace it). These sit inside the existing
+ * Starter/Sprint/Flagship structure, weeks, pricing and 12-of-16
+ * rubric. Most of the 11 Dec 2026 redo (channel craft, tool stack,
+ * consent law, AI workflow, KPIs, US/UK buyers) is already in the
+ * lesson plans; the additions below are the remaining gaps:
+ * Brand You + proof engine, the named post-training challenge,
+ * resilience/volume and contractor-finance depth.
+ */
+export const DSS_CURRICULUM_EXPANSIONS = [
+  {
+    id: 'brand-you',
+    title: 'Brand You, from week one',
+    where: 'Sprint Workshop 1 · Flagship Week 1 · Starter Lesson 7',
+    summary:
+      'Your LinkedIn profile, CV basics and professional image are built early, not at the end — so every project you finish has somewhere public to live.',
+    points: [
+      'LinkedIn headline and profile built around proof, not empty claims',
+      'Consent-based proof engine: an “I’m Officially In” graphic on enrolment and Day 1 / Day 7 learning-in-public posts',
+      'Certificate shared publicly only when the 12-of-16 rubric is passed',
+      'Cohort scoreboard published honestly: enrolled, completed, rubric results',
+    ],
+  },
+  {
+    id: 'booked-calls-challenge',
+    title: '30-Day Booked Calls Challenge',
+    where: 'Inside the existing career-support window (Sprint 30 days · Flagship 90 days)',
+    summary:
+      'Training is not the end. After certification you run a named 30-day challenge: daily application and outreach targets, portfolio reviews, live teardown practice and interview mocks, tracked on an honest scoreboard.',
+    points: [
+      'Daily application/outreach target with a tracker and follow-up rhythm',
+      'Upwork and remote-role applications with scam/red-flag screening — never pay to apply',
+      'Live teardown practice and scored interview mocks',
+      'No job, income or placement guarantee — support and proof, stated plainly',
+    ],
+  },
+  {
+    id: 'resilience-volume',
+    title: 'Resilience and sustainable volume',
+    where: 'Sprint Workshops 4 and 9 · Flagship Weeks 3 and 7',
+    summary:
+      'Quality conversations plus sustainable volume: rejection recovery, activity discipline, shift energy for US/UK hours and coachability under feedback.',
+    points: [
+      'Rejection recovery routine after hard calls and no-shows',
+      'Activity targets you can hold on a bad week, not just a good one',
+      'Sleep and shift planning for US/UK working hours',
+    ],
+  },
+  {
+    id: 'contractor-finance',
+    title: 'Contractor finance depth',
+    where: 'Flagship final lesson · Sprint capstone segment',
+    summary:
+      'Getting paid properly as a remote contractor: invoicing, payment rails and fees, tax set-aside and records, emergency buffer and the contract clauses that protect you.',
+    points: [
+      'Invoicing and payment-rail fees worked out before you sign',
+      'Tax set-aside and simple records from your first payment',
+      'IP, non-compete and termination clauses in plain English',
+    ],
+  },
+] as const;

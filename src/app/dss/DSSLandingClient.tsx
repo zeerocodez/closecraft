@@ -17,7 +17,7 @@ import {
 import { scholarshipPriceFor } from '@/lib/dss/scholarship';
 import { formatUSD, scholarshipPriceUSDFor } from '@/lib/dss/bachs-tuition';
 import { SPRINT_WEEKS } from '@/lib/dss/sprint-curriculum';
-import { DSS_CAREER_PILLARS, DSS_GRANDFATHER_NOTE, DSS_CAREER_HONESTY } from '@/lib/dss/career-programme';
+import { DSS_CAREER_PILLARS, DSS_CURRICULUM_EXPANSIONS, DSS_GRANDFATHER_NOTE, DSS_CAREER_HONESTY } from '@/lib/dss/career-programme';
 
 /* Digital Sales School landing — lean, near-white, plain language.
    Palette: deep navy #0A2E6E primary, electric blue #036DFF sparing
@@ -151,7 +151,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'What career support and interview prep is included?',
-    a: 'Sprint: 30 days of group career support after completion. Flagship: 90 days. Both include CV and LinkedIn proof-pack review, a weekly job-search clinic during your window, a group mock interview and a scored mock interview with mentor feedback. Certified graduates join the talent pool for Stage 5 live practice matching.',
+    a: 'Sprint: 30 days of group career support after completion. Flagship: 90 days. Both include CV and LinkedIn proof-pack review, a weekly job-search clinic during your window, the 30-Day Booked Calls Challenge, a group mock interview and a scored mock interview with mentor feedback. Certified graduates join the talent pool for Stage 5 live practice matching.',
   },
   {
     q: 'Why did prices rise? I applied earlier.',
@@ -811,6 +811,25 @@ export default function DSSLandingClient({
               </p>
             </article>
           ))}
+        </div>
+        <div className="mt-10">
+          <SectionHead
+            eyebrow="Expanded curriculum"
+            title="Brand You, proof, and the 30-Day Booked Calls Challenge."
+            sub="Built into the existing Starter, Sprint and Flagship structure — same weeks, same published prices, same 12-of-16 certification rubric."
+          />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {DSS_CURRICULUM_EXPANSIONS.map((item) => (
+              <article key={item.id} className="rounded-3xl border bg-white p-6" style={{ borderColor: LINE }}>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: ELECTRIC }}>{item.where}</p>
+                <h3 className="mt-1 text-lg font-extrabold" style={{ color: NAVY }}>{item.title}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed" style={{ color: MUTED }}>{item.summary}</p>
+                <ul className="mt-3 space-y-1.5 text-[14px] leading-relaxed" style={{ color: MUTED }}>
+                  {item.points.map((point) => (<li key={point}>✓ {point}</li>))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

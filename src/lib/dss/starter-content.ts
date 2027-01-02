@@ -67,7 +67,15 @@ export function buildStarterCoursePlan(): StarterCoursePlan {
     const lessonNumber = index + 1;
     const body = STARTER_LESSON_BODIES[lessonNumber];
     if (!body) throw new Error(`Missing Starter lesson body ${lessonNumber}`);
-    return { lessonNumber, orderIndex: index, title, transcript: body };
+    const transcript =
+      lessonNumber === 7
+        ? body +
+          '\n\n### Brand You: your first public proof (optional)\n' +
+          'Draft a LinkedIn headline that says what you are learning to do, in plain words — for example: “Learning remote sales: WhatsApp qualification and booked calls | Digital Sales School Starter”. ' +
+          'If you want, post a Day 1 learning-in-public note: one thing you learned, one thing you will practise this week. ' +
+          'Only claim what you have actually done. Starter has no mentor, certificate or career support — this step is yours, and it makes your next-step plan visible.'
+        : body;
+    return { lessonNumber, orderIndex: index, title, transcript };
   });
 
   return {

@@ -2507,3 +2507,62 @@ button:not(:disabled):active,
 [role="button"]:active {
   filter: brightness(1.15);
 }
+
+/* Modesayo pattern (2 Jan 2027): sharper colour, dynamic feel.
+   Footer year was already dynamic (getFullYear) in marketing/DSS
+   footers; this layer removes the washed-out feel: stronger muted
+   ink + line contrast, saturated accent, image saturation, a fast
+   hero rise, animated footer accent line and card lift on desktop.
+   Transform/opacity/filter only; reduced-motion turns it off. */
+.mkt-scope {
+  --mk-muted: #3F3F46;
+  --mk-faint: #5B5B66;
+  --mk-line: #D6D6E0;
+  --mk-accent: #5B3DF5;
+  --mk-accent-strong: #4A2BE0;
+}
+html[data-mkt-theme="dark"] .mkt-scope {
+  --mk-muted: #C4C4CF;
+  --mk-faint: #9A9AA8;
+  --mk-line: #33333D;
+  --mk-accent: #9D86FF;
+  --mk-accent-strong: #B3A1FF;
+}
+.mkt-scope img { filter: saturate(1.08) contrast(1.03); }
+@keyframes cc-modesayo-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mkt-scope main > section:first-of-type {
+  animation: cc-modesayo-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mkt-scope footer { position: relative; }
+.mkt-scope footer::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: linear-gradient(90deg, var(--mk-accent), #10B981, #38BDF8, var(--mk-accent));
+  background-size: 200% 100%;
+  animation: cc-modesayo-line 6s linear infinite;
+}
+@keyframes cc-modesayo-line {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
+}
+@media (hover: hover) {
+  .mkt-scope article { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+  .mkt-scope article:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px -18px rgba(18, 18, 40, 0.35);
+  }
+}
+.mkt-scope a:focus-visible,
+.mkt-scope button:focus-visible {
+  outline: 3px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt-scope main > section:first-of-type,
+  .mkt-scope footer::before { animation: none; }
+  .mkt-scope article { transition: none; }
+  .mkt-scope article:hover { transform: none; }
+}
